@@ -354,8 +354,9 @@ class AutomaticJourneyService(
         requireUuid(sessionId)
         requireUuid(command.clientOwnerId)
         requireDigest(command.routeInputDigest)
-        val actor = memberRepository.findById(memberId).orElse(null)
-        if (actor == null || actor.deleted || actor.sessionGeneration != loginGeneration) throw BusinessException(ErrorCode.INVALID_TOKEN)
+        // Departure activates the session and disables its personal reminders in one transaction.
+        // Acquire the same member lock before loading either row into the persistence context.
+        lockActor(memberId, loginGeneration)
         val plan = travelPlanService.getTravelPlan(memberId, scheduleId, memberId)
         val value = owned(sessionId, memberId, scheduleId, loginGeneration)
         if (value.rerouteSnapshotJson == null) requireWalkingAdmission(value, memberId, scheduleId, loginGeneration)
@@ -411,7 +412,6 @@ class AutomaticJourneyService(
 
     private fun requireWalkingAdmission(value: AutomaticJourneyPreparation, member: Long, schedule: Long, login: Long) {
         val id = value.walkingSnapshotId ?: return
-        lockActor(member, login)
         val (plan, revision) = travelPlanService.getMyJourneyWalkingTravelPlanForStart(member, schedule)
         // Automatic departure disables the schedule's push notification fields. That write
         // increments the plan row version, although its route/geometry stays identical.

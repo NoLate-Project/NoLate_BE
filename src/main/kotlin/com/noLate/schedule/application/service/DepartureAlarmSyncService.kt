@@ -348,6 +348,14 @@ class DepartureAlarmSyncService(
     }
 
     @Transactional(readOnly = true)
+    fun elapsedPlanDepartureAt(memberId: Long, scheduleId: Long, evaluatedAt: Instant): Instant? {
+        val state = repository.findByMemberIdAndScheduleId(memberId, scheduleId) ?: return null
+        // An explicit snooze has a single trigger without a departure plan.
+        if (state.operation != DepartureAlarmSyncOperation.UPSERT || state.alarmPlanSchemaVersion == null) return null
+        return state.triggerAt?.takeUnless { it.isAfter(evaluatedAt) }
+    }
+
+    @Transactional(readOnly = true)
     fun findMemberIdsForSchedule(scheduleId: Long): List<Long> =
         repository.findAllByScheduleIdOrderByMemberIdAsc(scheduleId)
             .map(DepartureAlarmSyncState::memberId)

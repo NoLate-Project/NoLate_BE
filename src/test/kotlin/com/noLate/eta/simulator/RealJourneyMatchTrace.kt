@@ -29,6 +29,8 @@ internal class RealJourneyMatchTrace(private val calculator: TransitEtaCalculati
                         "selectedRides" to selected.rides.map(::signature),
                         "candidateCount" to candidates.size,
                         "matchedCount" to matches.size,
+                        "requestedDepartureAt" to candidates.firstOrNull()?.requestedDepartureAt,
+                        "providerLookupStartedAt" to candidates.firstOrNull()?.fetchedAt,
                         "candidates" to candidates.take(12).map { candidate ->
                             mapOf("matched" to (candidate in matches), "provider" to candidate.provider,
                                 "rides" to candidate.rideLegs.map { leg ->

@@ -9,6 +9,30 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 class ServerOwnedWalkingSnapshotTest {
+    @Test fun `saved ODsay route ending at subway requests final walk to selected destination`() {
+        val f = fixture()
+        val route = f.plan.route!!.deepCopy<ObjectNode>()
+        val legs = route.path("transitLegs") as com.fasterxml.jackson.databind.node.ArrayNode
+        legs.remove(2)
+        (legs[1] as ObjectNode).put("kind", "SUBWAY")
+        for (saved in listOf(route, f.mapper.createObjectNode().put("mode", "TRANSIT").set<ObjectNode>("routeInfo", route))) {
+            val plan = f.plan.copy(route = saved)
+            val original = f.mapper.writeValueAsString(saved)
+            val snapshot = JourneyRouteSnapshot.from(plan, f.mapper)
+            val end = f.mapper.readTree(snapshot.legsJson)[2]
+            assertThat(end.fieldNames().asSequence().toSet()).containsExactlyInAnyOrder("kind", "startCoord", "endCoord")
+            assertThat(end.path("startCoord")).isEqualTo(legs[1].path("endCoord"))
+            val requests = mutableListOf<ServerWalkingRequest>()
+            val walks = ServerOwnedWalkingSnapshotFactory(f.mapper, { request ->
+                requests.add(request)
+                syntheticBody(request)
+            }, f.clock).issue(plan, 7, 2, 1)
+            assertThat(walks.validatedWalks(plan, 7, 2, 1, f.clock.instant(), f.mapper).keys).containsExactly(0, 2)
+            val destination = requireNotNull(plan.destination)
+            assertThat(requests.last().destination).isEqualTo(ServerWalkingCoordinate(destination.lat!!, destination.lng!!))
+            assertThat(f.mapper.writeValueAsString(saved)).isEqualTo(original)
+        }
+    }
     private fun fixture() = AutomaticJourneyFixture().also { it.useSavedGuidancePlan(mapped = true) }
     private fun rejected(reason: String, block: () -> Unit) {
         assertThatThrownBy(block).isInstanceOf(WalkingContractRejected::class.java).hasMessage(reason)
@@ -46,6 +70,68 @@ class ServerOwnedWalkingSnapshotTest {
                 assertThat(paths[index]).hasSize(3)
             }
             assertThat(f.mapper.writeValueAsString(f.plan)).isEqualTo(before)
+        }
+    }
+    @Test fun `legacy numbered subway exits use one matched route refresh and keep the saved route intact`() {
+        val f = fixture()
+        val route = f.plan.route!!.deepCopy<ObjectNode>()
+        val leg = route.path("transitLegs")[1] as ObjectNode
+        leg.put("kind", "SUBWAY").put("boardingExit", "10번 출구").put("alightingExit", "2번 출구")
+        val plan = f.plan.copy(route = route)
+        val original = f.mapper.writeValueAsString(route)
+        fun pin(key: String) = leg.path(key).let {
+            com.noLate.eta.domain.TransitWalkingCoordinate(it["lat"].asDouble() + 0.0001, it["lng"].asDouble())
+        }
+        val entrance = pin("startCoord")
+        val exit = pin("endCoord")
+        val calls = mutableListOf<ServerWalkingRequest>()
+        var lookups = 0
+        ServerOwnedWalkingSnapshotFactory(f.mapper, { request -> calls.add(request); syntheticBody(request) }, f.clock) { _, _ ->
+            lookups++
+            SavedJourneyStationExits(com.noLate.eta.domain.TransitStationExit("10", entrance),
+                com.noLate.eta.domain.TransitStationExit("5", exit))
+        }.issue(plan, 7, 2, 1)
+        assertThat(lookups).isEqualTo(1)
+        assertThat(calls.first().destination).isEqualTo(ServerWalkingCoordinate(entrance.lat, entrance.lng))
+        assertThat(calls.last().origin.lat).isEqualTo(leg.path("endCoord").path("lat").asDouble())
+        assertThat(f.mapper.writeValueAsString(route)).isEqualTo(original)
+    }
+
+    @Test fun `legacy subway with an unnamed entrance uses the matching provider gate instead of the platform`() {
+        val f = fixture()
+        val route = f.plan.route!!.deepCopy<ObjectNode>()
+        val train = route.path("transitLegs")[1] as ObjectNode
+        train.put("kind", "SUBWAY")
+        val anchor = train.path("startCoord")
+        val gate = com.noLate.eta.domain.TransitWalkingCoordinate(anchor["lat"].asDouble() + 0.00015, anchor["lng"].asDouble())
+        // Unlabelled coordinates from the saved plan cannot certify the entrance.
+        train.putObject("boardingExitCoord").put("lat", gate.lat - 0.0001).put("lng", gate.lng)
+        var lookups = 0
+        val requested = mutableListOf<ServerWalkingRequest>()
+        ServerOwnedWalkingSnapshotFactory(f.mapper, { request -> requested.add(request); syntheticBody(request) }, f.clock) { _, _ ->
+            lookups++
+            SavedJourneyStationExits(com.noLate.eta.domain.TransitStationExit(null, gate), null)
+        }.issue(f.plan.copy(route = route), 7, 2, 1)
+        assertThat(lookups).isEqualTo(1)
+        assertThat(requested.first().destination).isEqualTo(ServerWalkingCoordinate(gate.lat, gate.lng))
+    }
+    @Test fun `walking provider uses a numbered subway exit close to the station and checks both endpoints`() {
+        val f = fixture()
+        val route = f.plan.route!!.deepCopy<ObjectNode>()
+        val train = route.path("transitLegs")[1] as ObjectNode
+        train.put("kind", "SUBWAY").put("alightingExit", "2번 출구")
+        val anchor = train.path("endCoord")
+        val delta = 60.0 / 6_371_000 * 180 / Math.PI
+        val exit = ServerWalkingCoordinate(anchor["lat"].asDouble() + delta, anchor["lng"].asDouble())
+        train.set<ObjectNode>("alightingExitCoord", f.mapper.valueToTree(exit))
+        val calls = mutableListOf<ServerWalkingRequest>()
+        val plan = f.plan.copy(route = route)
+        ServerOwnedWalkingSnapshotFactory(f.mapper, { req -> calls.add(req); syntheticBody(req) }, f.clock).issue(plan, 7, 2, 1)
+        assertThat(calls.last().origin).isEqualTo(exit)
+        rejected("ENDPOINT_MISMATCH") {
+            ServerOwnedWalkingSnapshotFactory(f.mapper, { req ->
+                syntheticBody(if (req.origin == exit) req.copy(origin = exit.copy(lat = exit.lat + delta / 3)) else req)
+            }, f.clock).issue(plan, 7, 2, 1)
         }
     }
     @Test fun `walking geometry beyond the native endpoint bound remains rejected`() {

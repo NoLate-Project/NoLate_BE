@@ -36,6 +36,23 @@ class PositionAuditTest(unittest.TestCase):
         self.assertIsNone(result['transfer']['observedMinusPredictedGapSeconds'])
         self.assertEqual(result['destination']['result'], 'FINAL_TRAIN_OBSERVATION_BOUNDS_MISSING')
 
+    def test_dongjak_corridor_checks_the_station_code_and_keeps_missing_observations_unscored(self):
+        route, seed, selected = (copy.deepcopy(value) for value in (self.route, self.seed, self.selected))
+        ride = next(leg for leg in route['segments'] if leg['kind'] == 'SUBWAY')
+        service = next(leg for leg in seed['legs'] if leg['mode'] == 'SUBWAY')
+        selection = next(leg for leg in selected['transitLegs'] if leg['kind'] == 'SUBWAY')
+        ride['fromName'] = selection['startName'] = service['from']['name'] = '동작'
+        service['orderedStopNames'] = ['동작', '총신대입구(이수)', '사당']
+        table = ride['rideTiming']['timetable']
+        table['fromStationCode'] = '0431'
+
+        result = audit_route(route, [], seed, selected)
+        self.assertEqual(result['events'][0]['station'], '동작')
+        self.assertEqual(result['boundedPredictionEvents'], 0)
+        table['fromStationCode'] = '0411'
+        with self.assertRaises(AssertionError):
+            audit_route(route, [], seed, selected)
+
     def test_new_actual_service_is_scored_only_on_its_own_number_without_a_fake_timetable_baseline(self):
         route = copy.deepcopy(self.route)
         last = [s for s in route['segments'] if s['kind'] == 'SUBWAY'][-1]
@@ -180,10 +197,16 @@ class PositionAuditTest(unittest.TestCase):
     def test_same_train_issued_before_crossing_retained_fallback_counts_once(self):
         report = json.loads((ARCHIVE / 'report.json').read_text())
         result = audit_public_requeries(ARCHIVE, report['evaluations'], self.samples, self.seed, self.selected)
-        self.assertEqual(result['eventComparisonCounts'], {'NO_OBSERVATION_BOUND': 3, 'UNCHANGED_CLOCK': 1})
+        self.assertEqual(result['eventComparisonCounts'], {
+            'NO_PRE_EVENT_PUBLICATION_PROOF': 1, 'NO_OBSERVATION_BOUND': 2, 'UNCHANGED_CLOCK': 1,
+        })
         self.assertEqual(result['independentJourneysWithScoredEvent'], 1)
         first, later = result['evaluations']
         self.assertEqual((first['basis'], later['basis']), ('TIMETABLE_ONLY', 'LAST_ACCEPTED_PLAN'))
+        # The observation after midnight matches the same service day. It proves only an upper bound.
+        self.assertIsNone(later['events'][0]['lower'])
+        self.assertEqual(later['events'][0]['upper'], '2026-11-19T15:01:31+00:00')
+        self.assertNotIn('absoluteErrorChangeSeconds', later['events'][0])
         self.assertEqual(later['events'][1]['absoluteErrorChangeSeconds'], [0, 0])
 
     def test_same_response_replay_uses_only_independent_pre_event_publication(self):
@@ -211,7 +234,9 @@ class PositionAuditTest(unittest.TestCase):
             def score():
                 return audit_replayed_predictions(root, entries, self.samples, self.seed, self.selected, replay)
             result = score()
-            self.assertEqual(result['eventComparisonCounts'], {'NO_OBSERVATION_BOUND': 3, 'CLOSER': 1})
+            self.assertEqual(result['eventComparisonCounts'], {
+                'NO_PRE_EVENT_PUBLICATION_PROOF': 1, 'NO_OBSERVATION_BOUND': 2, 'CLOSER': 1,
+            })
             self.assertEqual(result['independentJourneysWithScoredEvent'], 1)
             event = result['evaluations'][0]['events'][1]
             self.assertEqual(event['beforeAt'], inbound['rideTiming']['predictedArrivalAt'])

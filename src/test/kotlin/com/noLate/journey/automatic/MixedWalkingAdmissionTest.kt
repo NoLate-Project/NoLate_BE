@@ -10,8 +10,48 @@ import org.assertj.core.api.Assertions.*
 import org.junit.jupiter.api.Test
 import java.security.MessageDigest
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 class MixedWalkingAdmissionTest {
+    @Test fun `validation racing departure reads the activated session and its notification-only plan revision together`() {
+        val clock = AutomaticJourneyMutableClock()
+        WalkingSnapshotDatabaseFixture("jdbc:h2:mem:depart-lease-${UUID.randomUUID()};MODE=MySQL;DB_CLOSE_DELAY=-1",
+            clock, connectorWalking = true, durablePreparations = true, retainedNavigation = true).use { f ->
+            val service = f.automaticService()
+            val walking = f.service.issue(7, 9001, 2, 1)
+            val prepared = service.prepareSaved(7, 9001, 2, command(f, walking))
+            val fence = AutomaticJourneyStopCommand(prepared.generation, prepared.routeRevision,
+                prepared.clientOwnerId, prepared.routeInputDigest)
+            val event = AutomaticJourneyDepartureCommand(prepared.generation, prepared.routeRevision,
+                prepared.clientOwnerId, prepared.routeInputDigest, "${prepared.sessionId}:${prepared.generation}:1:AUTO_DEPARTURE",
+                1, "AUTO_DEPARTURE", clock.instant(), AutomaticJourneyExecution.SIMULATOR)
+            val waiting = CountDownLatch(1)
+            val committed = CountDownLatch(1)
+            val executor = Executors.newSingleThreadExecutor { Thread(it, "validation-waiting-for-departure") }
+            val actor = f.fixture.members.findByIdForUpdate(7)
+            org.mockito.kotlin.whenever(f.fixture.members.findByIdForUpdate(7)).thenAnswer {
+                if (Thread.currentThread().name == "validation-waiting-for-departure") {
+                    waiting.countDown()
+                    check(committed.await(10, TimeUnit.SECONDS))
+                }
+                actor
+            }
+            try {
+                val validation = executor.submit<AutomaticJourneyState> { service.validate(7, 9001, 2, prepared.sessionId, fence).state }
+                check(waiting.await(10, TimeUnit.SECONDS))
+                service.departure(7, 9001, 2, prepared.sessionId, event)
+                f.revision++
+                committed.countDown()
+                assertThat(validation.get(10, TimeUnit.SECONDS)).isEqualTo(AutomaticJourneyState.ACTIVE)
+            } finally {
+                committed.countDown()
+                executor.shutdownNow()
+            }
+        }
+    }
+
     @Test fun `accepted departure keeps the same walking route despite notification-only plan revision`() {
         val clock = AutomaticJourneyMutableClock()
         WalkingSnapshotDatabaseFixture("jdbc:h2:mem:departure-walk-${UUID.randomUUID()};MODE=MySQL;DB_CLOSE_DELAY=-1",

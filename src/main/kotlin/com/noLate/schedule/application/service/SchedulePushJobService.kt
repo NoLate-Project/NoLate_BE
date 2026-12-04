@@ -230,6 +230,8 @@ class SchedulePushJobService private constructor(
             intervalMinutes = intervalMinutes,
             notificationInputFingerprint =
                 ScheduleNotificationInputFingerprint.fromSchedule(memberId, scheduleDto),
+            travelMode = route.travelMode,
+            selectedRoute = scheduleDto.route,
             alertMode = route.alertMode,
             scheduleTitle = scheduleDto.title,
         )
@@ -276,6 +278,8 @@ class SchedulePushJobService private constructor(
             intervalMinutes = intervalMinutes,
             notificationInputFingerprint =
                 ScheduleNotificationInputFingerprint.fromTravelPlan(memberId, scheduleDto, plan),
+            travelMode = plan.travelMode,
+            selectedRoute = plan.route,
             alertMode = plan.alertMode,
             scheduleTitle = scheduleDto.title,
         )
@@ -288,7 +292,7 @@ class SchedulePushJobService private constructor(
         travelMode: ScheduleTravelMode?,
         savedRoute: JsonNode?,
     ): Instant {
-        val estimatedDepartureAt = scheduleAt.minusSeconds(travelMinutes.toLong() * 60)
+        val estimatedDepartureAt = scheduleAt.minusSeconds((travelMinutes.toLong() + SelectedRouteMetadata.leadMinutes(savedRoute)) * 60)
         return SelectedRouteMetadata.guardSavedDeparture(
             scheduleAt, savedDepartureAt, travelMinutes, travelMode, savedRoute,
         ) ?: estimatedDepartureAt
@@ -302,6 +306,8 @@ class SchedulePushJobService private constructor(
         monitorStartAt: Instant,
         intervalMinutes: Int,
         notificationInputFingerprint: String,
+        travelMode: ScheduleTravelMode?,
+        selectedRoute: JsonNode?,
         alertMode: ScheduleAlertMode,
         scheduleTitle: String?,
     ): SchedulePushJobDto? {
@@ -310,12 +316,15 @@ class SchedulePushJobService private constructor(
         ) {
             return null
         }
-        val pushJob = schedulePushJobRepository.findByScheduleIdAndMemberIdForUpdate(scheduleId, memberId)
-            ?.apply {
+        val existing = schedulePushJobRepository.findByScheduleIdAndMemberIdForUpdate(scheduleId, memberId)
+        val singleCheck = travelMode in setOf(ScheduleTravelMode.CAR, ScheduleTravelMode.TRANSIT) &&
+            (existing == null || existing.departureCheckGeneration != null || selectedRoute?.path("departureCheckMode")?.asText() == "once")
+        val firstCheckAt = if (singleCheck) maxOf(monitorStartAt, departureAt.minusSeconds(15 * 60L)) else monitorStartAt
+        val pushJob = existing?.apply {
                 changeSchedule(
                     scheduleAt = scheduleAt,
                     departureAt = departureAt,
-                    monitorStartAt = monitorStartAt,
+                    monitorStartAt = firstCheckAt,
                     intervalMinutes = intervalMinutes,
                     notificationInputFingerprint = notificationInputFingerprint,
                 )
@@ -325,11 +334,12 @@ class SchedulePushJobService private constructor(
                 scheduleId = scheduleId,
                 scheduleAt = scheduleAt,
                 departureAt = departureAt,
-                monitorStartAt = monitorStartAt,
+                monitorStartAt = firstCheckAt,
                 intervalMinutes = intervalMinutes,
                 notificationInputFingerprint = notificationInputFingerprint,
             )
 
+        if (singleCheck) pushJob.enableSingleDepartureCheck()
         val saved = schedulePushJobRepository.save(pushJob)
         departureAlarmSyncService?.synchronizeConfigured(
             memberId = memberId,
@@ -370,7 +380,8 @@ class SchedulePushJobService private constructor(
         if (memberRepository != null &&
             memberRepository.findByIdForUpdate(memberId)?.deleted != false
         ) return
-        schedulePushJobRepository.findByScheduleIdAndMemberIdForUpdate(scheduleId, memberId)?.cancel()
+        schedulePushJobRepository.findByScheduleIdAndMemberIdForUpdate(scheduleId, memberId)
+            ?.cancel(departed = liveActivityEndReason == "DEPARTED")
         departureAlarmSyncService?.cancel(memberId, scheduleId)
         if (!preserveLiveActivity) {
             liveActivityLifecyclePublisher?.endMemberSchedule(memberId, scheduleId, liveActivityEndReason)

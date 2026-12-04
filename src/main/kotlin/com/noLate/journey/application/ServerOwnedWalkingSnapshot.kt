@@ -2,6 +2,7 @@ package com.noLate.journey.application
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.noLate.eta.domain.TransitStationExit
 import com.noLate.schedule.domain.ScheduleTravelPlanDto
 import java.time.Clock
 import java.time.Instant
@@ -15,6 +16,7 @@ fun interface ServerPedestrianProvider {
 }
 data class ServerWalkingCoordinate(val lat: Double, val lng: Double)
 data class ServerWalkingRequest(val origin: ServerWalkingCoordinate, val destination: ServerWalkingCoordinate)
+data class SavedJourneyStationExits(val boarding: TransitStationExit?, val alighting: TransitStationExit?)
 class WalkingContractRejected(val reason: String) : RuntimeException(reason)
 
 /** Internal server object, NOT a signed receipt or a deserializable client admission token.
@@ -45,6 +47,7 @@ class ServerOwnedWalkingSnapshot internal constructor(
 class ServerOwnedWalkingSnapshotFactory(
     private val mapper: ObjectMapper, private val provider: ServerPedestrianProvider,
     private val clock: Clock = Clock.systemUTC(),
+    private val refreshStationExits: ((ScheduleTravelPlanDto, Instant) -> SavedJourneyStationExits?)? = null,
 ) {
     // Match NoLateJourneyRouteNormalizer's static geometry bound. The saved
     // origin/ride/destination tuple above remains a separate 1m identity check;
@@ -85,15 +88,28 @@ class ServerOwnedWalkingSnapshotFactory(
             reject("ENDPOINT_MISMATCH")
         val issued = clock.instant().truncatedTo(java.time.temporal.ChronoUnit.MILLIS)
         val paths = linkedMapOf<Int, List<ServerWalkingCoordinate>>()
+        // Older saved routes may have only the number, or neither field.
+        // Resolve both ends on the same matched ODsay itinerary at most once.
+        val refreshedExits by lazy {
+            try { refreshStationExits?.invoke(plan, issued) } catch (_: Exception) { null }
+        }
         for (index in 0 until legs.size() step 2) {
-            val request = ServerWalkingRequest(starts[index], ends[index])
+            val start = starts[index]
+            val end = ends[index]
+            val exitFrom = if (index == legs.size() - 1) subwayExit(legs[index - 1], "alightingExit", start) { refreshedExits?.alighting } else null
+            val exitTo = if (index == 0) subwayExit(legs[index + 1], "boardingExit", end) { refreshedExits?.boarding } else null
+            val request = ServerWalkingRequest(exitFrom?.takeUnless { it == end } ?: start, exitTo?.takeUnless { it == start } ?: end)
             if (request.origin == request.destination) reject("ENDPOINT_MISMATCH")
             val body = try { provider.fetch(request) }
                 catch (failure: WalkingContractRejected) { throw failure }
                 catch (_: Exception) { reject("PROVIDER_UNAVAILABLE") }
-            paths[index] = parse(body, request,
-                if (index == 0) USER_GEOMETRY_ENDPOINT_TOLERANCE_METERS else STATION_GEOMETRY_ENDPOINT_TOLERANCE_METERS,
-                if (index == legs.size() - 1) USER_GEOMETRY_ENDPOINT_TOLERANCE_METERS else STATION_GEOMETRY_ENDPOINT_TOLERANCE_METERS)
+            val startTolerance = if (index == 0) USER_GEOMETRY_ENDPOINT_TOLERANCE_METERS else STATION_GEOMETRY_ENDPOINT_TOLERANCE_METERS
+            val endTolerance = if (index == legs.size() - 1) USER_GEOMETRY_ENDPOINT_TOLERANCE_METERS else STATION_GEOMETRY_ENDPOINT_TOLERANCE_METERS
+            val path = parse(body, request,
+                if (request.origin != start) USER_GEOMETRY_ENDPOINT_TOLERANCE_METERS else startTolerance,
+                if (request.destination != end) USER_GEOMETRY_ENDPOINT_TOLERANCE_METERS else endTolerance)
+            if (meters(path.first(), start) > startTolerance || meters(path.last(), end) > endTolerance) reject("ENDPOINT_MISMATCH")
+            paths[index] = path
             if (paths.values.sumOf { it.size } > 12_000) reject("INPUT_LIMIT")
             val now = clock.instant()
             if (now.isBefore(issued) || !now.isBefore(issued.plusSeconds(30))) reject("FETCH_DEADLINE")
@@ -103,6 +119,25 @@ class ServerOwnedWalkingSnapshotFactory(
         if (latest != snapshot.fingerprint) reject("SAVED_ROUTE_CHANGED")
         return ServerOwnedWalkingSnapshot(actor, plan.scheduleId, login, revision, snapshot.fingerprint,
             issued, issued.plusSeconds(300), paths.mapValues { it.value.toList() })
+    }
+
+    private fun subwayExit(leg: JsonNode, field: String, station: ServerWalkingCoordinate,
+        refresh: () -> TransitStationExit?): ServerWalkingCoordinate? {
+        if (leg.path("kind").asText() != "SUBWAY") return null
+        val rawLabel = leg.path(field)
+        val label = rawLabel.textValue()?.takeIf { it.isNotBlank() }
+        if (!rawLabel.isMissingNode && !rawLabel.isNull && !rawLabel.isTextual) return null
+        if (label != null && !label.matches(Regex("[1-9][0-9]*(?:-[1-9][0-9]*)?번 출구"))) return null
+        val point = leg.path(field + "Coord")
+        val exit = when {
+            label != null && point.isObject -> coord(point)
+            label == null || point.isMissingNode || point.isNull -> {
+                val confirmed = refresh()?.takeIf { label == null || it.number == label.removeSuffix("번 출구") } ?: return null
+                ServerWalkingCoordinate(confirmed.coordinate.lat, confirmed.coordinate.lng)
+            }
+            else -> return null
+        }
+        return exit.takeIf { meters(it, station) <= STATION_GEOMETRY_ENDPOINT_TOLERANCE_METERS }
     }
 
     internal fun parse(body: String, request: ServerWalkingRequest, startTolerance: Double, endTolerance: Double): List<ServerWalkingCoordinate> {

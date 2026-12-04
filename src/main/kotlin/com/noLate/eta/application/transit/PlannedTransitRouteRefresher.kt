@@ -16,20 +16,27 @@ class PlannedTransitRouteRefresher(
     private val predictor: TransitRideArrivalPredictor = TransitRideArrivalPredictor(),
     @Value("\${schedule.traffic.max-travel-minutes:1440}") private val maxTravelMinutes: Int = 1440,
 ) {
+    internal fun supports(plan: EffectiveTransitRoute): Boolean {
+        val rides = plan.segments.filter { it.kind != EffectiveTransitRouteSegmentKind.WALK }
+        return rides.isNotEmpty() && rides.all { it.kind == EffectiveTransitRouteSegmentKind.SUBWAY && it.rideTiming != null }
+    }
+
     @JvmOverloads
     fun refresh(
         plan: EffectiveTransitRoute, evaluatedAt: Instant, departurePlan: EffectiveTransitRoute = plan,
         previousUpdate: PlannedTransitRouteUpdate? = null,
+        endsAtTransfer: Boolean = false,
     ): PlannedTransitRouteUpdate? {
-        if (evaluatedAt < plan.departureAt) return null
+        if (evaluatedAt < plan.departureAt || !supports(plan)) return null
         val segments = plan.segments.sortedBy { it.sequence }
         val rides = segments.indices.filter { segments[it].kind != EffectiveTransitRouteSegmentKind.WALK }
-        if (rides.isEmpty() || rides.any {
-                segments[it].kind != EffectiveTransitRouteSegmentKind.SUBWAY || segments[it].rideTiming == null
-            }) return null
         val freshWindow = evaluatedAt.minusSeconds(120)..evaluatedAt.plusSeconds(5)
         val originalTrains = originalTransferTrains(plan, departurePlan, segments, rides, evaluatedAt)
         val conflict = previousUpdate?.takeIf { it.routeIdentity == plan.identity }
+        val lastRide = segments[rides.last()]
+        val storedFinalReport = conflict?.finalTrainAlightingReport()
+        if (!endsAtTransfer && storedFinalReport != null &&
+            storedFinalReport.sourceUpdatedAt == lastRide.rideTiming?.reportedAlightingAt) return null
         val transferRecheck = conflict?.transferBoardingRecheck
         val recheckIndex = when {
             conflict?.requiresFirstBoardingRecheck == true -> rides.first()
@@ -43,10 +50,34 @@ class PlannedTransitRouteRefresher(
         }
         val readings = guard.observePlannedTransfers(plan, evaluatedAt, originalTrains, recheckBoardingIndex = recheckIndex,
             reportedBoardings = conflict?.reportedBoardings.orEmpty())
+        val pendingAlighting = conflict?.alightingRecheckSegmentSequence
+        val positionReport = pendingAlighting?.let { sequence ->
+            val index = rides.dropLast(1).find { segments[it].sequence == sequence } ?: return@let null
+            val since = conflict.sourceUpdatedAt
+            if (recheckIndex != null || readings.reportedAlightings.any { it.segmentSequence == sequence && it.sourceUpdatedAt > since } ||
+                readings.current.any { it.legIndex == index && it.point == TransitRideObservationPoint.ALIGHTING &&
+                    it.sourceUpdatedAt > since && it.expectedAt > evaluatedAt }) return@let null
+            guard.observeArrivalAfterUpstream(plan, segments[index], evaluatedAt, since)
+        }
+        val allAlightingRecords = (conflict?.reportedAlightings.orEmpty() + readings.reportedAlightings + listOfNotNull(positionReport))
+            .filter { record -> rides.any { record.matches(plan, segments[it], evaluatedAt) } }
+            .groupBy { it.segmentSequence }.mapValues { (_, records) -> records.minBy { it.sourceUpdatedAt } }
+        val finalReport = allAlightingRecords[lastRide.sequence]
+        if (endsAtTransfer && finalReport != null && recheckIndex == null) {
+            return PlannedTransitRouteUpdate(plan.identity, finalReport.sourceUpdatedAt,
+                reportedBoardings = readings.reportedBoardings, reportedAlightings = allAlightingRecords.values.sortedBy { it.segmentSequence })
+        }
+        val alightingRecords = if (endsAtTransfer) allAlightingRecords else allAlightingRecords - lastRide.sequence
+        val newAlightingReports = alightingRecords.values.filter { report ->
+            report.sourceUpdatedAt in freshWindow && conflict?.reportedAlightings.orEmpty().none {
+                it.segmentSequence == report.segmentSequence && it.sourceUpdatedAt == report.sourceUpdatedAt
+            }
+        }.associateBy { it.segmentSequence }
         // 기록만 생긴 평가가 정상 ETA나 새 출발 알람으로 승격되지 않도록 계산 결과와 분리한다.
         fun calculate(): PlannedTransitRouteUpdate? {
             val observations = readings.current.filter {
                 it.legIndex in rides && it.sourceUpdatedAt in freshWindow &&
+                    (it.legIndex == recheckIndex || segments[it.legIndex].sequence !in alightingRecords) &&
                     !(it.point == TransitRideObservationPoint.BOARDING && segments[it.legIndex].rideTiming?.observedService != null) &&
                     (it.expectedAt > evaluatedAt.minusSeconds(5) ||
                         it.reportedBoardingArrival && it.expectedAt <= evaluatedAt &&
@@ -74,7 +105,7 @@ class PlannedTransitRouteRefresher(
             }
             val candidateSources = candidates.values.flatten().flatMap { listOf(it.boardingSourceAt, it.alightingSourceAt) }
             val sourceAt = ((observations + readings.originalBoardings.values).map { it.sourceUpdatedAt } + candidateSources)
-                .maxOrNull() ?: return null
+                .maxOrNull() ?: newAlightingReports.values.maxOfOrNull { it.sourceUpdatedAt } ?: return null
             fun failed(reason: PlannedTransitTimingFailure) = PlannedTransitRouteUpdate(plan.identity, sourceAt, failure = reason)
             if (observations.map { it.legIndex }.distinct().size != observations.size) {
                 return failed(PlannedTransitTimingFailure.TIMELINE_INCONSISTENT)
@@ -89,7 +120,10 @@ class PlannedTransitRouteRefresher(
                 )
             }
             val timings = rides.associateWith { index ->
-                requireNotNull(segments[index].rideTiming).asPlannedBaseline()
+                val segment = segments[index]
+                val baseline = requireNotNull(segment.rideTiming).asPlannedBaseline()
+                val reportedAt = alightingRecords[segment.sequence]?.sourceUpdatedAt.takeUnless { index == recheckIndex }
+                baseline.copy(predictedArrivalAt = reportedAt ?: baseline.predictedArrivalAt, reportedAlightingAt = reportedAt)
             }.toMutableMap()
             val applied = linkedMapOf<Int, TransitRideRealtimeObservation>()
             for (observation in observations) {
@@ -149,8 +183,10 @@ class PlannedTransitRouteRefresher(
             }
             // 앞 구간의 새 관측을 반영할 때, 미래 환승의 만료된 지연을 승차 가능 근거로 쓰지 않는다.
             // 이미 지난 승차 계획은 보존하고, 아직 탈 다음 편만 원본 시간표로 다시 판단한다.
-            val firstChangedRide = (applied.keys + candidates.filterValues { it.isNotEmpty() }.keys).minOrNull()
+            val newlyReportedRides = rides.filter { segments[it].sequence in newAlightingReports }
+            val firstChangedRide = (applied.keys + candidates.filterValues { it.isNotEmpty() }.keys + newlyReportedRides).minOrNull()
             for (index in rides.filter { it !in applied }) {
+                if (segments[index].sequence in alightingRecords) continue
                 val prior = requireNotNull(segments[index].rideTiming)
                 val reassessBoarding = firstChangedRide != null && index > firstChangedRide && prior.predictedBoardingAt > evaluatedAt
                 val liveSource = prior.observationSourceUpdatedAt?.takeIf { it in freshWindow }
@@ -183,7 +219,7 @@ class PlannedTransitRouteRefresher(
             var changedTrain = false
             // 모든 구간의 직접 예보를 먼저 반영한 후, 그 시각으로 준비 가능한 실제 편을 고른다.
             for ((ordinal, index) in rides.withIndex()) {
-                if (index in applied) continue
+                if (index in applied || segments[index].sequence in alightingRecords) continue
                 val prior = requireNotNull(segments[index].rideTiming)
                 val ready = if (ordinal == 0) plan.departureAt.plusSeconds(
                     walkingSeconds(segments, 0, index) + timetableEnricher.boardingBufferSeconds)
@@ -219,32 +255,47 @@ class PlannedTransitRouteRefresher(
                 changedTrain = changedTrain || selected.service.trainNumber != prior.selectedTrainNumber()
             }
             val replacedBoardingSources = mutableListOf<Instant>()
+            val reconnectedAlightingSources = mutableListOf<Instant>()
             for ((current, next) in rides.zipWithNext()) {
                 val inbound = timings.getValue(current)
                 val arrival = inbound.predictedArrivalAt
                 val ready = arrival.plusSeconds(walkingSeconds(segments, current + 1, next) + evaluator.requiredTransferMarginSeconds)
                 val original = originalTrains[next]
                 val boarding = readings.originalBoardings[next]
-                // 앞 열차의 하차와 원래 환승편의 승차가 모두 신선하고 도보·여유까지 확보될 때만 복구한다.
-                if (original != null && boarding != null && inbound.alightingSourceAt()?.let { it in freshWindow } == true &&
-                    arrival > evaluatedAt) {
-                    restoredTransfer(original, boarding, timings.getValue(next), ready, freshWindow)?.let { restored ->
+                // A verified past station report can establish readiness. It contributes no freshness to the new ETA.
+                val inboundSupported = inbound.reportedAlightingAt != null ||
+                    arrival > evaluatedAt && inbound.alightingSourceAt()?.let { it in freshWindow } == true
+                if (original != null && boarding != null && inboundSupported) {
+                    restoredTransfer(original, boarding, timings.getValue(next), ready, evaluatedAt, freshWindow)?.let { restored ->
                         timings[next] = restored
                         applied[next] = boarding
                         changedTrain = true
                     }
                 }
-                if (applied.isEmpty() && replacedBoardingSources.isEmpty()) continue
+                val newAlighting = newAlightingReports[segments[current].sequence]
+                    ?.takeIf { it.sourceUpdatedAt == inbound.reportedAlightingAt }
+                // A first arrival report can invalidate the connection even when no onward forecast is available.
+                if (applied.isEmpty() && replacedBoardingSources.isEmpty() && newAlighting == null) continue
                 val nextTiming = timings.getValue(next)
                 if (nextTiming.observedService != null && nextTiming.predictedBoardingAt > evaluatedAt &&
-                    applied.keys.any { it <= current } && nextTiming.boardingSourceAt()?.let { it in freshWindow } != true) {
+                    (newAlighting != null || applied.keys.any { it <= current }) &&
+                    nextTiming.boardingSourceAt()?.let { it in freshWindow } != true) {
                     // 다른 차량의 오래된 시간표로 현재 선택 차량의 승차 가능성을 판단하지 않는다.
                     return failed(PlannedTransitTimingFailure.TRANSFER_RECONNECTION_UNAVAILABLE)
                 }
                 if (ready <= requireNotNull(timings[next]).predictedBoardingAt) continue
                 // 관측한 구간까지 보존하고, 이후 같은 경로에서 탈 수 있는 다음 편을 찾는다.
                 val journey = toJourney(plan, segments, timings, evaluatedAt)
-                val reconnected = timetableEnricher.reconnectAfterObservedRide(journey, current, arrival, maxTravelMinutes)
+                val observedOnwardTimes = rides.filter { it > current }.mapNotNull { index ->
+                    val timing = timings.getValue(index)
+                    if (timing.alightingSourceAt()?.let { it in freshWindow } != true ||
+                        (timing.observedService != null && timing.boardingSourceAt()?.let { it in freshWindow } != true)) {
+                        return@mapNotNull null
+                    }
+                    index to TransitConnectionRideTimes(timing.predictedBoardingAt, timing.predictedArrivalAt)
+                }.toMap()
+                val reconnected = timetableEnricher.reconnectAfterObservedRide(
+                    journey, current, arrival, evaluatedAt, maxTravelMinutes, observedOnwardTimes)
                 if (reconnected === journey) return failed(PlannedTransitTimingFailure.TRANSFER_RECONNECTION_UNAVAILABLE)
                 for (index in rides.filter { it > current }) {
                     val table = requireNotNull(reconnected.legs[index].timetable)
@@ -268,9 +319,10 @@ class PlannedTransitRouteRefresher(
                 if (ready > requireNotNull(timings[next]).predictedBoardingAt) {
                     return failed(PlannedTransitTimingFailure.TRANSFER_RECONNECTION_UNAVAILABLE)
                 }
+                newAlighting?.let { reconnectedAlightingSources += it.sourceUpdatedAt }
             }
 
-            if (applied.isEmpty() && replacedBoardingSources.isEmpty()) return null
+            if (applied.isEmpty() && replacedBoardingSources.isEmpty() && reconnectedAlightingSources.isEmpty()) return null
             var cursor = plan.departureAt
             var precedingRide: Int? = null
             val updatedSegments = segments.mapIndexed { index, segment ->
@@ -302,20 +354,70 @@ class PlannedTransitRouteRefresher(
             // 여러 직접 관측 중 가장 오래된 출처로 전체 잠정 경로의 신선도를 제한한다.
             val routeSourceAt = (replacedBoardingSources + applied.values.map { it.sourceUpdatedAt } +
                 timings.values.flatMap { listOfNotNull(it.observationSourceUpdatedAt,
-                    it.boardingObservationSourceUpdatedAt.takeIf { _ -> it.reportedBoarding == null }) }).minOrNull() ?: sourceAt
+                    it.boardingObservationSourceUpdatedAt.takeIf { _ -> it.reportedBoarding == null }) }).minOrNull()
+                ?: reconnectedAlightingSources.minOrNull() ?: sourceAt
             return PlannedTransitRouteUpdate(plan.identity, routeSourceAt, route = route,
                 onlyLastRideObserved = !changedTrain && applied.keys == setOf(rides.last()) &&
                     rides.dropLast(1).none { timings.getValue(it).observationSourceUpdatedAt != null } &&
                     !timings.getValue(rides.last()).basis.keepsTimetableAlightingAfterEarlyBoarding)
         }
         val calculated = calculate()
-        if (calculated != null) return calculated.copy(reportedBoardings = readings.reportedBoardings)
-        if (readings.reportedBoardings == conflict?.reportedBoardings.orEmpty()) return null
-        if (conflict != null && (conflict.route != null || conflict.failure != null || readings.reportedBoardings.isNotEmpty()))
-            return conflict.copy(reportedBoardings = readings.reportedBoardings)
-        return readings.reportedBoardings.takeIf { it.isNotEmpty() }?.let { records ->
-            PlannedTransitRouteUpdate(plan.identity, records.maxOf { it.sourceUpdatedAt }, reportedBoardings = records)
+        val reportedAlightings = allAlightingRecords.values.sortedBy { it.segmentSequence }
+        if (pendingAlighting != null) {
+            val pendingSourceAt = conflict.sourceUpdatedAt
+            val revised = calculated?.route?.segments?.find { it.sequence == pendingAlighting }?.rideTiming
+            val pendingTrain = segments.firstOrNull { it.sequence == pendingAlighting }?.rideTiming?.selectedTrainNumber()
+            val recovered = allAlightingRecords[pendingAlighting]?.sourceUpdatedAt?.let { it > pendingSourceAt } == true ||
+                revised?.alightingSourceAt()?.let {
+                    it > pendingSourceAt && revised.predictedArrivalAt > evaluatedAt && revised.selectedTrainNumber() == pendingTrain
+                } == true
+            if (!recovered) return conflict.copy(reportedBoardings = readings.reportedBoardings,
+                reportedAlightings = reportedAlightings).takeUnless { it == conflict }
         }
+        if (calculated?.failure == null && recheckIndex == null) {
+            val checkedRoute = calculated?.route ?: plan
+            val checkedSegments = checkedRoute.segments.sortedBy { it.sequence }
+            // 한 번의 평가에서는 시간표의 환승 가능성이 가장 먼저 깨진 구간만 위치와 대조한다.
+            val overdue = rides.zipWithNext().firstNotNullOfOrNull { (current, next) ->
+                val inbound = checkedSegments[current]
+                val nextBoardingAt = requireNotNull(checkedSegments[next].rideTiming).predictedBoardingAt
+                val latestAlighting = nextBoardingAt.minusSeconds(
+                    walkingSeconds(checkedSegments, current + 1, next) + evaluator.requiredTransferMarginSeconds)
+                val expected = requireNotNull(inbound.rideTiming).predictedArrivalAt
+                (inbound to latestAlighting).takeIf {
+                    inbound.sequence !in allAlightingRecords && expected in evaluatedAt.minusSeconds(20 * 60L)..evaluatedAt &&
+                        evaluatedAt > latestAlighting
+                }
+            }
+            if (overdue != null) {
+                val (inbound, latestAlighting) = overdue
+                guard.observeStillUpstream(checkedRoute, inbound, evaluatedAt, latestAlighting)?.let { source ->
+                    return PlannedTransitRouteUpdate(plan.identity, source,
+                        failure = PlannedTransitTimingFailure.TRAIN_STILL_BEFORE_TRANSFER,
+                        reportedBoardings = readings.reportedBoardings, reportedAlightings = reportedAlightings,
+                        alightingRecheckSegmentSequence = inbound.sequence)
+                }
+            }
+        }
+        // Resolve any newly observed upstream conflict before applying the final station report.
+        val finalRoute = calculated?.route ?: plan.takeIf { calculated == null && conflict?.failure == null }
+        if (!endsAtTransfer && finalReport != null && finalRoute != null && recheckIndex == null) {
+            finalReport.applyToFinalRide(finalRoute, evaluatedAt, maxTravelMinutes)?.let { revised ->
+                return PlannedTransitRouteUpdate(plan.identity, finalReport.sourceUpdatedAt, route = revised,
+                    reportedBoardings = readings.reportedBoardings, reportedAlightings = reportedAlightings)
+            }
+        }
+        if (calculated != null) return calculated.copy(reportedBoardings = readings.reportedBoardings,
+            reportedAlightings = reportedAlightings)
+        if (readings.reportedBoardings == conflict?.reportedBoardings.orEmpty() &&
+            reportedAlightings == conflict?.reportedAlightings.orEmpty()) return null
+        if (conflict != null && (conflict.route != null || conflict.failure != null)) {
+            return conflict.copy(reportedBoardings = readings.reportedBoardings, reportedAlightings = reportedAlightings)
+        }
+        val recordedAt = (readings.reportedBoardings.map { it.sourceUpdatedAt } + reportedAlightings.map { it.sourceUpdatedAt })
+            .maxOrNull() ?: return null
+        return PlannedTransitRouteUpdate(plan.identity, recordedAt, reportedBoardings = readings.reportedBoardings,
+            reportedAlightings = reportedAlightings)
     }
 
     private fun earlyBoardingBasis(firstRide: Boolean) =
@@ -324,10 +426,14 @@ class PlannedTransitRouteRefresher(
 
     private fun restoredTransfer(original: EffectiveTransitRideTiming, boarding: TransitRideRealtimeObservation,
                                  current: EffectiveTransitRideTiming, readyAt: Instant,
-                                 freshWindow: ClosedRange<Instant>): EffectiveTransitRideTiming? {
+                                 evaluatedAt: Instant, freshWindow: ClosedRange<Instant>): EffectiveTransitRideTiming? {
         val table = original.timetable
+        // Once the scheduled departure has passed, the original train is eligible only with a fresh
+        // approaching forecast. Use its station arrival as the conservative boarding boundary.
+        val boardingBoundary = if (table.boardingAt <= evaluatedAt) boarding.expectedAt
+            else minOf(table.boardingAt, boarding.expectedAt)
         if (current.selectedTrainNumber() == table.trainNumber || boarding.expectedAt >= current.predictedBoardingAt ||
-            readyAt > minOf(table.boardingAt, boarding.expectedAt)) return null
+            readyAt > boardingBoundary) return null
         val direct = original.alightingSourceAt()?.takeIf { it in freshWindow }
         val arrival = when {
             direct != null -> original.predictedArrivalAt
@@ -366,7 +472,7 @@ class PlannedTransitRouteRefresher(
                 earlier.directionCode != active.directionCode || earlier.serviceClass != active.serviceClass ||
                 earlier.fromStationCode != active.fromStationCode || earlier.toStationCode != active.toStationCode ||
                 earlier.trainNumber == active.trainNumber || earlier.boardingAt >= active.boardingAt ||
-                earlier.boardingAt <= evaluatedAt || timing.predictedBoardingAt <= evaluatedAt) return@mapNotNull null
+                timing.predictedBoardingAt <= evaluatedAt) return@mapNotNull null
             index to originalTiming
         }.toMap()
     }

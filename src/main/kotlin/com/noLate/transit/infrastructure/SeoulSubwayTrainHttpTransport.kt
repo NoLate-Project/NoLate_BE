@@ -11,7 +11,10 @@ import org.springframework.web.client.RestClientResponseException
 import org.springframework.http.HttpStatusCode
 
 /** Whole-response deadline, including a slow streaming body. No redirect, queue or raw exception. */
-internal class SeoulSubwayTrainHttpTransport(private val timeout: Duration = Duration.ofSeconds(4)) : AutoCloseable {
+internal class SeoulSubwayTrainHttpTransport(
+    private val timeout: Duration = Duration.ofSeconds(4),
+    private val acceptUtf8EncodingLabel: Boolean = false,
+) : AutoCloseable {
     init { require(!timeout.isNegative && !timeout.isZero && timeout <= Duration.ofSeconds(4)) }
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2))
         .followRedirects(HttpClient.Redirect.NEVER).build()
@@ -32,8 +35,11 @@ internal class SeoulSubwayTrainHttpTransport(private val timeout: Duration = Dur
                 else {
                     val length = info.headers().firstValue("Content-Length").orElse(null)
                     val encoding = info.headers().firstValue("Content-Encoding").orElse("identity")
+                    // getTrainSch labels its plain JSON body with the character set here.
+                    val plainBody = encoding.equals("identity", ignoreCase = true) ||
+                        (acceptUtf8EncodingLabel && encoding.equals("UTF-8", ignoreCase = true))
                     if (length != null && (length.toLongOrNull()?.let { it in 0..MAX_BODY.toLong() } != true) ||
-                        !encoding.equals("identity", ignoreCase = true)) subscriber.fail(unavailable())
+                        !plainBody) subscriber.fail(unavailable())
                 }
                 subscriber
             }

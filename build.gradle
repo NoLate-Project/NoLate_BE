@@ -11,7 +11,7 @@ plugins {
 }
 
 group = 'com'
-version = '0.0.1-NOLATESHOT'
+version = '1.4.0'
 description = 'noLate'
 
 ext['testcontainers.version'] = '1.21.4'

@@ -15,9 +15,17 @@ import java.time.ZoneId
  * reset하지 않게 한다.
  */
 object ScheduleNotificationInputFingerprint {
-    fun fromSchedule(memberId: Long, schedule: ScheduleDto): String {
+    fun fromSchedule(memberId: Long, schedule: ScheduleDto): String =
+        withInterval(scheduleFields(memberId, schedule), schedule.notificationIntervalMinutes ?: 20, schedule.alertMode)
+
+    internal fun matchesAnyInterval(memberId: Long, schedule: ScheduleDto, intervals: IntProgression, expected: String?): Boolean {
+        val fields = scheduleFields(memberId, schedule)
+        return intervals.any { withInterval(fields, it, schedule.alertMode) == expected }
+    }
+
+    private fun scheduleFields(memberId: Long, schedule: ScheduleDto): Array<Any?> {
         val scheduleAt = parseInstant(schedule.startAt)
-        val legacyValues = arrayOf<Any?>(
+        return arrayOf(
             memberId,
             schedule.title,
             scheduleAt,
@@ -35,39 +43,18 @@ object ScheduleNotificationInputFingerprint {
             schedule.route?.canonicalJson(),
             schedule.notificationEnabled ?: false,
             schedule.notificationLeadMinutes ?: 60,
-            schedule.notificationIntervalMinutes ?: 20,
         )
-        return digest(*withAlarmModeWhenEnabled(legacyValues, schedule.alertMode))
     }
 
-    fun fromTravelPlan(
-        memberId: Long,
-        schedule: ScheduleDto,
-        plan: ScheduleTravelPlanDto,
-    ): String {
-        val scheduleAt = parseInstant(schedule.startAt)
-        val legacyValues = arrayOf<Any?>(
-            memberId,
-            schedule.title,
-            scheduleAt,
-            schedule.destination?.name,
-            schedule.destination?.address,
-            schedule.destination?.lat,
-            schedule.destination?.lng,
-            plan.origin?.name,
-            plan.origin?.address,
-            plan.origin?.lat,
-            plan.origin?.lng,
-            plan.travelMinutes,
-            effectiveDepartureAt(scheduleAt, plan.departAt, plan.travelMinutes),
-            plan.travelMode,
-            plan.route?.canonicalJson(),
-            plan.notificationEnabled,
-            plan.notificationLeadMinutes ?: 60,
-            plan.notificationIntervalMinutes ?: 20,
-        )
-        return digest(*withAlarmModeWhenEnabled(legacyValues, plan.alertMode))
-    }
+    private fun withInterval(fields: Array<Any?>, interval: Int, mode: ScheduleAlertMode?): String =
+        digest(*withAlarmModeWhenEnabled(fields + interval, mode))
+
+    fun fromTravelPlan(memberId: Long, schedule: ScheduleDto, plan: ScheduleTravelPlanDto): String =
+        fromSchedule(memberId, schedule.copy(
+            origin = plan.origin, travelMinutes = plan.travelMinutes, departAt = plan.departAt, travelMode = plan.travelMode,
+            route = plan.route, notificationEnabled = plan.notificationEnabled, notificationLeadMinutes = plan.notificationLeadMinutes,
+            notificationIntervalMinutes = plan.notificationIntervalMinutes, alertMode = plan.alertMode,
+        ))
 
     fun legacy(
         memberId: Long,

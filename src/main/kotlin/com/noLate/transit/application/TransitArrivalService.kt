@@ -1,11 +1,15 @@
 package com.noLate.transit.application
 
+import com.noLate.transit.domain.SeoulBusVehicleFreshness
 import com.noLate.transit.domain.TransitArrivalDto
+import com.noLate.transit.domain.TransitArrivalFreshnessEvidence
+import com.noLate.transit.domain.TransitArrivalStatus
 import com.noLate.transit.domain.TransitCityCodeNamespace
 import com.noLate.transit.infrastructure.SeoulTransitArrivalClient
 import com.noLate.transit.infrastructure.TagoTransitArrivalClient
 import com.noLate.transit.infrastructure.TransitProviderWireMetrics
 import org.springframework.stereotype.Service
+import java.time.Clock
 import java.time.Instant
 
 @Service
@@ -14,6 +18,7 @@ class TransitArrivalService(
     private val tagoTransitArrivalClient: TagoTransitArrivalClient,
     private val cityCodeResolver: TransitCityCodeResolver = TransitCityCodeResolver(),
     private val wireMetrics: TransitProviderWireMetrics? = null,
+    private val clock: Clock = Clock.systemUTC(),
 ) {
     fun getSubwayArrivals(
         stationName: String,
@@ -31,17 +36,39 @@ class TransitArrivalService(
         // directional station board must not present those as matching trains.
         val rows = getSubwayArrivalsForEta(stationName, lineName, directionName, directionCode, 10)
             .filter { row -> tokens.isEmpty() || tokens.any { row.direction?.contains(it) == true } }
-        distinctStationTrainObservations(rows).take(limit.coerceIn(1, 10))
+        val readAt = clock.instant()
+        distinctStationTrainObservations(rows).filter { it.isCurrentArrivalAtStop(readAt) }.take(limit.coerceIn(1, 10))
     }.getOrDefault(emptyList())
+
+    private fun TransitArrivalDto.isCurrentArrivalAtStop(readAt: Instant): Boolean {
+        val maxAgeSeconds = when (provider) {
+            "seoul-openapi" -> 120L
+            "seoul-bus" -> SeoulBusVehicleFreshness.MAX_SOURCE_AGE_SECONDS
+            else -> return true
+        }
+        if (arrivalStatus == TransitArrivalStatus.DEPARTED) return false
+        fun parse(value: String?): Instant? = value?.let { runCatching { Instant.parse(it) }.getOrNull() }
+        val postedAt = if (freshnessEvidence == TransitArrivalFreshnessEvidence.PROVIDER_SOURCE_TIMESTAMP) {
+            parse(sourceUpdatedAt) ?: return false
+        } else null
+        if (arrivalStatus == TransitArrivalStatus.ARRIVED && postedAt == null) return false
+        // A new HTTP receipt must not refresh the age of a previously published countdown.
+        val evidenceAt = postedAt ?: parse(observedAt)
+        if (evidenceAt != null && evidenceAt !in readAt.minusSeconds(maxAgeSeconds)..readAt.plusSeconds(5)) return false
+        return arrivalStatus == TransitArrivalStatus.ARRIVED || parse(expectedAt)?.let { it >= readAt } != false
+    }
 
     private data class StationTrainKey(val provider: String, val line: String, val station: String, val direction: String, val train: String)
 
+    private data class StationTrainObservation(
+        val row: TransitArrivalDto,
+        val sourceAt: Instant?,
+        val conflicting: Boolean = false,
+    )
+
     private fun distinctStationTrainObservations(rows: List<TransitArrivalDto>): List<TransitArrivalDto> {
         val index = mutableMapOf<StationTrainKey, Int>()
-        val distinct = mutableListOf<TransitArrivalDto>()
-        fun received(row: TransitArrivalDto): Instant? = row.sourceUpdatedAt?.let {
-            runCatching { Instant.parse(it) }.getOrNull()
-        }
+        val distinct = mutableListOf<StationTrainObservation>()
         for (row in rows) {
             val line = row.subwayLineId?.trim()?.takeIf(String::isNotEmpty)
             val station = row.subwayStationId?.trim()?.takeIf(String::isNotEmpty)
@@ -51,14 +78,25 @@ class TransitArrivalService(
                 StationTrainKey(row.provider, line, station, direction, train)
             } else null
             val previous = key?.let(index::get)
+            val sourceAt = row.sourceUpdatedAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
             if (previous == null) {
                 key?.let { index[it] = distinct.size }
-                distinct += row
-            } else if (received(row)?.let { it > (received(distinct[previous]) ?: Instant.MIN) } == true) {
-                distinct[previous] = row
+                distinct += StationTrainObservation(row, sourceAt)
+                continue
+            }
+            val old = distinct[previous]
+            if (sourceAt != null && (old.sourceAt == null || sourceAt > old.sourceAt)) {
+                distinct[previous] = StationTrainObservation(row, sourceAt)
+            } else if (sourceAt != null && sourceAt == old.sourceAt && !old.conflicting) {
+                // Rows published at the same instant have no ordering that resolves a conflicting prediction.
+                if (row.arrivalStatus != old.row.arrivalStatus || row.expectedAt != old.row.expectedAt ||
+                    row.waitSeconds != old.row.waitSeconds
+                ) {
+                    distinct[previous] = old.copy(conflicting = true)
+                }
             }
         }
-        return distinct
+        return distinct.mapNotNull { observation -> observation.row.takeUnless { observation.conflicting } }
     }
 
     /** 기존 목록 API는 fail-soft를 유지하되 ETA에서는 호출 실패와 정상 빈 목록을 구분한다. */
@@ -90,6 +128,19 @@ class TransitArrivalService(
         limit: Int,
         cityCodeNamespace: TransitCityCodeNamespace = TransitCityCodeNamespace.TAGO,
         providerCode: String? = null,
+    ): List<TransitArrivalDto> =
+        getBusArrivals(arsId, routeName, cityCode, nodeId, stationName, limit, cityCodeNamespace, providerCode, stationBoard = false)
+
+    internal fun getBusArrivals(
+        arsId: String?,
+        routeName: String?,
+        cityCode: String?,
+        nodeId: String?,
+        stationName: String?,
+        limit: Int,
+        cityCodeNamespace: TransitCityCodeNamespace,
+        providerCode: String? = null,
+        stationBoard: Boolean,
     ): List<TransitArrivalDto> {
         val normalizedArsId = arsId?.filter { it.isDigit() }?.takeIf { it.isNotBlank() }
         val normalizedRouteName = routeName?.trim()?.takeIf { it.isNotBlank() }
@@ -111,11 +162,15 @@ class TransitArrivalService(
                 arsId = normalizedArsId,
                 routeName = normalizedRouteName,
                 stationName = normalizedStationName,
-                limit = normalizedLimit,
+                // The provider returns the station response once. Give the board room to drop expired slots
+                // before applying its display limit.
+                limit = if (stationBoard) 10 else normalizedLimit,
             )
             // TAGO의 현재 cityCode 12는 서울이 아니라 세종이다. 서울 조회 실패를 TAGO
             // 무도시 검색으로 넘기면 동명 정류장을 오염시키므로 서울 결과로 즉시 닫는다.
-            return seoulArrivals
+            if (!stationBoard) return seoulArrivals
+            val readAt = clock.instant()
+            return seoulArrivals.filter { it.isCurrentArrivalAtStop(readAt) }.take(normalizedLimit)
         }
 
         if (

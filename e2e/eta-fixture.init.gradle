@@ -1,4 +1,7 @@
-// Export only the compiled test runtime classpath; the explicit launcher owns server lifecycle.
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+// A simulator may keep this JVM running across later builds of the same checkout.
 allprojects {
     afterEvaluate {
         tasks.register('etaSimulatorFixtureClasspath') {
@@ -9,7 +12,29 @@ allprojects {
                     !output.startsWith('/private/tmp/nolate-eta-real-e2e.')) {
                     throw new GradleException('Fixture output must be a freshly created private temp directory')
                 }
-                new File(output, 'classpath.txt').text = sourceSets.test.runtimeClasspath.asPath
+                def root = new File(output).toPath()
+                def runtime = Files.createTempDirectory(root, 'runtime-')
+                def moduleCache = new File(gradle.gradleUserHomeDir, 'caches/modules-2/files-2.1').toPath()
+                def entries = []
+                sourceSets.test.runtimeClasspath.files.findAll { it.exists() }.each { entry ->
+                    if (entry.isFile() && entry.toPath().startsWith(moduleCache)) {
+                        entries << entry.absolutePath
+                    } else {
+                        def copy = runtime.resolve(entries.size().toString()).resolve(entry.name)
+                        if (entry.isDirectory()) {
+                            Files.createDirectories(copy)
+                            project.copy { from entry; into copy.toFile() }
+                        } else {
+                            Files.createDirectories(copy.parent)
+                            Files.copy(entry.toPath(), copy)
+                        }
+                        entries << copy.toString()
+                    }
+                }
+                def listing = Files.createTempFile(root, 'classpath-', '.tmp')
+                listing.toFile().text = entries.join(File.pathSeparator)
+                Files.move(listing, root.resolve('classpath.txt'), StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING)
             }
         }
     }

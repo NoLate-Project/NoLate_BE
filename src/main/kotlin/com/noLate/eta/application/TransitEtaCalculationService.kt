@@ -11,12 +11,14 @@ import com.noLate.eta.application.transit.TransitTransferEvaluation
 import com.noLate.eta.application.transit.TransitTransferFeasibilityEvaluator
 import com.noLate.eta.application.transit.TransitTransferStatus
 import com.noLate.eta.application.transit.TransitJourneyTimetableEnricher
+import com.noLate.schedule.application.TimetableDeparturePlanPolicy
 import com.noLate.eta.application.transit.TransitTransferRealtimeGuard
 import com.noLate.eta.application.transit.TransitRideObservationPoint
 import com.noLate.eta.application.transit.TransitRideRealtimeObservation
 import com.noLate.eta.application.transit.TransitObservedRideTiming
 import com.noLate.eta.application.transit.SeoulBusEta
 import com.noLate.eta.application.transit.SeoulSingleBusProjection
+import com.noLate.eta.application.transit.BusTransferTimetableReads
 import com.noLate.eta.application.transit.TransitRealtimeOverlay
 import com.noLate.eta.domain.SelectedTransitRoute
 import com.noLate.eta.domain.TransitFirstBoardingObservation
@@ -28,7 +30,10 @@ import com.noLate.eta.domain.TransitLegMode
 import com.noLate.eta.domain.TransitLegTimetable
 import com.noLate.eta.infrastructure.routejson.SelectedTransitRouteDecoder
 import com.noLate.schedule.application.EffectiveTransitRoute
+import com.noLate.schedule.application.DeferredSeoulBusTransfer
 import com.noLate.schedule.application.EffectiveBusRidePrediction
+import com.noLate.schedule.application.PlannedSeoulBusJourney
+import com.noLate.schedule.application.PlannedSeoulBusRide
 import com.noLate.schedule.application.EffectiveTransitRideTiming
 import com.noLate.schedule.application.EffectiveTransitRideTimingBasis
 import com.noLate.schedule.application.EffectiveTransitRouteSegment
@@ -43,8 +48,10 @@ import com.noLate.schedule.application.fallbackResult
 import com.noLate.schedule.domain.ScheduleTravelMode
 import com.noLate.schedule.domain.TrafficSource
 import org.springframework.stereotype.Service
+import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 /**
  * 대중교통 ETA 계산의 단일 진입점.
@@ -71,6 +78,7 @@ class TransitEtaCalculationService(
         com.noLate.eta.application.transit.TransitRideArrivalPredictor(),
     private val transferRealtimeGuard: TransitTransferRealtimeGuard? = null,
     private val seoulBusEta: SeoulBusEta? = null,
+    private val clock: Clock = Clock.systemUTC(),
 ) {
 
     fun calculate(request: TrafficRequest): TrafficResult {
@@ -120,11 +128,19 @@ class TransitEtaCalculationService(
                 ).copy(futureTimetablePlanEvidence = resolution.requestedTimetablePlan)
             }
             resolution?.bestTransferUnknown?.let {
+                val earlier = try {
+                    recoverEarlierSelectedTrain(it, selected, request)
+                } catch (failure: Exception) {
+                    if (failure is java.util.concurrent.CancellationException || failure is InterruptedException ||
+                        Thread.currentThread().isInterrupted) throw failure
+                    null
+                }
+                if (earlier != null) return earlier
                 return transferDiagnosticResult(
                     projected = it,
                     request = request,
                     reason = it.projection.transfer.diagnosticFailureReason(),
-                )
+                ).copy(deferredSeoulBusTransfer = resolution.deferredSeoulBusTransfer)
             }
 
             val reason = if (refreshed.isFailure) {
@@ -169,11 +185,13 @@ class TransitEtaCalculationService(
         var bestAlternativeMissed: ProjectedTransitJourney<TransitCandidateProjection>? = null
         var bestSelectedUnknown: ProjectedTransitJourney<TransitCandidateProjection>? = null
         var requestedTimetablePlan: com.noLate.schedule.application.TransitTimetablePlanEvidence? = null
+        var deferredSeoulBusTransfer: DeferredSeoulBusTransfer? = null
         var bestAlternativeUnknown: ProjectedTransitJourney<TransitCandidateProjection>? = null
         // 첫 차량 피드가 없는 후보마다 환승역을 조회하면 한 번의 ETA 평가가 공개 API
         // 예산을 급격히 소모한다. 선택 경로의 첫 관측 가능 후보에만 이 보조 진단을 허용한다.
         var transferOnlyProbeUsed = false
         val busEvaluation = seoulBusEta?.evaluation()
+        val busTransferReads = BusTransferTimetableReads()
         val claimTransferOnlyProbe = {
             if (transferOnlyProbeUsed) false else {
                 transferOnlyProbeUsed = true
@@ -215,11 +233,15 @@ class TransitEtaCalculationService(
                         claimTransferOnlyProbe = claimTransferOnlyProbe,
                         matchedSelectedRoute = selected,
                         busEvaluation = busEvaluation,
+                        busTransferReads = busTransferReads,
                         checkFirstAlighting = checkFirstAlighting,
                     )
                 }.getOrNull()
             }
             selectedProjections.forEach { candidate ->
+                if (deferredSeoulBusTransfer == null) {
+                    deferredSeoulBusTransfer = candidate.projection.deferredSeoulBusTransfer
+                }
                 val plan = candidate.requestedTimetableEvidence(request)
                 if (plan != null && (requestedTimetablePlan == null || plan.route.arrivalAt < requireNotNull(requestedTimetablePlan).route.arrivalAt)) {
                     requestedTimetablePlan = plan
@@ -316,14 +338,16 @@ class TransitEtaCalculationService(
             bestSelectedDegraded != null ||
             bestSelectedMissed != null ||
             bestSelectedUnknown != null
+        // 선택 경로의 지각이 확인된 뒤에는 검증된 대체 경로가 더 일찍 도착하면 그 시각을 안내한다.
+        // 두 도착시각이 같을 때는 선택 경로의 진단을 보존한다.
+        val confirmedLate = bestSelectedLateLive?.let { selectedLate ->
+            bestAlternativeLateLive?.takeIf { it.predictedArrivalAt < selectedLate.predictedArrivalAt } ?: selectedLate
+        } ?: bestAlternativeLateLive.takeUnless { hasSelectedDiagnosticEvidence }
         return TransitJourneyResolution(
             projected = bestSelectedActionable ?: bestAlternativeActionable,
             requestedTimetablePlan = requestedTimetablePlan,
-            bestLateLive = if (hasSelectedDiagnosticEvidence) {
-                bestSelectedLateLive
-            } else {
-                bestAlternativeLateLive
-            },
+            deferredSeoulBusTransfer = deferredSeoulBusTransfer,
+            bestLateLive = confirmedLate,
             bestDegraded = if (hasSelectedDiagnosticEvidence) {
                 bestSelectedDegraded
             } else {
@@ -342,6 +366,29 @@ class TransitEtaCalculationService(
         )
     }
 
+    private fun recoverEarlierSelectedTrain(
+        candidate: ProjectedTransitJourney<TransitCandidateProjection>,
+        selected: SelectedTransitRoute,
+        request: TrafficRequest,
+    ): TrafficResult? {
+        if (candidate.journey.provider != ODSAY_PROVIDER_ID ||
+            candidate.projection.routeProvenance != TransitRouteProvenance.SELECTED_ROUTE_PRESERVED ||
+            candidate.projection.transfer.timingBasis != TransitJourneyTimingBasis.ROUTE_ESTIMATE_ONLY ||
+            candidate.projection.overlayResolution.firstBoardingObservation != null) return null
+        val target = request.targetArrivalAt ?: return null
+        val journey = timetableEnricher.recoverEarlierJourney(candidate.journey,
+            target, request.plannedDepartureAt ?: return null,
+            request.evaluatedAt, request.maxTravelMinutes) ?: return null
+        val recovered = projectEnrichedJourney(journey, candidate.projection.routeProvenance, request,
+            { false }, selected, null, null)
+        if (recovered.isActionable(request)) return refreshedResult(recovered, request)
+        val reason = recovered.projection.overlayResolution.failureReason ?: return null
+        if (!TimetableDeparturePlanPolicy.permitsTimetableOnlyPlan(reason) ||
+            recovered.projection.transfer.status != TransitTransferStatus.FEASIBLE ||
+            recovered.projection.transferRealtimeDelayed || recovered.predictedArrivalAt > target) return null
+        return degradedTimetableResult(recovered, request, reason)
+    }
+
     private fun projectJourney(
         journey: TransitJourney,
         routeProvenance: TransitRouteProvenance,
@@ -349,12 +396,12 @@ class TransitEtaCalculationService(
         claimTransferOnlyProbe: () -> Boolean,
         matchedSelectedRoute: SelectedTransitRoute? = null,
         busEvaluation: SeoulBusEta.Evaluation? = null,
+        busTransferReads: BusTransferTimetableReads? = null,
         checkFirstAlighting: ((TransitJourney, Instant, TransitLegTimetable) -> TransitRideRealtimeObservation?)? = null,
     ): ProjectedTransitJourney<TransitCandidateProjection> {
         val withWalking = walkingTimeEnricher.enrich(journey)
-        busEvaluation?.project(withWalking, request.evaluatedAt, request.maxTravelMinutes)?.let {
-            return projectBus(withWalking, listOf(it), it.receivedAt, it.travelMinutes,
-                routeProvenance, matchedSelectedRoute)
+        if (busEvaluation != null) {
+            projectDirectBus(withWalking, busEvaluation, request, routeProvenance, matchedSelectedRoute)?.let { return it }
         }
         val busTransfer = busEvaluation?.projectTransfer(withWalking, request.evaluatedAt, request.maxTravelMinutes,
             transferFeasibilityEvaluator.requiredTransferMarginSeconds)
@@ -362,7 +409,17 @@ class TransitEtaCalculationService(
             return projectBus(withWalking, listOf(it.first, it.second), it.receivedAt, it.travelMinutes,
                 routeProvenance, matchedSelectedRoute, it.requiredMarginSeconds)
         }
-        val observedFirstBus = busTransfer?.firstAvailable?.let {
+        val mixedFirstBus = busEvaluation?.firstBusBeforeSubway(withWalking, request.evaluatedAt, request.maxTravelMinutes)
+        if (busEvaluation != null && mixedFirstBus != null) {
+            projectBusAndSubway(withWalking, mixedFirstBus, busEvaluation, busTransferReads, request, routeProvenance, matchedSelectedRoute)
+                ?.let { return it }
+        }
+        if (busEvaluation != null && withWalking.provider == ODSAY_PROVIDER_ID &&
+            withWalking.rideLegs.size in 2..3 && withWalking.rideLegs.last().mode == TransitLegMode.BUS &&
+            withWalking.rideLegs.dropLast(1).all { it.mode == TransitLegMode.SUBWAY }) {
+            return projectSubwayAndBus(withWalking, busEvaluation, request, routeProvenance, matchedSelectedRoute, checkFirstAlighting)
+        }
+        val observedFirstBus = (busTransfer?.firstAvailable ?: mixedFirstBus)?.let {
             // Preserve the verified boarding independently. An unverified connection
             // cannot produce a new arrival estimate or reschedule the existing alert.
             TransitRealtimeOverlayResolution(
@@ -371,12 +428,185 @@ class TransitEtaCalculationService(
                 observedWaitWithoutOverlay = it.waitingMinutes,
             )
         }
-        val timed = timetableEnricher.enrich(withWalking, request.evaluatedAt, request.maxTravelMinutes) { timetable ->
-            firstBoardingRealtimeOverlay.observeTimetableCandidate(withWalking, timetable, request.evaluatedAt)
+        val deadline = request.targetArrivalAt.takeIf { withWalking.provider == ODSAY_PROVIDER_ID }
+        fun enrich(journey: TransitJourney) = timetableEnricher.enrich(
+            journey, request.evaluatedAt, request.maxTravelMinutes, deadline,
+        ) { timetable ->
+            firstBoardingRealtimeOverlay.observeTimetableCandidate(journey, timetable, request.evaluatedAt)
         }
-        return projectEnrichedJourney(
-            timed, routeProvenance, request, claimTransferOnlyProbe, matchedSelectedRoute, observedFirstBus,
+        val normal = projectEnrichedJourney(
+            enrich(withWalking), routeProvenance, request, claimTransferOnlyProbe, matchedSelectedRoute, observedFirstBus,
             checkFirstAlighting,
+        )
+        if (deadline == null || matchedSelectedRoute == null || normal.isActionable(request) ||
+            withWalking.rideLegs.any { it.mode != TransitLegMode.SUBWAY || it.timetable != null }) return normal
+
+        // ODsay 검색 시각은 분 단위지만, 반환된 도보·정류장으로 실제 현재 초부터 승차를 검증할 수 있다.
+        val departure = currentSecondDeparture(withWalking, request.evaluatedAt) ?: return normal
+        val atCurrentSecond = enrich(withWalking.copy(departureAt = departure))
+        if (atCurrentSecond.rideLegs.any { it.timetable == null }) return normal
+        val earlier = projectEnrichedJourney(
+            atCurrentSecond, routeProvenance, request, { false }, matchedSelectedRoute, null,
+            checkFirstAlighting, exactObservedDeparture = true,
+        )
+        val boarding = earlier.projection.overlayResolution.firstBoardingObservation ?: return normal
+        val readyAtRoundedDeparture = withWalking.departureAt.plus(Duration.between(boarding.departureAt, boarding.readyAt))
+        val checkedAt = maxOf(request.evaluatedAt, withWalking.fetchedAt, clock.instant())
+        return earlier.takeIf {
+            it.isActionable(request) && it.journey.departureAt >= checkedAt &&
+                boarding.expectedBoardingAt < readyAtRoundedDeparture &&
+                firstBoardingRealtimeOverlay.canStillBoard(boarding, checkedAt)
+        } ?: normal
+    }
+
+    private fun projectDirectBus(
+        journey: TransitJourney,
+        evaluation: SeoulBusEta.Evaluation,
+        request: TrafficRequest,
+        provenance: TransitRouteProvenance,
+        selected: SelectedTransitRoute?,
+    ): ProjectedTransitJourney<TransitCandidateProjection>? {
+        fun project(route: TransitJourney, bus: SeoulSingleBusProjection) =
+            projectBus(route, listOf(bus), bus.receivedAt, bus.travelMinutes, provenance, selected)
+
+        val normal = evaluation.project(journey, request.evaluatedAt, request.maxTravelMinutes)?.let { project(journey, it) }
+        if (request.targetArrivalAt == null || selected == null || normal?.isActionable(request) == true) return normal
+        val departure = currentSecondDeparture(journey, request.evaluatedAt) ?: return normal
+        val earlierRoute = journey.copy(departureAt = departure)
+        // 같은 노선의 기존 응답에서 승·하차가 함께 확인된 차량만 다시 계산한다.
+        val bus = evaluation.project(earlierRoute, request.evaluatedAt, request.maxTravelMinutes) ?: return normal
+        val observation = bus.observation
+        val readyAtRoundedDeparture = journey.departureAt.plus(Duration.between(observation.departureAt, observation.readyAt))
+        val checkedAt = maxOf(request.evaluatedAt, journey.fetchedAt, bus.receivedAt, clock.instant())
+        if (bus.service == null || departure < checkedAt ||
+            observation.expectedBoardingAt >= readyAtRoundedDeparture || !evaluation.canStillBoard(bus, checkedAt)) return normal
+        // 마감보다 늦어도 같은 차량으로 확인한 더 이른 도착은 지각 안내에 사용한다.
+        return if (normal == null || bus.destinationAt < normal.predictedArrivalAt) project(earlierRoute, bus) else normal
+    }
+
+    private fun currentSecondDeparture(journey: TransitJourney, evaluatedAt: Instant): Instant? {
+        if (journey.provider != ODSAY_PROVIDER_ID) return null
+        val minute = evaluatedAt.truncatedTo(ChronoUnit.MINUTES)
+        val nextMinute = if (minute == evaluatedAt) minute else minute.plusSeconds(60)
+        if (journey.requestedDepartureAt != nextMinute || journey.departureAt != nextMinute) return null
+        val now = maxOf(evaluatedAt, journey.fetchedAt, clock.instant())
+        val second = now.truncatedTo(ChronoUnit.SECONDS)
+        val departure = if (now == second) second else second.plusSeconds(1)
+        return departure.takeIf { it < nextMinute }
+    }
+
+    private fun projectBusAndSubway(
+        journey: TransitJourney,
+        first: SeoulSingleBusProjection,
+        busEvaluation: SeoulBusEta.Evaluation,
+        busTransferReads: BusTransferTimetableReads?,
+        request: TrafficRequest,
+        provenance: TransitRouteProvenance,
+        selected: SelectedTransitRoute?,
+    ): ProjectedTransitJourney<TransitCandidateProjection>? {
+        val suffix = journey.legs.drop(first.rideIndex + 1)
+        val transferWalk = suffix.takeWhile { it.mode == TransitLegMode.WALK }.sumOf { it.movementDurationSeconds }
+        if (transferWalk <= 0) return null
+        val requiredMargin = timetableEnricher.busTransferMarginSeconds(transferFeasibilityEvaluator.requiredTransferMarginSeconds)
+        val connected = timetableEnricher.connectAfterBus(journey.copy(departureAt = first.alightingAt, legs = suffix),
+            request.evaluatedAt, request.maxTravelMinutes, requiredMargin, reads = busTransferReads) ?: return null
+        val receivedAt = maxOf(first.receivedAt, connected.rideLegs.maxOf { requireNotNull(it.timetable).fetchedAt })
+        if (!busEvaluation.canStillBoard(first, receivedAt)) return null
+        val totalMinutes = ((Duration.between(journey.departureAt, connected.arrivalAt).seconds + 59) / 60).toInt()
+        if (totalMinutes !in 1..request.maxTravelMinutes) return null
+        val combined = journey.copy(arrivalAt = connected.arrivalAt, totalMinutes = totalMinutes,
+            legs = journey.legs.take(first.rideIndex + 1) + connected.legs)
+        return projectBus(combined, listOf(first), receivedAt, totalMinutes, provenance, selected, requiredMargin)
+    }
+
+    private fun projectSubwayAndBus(
+        journey: TransitJourney,
+        busEvaluation: SeoulBusEta.Evaluation,
+        request: TrafficRequest,
+        provenance: TransitRouteProvenance,
+        selected: SelectedTransitRoute?,
+        checkFirstAlighting: ((TransitJourney, Instant, TransitLegTimetable) -> TransitRideRealtimeObservation?)?,
+    ): ProjectedTransitJourney<TransitCandidateProjection> {
+        val busIndex = journey.legs.indexOfLast(TransitJourneyLeg::isRide)
+        val prefix = journey.legs.take(busIndex).dropLastWhile { it.mode == TransitLegMode.WALK }
+        val suffix = journey.legs.drop(prefix.size)
+        val scheduledRailArrival = prefix.last().scheduledArrivalAt ?: journey.arrivalAt
+        val rail = timetableEnricher.enrich(journey.copy(legs = prefix, arrivalAt = scheduledRailArrival),
+            request.evaluatedAt, request.maxTravelMinutes) { timetable ->
+            firstBoardingRealtimeOverlay.observeTimetableCandidate(journey, timetable, request.evaluatedAt)
+        }
+        val projected = projectEnrichedJourney(rail, provenance, request.copy(targetArrivalAt = null),
+            { false }, selected, null, checkFirstAlighting)
+        val verification = projected.projection.overlayResolution
+        val firstObservation = verification.firstBoardingObservation
+        val overlay = verification.overlay
+        val railRoute = projected.projection.effectiveTransitRoute
+        val railArrivalAt = railRoute.segments.last().rideTiming?.predictedArrivalAt
+        val transferWalk = suffix.takeWhile { it.mode == TransitLegMode.WALK }.sumOf(TransitJourneyLeg::movementDurationSeconds)
+        val margin = timetableEnricher.busTransferMarginSeconds(transferFeasibilityEvaluator.requiredTransferMarginSeconds)
+        val confirmedRailPlan = railArrivalAt?.takeIf {
+            it == projected.predictedArrivalAt && projected.projection.transfer.eligible &&
+                !projected.projection.transferRealtimeDelayed && rail.rideLegs.all { ride -> ride.timetable != null } && transferWalk > 0
+        }
+        val bus = if (projected.eligible && confirmedRailPlan != null) {
+            busEvaluation.connectAfterRail(journey.copy(legs = suffix), confirmedRailPlan, request.evaluatedAt,
+                request.maxTravelMinutes, margin)
+        } else null
+        val receivedAt = listOfNotNull(overlay?.observedAt, projected.projection.transferObservedAt, bus?.receivedAt).maxOrNull()
+        val totalMinutes = bus?.let { ((Duration.between(journey.departureAt, it.destinationAt).seconds + 59) / 60).toInt() }
+        if (bus == null || firstObservation == null || overlay == null || receivedAt == null ||
+            totalMinutes == null || totalMinutes !in 1..request.maxTravelMinutes ||
+            !busEvaluation.canStillBoard(firstObservation, receivedAt) || !busEvaluation.canStillBoard(bus, receivedAt)) {
+            val diagnostic = TransitRealtimeOverlayResolution(
+                failureReason = TrafficFailureReasons.TRANSIT_TRANSFER_TIMING_UNKNOWN,
+                firstBoardingObservation = firstObservation,
+                observedWaitWithoutOverlay = verification.firstBoardingWaitMinutes,
+            )
+            val candidate = projectEnrichedJourney(journey, provenance, request, { false }, selected, diagnostic, null)
+            val deferred = confirmedRailPlan?.let { arrival ->
+                val eta = seoulBusEta ?: return@let null
+                val target = request.targetArrivalAt ?: return@let null
+                val requestedDoor = request.plannedDepartureAt ?: return@let null
+                val readyAt = arrival.plusSeconds(transferWalk + margin)
+                if (journey.departureAt !in requestedDoor..requestedDoor.plusSeconds(59) || readyAt >= target ||
+                    !eta.isOutsideConnectionHorizon(readyAt, request.evaluatedAt)) return@let null
+                val stops = eta.connectionStops(journey.legs[busIndex]) ?: return@let null
+                val route = candidate.projection.effectiveTransitRoute
+                DeferredSeoulBusTransfer(railRoute.copy(identity = route.identity), route.segments.subList(prefix.size, busIndex),
+                    route.segments[busIndex], route.segments.drop(busIndex + 1), stops, target)
+            }
+            return candidate.copy(projection = candidate.projection.copy(
+                transfer = if (firstObservation == null) candidate.projection.transfer else
+                    candidate.projection.transfer.copy(timingBasis = TransitJourneyTimingBasis.FIRST_BOARDING_REALTIME_TRANSFER_UNKNOWN),
+                deferredSeoulBusTransfer = deferred,
+            ))
+        }
+
+        val combined = journey.copy(arrivalAt = bus.destinationAt, totalMinutes = totalMinutes,
+            legs = projected.journey.legs + suffix)
+        val base = combined.toEffectiveTransitRoute(bus.destinationAt, totalMinutes, overlay.firstBoardingWaitMinutes,
+            null, matchedSelectedRoute = selected)
+        val boarding = bus.observation.expectedBoardingAt
+        val readyAt = requireNotNull(railArrivalAt).plusSeconds(transferWalk)
+        val busSegment = base.segments[busIndex].copy(
+            durationMinutes = ((Duration.between(readyAt, bus.alightingAt).seconds + 59) / 60).toInt(),
+            waitingMinutes = ((Duration.between(readyAt, boarding).seconds + 59) / 60).toInt(),
+            busRidePrediction = EffectiveBusRidePrediction(boarding, bus.alightingAt, bus.observation.sourceUpdatedAt),
+            transferTiming = transferFeasibilityEvaluator.describeTransfer(railArrivalAt, transferWalk, boarding)
+                .copy(confidenceMarginSeconds = margin),
+        )
+        return projected.copy(journey = combined, predictedArrivalAt = bus.destinationAt,
+            projection = projected.projection.copy(
+                overlayResolution = verification.copy(overlay = overlay.copy(travelMinutes = totalMinutes,
+                    predictedArrivalAt = bus.destinationAt, observedAt = receivedAt)),
+                transfer = TransitTransferEvaluation(TransitTransferStatus.FEASIBLE, bus.destinationAt, totalMinutes,
+                    TransitJourneyTimingBasis.FIRST_BOARDING_REALTIME_TRANSFER_OBSERVED),
+                effectiveTransitRoute = base.copy(segments = railRoute.segments +
+                    base.segments.subList(prefix.size, busIndex) + busSegment + base.segments.drop(busIndex + 1)),
+                seoulBusJourney = bus.service?.let {
+                    PlannedSeoulBusJourney(base.identity, base.departureAt, listOf(PlannedSeoulBusRide(busIndex, it)))
+                },
+            ),
         )
     }
 
@@ -393,10 +623,16 @@ class TransitEtaCalculationService(
         val last = rides.last()
         val observation = bus.observation
         val boarding = observation.expectedBoardingAt
-        val route = journey.toEffectiveTransitRoute(last.destinationAt, travelMinutes,
-            bus.waitingMinutes, null, matchedSelectedRoute = selected)
-        val timingBasis = if (rides.size == 1) TransitJourneyTimingBasis.SAME_BUS_BOARDING_AND_ALIGHTING_REALTIME
-            else TransitJourneyTimingBasis.BUS_TRANSFER_BOARDING_AND_ALIGHTING_REALTIME
+        val mixed = journey.rideLegs.any { it.mode == TransitLegMode.SUBWAY }
+        val arrivalAt = if (mixed) journey.arrivalAt else last.destinationAt
+        val route = journey.toEffectiveTransitRoute(arrivalAt, travelMinutes,
+            bus.waitingMinutes, null, matchedSelectedRoute = selected,
+            mixedFirstBus = bus.takeIf { mixed }, mixedTransferMarginSeconds = busTransferMarginSeconds)
+        val timingBasis = when {
+            mixed -> TransitJourneyTimingBasis.FIRST_BOARDING_REALTIME_FUTURE_TIMETABLE
+            rides.size == 1 -> TransitJourneyTimingBasis.SAME_BUS_BOARDING_AND_ALIGHTING_REALTIME
+            else -> TransitJourneyTimingBasis.BUS_TRANSFER_BOARDING_AND_ALIGHTING_REALTIME
+        }
         val segments = route.segments.map { segment ->
             val ride = rides.firstOrNull { it.rideIndex == segment.sequence } ?: return@map segment
             val rideObservation = ride.observation
@@ -412,19 +648,23 @@ class TransitEtaCalculationService(
         }
         return ProjectedTransitJourney(
             journey = journey,
-            predictedArrivalAt = last.destinationAt,
+            predictedArrivalAt = arrivalAt,
             projection = TransitCandidateProjection(
                 overlayResolution = TransitRealtimeOverlayResolution(
-                    overlay = TransitRealtimeOverlay(travelMinutes, last.destinationAt,
+                    overlay = TransitRealtimeOverlay(travelMinutes, arrivalAt,
                         receivedAt, boarding, bus.waitingMinutes),
                     firstBoardingObservation = observation,
                 ),
-                transfer = TransitTransferEvaluation(TransitTransferStatus.FEASIBLE, last.destinationAt,
+                transfer = TransitTransferEvaluation(TransitTransferStatus.FEASIBLE, arrivalAt,
                     travelMinutes, timingBasis),
                 transferRealtimeDelayed = false,
                 transferObservedAt = null,
                 routeProvenance = provenance,
                 effectiveTransitRoute = route.copy(segments = segments),
+                seoulBusJourney = if (rides.all { it.service != null }) PlannedSeoulBusJourney(
+                    route.identity, route.departureAt,
+                    rides.map { PlannedSeoulBusRide(it.rideIndex, requireNotNull(it.service)) },
+                ) else null,
             ),
             latestObservedVehicleDepartureAt = boarding.minus(
                 Duration.between(observation.departureAt, observation.readyAt),
@@ -440,6 +680,7 @@ class TransitEtaCalculationService(
         matchedSelectedRoute: SelectedTransitRoute?,
         observedFirstBus: TransitRealtimeOverlayResolution?,
         checkFirstAlighting: ((TransitJourney, Instant, TransitLegTimetable) -> TransitRideRealtimeObservation?)?,
+        exactObservedDeparture: Boolean = false,
     ): ProjectedTransitJourney<TransitCandidateProjection> {
         var overlayResolution = observedFirstBus ?: firstBoardingRealtimeOverlay.resolve(
             journey = journey,
@@ -592,7 +833,7 @@ class TransitEtaCalculationService(
             request.targetArrivalAt?.let { transfer.predictedArrivalAt <= it } == true) {
             val later = com.noLate.eta.application.transit.ObservedFirstBoardingDepartureProjector.project(
                 projectedJourney, overlayResolution, request.evaluatedAt,
-                journeyProviders.firstOrNull { it.providerId == projectedJourney.provider }
+                exactObservedDeparture || journeyProviders.firstOrNull { it.providerId == projectedJourney.provider }
                     ?.supportsSecondPrecisionDepartureProjection == true,
             )
             if (later != null) {
@@ -688,7 +929,7 @@ class TransitEtaCalculationService(
         if (observations.none { it.legIndex == previousIndex }) return null
         val arrival = evaluation.observedRideTimings[previousIndex]?.arrivalAt ?: return null
         val reconnected = timetableEnricher.reconnectAfterObservedRide(
-            journey, previousIndex, arrival, request.maxTravelMinutes,
+            journey, previousIndex, arrival, request.evaluatedAt, request.maxTravelMinutes,
         ).takeUnless { it === journey } ?: return null
         val retained = observations.filter { reconnected.keepsObservedService(journey, it) }
         val checked = transferFeasibilityEvaluator.evaluateWithObservedTransfers(
@@ -759,6 +1000,7 @@ class TransitEtaCalculationService(
                 ?: journey.legs.firstOrNull { it.isRide }?.waitingMinutes,
             effectiveTransitRoute = projected.projection.effectiveTransitRoute,
             firstBoardingObservation = projected.projection.overlayResolution.firstBoardingObservation,
+            seoulBusJourney = projected.projection.seoulBusJourney,
         )
     }
 
@@ -1039,10 +1281,12 @@ class TransitEtaCalculationService(
         firstBoardingSourceAt: Instant? = null,
         observedRideTimings: Map<Int, TransitObservedRideTiming> = emptyMap(),
         matchedSelectedRoute: SelectedTransitRoute?,
+        mixedFirstBus: SeoulSingleBusProjection? = null,
+        mixedTransferMarginSeconds: Long = 0,
     ): EffectiveTransitRoute {
         val firstRideIndex = legs.indexOfFirst(TransitJourneyLeg::isRide)
         val currentRideTimings = currentRideDisplayTimings(
-            firstBoardingAt, predictedArrivalAt, observedRideTimings,
+            firstBoardingAt, predictedArrivalAt, observedRideTimings, mixedFirstBus, mixedTransferMarginSeconds,
         )
         return EffectiveTransitRoute(
             provider = provider,
@@ -1127,8 +1371,9 @@ class TransitEtaCalculationService(
         firstBoardingAt: Instant?,
         predictedArrivalAt: Instant,
         observedRideTimings: Map<Int, TransitObservedRideTiming> = emptyMap(),
+        mixedFirstBus: SeoulSingleBusProjection? = null,
+        mixedTransferMarginSeconds: Long = 0,
     ): Map<Int, RideDisplayTiming> {
-        if (rideLegs.any { it.timetable == null }) return emptyMap()
         val firstRideIndex = legs.indexOfFirst(TransitJourneyLeg::isRide)
         val timings = mutableMapOf<Int, RideDisplayTiming>()
         var cursor = departureAt
@@ -1139,19 +1384,23 @@ class TransitEtaCalculationService(
                 cursor = cursor.plusSeconds(leg.movementDurationSeconds)
                 continue
             }
-            val timetable = requireNotNull(leg.timetable)
+            val bus = mixedFirstBus?.takeIf { it.rideIndex == index }
+            val timetable = leg.timetable
+            if (timetable == null && bus == null) return emptyMap()
             // 시간표의 역 출발과 실시간 역 도착은 서로 다른 사건이다. 정차 시간을 지연으로 더하지 않는다.
             val firstBoardingObservationAt = firstBoardingAt.takeIf { index == firstRideIndex }
-            val boardingAt = observedRideTimings[index]?.boardingAt
-                ?: firstBoardingObservationAt ?: timetable.boardingAt
-            val arrivalAt = observedRideTimings[index]?.arrivalAt
+            val boardingAt = bus?.observation?.expectedBoardingAt ?: observedRideTimings[index]?.boardingAt
+                ?: firstBoardingObservationAt ?: requireNotNull(timetable).boardingAt
+            val arrivalAt = bus?.alightingAt ?: observedRideTimings[index]?.arrivalAt
                 ?: if (firstBoardingObservationAt != null) {
-                    rideArrivalPredictor.predictFromObservedBoardingArrival(timetable, boardingAt).arrivalAt
-                } else timetable.arrivalAt
+                    rideArrivalPredictor.predictFromObservedBoardingArrival(requireNotNull(timetable), boardingAt).arrivalAt
+                } else requireNotNull(timetable).arrivalAt
             if (boardingAt < cursor || arrivalAt <= boardingAt) return emptyMap()
             fun minutesUntil(at: Instant) = ((Duration.between(cursor, at).seconds + 59) / 60).toInt()
             val transferTiming = previousRideArrivalAt?.let {
-                transferFeasibilityEvaluator.describeTransfer(it, Duration.between(it, cursor).seconds, boardingAt)
+                val timing = transferFeasibilityEvaluator.describeTransfer(it, Duration.between(it, cursor).seconds, boardingAt)
+                if (mixedFirstBus != null && timings.size == 1) timing.copy(confidenceMarginSeconds = mixedTransferMarginSeconds)
+                else timing
             }
             timings[index] = RideDisplayTiming(minutesUntil(arrivalAt), minutesUntil(boardingAt), transferTiming)
             cursor = arrivalAt
@@ -1194,7 +1443,7 @@ class TransitEtaCalculationService(
             projection.overlayResolution.overlay != null || projection.transferRealtimeDelayed || projection.transferObservedAt != null ||
             projection.transfer.status != TransitTransferStatus.FEASIBLE ||
             projection.transfer.timingBasis != TransitJourneyTimingBasis.TIMETABLE_ONLY ||
-            reason !in setOf(TrafficFailureReasons.TRANSIT_TRAIN_NOT_YET_OBSERVED, TrafficFailureReasons.TRANSIT_ARRIVAL_SOURCE_STALE) ||
+            !TimetableDeparturePlanPolicy.permitsTimetableOnlyPlan(reason) ||
             projection.effectiveTransitRoute.segments.filter { it.kind != EffectiveTransitRouteSegmentKind.WALK }
                 .any { it.kind != EffectiveTransitRouteSegmentKind.SUBWAY || it.rideTiming?.basis != EffectiveTransitRideTimingBasis.TIMETABLE }) return null
         return com.noLate.schedule.application.TransitTimetablePlanEvidence(
@@ -1305,6 +1554,7 @@ private data class TransitJourneyResolution(
     val bestMissedTransfer: ProjectedTransitJourney<TransitCandidateProjection>?,
     val bestTransferUnknown: ProjectedTransitJourney<TransitCandidateProjection>?,
     val requestedTimetablePlan: com.noLate.schedule.application.TransitTimetablePlanEvidence? = null,
+    val deferredSeoulBusTransfer: DeferredSeoulBusTransfer? = null,
 )
 
 private data class TransitCandidateProjection(
@@ -1314,4 +1564,6 @@ private data class TransitCandidateProjection(
     val transferObservedAt: Instant?,
     val routeProvenance: TransitRouteProvenance,
     val effectiveTransitRoute: EffectiveTransitRoute,
+    val seoulBusJourney: PlannedSeoulBusJourney? = null,
+    val deferredSeoulBusTransfer: DeferredSeoulBusTransfer? = null,
 )

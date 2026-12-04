@@ -15,6 +15,7 @@ import com.noLate.global.observability.recordSafely
 import com.noLate.schedule.application.EtaTravelTimePolicy
 import com.noLate.schedule.application.TrafficFailureReasons
 import com.noLate.transit.application.TransitArrivalService
+import com.noLate.transit.domain.SeoulBusVehicleFreshness
 import com.noLate.transit.domain.TransitArrivalDto
 import com.noLate.transit.domain.TransitArrivalFreshnessEvidence
 import com.noLate.transit.domain.TransitArrivalStatus
@@ -158,6 +159,9 @@ class FirstBoardingRealtimeOverlay(
             TransitRealtimeOverlayResolution(overlay = overlay, firstBoardingObservation = observation)
         }
     }
+
+    internal fun canStillBoard(observation: TransitFirstBoardingObservation, at: Instant): Boolean =
+        observation.isFreshAt(at, arrivalSourceMaxAgeSeconds)
 
     /** 과거 시간표 후보도 동일 차량·방향·종별·최신성·승차 여유 검증을 모두 통과해야 한다. */
     fun observeTimetableCandidate(
@@ -364,7 +368,15 @@ class FirstBoardingRealtimeOverlay(
             )
         }
         val evaluations = arrivals.map { it.toCandidate(evaluatedAt) }
+        // 같은 역·방향·종착·종별로 대조한 열차의 새 출발 보고가 이전 승차 예보에 우선한다.
+        val departedAt = if (plan.kind == TransitLegMode.SUBWAY && plan.expectedTrainNumber != null) {
+            arrivals.asSequence()
+                .filter { it.arrivalStatus == TransitArrivalStatus.DEPARTED && it.isRecentlyDeparted(evaluatedAt) }
+                .mapNotNull { parseInstant(it.sourceUpdatedAt) }
+                .maxOrNull()
+        } else null
         val candidates = evaluations.mapNotNull(ArrivalCandidateEvaluation::candidate)
+            .filter { departedAt == null || it.observedAt?.isAfter(departedAt) == true }
         if (candidates.isEmpty()) {
             val rejectionOutcome = when {
                 evaluations.any(ArrivalCandidateEvaluation::rejectedUnverifiedSource) ->
@@ -589,13 +601,15 @@ class FirstBoardingRealtimeOverlay(
             parseInstant(expectedAt)?.isBefore(evaluatedAt.minusSeconds(ALLOWED_PROVIDER_CLOCK_SKEW_SECONDS)) == true
     }
 
-    private fun isFreshSource(sourceUpdated: Instant, evaluatedAt: Instant): Boolean =
-        !sourceUpdated.isBefore(evaluatedAt.minusSeconds(arrivalSourceMaxAgeSeconds)) &&
+    private fun isFreshSource(sourceUpdated: Instant, evaluatedAt: Instant, maxAge: Long = arrivalSourceMaxAgeSeconds): Boolean =
+        !sourceUpdated.isBefore(evaluatedAt.minusSeconds(maxAge)) &&
             !sourceUpdated.isAfter(evaluatedAt.plusSeconds(ALLOWED_PROVIDER_CLOCK_SKEW_SECONDS))
 
     private fun TransitArrivalDto.toCandidate(evaluatedAt: Instant): ArrivalCandidateEvaluation {
-        // 출발한 열차의 잔존 countdown이나 이전 관측으로 승차 가능성을 되살리지 않는다.
-        if (kind == "SUBWAY" && arrivalStatus == TransitArrivalStatus.DEPARTED) {
+        // 종료된 도착 예보의 잔존 countdown으로 미래 승차 후보를 만들지 않는다.
+        if (arrivalStatus == TransitArrivalStatus.DEPARTED ||
+            (kind == "BUS" && arrivalStatus == TransitArrivalStatus.ARRIVED)
+        ) {
             return ArrivalCandidateEvaluation()
         }
         // A freshly received HTTP response is not proof that the upstream vehicle observation is
@@ -605,7 +619,9 @@ class FirstBoardingRealtimeOverlay(
         }
         val sourceUpdated = parseInstant(sourceUpdatedAt)
             ?: return ArrivalCandidateEvaluation(rejectedUnverifiedSource = true)
-        if (!isFreshSource(sourceUpdated, evaluatedAt)) {
+        val maxAge = if (provider == "seoul-bus") SeoulBusVehicleFreshness.limit(arrivalSourceMaxAgeSeconds)
+            else arrivalSourceMaxAgeSeconds
+        if (!isFreshSource(sourceUpdated, evaluatedAt, maxAge)) {
             return ArrivalCandidateEvaluation(rejectedStale = true)
         }
         val expected = parseInstant(expectedAt)

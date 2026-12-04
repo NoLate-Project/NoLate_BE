@@ -26,6 +26,71 @@ class TmapTrafficClientTest {
     private val clock = Clock.fixed(fetchedAt, ZoneOffset.UTC)
 
     @Test
+    fun `미래 자차 재조회는 약속 시각의 예측을 사용하고 다른 시각의 응답을 거부한다`() {
+        val target = Instant.parse("2026-12-01T00:00:00Z")
+        val reference = "2026-12-01T09:00:00+0900"
+        var returned = reference
+        var path = ""
+        var received = ""
+        val server = httpServer { exchange ->
+            path = exchange.requestURI.path
+            received = exchange.requestBody.bufferedReader().use { it.readText() }
+            val body = """{"features":[{"properties":{"totalTime":2519,"departureTime":"2026-12-01T08:18:01+0900","arrivalTime":"$returned"}}]}""".toByteArray()
+            exchange.responseHeaders.add("Content-Type", "application/json")
+            exchange.sendResponseHeaders(200, body.size.toLong())
+            exchange.responseBody.use { it.write(body) }
+        }
+        try {
+            val client = TmapTrafficClient("key", server.baseUrl(), clock)
+            val trip = request(mode = ScheduleTravelMode.CAR, selectedRouteOption = "2")
+                .copy(evaluatedAt = target.minusSeconds(3600), plannedDepartureAt = target.minusSeconds(2400), targetArrivalAt = target)
+            val forecast = client.getTravelMinutes(trip)
+            assertEquals(42, forecast.travelMinutes)
+            assertEquals(target.minusSeconds(2519), forecast.recommendedDepartureAt)
+            assertEquals(target, forecast.predictedArrivalAt)
+            assertEquals("/tmap/routes/prediction", path)
+            val options = com.fasterxml.jackson.module.kotlin.jacksonObjectMapper().readTree(received).path("routesInfo")
+            assertEquals(reference, options.path("predictionTime").asText())
+            assertEquals("departure", options.path("predictionType").asText())
+            assertEquals("02", options.path("searchOption").asText())
+            returned = "2026-12-02T09:00:00+0900"
+            assertEquals(TrafficFailureReasons.PROVIDER_INVALID_RESPONSE, client.getTravelMinutes(trip).failureReason)
+            val now = requireNotNull(trip.plannedDepartureAt)
+            val immediate = client.getTravelMinutes(trip.copy(evaluatedAt = now))
+            assertEquals(now, immediate.recommendedDepartureAt)
+            assertEquals(now.plusSeconds(2519), immediate.predictedArrivalAt)
+            assertEquals("/tmap/routes", path)
+        } finally {
+            server.stop(0)
+        }
+    }
+
+    @Test
+    fun `current traffic after the scheduled departure predicts arrival from the lookup time`() {
+        val checked = Instant.parse("2026-12-03T12:45:31.319238Z")
+        val appointment = Instant.parse("2026-12-03T13:36:00Z")
+        var path = ""
+        val server = httpServer { exchange ->
+            path = exchange.requestURI.path
+            val body = """{"features":[{"properties":{"totalTime":2818}}]}""".toByteArray()
+            exchange.responseHeaders.add("Content-Type", "application/json")
+            exchange.sendResponseHeaders(200, body.size.toLong())
+            exchange.responseBody.use { it.write(body) }
+        }
+        try {
+            val client = TmapTrafficClient("key", server.baseUrl(), Clock.fixed(checked, ZoneOffset.UTC))
+            val trip = request(mode = ScheduleTravelMode.CAR, selectedRouteOption = "2")
+                .copy(evaluatedAt = checked, plannedDepartureAt = checked, targetArrivalAt = appointment)
+            val result = client.getTravelMinutes(trip)
+            assertEquals("/tmap/routes", path)
+            assertEquals(checked, result.recommendedDepartureAt)
+            assertEquals(Instant.parse("2026-12-03T13:32:29.319238Z"), result.predictedArrivalAt)
+        } finally {
+            server.stop(0)
+        }
+    }
+
+    @Test
     fun `BIKE는 자동차 API를 호출하지 않고 명시적 fallback을 반환한다`() {
         val client = TmapTrafficClient("key", "http://127.0.0.1:1", clock)
 

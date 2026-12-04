@@ -430,6 +430,19 @@ class DepartureAlarmSyncServiceTest {
         verify(eventPublisher).publishEvent(any<DepartureAlarmSyncStateChangedEvent>())
     }
 
+    @Test
+    fun `only an elapsed configured departure can anchor the driving ETA`() {
+        val alarm = now.minusSeconds(6)
+        val plan = planState(alarm, alarm.minusSeconds(60))
+        whenever(repository.findByMemberIdAndScheduleId(7L, 41L)).thenReturn(plan)
+        assertThat(service.elapsedPlanDepartureAt(7L, 41L, alarm.minusMillis(1))).isNull()
+        assertThat(service.elapsedPlanDepartureAt(7L, 41L, alarm)).isEqualTo(alarm)
+        plan.upsert(alarm.plusSeconds(2), "회의", 5)
+        assertThat(service.elapsedPlanDepartureAt(7L, 41L, now)).isNull()
+        plan.cancel()
+        assertThat(service.elapsedPlanDepartureAt(7L, 41L, now)).isNull()
+    }
+
     private fun state(triggerAt: Instant): DepartureAlarmSyncState =
         DepartureAlarmSyncState.createUpsert(
             memberId = 7L,

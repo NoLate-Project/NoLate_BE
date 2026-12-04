@@ -69,6 +69,9 @@ class ScheduleDepartureStatusServiceUnitTest {
     lateinit var memberRepository: MemberRepository
 
     @Mock
+    lateinit var departureEtaService: ScheduleDepartureEtaService
+
+    @Mock
     lateinit var eventPublisher: ApplicationEventPublisher
 
     @Mock
@@ -89,6 +92,7 @@ class ScheduleDepartureStatusServiceUnitTest {
             categoryShareRepository = categoryShareRepository,
             memberRepository = memberRepository,
             eventPublisher = eventPublisher,
+            departureEtaService = departureEtaService,
             clock = clock,
         )
     }
@@ -284,6 +288,7 @@ class ScheduleDepartureStatusServiceUnitTest {
             categoryShareRepository = categoryShareRepository,
             memberRepository = memberRepository,
             eventPublisher = eventPublisher,
+            departureEtaService = departureEtaService,
             clock = clock,
             scheduleAccessPolicy = scheduleAccessPolicy,
         )
@@ -308,6 +313,7 @@ class ScheduleDepartureStatusServiceUnitTest {
             categoryShareRepository = categoryShareRepository,
             memberRepository = memberRepository,
             eventPublisher = eventPublisher,
+            departureEtaService = departureEtaService,
             clock = clock,
             scheduleAccessPolicy = scheduleAccessPolicy,
         )

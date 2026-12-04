@@ -35,7 +35,23 @@ class OdsayWalkingTimeClientTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["start", "end", "distance", "duration", "coordinates", "order", "missing", "error", "multiple", "hasPath"])
+    @ValueSource(strings = ["start", "end"])
+    fun `도보 링크가 요청한 끝점까지 이어지지 않으면 응답 요약의 좌표가 같아도 초를 채택하지 않는다`(boundary: String) {
+        val original = geometry()
+        val endpoints = requireNotNull(original.providerQueryEndpoints)
+        val movedPin = if (boundary == "start") endpoints.start.copy(lat = endpoints.start.lat + 0.00025)
+            else endpoints.end.copy(lat = endpoints.end.lat + 0.00025)
+        val pinned = if (boundary == "start") endpoints.copy(start = movedPin) else endpoints.copy(end = movedPin)
+        val response = response()
+        val echoedPin = response.path("result").path("path")[0].path("recommend").path("summary").path(boundary) as ObjectNode
+        echoedPin.put("x", movedPin.lng).put("y", movedPin.lat)
+
+        assertNull(client().verifiedSeconds(response, original.copy(providerQueryEndpoints = pinned), 3))
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["start", "end", "distance", "duration", "link-duration-missing", "link-duration-total",
+        "coordinates", "order", "missing", "error", "multiple", "hasPath"])
     fun `끝점 링크 순서 거리 누락 오류가 있으면 전체 초를 채택하지 않는다`(fault: String) {
         val response = response()
         val path = response.path("result").path("path")[0] as ObjectNode
@@ -45,6 +61,8 @@ class OdsayWalkingTimeClientTest {
             "start", "end" -> (summary.path(fault) as ObjectNode).put("x", 126.0)
             "distance" -> summary.put("distance", 169)
             "duration" -> summary.put("duration", 120)
+            "link-duration-missing" -> (recommend.path("routes")[0] as ObjectNode).remove("duration")
+            "link-duration-total" -> (recommend.path("routes")[0] as ObjectNode).put("duration", 17)
             "coordinates" -> (recommend.path("routes")[0].path("coordinate")[0] as ObjectNode).put("x", 126.0)
             "order" -> (recommend.path("routes") as com.fasterxml.jackson.databind.node.ArrayNode).let { a ->
                 val first = a[0]; a.set(0, a[1]); a.set(1, first)
@@ -59,6 +77,7 @@ class OdsayWalkingTimeClientTest {
             "start", "end" -> "ENDPOINT_MISMATCH"
             "distance" -> "DISTANCE_MISMATCH"
             "duration" -> "DURATION_MISMATCH"
+            "link-duration-missing", "link-duration-total" -> "LINK_DURATION_MISMATCH"
             "coordinates" -> "LINK_COORDINATES_MISMATCH"
             "order" -> "LINK_DISTANCE_MISMATCH"
             "missing" -> "INVALID_RESPONSE"

@@ -1,6 +1,8 @@
 package com.noLate.journey.automatic
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.noLate.eta.application.transit.TransitJourneyMatcher
+import com.noLate.eta.infrastructure.routejson.SelectedTransitRouteDecoder
 import com.noLate.journey.application.SavedJourneyWalkingCheckService
 import com.noLate.journey.infrastructure.WalkingCheckConfiguration
 import com.noLate.member.infrastructure.MemberRepository
@@ -25,6 +27,8 @@ class WalkingCheckConfigurationTest {
         ApplicationContextRunner().withUserConfiguration(WalkingCheckConfiguration::class.java)
             .withPropertyValues("journey.walking.enabled=true", "journey.guidance.enabled=false", "routing.tmap.app-key=synthetic-only")
             .withBean(ObjectMapper::class.java, Supplier { AutomaticJourneyFixture().mapper })
+            .withBean(SelectedTransitRouteDecoder::class.java, Supplier { mock<SelectedTransitRouteDecoder>() })
+            .withBean(TransitJourneyMatcher::class.java, Supplier { mock<TransitJourneyMatcher>() })
             .withBean(MemberRepository::class.java, Supplier { members })
             .withBean(ScheduleTravelPlanService::class.java, Supplier { plans })
             .withBean(EntityManager::class.java, Supplier { em })

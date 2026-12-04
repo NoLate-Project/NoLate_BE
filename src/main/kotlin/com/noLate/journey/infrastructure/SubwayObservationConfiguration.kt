@@ -5,6 +5,10 @@ import com.noLate.journey.application.*
 import com.noLate.transit.infrastructure.SeoulTransitArrivalClient
 import com.noLate.transit.infrastructure.SeoulMetroShortestPathClient
 import com.noLate.transit.infrastructure.SeoulMetroStationCoordinateClient
+import com.noLate.transit.infrastructure.SeoulMetroTrainRunClient
+import com.noLate.eta.infrastructure.seoul.SeoulTimetableServiceDay
+import com.noLate.eta.infrastructure.seoul.SeoulTransitTimetableProvider
+import com.noLate.schedule.application.service.ScheduleDepartureEtaService
 import com.noLate.member.infrastructure.MemberRepository
 import com.noLate.schedule.application.service.ScheduleTravelPlanService
 import jakarta.persistence.EntityManager
@@ -30,15 +34,34 @@ internal class SubwayObservationConfiguration {
     fun officialSubwayStationCoordinateClient() = SeoulMetroStationCoordinateClient()
 
     @Bean
+    @ConditionalOnProperty(prefix="eta.transit.seoul-timetable",name=["enabled"],havingValue="true")
+    fun officialTrainRunClient(@Value("\${eta.transit.seoul-timetable.api-key:}") key: String,
+        @Value("\${eta.transit.seoul-timetable.base-url:http://openapi.seoul.go.kr:8088}") baseUrl: String,
+        @Value("\${eta.transit.seoul-timetable.allow-insecure-http:false}") allowInsecure: Boolean,
+        mapper: ObjectMapper) = SeoulMetroTrainRunClient(key, baseUrl, allowInsecure, mapper)
+
+    @Bean
     @ConditionalOnProperty(prefix="journey.subway-observation",name=["official-live-enabled"],havingValue="true")
     fun liveOfficialSubwayCatalog(path: SeoulMetroShortestPathClient,
-        coordinates: SeoulMetroStationCoordinateClient): LiveOfficialSubwayServicePatternCatalog =
-        LiveOfficialSubwayServicePatternCatalog({ path.fetch(it) },{ coordinates.fetch() })
+        coordinates: SeoulMetroStationCoordinateClient, trainRuns: ObjectProvider<SeoulMetroTrainRunClient>,
+        statuses: ScheduleDepartureEtaService, day: SeoulTimetableServiceDay, mapper: ObjectMapper): LiveOfficialSubwayServicePatternCatalog {
+        val fallback = trainRuns.getIfAvailable()?.let { SavedScheduleSubwayTrainRun(statuses, day, it, mapper) }
+        return LiveOfficialSubwayServicePatternCatalog({ path.fetch(it) }, { coordinates.fetch() },
+            timetableRun = fallback?.let { it::resolve })
+    }
 
     @Bean
     @ConditionalOnProperty(prefix="journey.automatic",name=["official-subway-admission-enabled"],havingValue="true")
-    fun journeySubwayDeviceAdmissionVerifier(catalog: LiveOfficialSubwayServicePatternCatalog): JourneySubwayDeviceAdmissionVerifier =
-        LiveJourneySubwayDeviceAdmissionVerifier(catalog)
+    fun journeySubwayDeviceAdmissionVerifier(catalog: LiveOfficialSubwayServicePatternCatalog,
+        timetables: ObjectProvider<SeoulTransitTimetableProvider>, trainRuns: ObjectProvider<SeoulMetroTrainRunClient>,
+        statuses: ScheduleDepartureEtaService, day: SeoulTimetableServiceDay, mapper: ObjectMapper): JourneySubwayDeviceAdmissionVerifier {
+        val timetable = timetables.getIfAvailable() ?: return LiveJourneySubwayDeviceAdmissionVerifier(catalog)
+        val client = trainRuns.getIfAvailable() ?: return LiveJourneySubwayDeviceAdmissionVerifier(catalog)
+        val runs = SavedScheduleSubwayTrainRun(statuses, day, client, mapper)
+        return LiveJourneySubwayDeviceAdmissionVerifier(catalog.forDeviceAdmission { route, index, now ->
+            runs.resolveStationOrder(route, index, now, timetable)
+        })
+    }
 
     @Bean fun journeySubwayObservationService(automatic: AutomaticJourneyService,mapper: ObjectMapper,
         provider: SeoulTransitArrivalClient,catalogs: ObjectProvider<SavedSubwayServicePatternCatalog>,

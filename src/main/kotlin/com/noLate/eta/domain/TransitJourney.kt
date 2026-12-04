@@ -89,10 +89,13 @@ data class TransitJourneyLeg(
     val orderedStopNames: List<String> = emptyList(),
     /** Lines sharing the ODsay bus segment's exact boarding and alighting stops. */
     val alternativeBusLines: List<TransitLine> = emptyList(),
+    val boardingStationExit: TransitStationExit? = null,
+    val alightingStationExit: TransitStationExit? = null,
 ) {
     init {
         require(walkingGeometry == null || mode == TransitLegMode.WALK)
         require(alternativeBusLines.isEmpty() || mode == TransitLegMode.BUS)
+        require(mode == TransitLegMode.SUBWAY || (boardingStationExit == null && alightingStationExit == null))
         require(walkingTiming == null || (mode == TransitLegMode.WALK && walkingTiming.movementSeconds == movementDurationSeconds))
         timetable?.let {
             val observation = firstBoardingObservation

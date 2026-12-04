@@ -50,6 +50,9 @@ data class TransitLegTimetable(
             arrivalAt.atZone(SeoulSubwayServiceDay.zone).toLocalDate() == today
     }
 
+    /** Planned platform arrival is the cutoff for reaching the first train with the boarding margin. */
+    fun firstBoardingCutoff(): Instant = boardingStationArrivalAt ?: boardingAt
+
     fun shiftFromObservedBoardingArrival(observedAt: Instant): Duration =
         Duration.between(boardingStationArrivalAt ?: boardingAt, observedAt)
 

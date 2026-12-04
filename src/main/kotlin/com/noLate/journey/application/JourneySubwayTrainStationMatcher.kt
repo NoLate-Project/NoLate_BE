@@ -104,9 +104,14 @@ internal object JourneySubwayTrainStationMatcher {
         val names = pattern.officialStationNames ?: return train.stationId == call
         // The suffix is corroboration only: require exact official line and station name from
         // this same fresh train row. A changed provider namespace fails closed at this stop.
-        return officialCodeMatches(train.stationId, pattern.line, call) && train.stationName == names[index]
+        return officialCodeMatches(train.stationId, pattern.line, call) &&
+            SavedSubwayOfficialPathComparison.matchesStationName(pattern.line.requestName, call, names[index], train.stationName)
     }
 
-    private fun officialCodeMatches(id: String, line: SeoulSubwayObservationLine, code: String) =
-        id.matches(Regex("[0-9]{10}")) && id.startsWith(line.providerId) && id.endsWith(code)
+    private fun officialCodeMatches(id: String, line: SeoulSubwayObservationLine, code: String): Boolean {
+        // Seoul's station directory lists Oido on Line 4 as STATION_CD 1762, FR_CODE 456.
+        // The position feed identifies this stop (also as a terminal) by its external code.
+        if (line == SeoulSubwayObservationLine.LINE_4 && code == "1762") return id == "1004000456"
+        return id.matches(Regex("[0-9]{10}")) && id.startsWith(line.providerId) && id.endsWith(code)
+    }
 }

@@ -172,7 +172,8 @@ class SeoulTransitTimetableProviderTest {
             val backward = planner.planArrivalBy(journey, scheduledArrival, evaluated, 60)
             assertAll(
                 { assertEquals(departure, forward?.departureAt) },
-                { assertEquals(Instant.parse("2026-10-04T15:02:00Z"), backward?.departureAt) },
+                { assertEquals(Instant.parse("2026-10-04T15:02:40Z"), backward?.rides?.single()?.boardingStationArrivalAt) },
+                { assertEquals(Instant.parse("2026-10-04T15:01:40Z"), backward?.departureAt) },
                 { assertEquals(day, forward?.rides?.single()?.serviceDate) },
                 { assertEquals(scheduledArrival, forward?.arrivalAt) },
                 { assertEquals(forward?.rides, backward?.rides) },

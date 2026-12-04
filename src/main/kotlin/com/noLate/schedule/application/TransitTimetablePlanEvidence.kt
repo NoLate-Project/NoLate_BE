@@ -11,7 +11,6 @@ data class TransitTimetablePlanEvidence(
 ) {
     init {
         require(provenance == TransitRouteProvenance.SELECTED_ROUTE_PRESERVED)
-        require(failureReason in setOf(TrafficFailureReasons.TRANSIT_TRAIN_NOT_YET_OBSERVED,
-            TrafficFailureReasons.TRANSIT_ARRIVAL_SOURCE_STALE))
+        require(TimetableDeparturePlanPolicy.permitsTimetableOnlyPlan(failureReason))
     }
 }

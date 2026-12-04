@@ -32,13 +32,16 @@ object OfficialSubwayProductSimulatorServer {
         require(args.size == 1)
         val output = Path.of(args.single()).toRealPath()
         val transfer = System.getProperty("nolate.journey.transfer-subway-replay") == "true"
+        val missingEgress = java.lang.Boolean.getBoolean("nolate.journey.saved-subway-egress")
+        require(!missingEgress || !transfer)
         val prefix = if (transfer) "/private/tmp/nolate-transfer-subway-product." else "/private/tmp/nolate-official-subway-product-e2e."
         require(output.toString().startsWith(prefix))
-        val port = if (transfer) 5535 else 5528
+        val port = when { missingEgress -> 5541; transfer -> 5535; else -> 5528 }
         require(Files.getPosixFilePermissions(output) == PosixFilePermissions.fromString("rwx------"))
         System.setProperty("nolate.journey.official-subway-product-output", output.toString())
         val settings = Properties()
-        val selectedKeys = if (transfer) emptyList() else listOf("TMAP_APP_KEY", "SEOUL_SUBWAY_API_KEY", "DATA_GO_KR_SUBWAY_PATH_API_KEY")
+        val selectedKeys = if (transfer) emptyList() else listOfNotNull("TMAP_APP_KEY", "SEOUL_SUBWAY_API_KEY",
+            "DATA_GO_KR_SUBWAY_PATH_API_KEY", "ODSAY_SERVER_API_KEY".takeIf { missingEgress })
         if (!transfer) {
             val settingsFile = Path.of(requireNotNull(System.getProperty("nolate.journey.provider-settings"))).toRealPath()
             require(settingsFile.fileName.toString() == "env.local.properties")
@@ -51,6 +54,10 @@ object OfficialSubwayProductSimulatorServer {
             context.environment.propertySources.addFirst(PropertiesPropertySource("isolated-official-subway-providers",
                 Properties().apply {
                     selectedKeys.forEach { setProperty(it, settings.getProperty(it)) }
+                    if (missingEgress) {
+                        setProperty("eta.transit.odsay.api-key", settings.getProperty("ODSAY_SERVER_API_KEY"))
+                        setProperty("eta.transit.odsay.base-url", "https://api.odsay.com/v1/api")
+                    }
                     setProperty("routing.tmap.app-key", settings.getProperty("TMAP_APP_KEY", ""))
                     setProperty("transit.seoul.subway-api-key", settings.getProperty("SEOUL_SUBWAY_API_KEY", ""))
                 }))
@@ -69,7 +76,7 @@ object OfficialSubwayProductSimulatorServer {
             "--schedule.sharing.enabled=true", "--schedule.push.enabled=false",
             "--firebase.enabled=false", "--notification.push-outbox.enabled=false",
             "--notification.live-activity.dispatch-enabled=false", "--calendar.kasi.enabled=false",
-            "--eta.transit.odsay.enabled=false", "--eta.transit.tmap.enabled=false",
+            "--eta.transit.odsay.enabled=$missingEgress", "--eta.transit.tmap.enabled=false",
             "--journey.guidance.enabled=true", "--journey.automatic.enabled=true",
             "--journey.automatic.device-enabled=false", "--journey.automatic.simulator-enabled=true",
             "--journey.automatic.isolated-test-scope=true", "--journey.automatic.expiry-enabled=true",
@@ -97,8 +104,14 @@ object OfficialSubwayProductSimulatorServer {
                 route.path("transitServiceState").asText() == "unknown")
             val legs = route.path("transitLegs")
             val rides = legs.filter { it.path("kind").asText() == "SUBWAY" }
-            val expected = if (transfer) listOf("서울역" to "충무로", "충무로" to "경복궁") else listOf("강남" to "선릉")
-            require(legs.size() == 2 * expected.size + 1 && legs.withIndex().all { (i, leg) ->
+            val expected = when {
+                missingEgress -> listOf("노원" to "사당", "사당" to "신림")
+                transfer -> listOf("서울역" to "충무로", "충무로" to "경복궁")
+                java.lang.Boolean.getBoolean("nolate.journey.bongcheon-first-walk") -> listOf("봉천" to "강남")
+                else -> listOf("강남" to "선릉")
+            }
+            val expectedLegs = 2 * expected.size + if (missingEgress) 0 else 1
+            require(legs.size() == expectedLegs && legs.withIndex().all { (i, leg) ->
                 leg.path("kind").asText() == if (i % 2 == 0) "WALK" else "SUBWAY"
             })
             require(rides.map { it.path("startName").asText() to it.path("endName").asText() } == expected)

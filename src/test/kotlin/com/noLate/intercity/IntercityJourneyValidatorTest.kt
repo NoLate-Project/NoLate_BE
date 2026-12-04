@@ -1,6 +1,7 @@
 package com.noLate.intercity
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.databind.node.ArrayNode
 import com.fasterxml.jackson.databind.node.ObjectNode
 import com.noLate.global.error.BusinessException
 import org.junit.jupiter.api.Assertions.*
@@ -23,6 +24,27 @@ class IntercityJourneyValidatorTest {
     }
     @Test fun `mixed journey is accepted without converting connections into timetable or booking`() {
         assertDoesNotThrow { IntercityJourneyValidator.validate(route(), departure, 115, target) }
+    }
+    @Test fun `zero boarding margin accepts an immediate connection or starting at the station`() {
+        val route = route()
+        val boardingAt = Instant.parse("2026-10-12T02:00:00Z")
+        val info = route.path("routeInfo") as ObjectNode
+        val journey = route.path("intercityJourney") as ObjectNode
+        val legs = route.path("transitLegs") as ArrayNode
+        legs.remove(1)
+        (legs[0] as ObjectNode).put("durationSeconds", 1800).put("endDateTime", boardingAt.toString())
+        assertThrows(BusinessException::class.java) { IntercityJourneyValidator.validate(route, departure, 115, target) }
+
+        journey.put("boardingBufferMinutes", 0)
+        info.set<ObjectNode>("intercityJourney", journey.deepCopy())
+        assertDoesNotThrow { IntercityJourneyValidator.validate(route, departure, 115, target) }
+
+        legs.remove(0)
+        journey.put("departureAt", boardingAt.toString())
+        info.set<ObjectNode>("intercityJourney", journey.deepCopy())
+        info.put("departureTime", boardingAt.toString()).put("totalDurationSeconds", 5100)
+        route.put("totalDurationSeconds", 5100)
+        assertDoesNotThrow { IntercityJourneyValidator.validate(route, boardingAt, 85, target) }
     }
     @Test fun `legacy routes are unaffected`() {
         assertDoesNotThrow { IntercityJourneyValidator.validate(mapper.readTree("""{"schemaVersion":2}"""), null, null, null) }

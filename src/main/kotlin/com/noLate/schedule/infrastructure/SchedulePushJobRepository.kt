@@ -23,6 +23,21 @@ interface SchedulePushJobAlarmBackfillCandidate {
 }
 
 interface SchedulePushJobRepository : JpaRepository<SchedulePushJob, Long> {
+    // Old driving jobs lost the route fingerprint when they stopped checking after departure.
+    @Query("""
+        select job.scheduleId from SchedulePushJob job, ScheduleDepartureStatus d
+        where job.memberId = :memberId and job.scheduleId in :scheduleIds
+          and job.status = com.noLate.schedule.domain.SchedulePushJobStatus.CANCELED
+          and job.lastEtaRouteFingerprint is null
+          and d.deleted = false and d.departedAt is not null
+          and d.scheduleId = job.scheduleId and d.memberId = job.memberId
+          and d.etaSnapshotPushJobId = job.id and d.etaSnapshotTargetArrivalAt = job.scheduleAt
+          and d.etaSnapshotTravelMode = com.noLate.schedule.domain.ScheduleTravelMode.CAR
+          and d.etaSnapshotTravelMode = job.lastEtaTravelMode and d.etaSnapshotEvaluatedAt = job.lastCheckedAt
+          and d.etaSnapshotRecommendedDepartureAt = job.lastRecommendedDepartureAt
+    """)
+    fun findFrozenDrivingScheduleIds(@Param("memberId") memberId: Long, @Param("scheduleIds") scheduleIds: Collection<Long>): List<Long>
+
     @Query("""
         select job.id as id, job.memberId as memberId from SchedulePushJob job
         where job.status = :status and job.intervalMinutes <> :intervalMinutes
@@ -154,6 +169,7 @@ interface SchedulePushJobRepository : JpaRepository<SchedulePushJob, Long> {
     ): List<SchedulePushJob>
 
     fun findByScheduleIdAndMemberId(scheduleId: Long, memberId: Long): SchedulePushJob?
+    fun findAllByMemberIdAndScheduleIdIn(memberId: Long, scheduleIds: Collection<Long>): List<SchedulePushJob>
 
     @Query(
         value = """

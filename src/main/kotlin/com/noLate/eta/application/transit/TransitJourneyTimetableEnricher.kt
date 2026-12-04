@@ -24,6 +24,24 @@ data class TransitTimetablePreview(
 
 data class TransitTimetableEntranceWalk(val seconds: Long, val distanceMeters: Long)
 
+internal data class TransitConnectionRideTimes(val boardingAt: Instant, val arrivalAt: Instant)
+
+/** One ETA evaluation can test several departure times against the same bus and rail query. */
+internal class BusTransferTimetableReads {
+    private data class Key(val provider: Any, val query: TransitTimetableQuery, val stops: List<String>)
+    private val rows = mutableMapOf<Key, List<TransitLegTimetable>>()
+
+    fun read(provider: Any, query: TransitTimetableQuery, stops: List<String> = emptyList(),
+             fetch: () -> List<TransitLegTimetable>): List<TransitLegTimetable> = rows.getOrPut(Key(provider, query, stops)) {
+        try {
+            fetch()
+        } catch (failure: Exception) {
+            if (failure is CancellationException || failure is InterruptedException || Thread.currentThread().isInterrupted) throw failure
+            emptyList()
+        }
+    }
+}
+
 internal fun TransitJourney.requiresDatedTimetableForAdjacentRingRide(): Boolean =
     provider == "odsay" && rideLegs.any { leg ->
         leg.line?.seoulSubwayLine == SeoulSubwayLine.LINE_2 && leg.directionCode == null &&
@@ -97,16 +115,18 @@ class TransitJourneyTimetableEnricher(
                 val canonical = requireNotNull(line.seoulSubwayLine)
                 val query = TransitTimetableQuery(canonical, leg.from?.name ?: return null, leg.to?.name ?: return null,
                     leg.nextStopName, line.serviceClass, earliest, leg.directionCode, serviceDate = date)
+                val firstRide = rides.size == journey.rideLegs.size - 1
+                fun cutoff(train: TransitLegTimetable) = if (firstRide) train.firstBoardingCutoff() else train.boardingAt
                 val ride = provider.findRides(query)
                     .filter { it.line == canonical && it.serviceDate == date && it.serviceClass == line.serviceClass &&
                         (leg.directionCode == null || it.directionCode == leg.directionCode) &&
-                        it.boardingAt >= earliest && it.arrivalAt <= latest }
-                    .maxWithOrNull(compareBy<TransitLegTimetable> { it.boardingAt }.thenByDescending { it.arrivalAt })
+                        cutoff(it) >= earliest && it.arrivalAt <= latest }
+                    .maxWithOrNull(compareBy<TransitLegTimetable> { cutoff(it) }.thenByDescending { it.arrivalAt })
                     ?: return@firstNotNullOfOrNull null
                 rides.add(ride)
-                val margin = if (rides.size == journey.rideLegs.size) boardingBufferSeconds
+                val margin = if (firstRide) boardingBufferSeconds
                     else maxOf(transferBufferSeconds, transferMarginSeconds)
-                latest = ride.boardingAt.minusSeconds(margin)
+                latest = cutoff(ride).minusSeconds(margin)
             }
             val egressSeconds = journey.legs.takeLastWhile { !it.isRide }.sumOf { it.movementDurationSeconds }
             val arrivalAt = rides.first().arrivalAt.plusSeconds(egressSeconds)
@@ -147,7 +167,7 @@ class TransitJourneyTimetableEnricher(
                 return best ?: throw failure
             }
             if (plan != null && plan.arrivalAt <= targetArrivalAt) {
-                val latestDeparture = plan.rides.first().boardingAt.minusSeconds(accessAndBoarding)
+                val latestDeparture = plan.rides.first().firstBoardingCutoff().minusSeconds(accessAndBoarding)
                 best = plan.copy(departureAt = latestDeparture)
                 // A later first train might still make the connection. Advance past this boarding cutoff.
                 searchAt = latestDeparture.plusSeconds(1)
@@ -160,6 +180,19 @@ class TransitJourneyTimetableEnricher(
             searchAt = maxOf(firstWholeSecond, searchAt.minusSeconds(backtrack))
         }
         return best
+    }
+
+    /** Reuse the trains selected backwards when a saved door departure misses the last connection. */
+    internal fun recoverEarlierJourney(
+        journey: TransitJourney, target: Instant, planned: Instant, evaluatedAt: Instant, maxTravelMinutes: Int,
+    ): TransitJourney? {
+        if (planned <= evaluatedAt || journey.requiresDatedTimetableForAdjacentRingRide()) return null
+        val plan = planArrivalBy(journey, target, evaluatedAt, maxTravelMinutes) ?: return null
+        if (plan.departureAt <= evaluatedAt || plan.departureAt >= planned) return null
+        val rides = journey.rideLegs.zip(plan.rides).associate { (leg, train) -> leg.sequence to train }
+        return enrichWith(journey.copy(departureAt = plan.departureAt), evaluatedAt, maxTravelMinutes, null) {
+                _, leg -> listOfNotNull(rides[leg.sequence])
+        }?.takeIf { it.arrivalAt == plan.arrivalAt }
     }
 
     private fun buildPreview(
@@ -191,6 +224,7 @@ class TransitJourneyTimetableEnricher(
         journey: TransitJourney,
         evaluatedAt: Instant,
         maxTravelMinutes: Int,
+        targetArrivalAt: Instant? = null,
         firstBoardingResolver: ((TransitLegTimetable) -> TransitFirstBoardingObservation?)? = null,
     ): TransitJourney {
         // Tmap은 정수 초 출발, 분 단위 공급자는 정수 분 출발을 쓴다.
@@ -198,27 +232,126 @@ class TransitJourneyTimetableEnricher(
         if (journey.departureAt.nano != 0 || journey.departureAt.isBefore(evaluatedAt) ||
             journey.rideLegs.any { it.mode != TransitLegMode.SUBWAY } ||
             journey.rideLegs.all { it.timingBasis == TransitLegTimingBasis.TIMETABLE }) return journey
-        if (journey.requiresDatedTimetableForAdjacentRingRide()) {
-            val dated = datedTimetableProvider ?: return journey
+        return connectTimetables(journey, evaluatedAt, maxTravelMinutes, firstBoardingResolver, boardingBufferSeconds,
+            targetArrivalAt = targetArrivalAt) ?: journey
+    }
+
+    internal fun connectAfterBus(journey: TransitJourney, evaluatedAt: Instant, maxTravelMinutes: Int,
+                                 requiredMarginSeconds: Long, preserveRailScope: Boolean = false,
+                                 reads: BusTransferTimetableReads? = null,
+                                 reportedBusAlighting: Boolean = false): TransitJourney? {
+        if ((!reportedBusAlighting && (journey.departureAt.nano != 0 || journey.departureAt < evaluatedAt)) ||
+            journey.rideLegs.isEmpty() || journey.rideLegs.any { it.mode != TransitLegMode.SUBWAY }) return null
+        return connectTimetables(journey, evaluatedAt, maxTravelMinutes, null,
+            busTransferMarginSeconds(requiredMarginSeconds), preserveRailScope, reads,
+            firstBoardingFloor = evaluatedAt.takeIf { reportedBusAlighting }, firstRideIsBusTransfer = true)
+    }
+
+    internal fun busTransferMarginSeconds(requiredMarginSeconds: Long): Long =
+        maxOf(boardingBufferSeconds, transferBufferSeconds, transferMarginSeconds, requiredMarginSeconds)
+
+    private fun connectTimetables(journey: TransitJourney, evaluatedAt: Instant, maxTravelMinutes: Int,
+                                  firstBoardingResolver: ((TransitLegTimetable) -> TransitFirstBoardingObservation?)?,
+                                  firstMarginSeconds: Long, preserveRailScope: Boolean = false,
+                                  busTransferReads: BusTransferTimetableReads? = null,
+                                  firstBoardingFloor: Instant? = null,
+                                  targetArrivalAt: Instant? = null, firstRideIsBusTransfer: Boolean = false): TransitJourney? {
+        fun checkedRides(leg: TransitJourneyLeg, query: TransitTimetableQuery,
+                         search: () -> List<TransitLegTimetable>): List<TransitLegTimetable> {
+            if (!preserveRailScope) return search()
+            val original = leg.timetable ?: return emptyList()
+            if (query.serviceDate != original.serviceDate) return emptyList()
+            return search().filter {
+                it.provider == original.provider && it.line == original.line &&
+                    it.fromStationCode == original.fromStationCode && it.toStationCode == original.toStationCode &&
+                    it.serviceClass == original.serviceClass && it.directionCode == original.directionCode
+            }
+        }
+        if (journey.requiresDatedTimetableForAdjacentRingRide() || preserveRailScope &&
+            journey.rideLegs.all { it.timetable?.provider == SEOUL_DATED_TIMETABLE_PROVIDER_ID }) {
+            val dated = datedTimetableProvider ?: return null
             return try {
                 // The dated endpoint returns one forward connection. Resolve its exact train before applying realtime.
-                enrichWith(journey, evaluatedAt, maxTravelMinutes, firstBoardingResolver = null) { query, leg ->
-                    listOfNotNull(dated.findRide(query, leg.orderedStopNames))
-                } ?: journey
+                enrichWith(journey, evaluatedAt, maxTravelMinutes, firstBoardingResolver = null,
+                    firstMarginSeconds = firstMarginSeconds, firstBoardingFloor = firstBoardingFloor,
+                    firstRideIsBusTransfer = firstRideIsBusTransfer) { query, leg ->
+                    checkedRides(leg, query) {
+                        val fetch = { listOfNotNull(dated.findRide(query, leg.orderedStopNames)) }
+                        busTransferReads?.read(dated, query, leg.orderedStopNames, fetch) ?: fetch()
+                    }
+                }
             } catch (failure: Exception) {
                 if (failure is CancellationException || failure is InterruptedException ||
                     Thread.currentThread().isInterrupted) throw failure
-                journey
+                null
             }
         }
         // 공급자를 혼합해 부분 성공을 조립하지 않는다. 한 공급자가 전체 여정을 증명해야 한다.
         return providers.firstNotNullOfOrNull { provider ->
             runCatching {
-                enrichWith(journey, evaluatedAt, maxTravelMinutes, firstBoardingResolver) { query, _ ->
-                    provider.findRides(query)
+                val read: (TransitTimetableQuery, TransitJourneyLeg) -> List<TransitLegTimetable> = { query, leg ->
+                    checkedRides(leg, query) {
+                        val fetch = { provider.findRides(query) }
+                        busTransferReads?.read(provider, query, fetch = fetch) ?: fetch()
+                    }
                 }
+                if (targetArrivalAt == null || firstBoardingResolver == null || journey.rideLegs.size < 2) {
+                    return@runCatching enrichWith(journey, evaluatedAt, maxTravelMinutes, firstBoardingResolver,
+                        firstMarginSeconds, firstBoardingFloor = firstBoardingFloor, firstRideIsBusTransfer = firstRideIsBusTransfer, findRides = read)
+                }
+                val queries = linkedMapOf<TransitTimetableQuery, List<TransitLegTimetable>>()
+                val readOnce: (TransitTimetableQuery, TransitJourneyLeg) -> List<TransitLegTimetable> =
+                    { query, leg -> queries.getOrPut(query) { read(query, leg) } }
+                val baseline = enrichWith(journey, evaluatedAt, maxTravelMinutes, firstBoardingResolver,
+                    firstMarginSeconds, firstBoardingFloor = firstBoardingFloor, findRides = readOnce)
+                    ?: return@runCatching null
+                val alternative = earlierObservedFirstRide(baseline, queries.values.first(), evaluatedAt,
+                    firstMarginSeconds, firstBoardingResolver) ?: return@runCatching baseline
+                // 첫 승차역의 관측만으로 하차를 앞당기지 않는다. 대안은 원래 하차 시간표에서
+                // 환승과 하차 후 도보를 다시 연결해 마감 이내일 때만 넘긴다.
+                runCatching {
+                    enrichWith(journey, evaluatedAt, maxTravelMinutes, firstBoardingResolver, firstMarginSeconds,
+                        firstBoardingFloor = firstBoardingFloor, firstRideOverride = alternative, findRides = readOnce)
+                }.getOrNull()?.takeIf { it.arrivalAt <= targetArrivalAt } ?: baseline
             }.getOrNull()
-        } ?: journey
+        }
+    }
+
+    private fun earlierObservedFirstRide(
+        baseline: TransitJourney,
+        stationRides: List<TransitLegTimetable>,
+        evaluatedAt: Instant,
+        marginSeconds: Long,
+        observe: (TransitLegTimetable) -> TransitFirstBoardingObservation?,
+    ): TransitLegTimetable? {
+        val first = baseline.rideLegs.first()
+        val scheduled = requireNotNull(first.timetable)
+        val readyAt = requireNotNull(first.scheduledDepartureAt).plusSeconds(marginSeconds)
+        val earliestScheduledArrival = scheduled.boardingStationArrivalAt ?: scheduled.boardingAt
+        val lookahead = evaluatedAt.plusSeconds(20 * 60L)
+        if (first.firstBoardingObservation != null || earliestScheduledArrival > lookahead ||
+            observe(scheduled) != null) return null
+
+        return stationRides.asSequence()
+            .filter { it.boardingAt > scheduled.boardingAt && it.boardingAt <= lookahead &&
+                it.provider == scheduled.provider && it.line == scheduled.line &&
+                it.serviceDate == scheduled.serviceDate && it.directionCode == scheduled.directionCode &&
+                it.serviceClass == scheduled.serviceClass && it.fromStationCode == scheduled.fromStationCode &&
+                it.toStationCode == scheduled.toStationCode }
+            .sortedBy { it.boardingAt }
+            .take(3)
+            .mapNotNull { ride ->
+                val observation = observe(ride)?.takeIf {
+                    it.provider == "seoul-openapi" && it.evaluatedAt == evaluatedAt &&
+                        it.departureAt == baseline.departureAt &&
+                        it.isFreshAt(evaluatedAt, 120) && it.readyAt >= readyAt &&
+                        it.expectedBoardingAt < earliestScheduledArrival &&
+                        it.trainNumber != null &&
+                        (it.trainNumber == ride.trainNumber || it.trainNumber == ride.realtimeTrainNumber)
+                } ?: return@mapNotNull null
+                ride to observation.expectedBoardingAt
+            }
+            .minByOrNull { it.second }?.first
     }
 
     /**
@@ -285,7 +418,9 @@ class TransitJourneyTimetableEnricher(
         journey: TransitJourney,
         rideIndex: Int,
         observedArrivalAt: Instant,
+        evaluatedAt: Instant,
         maxTravelMinutes: Int,
+        observedOnwardTimes: Map<Int, TransitConnectionRideTimes> = emptyMap(),
     ): TransitJourney {
         val rideIndexes = journey.legs.indices.filter { journey.legs[it].isRide }
         if (rideIndex !in rideIndexes.dropLast(1)) return journey
@@ -296,7 +431,8 @@ class TransitJourneyTimetableEnricher(
             }) return journey
         val shift = Duration.between(anchor.arrivalAt, observedArrivalAt)
         return reconnectWithTimetable(journey, anchor.provider, shift, maxTravelMinutes,
-            anchorRideIndex = rideIndex) ?: journey
+            anchorRideIndex = rideIndex, observedOnwardTimes = observedOnwardTimes,
+            replacementBoardingFloor = evaluatedAt) ?: journey
     }
 
     private fun reconnectWithTimetable(
@@ -305,6 +441,8 @@ class TransitJourneyTimetableEnricher(
         firstShift: Duration,
         maxTravelMinutes: Int,
         anchorRideIndex: Int = journey.legs.indexOfFirst { it.isRide },
+        observedOnwardTimes: Map<Int, TransitConnectionRideTimes> = emptyMap(),
+        replacementBoardingFloor: Instant? = null,
         accept: (TransitJourney) -> Boolean = { true },
     ): TransitJourney? {
         if (providerId == SEOUL_DATED_TIMETABLE_PROVIDER_ID) {
@@ -312,7 +450,8 @@ class TransitJourneyTimetableEnricher(
             return runCatching {
                 // 출발 후 Worker 호출에도 남은 모든 환승이 공유하는 조회 예산을 둔다.
                 calculationDeadline.within {
-                    reconnectWith(journey, firstShift, maxTravelMinutes, anchorRideIndex) { query, leg ->
+                    reconnectWith(journey, firstShift, maxTravelMinutes, anchorRideIndex, observedOnwardTimes,
+                        replacementBoardingFloor) { query, leg ->
                         listOfNotNull(dated.findRide(query, leg.orderedStopNames))
                     }
                 }
@@ -320,7 +459,8 @@ class TransitJourneyTimetableEnricher(
         }
         return providers.firstNotNullOfOrNull { provider ->
             runCatching {
-                reconnectWith(journey, firstShift, maxTravelMinutes, anchorRideIndex) { query, _ -> provider.findRides(query) }
+                reconnectWith(journey, firstShift, maxTravelMinutes, anchorRideIndex, observedOnwardTimes,
+                    replacementBoardingFloor) { query, _ -> provider.findRides(query) }
             }.getOrNull()?.takeIf(accept)
         }
     }
@@ -330,6 +470,8 @@ class TransitJourneyTimetableEnricher(
         firstDelay: Duration,
         maxTravelMinutes: Int,
         anchorRideIndex: Int,
+        observedOnwardTimes: Map<Int, TransitConnectionRideTimes>,
+        replacementBoardingFloor: Instant?,
         findRides: (TransitTimetableQuery, TransitJourneyLeg) -> List<TransitLegTimetable>,
     ): TransitJourney? {
         val anchor = requireNotNull(journey.legs[anchorRideIndex].timetable)
@@ -344,10 +486,19 @@ class TransitJourneyTimetableEnricher(
                 leg.copy(scheduledDepartureAt = start, scheduledArrivalAt = cursor)
             } else {
                 val original = leg.timetable ?: return null
+                val readyAt = cursor.plusSeconds(maxOf(transferBufferSeconds, transferMarginSeconds))
+                val observed = observedOnwardTimes[index]
+                if (observed != null && observed.boardingAt >= readyAt && observed.arrivalAt <= latestArrival) {
+                    // 다음 연결도 시간표가 아니라 유지한 열차의 실제 하차 예보에서 계산한다.
+                    cursor = observed.arrivalAt
+                    return@mapIndexed leg
+                }
+                // 지난 하차 보고를 재사용해도 새 시간표 편은 평가 시점에 아직 출발할 수 있어야 한다.
+                val notBefore = replacementBoardingFloor?.let { maxOf(it, readyAt) } ?: readyAt
                 val query = TransitTimetableQuery(
                     original.line, leg.from?.name ?: return null, leg.to?.name ?: return null,
                     leg.nextStopName, original.serviceClass,
-                    cursor.plusSeconds(maxOf(transferBufferSeconds, transferMarginSeconds)), original.directionCode,
+                    notBefore, original.directionCode,
                     // 지연으로 자정을 넘어도 검증한 원래 열차의 운행일을 유지한다.
                     serviceDate = original.serviceDate,
                 )
@@ -379,6 +530,10 @@ class TransitJourneyTimetableEnricher(
         evaluatedAt: Instant,
         maxTravelMinutes: Int,
         firstBoardingResolver: ((TransitLegTimetable) -> TransitFirstBoardingObservation?)?,
+        firstMarginSeconds: Long = boardingBufferSeconds,
+        firstBoardingFloor: Instant? = null,
+        firstRideOverride: TransitLegTimetable? = null,
+        firstRideIsBusTransfer: Boolean = false,
         findRides: (TransitTimetableQuery, TransitJourneyLeg) -> List<TransitLegTimetable>,
     ): TransitJourney? {
         var cursor = journey.departureAt
@@ -393,18 +548,21 @@ class TransitJourneyTimetableEnricher(
                 val line = leg.line ?: return null
                 val canonical = line.seoulSubwayLine ?: return null
                 val isFirstRide = journeyServiceDate == null
-                val margin = if (isFirstRide) boardingBufferSeconds else maxOf(transferBufferSeconds, transferMarginSeconds)
-                val notBefore = cursor.plusSeconds(margin)
+                val margin = if (isFirstRide) firstMarginSeconds else maxOf(transferBufferSeconds, transferMarginSeconds)
+                val readyAt = cursor.plusSeconds(margin)
+                val notBefore = if (isFirstRide && firstBoardingFloor != null) maxOf(readyAt, firstBoardingFloor) else readyAt
                 val serviceDate = SeoulSubwayServiceDay.dateAt(notBefore)
                 // 한 번 연결한 운행일은 후속 환승에도 유지한다.
                 if (!isFirstRide && serviceDate != journeyServiceDate) return null
-                // 실시간으로 동일 열차를 검증할 수 있을 때만 5분 이내의 지난 시간표를 후보로 조회한다.
+                // 동작역에서 시간표보다 11분 넘게 늦어진 동일 열차가 신선한 예보에 잡혔다.
+                // 같은 운행일의 과거 시간표를 함께 읽되, 과거 편은 아래의 실시간 승차 검증을 통과해야 한다.
                 // 다음 환승에는 현재 도착정보를 적용하지 않으며 기존 여유시간을 그대로 지킨다.
                 val canRecoverDelayed = isFirstRide && firstBoardingResolver != null &&
                     notBefore <= evaluatedAt.plusSeconds(20 * 60)
-                // 확대 조회가 마감된 역 시간표로 넘어가 정상 후보까지 잃지 않도록 한다.
+                // 도보·승차 여유는 예보의 탑승 가능 여부에만 적용한다. 조회 범위에도 적용하면
+                // ODsay의 분 단위 출발과 실제 현재 초에서 같은 지연 열차가 다르게 선택될 수 있다.
                 val queryNotBefore = if (canRecoverDelayed) maxOf(
-                    notBefore.minusSeconds(300), SeoulSubwayServiceDay.startsAt(serviceDate),
+                    evaluatedAt.minusSeconds(FIRST_RIDE_TIMETABLE_LOOKBACK_SECONDS), SeoulSubwayServiceDay.startsAt(serviceDate),
                     evaluatedAt.atZone(SeoulSubwayServiceDay.zone).toLocalDate()
                         .atStartOfDay(SeoulSubwayServiceDay.zone).toInstant(),
                 ) else notBefore
@@ -417,15 +575,19 @@ class TransitJourneyTimetableEnricher(
                         (leg.directionCode == null || leg.directionCode == ride.directionCode) &&
                         ride.arrivalAt <= journey.departureAt.plusSeconds(maxTravelMinutes.toLong() * 60)
                 }
-                val recovered = if (canRecoverDelayed) rides.asSequence()
-                    .filter { it.boardingAt < notBefore }
+                fun cutoff(ride: TransitLegTimetable) =
+                    if (isFirstRide && !firstRideIsBusTransfer) ride.firstBoardingCutoff() else ride.boardingAt
+                val override = firstRideOverride.takeIf { isFirstRide }
+                val recovered = if (canRecoverDelayed && override == null) rides.asSequence()
+                    .filter { cutoff(it) < notBefore }
                     .mapNotNull { ride -> firstBoardingResolver?.invoke(ride)?.takeIf { observation ->
                         observation.evaluatedAt == evaluatedAt && observation.departureAt == journey.departureAt &&
                             observation.isFreshAt(evaluatedAt, 120) && observation.readyAt >= notBefore &&
-                            observation.expectedBoardingAt >= notBefore && observation.expectedBoardingAt >= ride.boardingAt
+                            observation.expectedBoardingAt >= notBefore && observation.expectedBoardingAt >= cutoff(ride)
                     }?.let { ride to it } }
                     .minByOrNull { it.second.expectedBoardingAt } else null
-                val ride = recovered?.first ?: rides.filter { it.boardingAt >= notBefore }
+                val ride = override?.let { planned -> rides.firstOrNull { it == planned } ?: return null }
+                    ?: recovered?.first ?: rides.filter { cutoff(it) >= notBefore }
                     .minWithOrNull(compareBy<TransitLegTimetable> { it.boardingAt }.thenBy { it.arrivalAt }) ?: return null
                 val observation = recovered?.second
                 journeyServiceDate = ride.serviceDate
@@ -449,4 +611,8 @@ class TransitJourneyTimetableEnricher(
     }
 
     private fun ceilMinutes(seconds: Long) = ((seconds + 59) / 60).toInt()
+
+    private companion object {
+        const val FIRST_RIDE_TIMETABLE_LOOKBACK_SECONDS = 15 * 60L
+    }
 }

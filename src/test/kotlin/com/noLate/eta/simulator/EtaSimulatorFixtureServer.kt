@@ -6,6 +6,7 @@ import com.noLate.NoLateApplication
 import com.noLate.eta.application.port.TransitJourneyProvider
 import com.noLate.eta.application.port.TransitTimetableProvider
 import com.noLate.eta.application.port.TransitTimetableQuery
+import com.noLate.eta.application.port.TransitTrainPositionProvider
 import com.noLate.eta.domain.*
 import com.noLate.route.application.TransitRouteProvider
 import com.noLate.route.domain.TransitRouteRequest
@@ -13,6 +14,7 @@ import com.noLate.routehistory.domain.RecentRoutePlace
 import com.noLate.routehistory.infrastructure.RecentRoutePlaceRepository
 import com.noLate.schedule.application.service.SchedulePushJobWorker
 import com.noLate.schedule.application.service.SchedulePushJobCoordinator
+import com.noLate.schedule.application.service.ScheduleDepartureEtaService
 import com.noLate.schedule.application.service.DepartureAlarmSyncService
 import com.noLate.schedule.application.EffectiveTransitRouteSnapshot
 import com.noLate.schedule.application.EffectiveTransitRouteSegmentKind
@@ -22,8 +24,13 @@ import com.noLate.schedule.domain.*
 import com.noLate.schedule.infrastructure.SchedulePushJobRepository
 import com.noLate.schedule.infrastructure.ScheduleRepository
 import com.noLate.schedule.infrastructure.ScheduleEtaEvaluationHistoryRepository
+import com.noLate.transit.domain.SeoulBusRouteStop
 import com.noLate.transit.domain.TransitArrivalDto
 import com.noLate.transit.domain.TransitArrivalFreshnessEvidence
+import com.noLate.transit.domain.TransitCityCodeNamespace
+import com.noLate.transit.domain.TransitArrivalStatus
+import com.noLate.transit.domain.SeoulBusRideService
+import com.noLate.transit.infrastructure.SeoulBusPairedArrival
 import com.noLate.transit.infrastructure.SeoulTransitArrivalClient
 import com.noLate.transit.infrastructure.TransitProviderApplicationException
 import com.noLate.transit.infrastructure.TransitWireProvider
@@ -43,7 +50,6 @@ import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
 import java.time.Instant
 import java.time.Clock
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import javax.sql.DataSource
@@ -62,6 +68,9 @@ object EtaSimulatorFixtureServer {
         val port = System.getProperty("nolate.eta.simulator-fixture.port", "5523").toInt()
         check(port in setOf(5523, 5524, 5525, 5528))
         val incidentOdsayOnly = System.getProperty("nolate.eta.simulator-fixture.incident-odsay-only") == "true"
+        val fasterLateAlternative = System.getProperty("nolate.eta.faster-late-alternative") == "true"
+        val pairedBusPredictions = System.getProperty("nolate.eta.paired-bus-predictions") == "true"
+        val lateBusFixture = fasterLateAlternative || pairedBusPredictions
         check(!incidentOdsayOnly || port in setOf(5524, 5525))
         val departedTrainReplay = System.getProperty("nolate.eta.simulator-fixture.departed-train-replay") == "true"
         val app = SpringApplication(NoLateApplication::class.java, FixtureConfiguration::class.java)
@@ -84,6 +93,8 @@ object EtaSimulatorFixtureServer {
             "--schedule.sharing.enabled=true",
             "--eta.transit.tmap.enabled=${!incidentOdsayOnly}", "--routing.tmap.enabled=false",
             "--nolate.fixture.incident-odsay-only=$incidentOdsayOnly",
+            "--nolate.fixture.late-bus=$lateBusFixture",
+            "--nolate.fixture.subminute-odsay=${System.getProperty("nolate.eta.subminute-odsay") == "true"}",
             "--routing.tmap.transit-enabled=false",
             "--eta.transit.odsay.enabled=false", "--eta.transit.seoul-timetable.enabled=false",
             "--schedule.push.enabled=true", "--schedule.traffic.tmap.enabled=false",
@@ -136,6 +147,43 @@ object EtaSimulatorFixtureServer {
             System.`in`.bufferedReader().useLines { lines ->
                 for (command in lines) {
                     if (command == "stop") break
+                    if (command == "prepare-bus-arrival-replay") {
+                        check(port == 5523 && schedules.count() == 0L && jobs.count() == 0L)
+                        val target = Instant.now().truncatedTo(ChronoUnit.SECONDS).plusSeconds(1800)
+                        val title = "ETA E2E bus arrival replay"
+                        jdbc.update("""INSERT INTO schedules (id,member_id,title,start_at,end_at,has_end_time,
+                            all_day,route_setup_required,schedule_type,deleted)
+                            VALUES (363,296,?,?,?,false,false,false,'NORMAL',false)""",
+                            title, target, target.plusSeconds(1800))
+                        val schedule = requireNotNull(schedules.findScheduleDetail(363, 296))
+                        val category = context.getBean(com.noLate.schedule.infrastructure.ScheduleCategoryRepository::class.java)
+                            .saveAndFlush(ScheduleCategory(memberId = 296, title = "격리 ETA", color = "#2F80FF"))
+                        schedule.updateCategorySnapshot(requireNotNull(category.id).toString(), category.title, category.color)
+                        val from = "서대문역사거리.농협중앙회"
+                        val to = "정류장 도착 검증"
+                        val leg = mapOf("kind" to "BUS", "mode" to "BUS", "label" to "N37", "lineName" to "N37",
+                            "durationMinutes" to 12, "startName" to from, "endName" to to,
+                            "startCoord" to mapOf("lat" to 37.566, "lng" to 126.967),
+                            "endCoord" to mapOf("lat" to 37.574, "lng" to 126.961),
+                            "startArsID" to "01001", "startStationCityCode" to "1000",
+                            "startStationProviderCode" to "4",
+                            "passStops" to listOf(mapOf("name" to from, "code" to "1000:100000001"),
+                                mapOf("name" to to, "code" to "ARS:99999")))
+                        val routeJson = mapper.writeValueAsString(mapOf("id" to "bus-replay",
+                            "mode" to "TRANSIT", "provider" to "odsay", "source" to "api", "minutes" to 12,
+                            "travelMinutes" to 12, "transitLegs" to listOf(leg)))
+                        schedule.updateRoute(travelMinutes = 12, departAt = target.minusSeconds(720), departedAt = null,
+                            travelMode = ScheduleTravelMode.TRANSIT, locationName = to, originName = from,
+                            originAddress = null, originLat = 37.566, originLng = 126.967,
+                            destinationName = to, destinationAddress = null, destinationLat = 37.574,
+                            destinationLng = 126.961, routeJson = routeJson,
+                            notificationEnabled = false, notificationLeadMinutes = null, notificationIntervalMinutes = null)
+                        schedules.saveAndFlush(schedule)
+                        fixture.phase = "bus-arrival-replay"
+                        mapper.writeValue(output.resolve("bus-arrival-replay.json").toFile(),
+                            mapOf("title" to title, "targetArrivalAt" to target, "scheduleId" to 363))
+                        continue
+                    }
                     if (command == "prepare-navigation-map") {
                         // Layout E2E only: one real product schedule in private H2, no
                         // provider call, native session or production database write.
@@ -396,31 +444,83 @@ object EtaSimulatorFixtureServer {
                         System.out.flush()
                         continue
                     }
-                    if (command in setOf("planned-postdeparture", "planned-alighting", "planned-first-alighting")) {
-                        val probeAlighting = command == "planned-alighting"
-                        val probeFirstAlighting = command == "planned-first-alighting"
+                    if (command == "departure-boundary") {
                         check(fixture.phase == "transfer-observed" && history.count() == 1L)
+                        val job = requireNotNull(jobs.findByScheduleIdAndMemberId(363, 296))
+                        val saved = requireNotNull(job.lastEffectiveTransitRouteJson)
+                        val snapshot = requireNotNull(EffectiveTransitRouteSnapshot.parse(mapper, saved))
+                        val route = requireNotNull(snapshot.effectiveTransitRoute)
+                        check(snapshot.accepted && snapshot.inProgressPlannedRoute == null)
+                        val departure = requireNotNull(job.lastRecommendedDepartureAt)
+                        val checked = requireNotNull(job.lastCheckedAt)
+                        check(departure <= route.departureAt && checked < route.departureAt)
+                        val service = context.getBean(ScheduleDepartureEtaService::class.java)
+                        val providerReads = fixture.queries.toList() to fixture.routeRequests.toList()
+                        fixture.logicalNow = checked
+                        val before = service.getDepartureStatus(296, 363)
+                        check(before.predictedArrivalAt == route.arrivalAt && before.plannedJourneyArrivalPrediction == null)
+                        val readAt = route.departureAt.plusSeconds(25)
+                        fixture.logicalNow = readAt
+                        val after = service.getDepartureStatus(296, 363)
+                        val prediction = requireNotNull(after.plannedJourneyArrivalPrediction)
+                        check(prediction.basis == PlannedJourneyArrivalBasis.LAST_ACCEPTED_PLAN && prediction.sourceUpdatedAt == null)
+                        check(after.recommendedDepartureAt == departure && prediction.predictedArrivalAt == route.arrivalAt)
+                        check(history.count() == 1L && jobs.findByScheduleIdAndMemberId(363, 296)?.lastEffectiveTransitRouteJson == saved)
+                        check(providerReads == (fixture.queries.toList() to fixture.routeRequests.toList()))
+                        fixture.evidenceStem = command
+                        mapper.writeValue(output.resolve("$command.json").toFile(), mapOf(
+                            "classification" to "SYNTHETIC_ACCEPTED_PLAN_AT_DEPARTURE_BOUNDARY", "phase" to command, "processed" to 1,
+                            "targetArrivalAt" to job.scheduleAt, "recommendedDepartureAt" to departure,
+                            "routeDepartureAt" to route.departureAt,
+                            "acceptedArrivalBeforeDeparture" to before.predictedArrivalAt,
+                            "evaluatedAt" to checked, "readAt" to readAt, "historyCount" to history.count(),
+                            "provisionalPrediction" to prediction,
+                        ))
+                        continue
+                    }
+                    if (command in setOf("planned-postdeparture", "planned-alighting", "planned-first-alighting", "planned-upstream-warning")) {
+                        val probeAlighting = command == "planned-alighting"
+                        val upstreamWarning = command == "planned-upstream-warning"
+                        val recoverUpstream = command == "planned-first-alighting" && fixture.phase == "planned-upstream-warning"
+                        val probeFirstAlighting = command == "planned-first-alighting" || upstreamWarning
+                        val reportedFirstAlighting = probeFirstAlighting && !recoverUpstream &&
+                            System.getProperty("nolate.eta.reported-first-alighting") == "true"
+                        check(if (recoverUpstream) history.count() == 2L else fixture.phase == "transfer-observed" && history.count() == 1L)
                         val beforeJob = requireNotNull(jobs.findByScheduleIdAndMemberId(363, 296))
                         val before = requireNotNull(EffectiveTransitRouteSnapshot.parse(mapper,
                             beforeJob.lastEffectiveTransitRouteJson))
-                        val plan = requireNotNull(before.acceptedRoute())
-                        check(before.accepted && plan.segments.count { it.kind == EffectiveTransitRouteSegmentKind.SUBWAY } == 2)
+                        val priorWarningAt = if (recoverUpstream) {
+                            check(before.plannedJourneyTimingFailureReason() == "TRAIN_STILL_BEFORE_TRANSFER")
+                            requireNotNull(before.plannedRouteUpdate).sourceUpdatedAt
+                        } else null
+                        val plan = requireNotNull(if (recoverUpstream) before.inProgressPlannedRoute else before.acceptedRoute())
+                        check((recoverUpstream || before.accepted) && plan.segments.count { it.kind == EffectiveTransitRouteSegmentKind.SUBWAY } == 2)
                         val protectedDepartureAt = requireNotNull(beforeJob.lastRecommendedDepartureAt)
                         val rides = plan.segments.filter { it.kind == EffectiveTransitRouteSegmentKind.SUBWAY }
                         val lastRide = requireNotNull(rides.last().rideTiming)
                         val clockAnchor = if (probeAlighting) lastRide.predictedBoardingAt else plan.departureAt
-                        val now = if (probeFirstAlighting) maxOf(requireNotNull(beforeJob.nextCheckAt), Instant.now())
+                        val now = if (reportedFirstAlighting) maxOf(requireNotNull(beforeJob.nextCheckAt), Instant.now(), fixture.epoch.plusSeconds(930))
+                            else if (probeFirstAlighting) maxOf(requireNotNull(beforeJob.nextCheckAt), Instant.now())
                             else maxOf(requireNotNull(beforeJob.nextCheckAt), clockAnchor.plusSeconds(30))
                         check(now.isBefore(beforeJob.scheduleAt))
                         if (probeAlighting) {
                             check(now.isBefore(lastRide.timetable.boardingAt.plusSeconds(120)))
+                        } else if (recoverUpstream) {
+                            check(now > requireNotNull(priorWarningAt) && now < fixture.epoch.plusSeconds(1277))
+                        } else if (reportedFirstAlighting) {
+                            check(now > lastRide.predictedBoardingAt && now < fixture.epoch.plusSeconds(1200))
                         } else if (probeFirstAlighting) {
                             check(now > requireNotNull(rides.first().rideTiming).predictedBoardingAt && now < fixture.epoch.plusSeconds(700))
                         } else {
                             check(now.isBefore(requireNotNull(rides.first().rideTiming).timetable.boardingAt))
                         }
                         fixture.logicalNow = now
-                        fixture.phase = if (probeFirstAlighting) "planned-first-alighting" else "transfer-first-unobserved"
+                        fixture.phase = when {
+                            upstreamWarning -> command
+                            recoverUpstream -> "planned-upstream-recovery"
+                            probeFirstAlighting -> "planned-first-alighting"
+                            else -> "transfer-first-unobserved"
+                        }
                         fixture.evidenceStem = command
                         fixture.postDepartureProbe = true
                         fixture.postDepartureAlighting = probeAlighting
@@ -434,6 +534,8 @@ object EtaSimulatorFixtureServer {
                         val provisional = after.plannedJourneyArrivalPrediction(now, 120)
                         val safe = mapOf("classification" to "SYNTHETIC_POST_DEPARTURE_WORKER",
                             "phase" to command, "processed" to processed, "epoch" to fixture.epoch.toString(),
+                            "reportedFirstAlighting" to reportedFirstAlighting,
+                            "previousUpstreamWarningAt" to priorWarningAt,
                             "database" to "H2_MEMORY_ONLY", "providersMocked" to true,
                             "physicalTransitHttpCalls" to 0, "productionDatabaseModified" to false,
                             "evaluatedAt" to now.toString(), "targetArrivalAt" to afterJob.scheduleAt.toString(),
@@ -602,7 +704,9 @@ object EtaSimulatorFixtureServer {
                         "optimization-timeout")
                     if (quotaScenario) check(schedules.findScheduleDetail(363, 296) != null && history.count() > 0)
                     if (command in nativeScenarios) check(nativeFixtureCategory != null) { "Explicit native delivery mode is required" }
-                    if (command !in setOf("success", "reconnect", "early-transfer", "dwell-transfer", "first-alighting-late", "onward-delay", "early-transfer-risk", "transfer-observed", "transfer-first-unobserved", "unknown", "missed", "recovered", "late", "evaluate-saved", "evaluate-created") && command !in recoveryScenarios && command !in nativeScenarios && !quotaScenario) continue
+                    if (command !in setOf("success", "reconnect", "early-transfer", "dwell-transfer", "first-alighting-late", "onward-delay", "early-transfer-risk", "transfer-observed", "transfer-first-unobserved", "unknown", "missed", "recovered", "late", "subminute-odsay", "evaluate-saved", "evaluate-created") && command !in recoveryScenarios && command !in nativeScenarios && !quotaScenario) continue
+                    val subminuteOdsay = command == "subminute-odsay"
+                    if (subminuteOdsay) check(System.getProperty("nolate.eta.subminute-odsay") == "true")
                     val evaluateSaved = command in setOf("evaluate-saved", "evaluate-created") || quotaScenario
                     fixture.phase = if (quotaScenario && command !in setOf("quota-recovered", "optimization-timeout")) command else if (evaluateSaved) "success" else recoveryScenarios[command] ?: nativeScenarios[command] ?: command
                     fixture.failSecondRouteSearch = command == "optimization-timeout"
@@ -619,11 +723,28 @@ object EtaSimulatorFixtureServer {
                         System.getProperty("nolate.eta.alighting-replay") == "true"
                     val seedForFirstAlighting = command == "transfer-observed" &&
                         System.getProperty("nolate.eta.first-alighting-replay") == "true"
+                    val seedForLateFirstReport = seedForFirstAlighting && System.getProperty("nolate.eta.reported-first-alighting") == "true"
                     val seedForReported = command == "transfer-observed" &&
                         System.getProperty("nolate.eta.reported-boarding-replay") == "true"
                     if (!quotaScenario) fixture.epoch = Instant.now().truncatedTo(ChronoUnit.MINUTES)
-                        .plusSeconds(if (seedForReported) -1240L else if (seedForAlighting) -870L else if (seedForFirstAlighting) -300L else deliveryLead)
-                    val fixtureEvaluationAt = if (seedForReported || seedForAlighting || seedForFirstAlighting) fixture.epoch.minusSeconds(60) else Instant.now()
+                        .plusSeconds(when {
+                            seedForReported -> -1240L
+                            seedForAlighting -> -870L
+                            seedForLateFirstReport -> -900L
+                            seedForFirstAlighting -> -300L
+                            else -> deliveryLead
+                        })
+                    if (subminuteOdsay && fixture.subminuteBus) {
+                        // Keep the recorded forecast near the simulator clock after login. The provider's
+                        // later receipt time is fixed input, so the pending OS trigger is still observable.
+                        fixture.epoch = Instant.now().plusSeconds(52).truncatedTo(ChronoUnit.MINUTES).plusSeconds(60)
+                    }
+                    val fixtureEvaluationAt = when {
+                        subminuteOdsay && fixture.subminuteBus -> fixture.epoch.minusSeconds(50).plusMillis(250)
+                        subminuteOdsay -> fixture.epoch.minusSeconds(40).plusMillis(250)
+                        seedForReported || seedForAlighting || seedForFirstAlighting -> fixture.epoch.minusSeconds(60)
+                        else -> Instant.now()
+                    }
                     fixture.queries.clear()
                     fixture.routeRequests.clear()
                     fixture.injectedFaults.clear()
@@ -632,6 +753,8 @@ object EtaSimulatorFixtureServer {
                             else fixture.successfulUiSaveCount == 1) { "A single actual UI save is required" }
                         requireNotNull(schedules.findScheduleDetail(363, 296)).startAt
                     } else fixture.epoch.plusSeconds(when {
+                        subminuteOdsay && fixture.subminuteBus -> 333
+                        subminuteOdsay -> 1090
                         command == "late" -> 2452
                         departedTrainReplay -> 65 * 60L
                         else -> 3000
@@ -655,8 +778,11 @@ object EtaSimulatorFixtureServer {
                             destinationLat = if (command == "onward-delay") 37.5156 else 37.4842,
                             destinationLng = if (command == "onward-delay") 126.9074 else 126.9297,
                             routeJson = when (command) {
+                                "subminute-odsay" -> RealOdsaySelectedRouteFixture.encode(mapper,
+                                    fixture.subminuteJourney(fixture.epoch, fixtureEvaluationAt))
                                 "onward-delay" -> fixture.onwardSavedRoute(mapper)
                                 "transfer-observed", "early-transfer-risk" -> fixture.savedRouteWithWalks(mapper)
+                                "late" -> if (lateBusFixture) fixture.lateBusSavedRoute else fixture.savedRoute
                                 else -> fixture.savedRoute
                             },
                             notificationEnabled = true, notificationLeadMinutes = 15,
@@ -665,6 +791,10 @@ object EtaSimulatorFixtureServer {
                             alertMode = if (command in setOf("early-transfer", "dwell-transfer", "first-alighting-late", "onward-delay", "transfer-observed", "transfer-first-unobserved")) ScheduleAlertMode.STANDARD else ScheduleAlertMode.ALARM,
                         )
                         schedules.saveAndFlush(schedule)
+                        if (nativeFixtureCategory != null) {
+                            // SQL seeding bypasses the normal schedule mutation and its cache revision.
+                            jdbc.update("UPDATE schedule_calendar_cache_revisions SET revision=revision+1 WHERE member_id=296")
+                        }
                     }
                     // The saved-input path never edits the target, coordinates or selected route.
                     val frozenInput = requireNotNull(schedules.findScheduleDetail(363, 296)).fixtureInput()
@@ -694,6 +824,10 @@ object EtaSimulatorFixtureServer {
                         alarmService.synchronizeConfigured(296, 363, true, ScheduleAlertMode.ALARM,
                             fixture.epoch.plusSeconds(60), "ETA E2E isolated fixture")
                     }
+                    if (subminuteOdsay) {
+                        alarmService.synchronizeConfigured(296, 363, true, ScheduleAlertMode.ALARM,
+                            fixture.epoch, "ETA E2E isolated fixture")
+                    }
                     val pastConfiguredRecovery = System.getProperty("nolate.eta.cancellation-recovery") == "true" && command == "success"
                     if (pastConfiguredRecovery || command in setOf("user-cancel-recovered", "legacy-cancel-recovered")) {
                         alarmService.synchronizeConfigured(296, 363, true, ScheduleAlertMode.ALARM,
@@ -709,17 +843,19 @@ object EtaSimulatorFixtureServer {
                             }
                         }
                     }
-                    val alarmQualityBoundary = System.getProperty("nolate.eta.alarm-quality") == "true" && command == "unknown"
+                    val alarmQualityBoundary = System.getProperty("nolate.eta.alarm-quality") == "true" && command in setOf("unknown", "late")
                     if (alarmQualityBoundary) {
-                        // Stage 4 regression: a previously configured future alarm must survive
-                        // an initial uncertain ETA whose stored fallback departure is already past.
+                        // Verify both an unconfirmed ETA and a late-arrival warning against an existing reservation.
                         context.getBean(DepartureAlarmSyncService::class.java).synchronizeConfigured(
-                            296, 363, true, ScheduleAlertMode.ALARM, evaluatedAt.plusSeconds(1800),
+                            296, 363, true, ScheduleAlertMode.ALARM, evaluatedAt.truncatedTo(ChronoUnit.SECONDS).plusSeconds(1800),
                             "ETA E2E isolated fixture",
                         )
-                        jdbc.update("""UPDATE schedule_push_job SET departure_at=?,
-                            last_recommended_departure_at=NULL, version=version+1
-                            WHERE schedule_id=363 AND member_id=296""", evaluatedAt.minusSeconds(60))
+                        if (command == "unknown") {
+                            // An expired fallback departure must not cancel the future reservation.
+                            jdbc.update("""UPDATE schedule_push_job SET departure_at=?,
+                                last_recommended_departure_at=NULL, version=version+1
+                                WHERE schedule_id=363 AND member_id=296""", evaluatedAt.minusSeconds(60))
+                        }
                     }
                     val alarmBeforeEvaluation = jdbc.queryForList(
                         "SELECT * FROM departure_alarm_sync_state WHERE member_id=296 AND schedule_id=363",
@@ -731,7 +867,7 @@ object EtaSimulatorFixtureServer {
                     val snapshot = jdbc.queryForMap("""SELECT id,last_eta_source,last_eta_stale,last_eta_failure_reason,
                         last_recommended_departure_at,last_predicted_arrival_at,last_effective_transit_route_json,
                         next_check_at,status,retry_count,failure_reason FROM schedule_push_job WHERE schedule_id=363 AND member_id=296""")
-                    val fencedNotificationPayloads = if (command == "transfer-observed") {
+                    val fencedNotificationPayloads = if (command in setOf("transfer-observed", "late")) {
                         org.mockito.Mockito.mockingDetails(context.getBean(NotificationUseCase::class.java))
                             .invocations
                             .filter { it.method.name in setOf(
@@ -740,14 +876,17 @@ object EtaSimulatorFixtureServer {
                             .mapNotNull { invocation ->
                                 val data = invocation.arguments.getOrNull(3) as? Map<*, *> ?: return@mapNotNull null
                                 mapOf(
+                                    "title" to invocation.arguments.getOrNull(1),
                                     "recommendedDepartureAt" to data["recommendedDepartureAt"],
                                     "predictedArrivalAt" to data["predictedArrivalAt"],
                                     "etaTimingBasis" to data["etaTimingBasis"],
+                                    "onTimeArrivalPossible" to data["onTimeArrivalPossible"],
                                 )
                             }
                     } else emptyList()
                     val safe = linkedMapOf<String, Any?>("phase" to fixture.phase, "processed" to processed,
                         "scenario" to command, "pastConfiguredRecovery" to pastConfiguredRecovery,
+                        "subminuteBus" to (subminuteOdsay && fixture.subminuteBus),
                         "classification" to "SYNTHETIC_PROVIDER_WORKER", "database" to "H2_MEMORY_ONLY",
                         "alertMode" to requireNotNull(schedules.findScheduleDetail(363, 296)).route?.alertMode?.name,
                         "providersMocked" to true, "productionDatabaseModified" to false,
@@ -809,6 +948,55 @@ class FixtureConfiguration {
         on { providerId } doReturn "odsay"
         on { search(any()) } doAnswer { error("Saved Tmap route must never be sent to ODsay") }
     }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "nolate.fixture", name = ["subminute-odsay"], havingValue = "true")
+    fun fixtureSubminuteOdsayProvider(state: FixtureState): TransitJourneyProvider = object : TransitJourneyProvider {
+        override val providerId = "odsay"
+
+        override fun search(request: TransitJourneySearchRequest): List<TransitJourney> {
+            check(state.phase == "subminute-odsay" && request.departureAt >= state.epoch && request.departureAt.epochSecond % 60 == 0L)
+            state.routeRequests += mapOf("provider" to providerId, "departureAt" to request.departureAt.toString())
+            return listOf(state.subminuteJourney(request.departureAt, requireNotNull(state.logicalNow)))
+        }
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "nolate.fixture", name = ["late-bus"], havingValue = "true")
+    fun fixtureOdsayLateBusProvider(state: FixtureState): TransitJourneyProvider = object : TransitJourneyProvider {
+        override val providerId = "odsay"
+
+        override fun search(request: TransitJourneySearchRequest): List<TransitJourney> {
+            check(state.phase == "late")
+            val paired = System.getProperty("nolate.eta.paired-bus-predictions") == "true"
+            val departure = request.departureAt
+            val boarding = state.epoch.plusSeconds(if (paired) 540 else 900)
+            if (departure.plusSeconds(360) > boarding) return emptyList()
+            fun minutesUntil(from: Instant, until: Instant) = (java.time.Duration.between(from, until).seconds + 59).toInt() / 60
+            val from = TransitStop(providerStopId = "1001", arsId = "02005", cityCode = "1000", name = "서울역버스환승센터",
+                cityCodeNamespace = TransitCityCodeNamespace.ODSAY_CID, localStopId = lateBusBoard.stationId.takeIf { paired })
+            val to = TransitStop(providerStopId = "2001", arsId = "22009", name = "강남역",
+                localStopId = lateBusAlight.stationId.takeIf { paired })
+            val platformReady = departure.plusSeconds(300)
+            val lines = if (paired) listOf("402" to 2752L) else listOf("402" to 2752L, "500" to 2632L)
+            return lines.map { (line, endOffset) ->
+                val arrival = state.epoch.plusSeconds(endOffset)
+                val alighting = arrival.minusSeconds(480)
+                val legs = listOf(TransitJourneyLeg(0, TransitLegMode.WALK, 5), TransitJourneyLeg(
+                    sequence = 1, mode = TransitLegMode.BUS, durationMinutes = minutesUntil(platformReady, alighting),
+                    waitingMinutes = minutesUntil(platformReady, boarding), scheduledDepartureAt = boarding, scheduledArrivalAt = alighting,
+                    from = from, to = to, line = TransitLine(providerRouteId = "bus-$line", name = line,
+                        localRouteId = lateBusBoard.routeId.takeIf { paired }),
+                    directionName = "강남역 방면", directionCode = "DOWN", timingBasis = TransitLegTimingBasis.TIMETABLE,
+                ), TransitJourneyLeg(2, TransitLegMode.WALK, 8))
+                TransitJourney(providerId, departure, departure, arrival, minutesUntil(departure, arrival), legs, requireNotNull(state.logicalNow))
+            }
+        }
+    }
+
+    private val lateBusBoard = SeoulBusRouteStop("100100001", 4, "100000101", "02005", "서울역버스환승센터",
+        "강남역", null, 37.0, 127.0)
+    private val lateBusAlight = lateBusBoard.copy(sequence = 5, stationId = "100000102", arsId = "22009", name = "강남역")
     @Bean fun fixtureMobileOdsayTransport(state: FixtureState): FilterRegistrationBean<Filter> =
         FilterRegistrationBean<Filter>().apply {
             order = org.springframework.core.Ordered.HIGHEST_PRECEDENCE
@@ -835,6 +1023,15 @@ class FixtureConfiguration {
         override fun getZone(): ZoneId = ZoneId.of("UTC")
         override fun withZone(zone: ZoneId): Clock = Clock.fixed(instant(), zone)
         override fun instant(): Instant = state.logicalNow ?: Instant.now()
+    }
+
+    @Bean @Primary fun fixtureTrainPositions(state: FixtureState) = TransitTrainPositionProvider { line ->
+        val now = state.logicalNow ?: Instant.now()
+        val positions = if (state.phase == "planned-upstream-warning" && line == SeoulSubwayLine.LINE_4) {
+            listOf(TransitTrainPosition(line, "4012", "창동", "DOWN", "오이도", TransitServiceClass.LOCAL,
+                TransitTrainPositionState.ARRIVED, now.minusSeconds(1), now))
+        } else emptyList()
+        TransitTrainPositionSnapshot(line, now, positions)
     }
     // Delivery is outside stages 1/2. A deterministic ACK prevents token absence from
     // masquerading as an ETA lifecycle limit. No Firebase or actual device notification is sent.
@@ -882,6 +1079,17 @@ class FixtureConfiguration {
                                 "predictedArrivalAt" to data.path("predictedArrivalAt"))))
                         }
                     }
+                    if (http.method == "GET" && http.requestURI == "/api/schedules/departure-summaries" && wrapped.status == 200) {
+                        val envelope = mapper.readTree(wrapped.contentAsByteArray)
+                        if (envelope.path("success").asBoolean()) {
+                            val summaries = envelope.path("data").filter { it.path("scheduleId").asLong() == 363L }
+                            if (summaries.isNotEmpty()) {
+                                state.output?.let {
+                                    mapper.writeValue(it.resolve("${state.phase}-departure-summaries.json").toFile(), summaries)
+                                }
+                            }
+                        }
+                    }
                 } finally { wrapped.copyBodyToResponse() }
             })
         }
@@ -910,13 +1118,29 @@ class FixtureConfiguration {
             }
             val mapper = jacksonObjectMapper()
             return if (state.phase == "onward-delay") state.onwardRoutePayload(mapper)
-                else if (System.getProperty("nolate.eta.reported-boarding-replay") == "true") state.reportedBoardingRoutePayload(mapper)
+                else if (System.getProperty("nolate.eta.reported-boarding-replay") == "true" ||
+                    System.getProperty("nolate.eta.reported-first-alighting") == "true") state.reportedRideRoutePayload(mapper)
                 else mapper.readTree(state.routePayload)
         }
     }
     @Bean fun fixtureTimetableProvider(state: FixtureState): TransitTimetableProvider = object : TransitTimetableProvider {
         override fun findRides(query: TransitTimetableQuery): List<TransitLegTimetable> {
             state.queries += mapOf("line" to query.line.name, "notBefore" to query.notBefore.toString())
+            if (state.phase == "subminute-odsay") {
+                val first = query.line == SeoulSubwayLine.LINE_4
+                val earlierTimetable = if (first && System.getProperty("nolate.eta.delayed-first-timetable-train") == "true") 733L else 0L
+                val ride = TransitLegTimetable("seoul-timetable", query.line, SeoulSubwayServiceDay.dateAt(state.epoch),
+                    if (first) "4012" else "2012", "DOWN", TransitServiceClass.LOCAL,
+                    if (first) "0411" else "0226", if (first) "0433" else "0230", if (first) "사당" else "성수",
+                    state.epoch.plusSeconds(if (first) 150 - earlierTimetable else 630),
+                    state.epoch.plusSeconds(if (first) 420 - earlierTimetable else 960),
+                    requireNotNull(state.logicalNow),
+                    boardingStationArrivalAt = state.epoch.plusSeconds(if (first) 143 - earlierTimetable else 600))
+                return listOf(ride, ride.copy(trainNumber = if (first) "4014" else "2014",
+                    boardingAt = state.epoch.plusSeconds(if (first) 240 else 690),
+                    arrivalAt = state.epoch.plusSeconds(if (first) 480 else 1020),
+                    boardingStationArrivalAt = state.epoch.plusSeconds(if (first) 230 else 660)))
+            }
             if (state.phase == "quota-timetable") {
                 state.injectedFaults += "timetable:ERROR-337"
                 throw TransitProviderApplicationException(TransitWireProvider.SEOUL_TIMETABLE, "ERROR-337")
@@ -928,55 +1152,121 @@ class FixtureConfiguration {
                     SeoulSubwayLine.LINE_1 -> listOf("1012", "D1", "Y1", "소요산", "900", "1020")
                     else -> return emptyList()
                 }
+                val boardingAt = state.epoch.plusSeconds(ride[4].toLong())
                 val original = TransitLegTimetable("fixture-timetable", query.line,
-                    LocalDate.ofInstant(state.epoch, ZoneId.of("Asia/Seoul")), ride[0], "DOWN",
+                    SeoulSubwayServiceDay.dateAt(boardingAt), ride[0], "DOWN",
                     TransitServiceClass.LOCAL, ride[1], ride[2], ride[3],
-                    state.epoch.plusSeconds(ride[4].toLong()), state.epoch.plusSeconds(ride[5].toLong()),
+                    boardingAt, state.epoch.plusSeconds(ride[5].toLong()),
                     state.logicalNow ?: Instant.now())
                 return listOf(original) + if (query.line == SeoulSubwayLine.LINE_1) listOf(original.copy(
                     trainNumber = "1014", boardingAt = state.epoch.plusSeconds(1080),
                     arrivalAt = state.epoch.plusSeconds(1200))) else emptyList()
             }
             val first = query.line == SeoulSubwayLine.LINE_4
+            val plannedFirstAlighting = state.phase in setOf("planned-first-alighting", "planned-upstream-recovery")
             // Deliberately omit the onward timetable. A fresh first vehicle alone
             // must not turn an unsupported whole journey into accepted guidance.
             if (!first && state.phase == "unknown") return emptyList()
+            val boardingAt = state.epoch.plusSeconds(if (first) {
+                if (state.phase in setOf("early-transfer", "dwell-transfer")) 330 else 197
+            } else if (state.phase == "early-transfer") 1050
+            else if (state.phase == "first-alighting-late") 1000
+            else if (state.phase == "early-transfer-risk") 600
+            else if (plannedFirstAlighting || state.phase in setOf("transfer-observed", "transfer-first-unobserved")) 840 else 1800)
             val original = TransitLegTimetable("fixture-timetable", query.line,
-                LocalDate.ofInstant(state.epoch, ZoneId.of("Asia/Seoul")), if (first) "4012" else "2012",
+                SeoulSubwayServiceDay.dateAt(boardingAt), if (first) "4012" else "2012",
                 "DOWN", TransitServiceClass.LOCAL, if (first) "N" else "S4", if (first) "S4" else "S2",
-                if (first) "오이도" else "성수", state.epoch.plusSeconds(if (first) {
-                    if (state.phase in setOf("early-transfer", "dwell-transfer")) 330 else 197
-                } else if (state.phase == "early-transfer") 1050
-                else if (state.phase == "first-alighting-late") 1000
-                else if (state.phase == "early-transfer-risk") 600
-                else if (state.phase in setOf("transfer-observed", "transfer-first-unobserved", "planned-first-alighting")) 840 else 1800),
+                if (first) "오이도" else "성수", boardingAt,
                 state.epoch.plusSeconds(if (first) {
                     when (state.phase) {
                         "early-transfer" -> 800
                         "dwell-transfer" -> 1490
                         "early-transfer-risk" -> 260
-                        "transfer-observed", "transfer-first-unobserved", "first-alighting-late", "planned-first-alighting" -> 500
+                        "transfer-observed", "transfer-first-unobserved", "first-alighting-late", "planned-first-alighting", "planned-upstream-recovery" -> 500
                         else -> 1397
                     }
                 } else if (state.phase == "early-transfer") 1531
                 else if (state.phase == "first-alighting-late") 1481
                 else if (state.phase == "early-transfer-risk") 1081
-                else if (state.phase in setOf("transfer-observed", "transfer-first-unobserved", "planned-first-alighting")) 1321 else 2281), state.logicalNow ?: Instant.now(),
+                else if (plannedFirstAlighting || state.phase in setOf("transfer-observed", "transfer-first-unobserved")) 1321 else 2281), state.logicalNow ?: Instant.now(),
                 boardingStationArrivalAt = when {
                     first && state.phase in setOf("early-transfer", "dwell-transfer") -> state.epoch.plusSeconds(310)
                     !first && state.phase == "early-transfer-risk" -> state.epoch.plusSeconds(580)
                     else -> null
                 })
-            return listOf(original) + if (!first && state.phase in setOf("reconnect", "recovered", "late", "early-transfer", "dwell-transfer", "first-alighting-late", "planned-first-alighting")) {
-                val boarding = if (state.phase in setOf("first-alighting-late", "planned-first-alighting")) 1300L else 2100L
+            return listOf(original) + if (!first && (plannedFirstAlighting || state.phase in setOf("reconnect", "recovered", "late", "early-transfer", "dwell-transfer", "first-alighting-late"))) {
+                val boarding = when {
+                    state.phase == "planned-upstream-recovery" -> 1700L
+                    state.phase == "planned-first-alighting" && System.getProperty("nolate.eta.reported-first-alighting") == "true" -> 1450L
+                    state.phase in setOf("first-alighting-late", "planned-first-alighting") -> 1300L
+                    else -> 2100L
+                }
                 listOf(original.copy(trainNumber = "2014", boardingAt = state.epoch.plusSeconds(boarding),
                     arrivalAt = state.epoch.plusSeconds(boarding + 481)))
             } else emptyList()
         }
     }
     @Bean @Primary fun fixtureSeoulArrivalClient(state: FixtureState): SeoulTransitArrivalClient = mock {
+        if (System.getProperty("nolate.eta.paired-bus-predictions") == "true" || state.subminuteBus) {
+            val stops = listOf(lateBusBoard, lateBusAlight)
+            on { getBusRouteDiagnosticStops(lateBusBoard.routeId) } doReturn stops
+            on { getPairedBusArrivals(stops) } doAnswer {
+                val now = requireNotNull(state.logicalNow)
+                if (state.subminuteBus) {
+                    check(state.phase == "subminute-odsay")
+                    val receivedAt = now.plusSeconds(40)
+                    listOf(
+                        SeoulBusPairedArrival(state.epoch.plusSeconds(174), state.epoch.plusSeconds(270), now, receivedAt,
+                            SeoulBusRideService.fromVehicle(lateBusBoard, lateBusAlight, "101000091")),
+                        SeoulBusPairedArrival(state.epoch.plusSeconds(290), state.epoch.plusSeconds(400), now, receivedAt,
+                            SeoulBusRideService.fromVehicle(lateBusBoard, lateBusAlight, "101000092")),
+                    )
+                } else {
+                    check(state.phase == "late")
+                    listOf(
+                        SeoulBusPairedArrival(state.epoch.plusSeconds(540), state.epoch.plusSeconds(2272), now, now),
+                        SeoulBusPairedArrival(state.epoch.plusSeconds(560), state.epoch.plusSeconds(2152), now, now),
+                    )
+                }
+            }
+        }
+        on { getBusArrivals(anyOrNull(), anyOrNull(), anyOrNull(), any()) } doAnswer { call ->
+            val arsId = call.getArgument<String?>(0)
+            val route = call.getArgument<String?>(2)
+            if (System.getProperty("nolate.eta.faster-late-alternative") == "true" && state.phase == "late" &&
+                arsId == "02005" && route in setOf("402", "500")) {
+                val now = requireNotNull(state.logicalNow)
+                val expected = state.epoch.plusSeconds(900)
+                return@doAnswer listOf(TransitArrivalDto("seoul-bus", "BUS", stationName = "서울역버스환승센터",
+                    arsId = arsId, routeName = route, expectedAt = expected.toString(), observedAt = now.toString(),
+                    sourceUpdatedAt = now.toString(), waitSeconds = java.time.Duration.between(now, expected).seconds.toInt(),
+                    freshnessEvidence = TransitArrivalFreshnessEvidence.PROVIDER_SOURCE_TIMESTAMP))
+            }
+            if (state.phase != "bus-arrival-replay" || arsId != "01001" || route != "N37") return@doAnswer emptyList<TransitArrivalDto>()
+            // Two captured field combinations, replayed together at a synthetic stop occurrence and clock.
+            val providerClock = java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss")
+                .withZone(ZoneId.of("Asia/Seoul")).format(Instant.now())
+            val xml = """<ServiceResult><msgBody><itemList>
+                <rtNm>N37</rtNm><stNm>서대문역사거리.농협중앙회</stNm>
+                <mkTm>$providerClock</mkTm><staOrd>76</staOrd>
+                <sectOrd1>75</sectOrd1><isArrive1>2</isArrive1><traTime1>104</traTime1><arrmsg1>출발대기</arrmsg1>
+                <sectOrd2>75</sectOrd2><isArrive2>0</isArrive2><traTime2>83</traTime2><arrmsg2>곧 도착</arrmsg2>
+                </itemList></msgBody></ServiceResult>"""
+            SeoulTransitArrivalClient("", "", "", "http://127.0.0.1", "http://127.0.0.1").use { parser ->
+                parser.parseBusArrivals(xml, route, call.getArgument(3)).map { it.copy(arsId = arsId) }
+            }.also { println("ETA_N37_REPLAY_STATION_LOOKUP") }
+        }
         on { getSubwayArrivals(any(), anyOrNull(), anyOrNull(), anyOrNull(), any()) } doAnswer {
             val station = it.getArgument<String>(0)
+            if (state.phase == "subminute-odsay") {
+                return@doAnswer if (station.removeSuffix("역") == "노원") listOf(TransitArrivalDto(
+                    provider = "seoul-openapi", kind = "SUBWAY", stationName = "노원", lineName = "4호선",
+                    direction = "하행", destinationName = "사당", subwayLineId = "1004", trainNumber = "4012", express = false,
+                    expectedAt = state.epoch.plusSeconds(145).toString(), sourceUpdatedAt = requireNotNull(state.logicalNow).toString(),
+                    freshnessEvidence = TransitArrivalFreshnessEvidence.PROVIDER_SOURCE_TIMESTAMP,
+                )) else emptyList<TransitArrivalDto>()
+            }
+            if (state.phase == "planned-upstream-warning") return@doAnswer emptyList<TransitArrivalDto>()
             if (state.phase in setOf("reported-boarding-state", "reported-boarding-alighting")) {
                 val name = station.removeSuffix("역")
                 val line = it.getArgument<String?>(1)
@@ -996,12 +1286,27 @@ class FixtureConfiguration {
                         else com.noLate.transit.domain.TransitArrivalStatus.IN_TRANSIT,
                     freshnessEvidence = TransitArrivalFreshnessEvidence.PROVIDER_SOURCE_TIMESTAMP))
             }
-            if (state.phase == "planned-first-alighting") {
+            if (state.phase in setOf("planned-first-alighting", "planned-upstream-recovery")) {
                 if (state.postDepartureProbe) state.postDepartureStations += station.removeSuffix("역")
                 if (station.removeSuffix("역") != "사당" || it.getArgument<String?>(1) != "4호선") return@doAnswer emptyList<TransitArrivalDto>()
+                val now = requireNotNull(state.logicalNow)
+                val recovered = state.phase == "planned-upstream-recovery"
+                val reported = !recovered && System.getProperty("nolate.eta.reported-first-alighting") == "true"
+                val alightingAt = when {
+                    recovered -> now.plusSeconds(120)
+                    reported -> now.minusSeconds(30)
+                    else -> state.epoch.plusSeconds(700)
+                }
                 return@doAnswer listOf(TransitArrivalDto("seoul-openapi", "SUBWAY", stationName = "사당", lineName = "4호선",
                     direction = "하행", destinationName = "오이도", express = false, subwayLineId = "1004", trainNumber = "4012",
-                    expectedAt = state.epoch.plusSeconds(700).toString(), sourceUpdatedAt = requireNotNull(state.logicalNow).toString(),
+                    expectedAt = alightingAt.toString(), sourceUpdatedAt = (if (reported) alightingAt else now).toString(),
+                    observedAt = if (reported || recovered) now.toString() else null,
+                    waitSeconds = if (recovered) 120 else if (reported) 0 else null,
+                    arrivalStatus = when {
+                        recovered -> TransitArrivalStatus.IN_TRANSIT
+                        reported -> TransitArrivalStatus.ARRIVED
+                        else -> TransitArrivalStatus.UNKNOWN
+                    },
                     freshnessEvidence = TransitArrivalFreshnessEvidence.PROVIDER_SOURCE_TIMESTAMP))
             }
             if (state.phase == "onward-delay") {
@@ -1110,7 +1415,46 @@ class FixtureConfiguration {
     }
 }
 
+private fun subminuteOdsayJourney(departure: Instant, fetchedAt: Instant): TransitJourney {
+    fun ride(sequence: Int, line: SeoulSubwayLine, from: TransitStop, to: TransitStop, minutes: Int) =
+        TransitJourneyLeg(sequence, TransitLegMode.SUBWAY, minutes, from = from, to = to,
+            line = TransitLine(providerRouteId = "1000:${if (line == SeoulSubwayLine.LINE_4) 4 else 2}",
+                name = line.displayName, serviceClass = TransitServiceClass.LOCAL, seoulSubwayLine = line),
+            directionCode = "DOWN", timingBasis = TransitLegTimingBasis.ROUTE_ESTIMATE)
+    val legs = listOf(
+        TransitJourneyLeg(0, TransitLegMode.WALK, 2),
+        ride(1, SeoulSubwayLine.LINE_4, TransitStop(providerStopId = "411", name = "노원"),
+            TransitStop(providerStopId = "433", name = "사당"), 9),
+        TransitJourneyLeg(2, TransitLegMode.WALK, 2),
+        ride(3, SeoulSubwayLine.LINE_2, TransitStop(providerStopId = "226", name = "사당"),
+            TransitStop(providerStopId = "230", name = "신림"), 5),
+        TransitJourneyLeg(4, TransitLegMode.WALK, 2),
+    )
+    val minutes = legs.sumOf(TransitJourneyLeg::durationMinutes)
+    return TransitJourney("odsay", departure, departure, departure.plusSeconds(minutes * 60L), minutes, legs, fetchedAt)
+}
+
 class FixtureState {
+    val subminuteBus = System.getProperty("nolate.eta.subminute-bus") == "true"
+
+    fun subminuteJourney(departure: Instant, evaluatedAt: Instant): TransitJourney {
+        if (!subminuteBus) return subminuteOdsayJourney(departure, evaluatedAt)
+        val legs = listOf(
+            TransitJourneyLeg(0, TransitLegMode.WALK, 2, durationSeconds = 120),
+            TransitJourneyLeg(1, TransitLegMode.BUS, 4,
+                from = TransitStop(providerStopId = "1001", name = "서울역버스환승센터", arsId = "02005", localStopId = "100000101"),
+                to = TransitStop(providerStopId = "2001", name = "강남역", arsId = "22009", localStopId = "100000102"),
+                line = TransitLine(providerRouteId = "bus-402", name = "402", localRouteId = "100100001"),
+                timingBasis = TransitLegTimingBasis.ROUTE_ESTIMATE),
+            TransitJourneyLeg(2, TransitLegMode.WALK, 2, durationSeconds = 63),
+        )
+        return TransitJourney("odsay", departure, departure, departure.plusSeconds(480), 8, legs, evaluatedAt.plusSeconds(40))
+    }
+
+    val lateBusSavedRoute = """{"id":"fixture-bus-route","provider":"odsay","source":"odsay","mode":"TRANSIT","minutes":55,
+        "pathCoords":[{"lat":37.6551,"lng":127.0610},{"lat":37.4842,"lng":126.9297}],
+        "transitLegs":[{"mode":"BUS","providerRouteId":"bus-402","lineName":"402","startID":"1001","startArsID":"02005",
+        "startName":"서울역버스환승센터","endID":"2001","endArsID":"22009","endName":"강남역","directionCode":"DOWN"}]}"""
     var evidenceStem: String? = null
     var output: Path? = null
     var epoch: Instant = Instant.now()
@@ -1130,8 +1474,8 @@ class FixtureState {
     val queries = mutableListOf<Map<String, String>>()
     val injectedFaults = mutableListOf<String>()
 
-    /** Only this synthetic protocol fixture supplies ordered stop identity to the real mapper. */
-    fun reportedBoardingRoutePayload(mapper: ObjectMapper): com.fasterxml.jackson.databind.JsonNode {
+    /** The synthetic station-report fixtures supply the stop order required to match the same train. */
+    fun reportedRideRoutePayload(mapper: ObjectMapper): com.fasterxml.jackson.databind.JsonNode {
         val payload = mapper.readTree(routePayload)
         val legs = payload.path("metaData").path("plan").path("itineraries")[0].path("legs")
         for ((index, names) in listOf(1 to listOf("노원", "창동", "사당"),

@@ -2,6 +2,8 @@ package com.noLate.transit.infrastructure
 
 import com.noLate.transit.domain.SeoulBusRoutePathPoint
 import com.noLate.transit.domain.SeoulBusRouteStop
+import com.noLate.transit.domain.SeoulBusRideService
+import com.noLate.transit.domain.TransitArrivalStatus
 import org.w3c.dom.Element
 import org.xml.sax.SAXException
 import org.xml.sax.SAXParseException
@@ -42,36 +44,61 @@ internal object SeoulBusRouteCatalogParser {
 
     internal fun pairedArrivals(
         bytes: ByteArray, path: List<SeoulBusRouteStop>, receivedAt: Instant,
-        onUnavailable: (SeoulBusPairingFailure) -> Unit = {},
+        onOutcome: (SeoulBusPairingOutcome) -> Unit = {},
     ): List<SeoulBusPairedArrival> {
-        fun unavailable(reason: SeoulBusPairingFailure): List<SeoulBusPairedArrival> {
-            onUnavailable(reason)
+        fun unavailable(reason: SeoulBusPairingOutcome): List<SeoulBusPairedArrival> {
+            onOutcome(reason)
             return emptyList()
         }
-        if (!isForwardBusPath(path)) return unavailable(SeoulBusPairingFailure.INVALID_PATH)
+        if (!isForwardBusPath(path)) return unavailable(SeoulBusPairingOutcome.INVALID_PATH)
         val board = path.first()
         val alight = path.last()
         val rows = rows(bytes, 999)
-        fun stopRow(stop: SeoulBusRouteStop) = rows.singleOrNull {
-            it.field("busRouteId") == stop.routeId && it.field("staOrd").toIntOrNull() == stop.sequence
-        }?.takeIf { it.field("stId") == stop.stationId && it.field("arsId") == stop.arsId }
-        val boardRow = stopRow(board) ?: return unavailable(SeoulBusPairingFailure.STOP_ROW_UNVERIFIED)
-        val alightRow = stopRow(alight) ?: return unavailable(SeoulBusPairingFailure.STOP_ROW_UNVERIFIED)
-        val updated = boardRow.sourceTime()
-        if (updated == null || updated != alightRow.sourceTime() || updated > receivedAt) {
-            return unavailable(SeoulBusPairingFailure.SOURCE_TIME_UNVERIFIED)
+        val boardRow = rows.stopRow(board) ?: return unavailable(SeoulBusPairingOutcome.BOARDING_STOP_UNVERIFIED)
+        val alightRow = rows.stopRow(alight) ?: return unavailable(SeoulBusPairingOutcome.ALIGHTING_STOP_UNVERIFIED)
+        val updated = boardRow.sourceTime() ?: return unavailable(SeoulBusPairingOutcome.SOURCE_TIME_UNVERIFIED)
+        val alightUpdated = alightRow.sourceTime() ?: return unavailable(SeoulBusPairingOutcome.SOURCE_TIME_UNVERIFIED)
+        if (updated > receivedAt || alightUpdated > receivedAt) {
+            return unavailable(SeoulBusPairingOutcome.SOURCE_TIME_UNVERIFIED)
         }
-        val boarding = boardRow.countdowns()
-        val alighting = alightRow.countdowns()
-        if (boarding.isEmpty() || alighting.isEmpty()) return unavailable(SeoulBusPairingFailure.NO_VALID_PREDICTIONS)
-        if (boarding.keys.none(alighting::containsKey)) return unavailable(SeoulBusPairingFailure.NO_COMMON_VEHICLE)
-        return boarding.mapNotNull { (vehicle, boardWait) ->
+        if (updated != alightUpdated) {
+            return unavailable(SeoulBusPairingOutcome.SOURCE_TIME_MISMATCH)
+        }
+        val boarding = boardRow.countdowns(board.sequence)
+        val alighting = alightRow.countdowns(alight.sequence)
+        if (boarding.isEmpty()) return unavailable(SeoulBusPairingOutcome.NO_BOARDING_PREDICTION)
+        if (alighting.isEmpty()) return unavailable(SeoulBusPairingOutcome.NO_ALIGHTING_PREDICTION)
+        if (boarding.keys.none(alighting::containsKey)) return unavailable(SeoulBusPairingOutcome.NO_COMMON_VEHICLE)
+        val paired = boarding.mapNotNull { (vehicle, boardWait) ->
             val alightWait = alighting[vehicle]?.takeIf { it > boardWait } ?: return@mapNotNull null
-            SeoulBusPairedArrival(updated.plusSeconds(boardWait), updated.plusSeconds(alightWait), updated, receivedAt)
-        }.sortedBy(SeoulBusPairedArrival::boardingAt).ifEmpty {
-            unavailable(SeoulBusPairingFailure.INVALID_TIME_ORDER)
-        }
+            SeoulBusPairedArrival(updated.plusSeconds(boardWait), updated.plusSeconds(alightWait), updated, receivedAt,
+                SeoulBusRideService.fromVehicle(board, alight, vehicle))
+        }.sortedBy(SeoulBusPairedArrival::boardingAt)
+        if (paired.isEmpty()) return unavailable(SeoulBusPairingOutcome.INVALID_TIME_ORDER)
+        onOutcome(SeoulBusPairingOutcome.PAIRED)
+        return paired
     }
+
+    internal fun alightingForecast(
+        bytes: ByteArray, stop: SeoulBusRouteStop, service: SeoulBusRideService, receivedAt: Instant,
+    ): List<SeoulBusAlightingForecast> {
+        if (stop.routeId != service.routeId || stop.direction != service.direction ||
+            !service.alighting.matches(stop)) return emptyList()
+        val row = rows(bytes, 999).stopRow(stop) ?: return emptyList()
+        val updated = row.sourceTime()?.takeUnless { it > receivedAt } ?: return emptyList()
+        val selectedSlot = (1..2).singleOrNull { service.matchesVehicle(row.field("vehId$it", optional = true)) }
+            ?: return emptyList()
+        val reading = row.stopTiming(stop.sequence, selectedSlot)
+        if (reading.stopStatus == TransitArrivalStatus.ARRIVED) {
+            return listOf(SeoulBusAlightingForecast(updated, updated, receivedAt, reportedAtStop = true))
+        }
+        val seconds = reading.waitSeconds ?: return emptyList()
+        return listOf(SeoulBusAlightingForecast(updated.plusSeconds(seconds.toLong()), updated, receivedAt))
+    }
+
+    private fun List<CatalogRow>.stopRow(stop: SeoulBusRouteStop): CatalogRow? = singleOrNull {
+        it.field("busRouteId") == stop.routeId && it.field("staOrd").toIntOrNull() == stop.sequence
+    }?.takeIf { it.field("stId") == stop.stationId && it.field("arsId") == stop.arsId }
 
     internal fun isForwardBusPath(path: List<SeoulBusRouteStop>): Boolean {
         if (path.size < 2) return false
@@ -91,14 +118,22 @@ internal object SeoulBusRouteCatalogParser {
                 .getOrNull()?.atZone(seoul)?.toInstant()
         }
 
-    private fun CatalogRow.countdowns(): Map<String, Long> {
+    private fun CatalogRow.stopTiming(requestedOrder: Int, slot: Int) = readSeoulBusStopTiming(
+        requestedOrder,
+        field("sectOrd$slot", optional = true).toIntOrNull(),
+        field("isArrive$slot", optional = true),
+        field("traTime$slot", optional = true),
+        field("arrmsg$slot", optional = true),
+    )
+
+    private fun CatalogRow.countdowns(requestedOrder: Int): Map<String, Long> {
         val vehicles = mutableSetOf<String>()
         val result = mutableMapOf<String, Long>()
         for (slot in 1..2) {
             val vehicle = field("vehId$slot", optional = true).takeIf(id::matches) ?: continue
             if (!vehicles.add(vehicle)) return emptyMap()
-            val seconds = field("traTime$slot", optional = true).toLongOrNull()?.takeIf { it in 0..9999 } ?: continue
-            result[vehicle] = seconds
+            val seconds = stopTiming(requestedOrder, slot).waitSeconds ?: continue
+            result[vehicle] = seconds.toLong()
         }
         return result
     }
@@ -220,8 +255,14 @@ internal object SeoulBusRouteCatalogParser {
 
 internal data class SeoulBusPairedArrival(
     val boardingAt: Instant, val alightingAt: Instant, val sourceUpdatedAt: Instant, val receivedAt: Instant,
+    val service: SeoulBusRideService? = null,
 )
 
-internal enum class SeoulBusPairingFailure {
-    INVALID_PATH, STOP_ROW_UNVERIFIED, SOURCE_TIME_UNVERIFIED, NO_VALID_PREDICTIONS, NO_COMMON_VEHICLE, INVALID_TIME_ORDER,
+internal data class SeoulBusAlightingForecast(
+    val alightingAt: Instant, val sourceUpdatedAt: Instant, val receivedAt: Instant, val reportedAtStop: Boolean = false,
+)
+
+internal enum class SeoulBusPairingOutcome {
+    INVALID_PATH, BOARDING_STOP_UNVERIFIED, ALIGHTING_STOP_UNVERIFIED, SOURCE_TIME_UNVERIFIED, SOURCE_TIME_MISMATCH,
+    NO_BOARDING_PREDICTION, NO_ALIGHTING_PREDICTION, NO_COMMON_VEHICLE, INVALID_TIME_ORDER, PAIRED,
 }

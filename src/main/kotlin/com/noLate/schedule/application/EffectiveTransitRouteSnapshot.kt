@@ -5,6 +5,7 @@ import com.noLate.eta.domain.TransitFirstBoardingObservation
 import com.noLate.schedule.domain.TrafficSource
 import com.noLate.schedule.domain.PlannedJourneyArrivalPrediction
 import com.noLate.schedule.domain.PlannedJourneyArrivalBasis
+import java.time.Duration
 import java.time.Instant
 
 /**
@@ -42,6 +43,12 @@ data class EffectiveTransitRouteSnapshot(
     val lastUpdatedPlannedRoute: EffectiveTransitRoute? = null,
     /** 실시간 미관측이어도 완전한 시간표로 검증한 계획. 정상 ETA로 승격하지 않는다. */
     val lastTimetablePlannedRoute: EffectiveTransitRoute? = null,
+    @get:com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    val lastAcceptedSeoulBusJourney: PlannedSeoulBusJourney? = null,
+    @get:com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    val plannedSeoulBusJourney: PlannedSeoulBusJourney? = null,
+    @get:com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    val deferredSeoulBusTransfer: DeferredSeoulBusTransfer? = null,
     val effectiveTransitRoute: EffectiveTransitRoute? = null,
     /** 현재 평가 관측만 저장한다. 이전 정상 관측은 degraded 회차로 승계하지 않는다. */
     val firstBoardingObservation: TransitFirstBoardingObservation? = null,
@@ -66,6 +73,7 @@ data class EffectiveTransitRouteSnapshot(
             notificationGeneration: Long = 0,
             evaluatedAt: Instant? = null,
             verifiedTimetablePlan: EffectiveTransitRoute? = null,
+            protectedDepartureAt: Instant? = null,
         ): EffectiveTransitRouteSnapshot? {
             require(notificationGeneration >= 0) {
                 "effective route notification generation은 0 이상이어야 합니다."
@@ -75,22 +83,26 @@ data class EffectiveTransitRouteSnapshot(
                 trafficResult.transitRouteProvenance != null ||
                 trafficResult.transitTimingBasis != null ||
                 trafficResult.firstBoardingWaitMinutes != null ||
-                trafficResult.firstBoardingObservation != null
+                trafficResult.firstBoardingObservation != null || trafficResult.deferredSeoulBusTransfer != null
             val previousAcceptedIdentity = previous?.acceptedRouteIdentity()
             val previousAcceptedProvenance = previous?.acceptedRouteProvenance()
-            val previousAcceptedRoute = previous?.acceptedRoute()?.let { saved ->
-                if (previous.accepted) saved.withAcceptedBoardingSource(previous.firstBoardingObservation) else saved
-            }
+            val previousAcceptedRoute = previous?.acceptedRouteWithBoardingSource()
             val previousAcceptedWaitMinutes = previous?.acceptedFirstBoardingWaitMinutes()
             val previousAcceptedEtaSource = previous?.lastAcceptedEtaSource
-            val inProgressPlannedRoute = previous?.inProgressPlannedRoute
-                ?: (previousAcceptedRoute ?: previous?.lastTimetablePlannedRoute)?.takeIf { route ->
-                    evaluatedAt != null && !evaluatedAt.isBefore(route.departureAt)
-                }
+            val inProgressPlannedRoute = previous?.departurePlanForRefresh(evaluatedAt, previousAcceptedRoute)
             if (!hasTransitDetails && previousAcceptedIdentity == null && inProgressPlannedRoute == null &&
-                previous?.lastTimetablePlannedRoute == null) return null
+                previous?.lastTimetablePlannedRoute == null && previous?.deferredSeoulBusTransfer == null) return null
 
-            val accepted = trafficResult.accepted && route != null
+            val trackingDeferred = previous?.deferredSeoulBusTransfer?.takeIf {
+                evaluatedAt != null && evaluatedAt >= it.railPlan.departureAt && evaluatedAt < it.trackingUntil
+            }
+            val accepted = trafficResult.accepted && route != null && trackingDeferred == null
+            val deferredSeoulBusTransfer = if (accepted || inProgressPlannedRoute != null) null else {
+                trafficResult.deferredSeoulBusTransfer?.takeIf {
+                    protectedDepartureAt != null && evaluatedAt != null && evaluatedAt <= protectedDepartureAt &&
+                        it.railPlan.departureAt in protectedDepartureAt..protectedDepartureAt.plusSeconds(59)
+                } ?: previous?.deferredSeoulBusTransfer?.takeIf { evaluatedAt != null && evaluatedAt < it.trackingUntil }
+            }
             val currentRouteIdentity = route?.identity
             val routeChanged = accepted &&
                 trafficResult.transitRouteProvenance ==
@@ -147,6 +159,11 @@ data class EffectiveTransitRouteSnapshot(
                 },
                 inProgressPlannedRoute = inProgressPlannedRoute,
                 lastTimetablePlannedRoute = verifiedTimetablePlan ?: previous?.lastTimetablePlannedRoute,
+                lastAcceptedSeoulBusJourney = if (accepted) {
+                    trafficResult.seoulBusJourney?.takeIf { it.matches(route) }
+                } else previous?.lastAcceptedSeoulBusJourney,
+                plannedSeoulBusJourney = previous?.busJourneyFor(inProgressPlannedRoute),
+                deferredSeoulBusTransfer = deferredSeoulBusTransfer,
                 lastUpdatedPlannedRoute = previous?.plannedRouteUpdate?.route ?: previous?.lastUpdatedPlannedRoute,
                 // 같은 원본을 재조회해 새 관측이 없어도 출처 시각을 보존한다. 읽을 때 신선도를
                 // 다시 판단하므로 캐시를 새 실시간값으로 꾸미지 않으며, 확인된 모순도 지우지 않는다.
@@ -168,23 +185,97 @@ data class EffectiveTransitRouteSnapshot(
     fun acceptedRoute(): EffectiveTransitRoute? =
         if (accepted) effectiveTransitRoute else lastAcceptedEffectiveTransitRoute
 
+    private fun acceptedRouteWithBoardingSource(): EffectiveTransitRoute? = acceptedRoute()?.let { route ->
+        if (accepted) route.withAcceptedBoardingSource(firstBoardingObservation) else route
+    }
+
+    internal fun departurePlanForRefresh(evaluatedAt: Instant?): EffectiveTransitRoute? =
+        departurePlanForRefresh(evaluatedAt, acceptedRouteWithBoardingSource())
+
+    private fun departurePlanForRefresh(evaluatedAt: Instant?, acceptedRoute: EffectiveTransitRoute?): EffectiveTransitRoute? =
+        inProgressPlannedRoute ?: (acceptedRoute ?: lastTimetablePlannedRoute)
+            ?.takeIf { evaluatedAt != null && evaluatedAt >= it.departureAt }
+
+    internal fun busJourneyFor(plan: EffectiveTransitRoute?): PlannedSeoulBusJourney? =
+        (plannedSeoulBusJourney ?: lastAcceptedSeoulBusJourney)?.takeIf { it.matches(plan) }
+
     fun acceptedFirstBoardingWaitMinutes(): Int? =
         if (accepted) firstBoardingWaitMinutes else lastAcceptedFirstBoardingWaitMinutes
+
+    /** A later, still catchable alarm shortens the platform wait on the verified itinerary. */
+    fun withTimetableAlarm(alarm: Instant?, boardingBufferSeconds: Long): EffectiveTransitRouteSnapshot {
+        val original = lastTimetablePlannedRoute ?: return this
+        if (alarm == null || alarm <= original.departureAt) return this
+        val aligned = original.atRetainedTimetableDeparture(alarm, boardingBufferSeconds) ?: return this
+        return copy(lastTimetablePlannedRoute = aligned,
+            inProgressPlannedRoute = if (inProgressPlannedRoute == original) aligned else inProgressPlannedRoute)
+    }
 
     /** 출발 후의 같은 편 실시간값만 잠정 도착시각에 반영한다. 실제 승차는 확인하지 않는다. */
     fun plannedJourneyArrivalPrediction(readAt: Instant, maxAgeSeconds: Long): PlannedJourneyArrivalPrediction? {
         val plan = plannedRouteAt(readAt) ?: return null
         if (plannedJourneyTimingFailureReason() != null) return null
-        val updated = plannedRouteUpdate?.takeIf { it.routeIdentity == plan.identity && it.route != null &&
-            it.sourceUpdatedAt in readAt.minusSeconds(maxAgeSeconds)..readAt.plusSeconds(5) }
+        val update = plannedRouteUpdate
+        val finalTrainReport = update?.finalTrainAlightingReport()
+        if (finalTrainReport != null) {
+            val route = requireNotNull(update.route)
+            val lastRide = route.segments.first { it.sequence == finalTrainReport.segmentSequence }
+            val remainingWalkSeconds = route.segments.filter { it.sequence > lastRide.sequence }
+                .sumOf { it.durationSeconds ?: it.durationMinutes * 60L }
+            if (route.identity != plan.identity || route.provider != plan.provider || route.departureAt != plan.departureAt ||
+                !finalTrainReport.matches(route, lastRide, readAt) || route.arrivalAt <= readAt ||
+                route.arrivalAt != finalTrainReport.sourceUpdatedAt.plusSeconds(remainingWalkSeconds)) return null
+            if (route.segments.any { it.kind == EffectiveTransitRouteSegmentKind.BUS } &&
+                busJourneyFor(route) == null) return null
+            return PlannedJourneyArrivalPrediction(route.arrivalAt, readAt, plan.identity,
+                PlannedJourneyArrivalBasis.FINAL_TRAIN_ALIGHTING_REPORTED, route.asPlannedBaseline(), finalTrainReport.sourceUpdatedAt)
+        }
+        val finalReport = update?.finalBusAlightingReport()
+        if (finalReport != null) {
+            val route = requireNotNull(update.route)
+            val binding = plannedSeoulBusJourney?.takeIf { it.matches(route) }?.rides?.lastOrNull() ?: return null
+            val lastRide = route.segments.first { it.sequence == finalReport.sequence }
+            val boardingAt = requireNotNull(lastRide.busRidePrediction).boardingAt
+            val remainingWalkSeconds = route.segments.filter { it.sequence > finalReport.sequence }
+                .sumOf { it.durationSeconds ?: it.durationMinutes * 60L }
+            if (route.identity != plan.identity || route.provider != plan.provider || route.departureAt != plan.departureAt ||
+                !finalReport.matches(route, binding, boardingAt, readAt) || route.arrivalAt <= readAt ||
+                route.arrivalAt != finalReport.reportedAt.plusSeconds(remainingWalkSeconds)) return null
+            // The stop report was fresh when recorded. Only the remaining planned walk is a prediction.
+            return PlannedJourneyArrivalPrediction(route.arrivalAt, readAt, plan.identity,
+                PlannedJourneyArrivalBasis.FINAL_BUS_ALIGHTING_REPORTED, route.asPlannedBaseline(), finalReport.reportedAt)
+        }
+        val updated = plannedRouteUpdate?.takeIf {
+            val busRefresh = it.railToBusConnectionObserved || !it.onlyLastRideObserved && it.route?.segments?.any {
+                segment -> segment.busRidePrediction?.alightingObservationSourceUpdatedAt != null
+            } == true
+            val sourceMaxAge = if (busRefresh) com.noLate.transit.domain.SeoulBusVehicleFreshness.limit(maxAgeSeconds) else maxAgeSeconds
+            it.routeIdentity == plan.identity && it.route != null &&
+                (it.reportedBusAlighting == null || it.onlyLastRideObserved) &&
+                it.sourceUpdatedAt in readAt.minusSeconds(sourceMaxAge)..readAt.plusSeconds(5)
+        }
         if (updated != null) {
             val route = requireNotNull(updated.route)
             if (route.arrivalAt <= readAt) return null
+            val hasBusObservation = route.segments.any { it.busRidePrediction?.alightingObservationSourceUpdatedAt != null }
+            val endsWithBus = route.segments.lastOrNull { it.kind != EffectiveTransitRouteSegmentKind.WALK }
+                ?.kind == EffectiveTransitRouteSegmentKind.BUS
+            // Preserve the earlier bus observation in storage to prevent applying the same feed twice.
+            // Only the train observation remains current in the public result for the last rail segment.
+            val publicRoute = if (updated.onlyLastRideObserved && hasBusObservation) route.copy(segments =
+                route.segments.map { it.copy(busRidePrediction = it.busRidePrediction?.copy(alightingObservationSourceUpdatedAt = null)) })
+            else if (endsWithBus && hasBusObservation && !updated.railToBusConnectionObserved) route.copy(segments =
+                route.segments.map { it.copy(rideTiming = it.rideTiming?.asPlannedBaseline()) })
+            else route
             return PlannedJourneyArrivalPrediction(route.arrivalAt, readAt, plan.identity,
-                if (route.segments.any { it.rideTiming?.observedService != null }) PlannedJourneyArrivalBasis.OBSERVED_SERVICE_CONNECTION
+                if (updated.railToBusConnectionObserved) {
+                    PlannedJourneyArrivalBasis.MATCHED_TRAIN_AND_BUS_REALTIME
+                } else if (hasBusObservation && !updated.onlyLastRideObserved) {
+                    PlannedJourneyArrivalBasis.MATCHED_BUS_REALTIME
+                } else if (route.segments.any { it.rideTiming?.observedService != null }) PlannedJourneyArrivalBasis.OBSERVED_SERVICE_CONNECTION
                 else if (updated.onlyLastRideObserved) PlannedJourneyArrivalBasis.MATCHED_TRAIN_REALTIME
                 else PlannedJourneyArrivalBasis.MATCHED_RIDE_AND_ONWARD_TIMETABLE,
-                effectiveTransitRoute = route, sourceUpdatedAt = updated.sourceUpdatedAt)
+                effectiveTransitRoute = publicRoute, sourceUpdatedAt = updated.sourceUpdatedAt)
         }
         val preservedPlan = latestPreservedPlan(plan)
         val candidate = effectiveTransitRoute
@@ -222,16 +313,50 @@ data class EffectiveTransitRouteSnapshot(
         )
     }
 
-    fun plannedJourneyTimingFailureReason(): String? = plannedRouteUpdate
+    fun plannedJourneyTimingFailureReason(readAt: Instant? = null): String? = plannedRouteUpdate
         ?.takeIf { it.routeIdentity == inProgressPlannedRoute?.identity }?.failure?.name
+        ?: deferredSeoulBusTransfer?.takeIf { readAt != null && isTrackingDeferredTransferAt(readAt) }
+            ?.let { it.railUpdate?.failure?.name ?: "TRANSFER_FORECAST_PENDING" }
+
+    fun isTrackingDeferredTransferAt(readAt: Instant): Boolean = deferredSeoulBusTransfer?.let {
+        readAt >= it.railPlan.departureAt && readAt < it.trackingUntil
+    } == true
+
+    fun pendingTransferRailPlan(readAt: Instant): EffectiveTransitRoute? {
+        val deferred = deferredSeoulBusTransfer?.takeIf { isTrackingDeferredTransferAt(readAt) } ?: return null
+        if (deferred.railUpdate?.failure != null) return null
+        val rail = deferred.railUpdate?.route ?: deferred.railPlan
+        val walkSeconds = deferred.transferWalk.sumOf { it.durationSeconds ?: it.durationMinutes * 60L }
+        val reachedTransferStopAt = rail.arrivalAt.plusSeconds(walkSeconds)
+        val minutes = ((Duration.between(rail.departureAt, reachedTransferStopAt).seconds + 59) / 60).toInt()
+        return rail.copy(segments = rail.segments + deferred.transferWalk, arrivalAt = reachedTransferStopAt,
+            totalMinutes = minutes).asPlannedBaseline()
+    }
 
     fun plannedRouteAt(readAt: Instant): EffectiveTransitRoute? = inProgressPlannedRoute
         ?: lastTimetablePlannedRoute?.takeIf { it.departureAt <= readAt && it.arrivalAt > readAt }
 
     fun hasActivePlannedRouteAt(readAt: Instant, predictedArrivalAt: Instant?): Boolean {
-        val original = plannedRouteAt(readAt) ?: return false
+        val original = plannedRouteAt(readAt) ?: return isTrackingDeferredTransferAt(readAt)
         val arrivalAt = predictedArrivalAt ?: latestPreservedPlan(original).arrivalAt
         return original.departureAt <= readAt && readAt < arrivalAt
+    }
+
+    /** Preserve the arrival displayed for this train and transfer, even when movement is detected later. */
+    fun verifiedTimetableArrival(prediction: PlannedJourneyArrivalPrediction): Instant? {
+        if (prediction.basis != PlannedJourneyArrivalBasis.LAST_ACCEPTED_PLAN) return null
+        val plan = prediction.effectiveTransitRoute ?: return null
+        val verified = lastTimetablePlannedRoute ?: return null
+        if (!plan.sameTrainsAs(verified) || plan.arrivalAt != verified.arrivalAt ||
+            plan.arrivalAt != prediction.predictedArrivalAt) return null
+        return plan.arrivalAt.takeIf {
+            plan.segments.filter { it.kind != EffectiveTransitRouteSegmentKind.WALK }.all { segment ->
+                val timing = segment.rideTiming
+                timing != null && timing.basis == EffectiveTransitRideTimingBasis.TIMETABLE &&
+                    timing.predictedBoardingAt == timing.timetable.boardingAt &&
+                    timing.predictedArrivalAt == timing.timetable.arrivalAt
+            }
+        }
     }
 
     private fun latestPreservedPlan(original: EffectiveTransitRoute): EffectiveTransitRoute =
@@ -265,8 +390,14 @@ private fun EffectiveTransitRoute.withAcceptedBoardingSource(observation: Transi
 /** 만료된 관측을 실시간으로 표시하지 않고, 마지막으로 연결한 열차와 계획 시각만 보존한다. */
 private fun EffectiveTransitRoute.asPlannedBaseline(): EffectiveTransitRoute = copy(segments = segments.map { segment ->
     val timing = segment.rideTiming
-    if (timing == null || timing.basis == EffectiveTransitRideTimingBasis.TIMETABLE) segment else segment.copy(
-        rideTiming = timing.asPlannedBaseline())
+    val bus = segment.busRidePrediction
+    when {
+        timing != null && timing.basis != EffectiveTransitRideTimingBasis.TIMETABLE ->
+            segment.copy(rideTiming = timing.asPlannedBaseline())
+        bus?.alightingObservationSourceUpdatedAt != null ->
+            segment.copy(busRidePrediction = bus.copy(alightingObservationSourceUpdatedAt = null))
+        else -> segment
+    }
 })
 
 data class PlannedJourneyArrivalObservation(

@@ -4,6 +4,9 @@ import com.noLate.eta.domain.TransitFirstBoardingObservation
 import com.noLate.eta.domain.TransitJourney
 import com.noLate.eta.domain.TransitJourneyLeg
 import com.noLate.eta.domain.TransitLegMode
+import com.noLate.transit.domain.SeoulBusConnectionStops
+import com.noLate.transit.domain.SeoulBusRideService
+import com.noLate.transit.domain.SeoulBusVehicleFreshness
 import com.noLate.transit.infrastructure.SeoulBusPairedArrival
 import com.noLate.transit.infrastructure.SeoulTransitArrivalClient
 import org.slf4j.LoggerFactory
@@ -20,11 +23,25 @@ class SeoulBusEta(
     @Value("\${eta.transit.boarding-buffer-seconds:60}") private val boardingBufferSeconds: Long,
     @Value("\${eta.transit.arrival-source-max-age-seconds:120}") private val sourceMaxAgeSeconds: Long,
 ) {
+    private val busSourceMaxAgeSeconds = SeoulBusVehicleFreshness.limit(sourceMaxAgeSeconds)
+
     internal fun evaluation(): Evaluation = Evaluation()
+
+    internal fun isOutsideConnectionHorizon(boardingReadyAt: Instant, evaluatedAt: Instant): Boolean =
+        boardingReadyAt > evaluatedAt.plusSeconds(FORECAST_HORIZON_SECONDS)
+
+    internal fun connectionStops(ride: TransitJourneyLeg): SeoulBusConnectionStops? {
+        val routeId = ride.line?.localRouteId?.takeIf(providerId::matches) ?: return null
+        val from = ride.from ?: return null
+        val to = ride.to ?: return null
+        val fromId = from.localStopId?.takeIf(providerId::matches) ?: return null
+        val toId = to.localStopId?.takeIf { it != fromId && providerId.matches(it) } ?: return null
+        return SeoulBusConnectionStops(routeId, fromId, toId, from.arsId, to.arsId)
+    }
 
     /** Safe-departure search reuses the same response and never polls another route in this evaluation. */
     internal inner class Evaluation(private val sharedOnward: (() -> Evaluation)? = null) {
-        private var queried: StopPair? = null
+        private var queried: SeoulBusConnectionStops? = null
         private var arrivals = emptyList<SeoulBusPairedArrival>()
         private var providerFailed = false
         private val onward by lazy { sharedOnward?.invoke() ?: Evaluation() }
@@ -52,10 +69,14 @@ class SeoulBusEta(
             val secondLegs = journey.copy(legs = journey.legs.drop(firstIndex + 1))
             val candidates = projectRides(firstLegs, evaluatedAt, maxTravelMinutes)
             val firstAvailable = candidates.firstOrNull() ?: return null
-            val departureOrder = if (latestArrivalAt == null) candidates else candidates.asReversed()
-            val connection = departureOrder.firstNotNullOfOrNull { first ->
+            fun connectFirst(first: SeoulSingleBusProjection) =
                 connect(first, secondLegs, secondIndex, evaluatedAt, maxTravelMinutes,
                     transferMarginSeconds, latestArrivalAt)
+            val connection = if (latestArrivalAt == null) {
+                // 첫 승차가 늦어도 먼저 하차하면 더 이른 환승편을 탈 수 있다.
+                candidates.asSequence().mapNotNull(::connectFirst).minByOrNull { it.second.destinationAt }
+            } else {
+                candidates.asReversed().firstNotNullOfOrNull(::connectFirst)
             }
             return SeoulBusTransferAttempt(firstAvailable, connection)
         }
@@ -80,7 +101,7 @@ class SeoulBusEta(
             val readyDuration = Duration.between(firstObservation.departureAt, firstObservation.readyAt)
             if (firstBoardingAt < receivedAt.plus(readyDuration) ||
                 listOf(firstObservation, second.observation).any {
-                    it.sourceUpdatedAt < receivedAt.minusSeconds(sourceMaxAgeSeconds)
+                    it.sourceUpdatedAt < receivedAt.minusSeconds(busSourceMaxAgeSeconds)
                 }) return null
             val totalMinutes = minutes(firstObservation.departureAt, second.destinationAt)
                 .takeIf { it in 1..maxTravelMinutes } ?: return null
@@ -99,8 +120,31 @@ class SeoulBusEta(
             latestArrivalAt: Instant? = null,
         ): SeoulSingleBusProjection? {
             val projections = projectRides(journey, evaluatedAt, maxTravelMinutes)
-            return if (latestArrivalAt == null) projections.firstOrNull()
+            return if (latestArrivalAt == null) projections.minByOrNull(SeoulSingleBusProjection::destinationAt)
             else projections.lastOrNull { it.destinationAt <= latestArrivalAt }
+        }
+
+        fun firstBusBeforeSubway(journey: TransitJourney, evaluatedAt: Instant,
+                                 maxTravelMinutes: Int): SeoulSingleBusProjection? {
+            val rides = journey.rideLegs
+            if (journey.provider != "odsay" || rides.size !in 2..3 || rides.first().mode != TransitLegMode.BUS ||
+                rides.drop(1).any { it.mode != TransitLegMode.SUBWAY }) return null
+            val prefix = journey.copy(legs = journey.legs.take(journey.legs.indexOf(rides.first()) + 1))
+            return projectRides(prefix, evaluatedAt, maxTravelMinutes).minByOrNull { it.alightingAt }
+        }
+
+        fun canStillBoard(bus: SeoulSingleBusProjection, at: Instant): Boolean =
+            bus.observation.isFreshAt(maxOf(at, bus.receivedAt), busSourceMaxAgeSeconds)
+
+        fun canStillBoard(observation: TransitFirstBoardingObservation, at: Instant): Boolean =
+            observation.isFreshAt(at, sourceMaxAgeSeconds)
+
+        fun connectAfterRail(journey: TransitJourney, railArrivalAt: Instant, evaluatedAt: Instant,
+                             maxTravelMinutes: Int, requiredMarginSeconds: Long): SeoulSingleBusProjection? {
+            val additionalMargin = (requiredMarginSeconds - boardingBufferSeconds).coerceAtLeast(0)
+            val connection = journey.copy(departureAt = railArrivalAt.plusSeconds(additionalMargin))
+            return projectRides(connection, evaluatedAt, maxTravelMinutes)
+                .minByOrNull(SeoulSingleBusProjection::destinationAt)
         }
 
         private fun projectRides(
@@ -117,21 +161,16 @@ class SeoulBusEta(
             val departure = journey.departureAt
             val accessAt = departure.plusSeconds(accessSeconds)
             val readyAt = accessAt.plusSeconds(boardingBufferSeconds)
-            val horizon = evaluatedAt.plusSeconds(20 * 60)
+            val horizon = evaluatedAt.plusSeconds(FORECAST_HORIZON_SECONDS)
             if (readyAt > horizon) return emptyList()
 
-            val routeId = ride.line?.localRouteId?.takeIf(providerId::matches) ?: return emptyList()
-            val lineName = ride.line.name?.takeIf(String::isNotBlank) ?: return emptyList()
-            val from = ride.from ?: return emptyList()
-            val to = ride.to ?: return emptyList()
-            val stationName = from.name?.takeIf(String::isNotBlank) ?: return emptyList()
-            val fromId = from.localStopId?.takeIf(providerId::matches) ?: return emptyList()
-            val toId = to.localStopId?.takeIf { it != fromId && providerId.matches(it) } ?: return emptyList()
-            val key = StopPair(routeId, fromId, toId, from.arsId, to.arsId)
+            val key = connectionStops(ride) ?: return emptyList()
+            val lineName = ride.line?.name?.takeIf(String::isNotBlank) ?: return emptyList()
+            val stationName = ride.from?.name?.takeIf(String::isNotBlank) ?: return emptyList()
             if (queried == null) {
                 queried = key
                 arrivals = try {
-                    fetch(key)
+                    readPairedArrivals(key)
                 } catch (failure: Exception) {
                     if (failure is CancellationException || failure is InterruptedException ||
                         Thread.currentThread().isInterrupted) throw failure
@@ -144,7 +183,7 @@ class SeoulBusEta(
             if (queried != key) return emptyList()
             val current = arrivals.filter { candidate ->
                 val now = maxOf(evaluatedAt, candidate.receivedAt)
-                candidate.sourceUpdatedAt >= now.minusSeconds(sourceMaxAgeSeconds)
+                candidate.sourceUpdatedAt >= now.minusSeconds(busSourceMaxAgeSeconds)
             }
             val (withinHorizon, outsideHorizon) = current.partition { it.boardingAt <= horizon }
             val (boardable, beforeReady) = withinHorizon.partition { candidate ->
@@ -161,7 +200,7 @@ class SeoulBusEta(
                 val totalMinutes = minutes(departure, arrival).takeIf { it in 1..maxTravelMinutes }
                     ?: return@mapNotNull null
                 val observation = TransitFirstBoardingObservation(
-                    provider = "seoul-openapi",
+                    provider = "seoul-bus",
                     stationName = stationName,
                     lineName = lineName,
                     departureAt = departure,
@@ -172,12 +211,12 @@ class SeoulBusEta(
                 )
                 SeoulSingleBusProjection(index, candidate.alightingAt, candidate.receivedAt, observation, arrival,
                     totalMinutes, minutes(accessAt, candidate.boardingAt), minutes(accessAt, candidate.alightingAt),
-                    accessSeconds, egressSeconds)
+                    accessSeconds, egressSeconds, candidate.service)
             }
         }
     }
 
-    private fun fetch(pair: StopPair): List<SeoulBusPairedArrival> {
+    internal fun readPairedArrivals(pair: SeoulBusConnectionStops): List<SeoulBusPairedArrival> {
         val stops = client.getBusRouteDiagnosticStops(pair.routeId)
         val board = stops.singleOrNull { it.stationId == pair.from && !it.publicStopNumberInvalid &&
             it.arsId != null && (pair.fromArs == null || it.arsId == pair.fromArs) } ?: return emptyList()
@@ -187,11 +226,8 @@ class SeoulBusEta(
         return client.getPairedBusArrivals(stops.filter { it.sequence in board.sequence..alight.sequence })
     }
 
-    private data class StopPair(
-        val routeId: String, val from: String, val to: String, val fromArs: String?, val toArs: String?,
-    )
-
     private companion object {
+        const val FORECAST_HORIZON_SECONDS = 20 * 60L
         val logger = LoggerFactory.getLogger(SeoulBusEta::class.java)
         val providerId = Regex("[1-9][0-9]{8}")
         fun minutes(from: Instant, to: Instant) = ceil(Duration.between(from, to).toMillis() / 60_000.0).toInt()
@@ -209,6 +245,7 @@ internal data class SeoulSingleBusProjection(
     val rideWithWaitMinutes: Int,
     val accessSeconds: Long,
     val egressSeconds: Long,
+    val service: SeoulBusRideService?,
 )
 
 internal data class SeoulBusTransferProjection(

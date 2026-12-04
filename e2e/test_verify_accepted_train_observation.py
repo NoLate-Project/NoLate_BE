@@ -1,13 +1,43 @@
+import json
+from pathlib import Path
+import tempfile
 import unittest
 
 from verify_accepted_train_observation import (
-    audit_event, bound_station_event, compare_first_ride_shifts, destination_arrival_window,
+    audit_event, automatic_odsay_station_orders, bound_station_event, compare_departure_readiness, compare_first_ride_shifts, destination_arrival_window,
     identity_check_summary, initial_departure_window, odsay_station_orders, offsets, paired_absolute_error_change,
-    replay_timetable_alighting, route_component_intervals, transfer_window,
+    replay_timetable_alighting, route_component_intervals, saved_automatic_departure, transfer_window,
 )
 
 
 class AcceptedTrainObservationTest(unittest.TestCase):
+    def test_automatic_station_order_requires_the_saved_route_and_matching_odsay_ids(self):
+        selected = {'provider': 'odsay', 'transitLegs': []}
+        segments, candidate_rides, windows = [], [], []
+        cases = [('LINE_4', '수도권 4호선', '1000:4', ['노원', '창동', '사당'], '411', '433'),
+                 ('LINE_2', '수도권 2호선', '1000:2', ['사당', '봉천', '신림'], '226', '230')]
+        for line, name, route_id, stops, start_id, end_id in cases:
+            start, end = stops[0], stops[-1]
+            selected['transitLegs'].append(dict(kind='SUBWAY', lineName=name, providerRouteId=route_id,
+                                                startName=start, endName=end, startID=start_id, endID=end_id,
+                                                passStops=[{'name': stop} for stop in stops]))
+            segments.append(dict(kind='SUBWAY', lineName=name, fromName=start, toName=end, orderedStopNames=stops,
+                                 rideTiming={'timetable': {'line': line}}))
+            candidate_rides.append({'lineId': route_id, 'from': start, 'to': end,
+                                    'fromIds': ['PROVIDER:odsay:' + start_id], 'toIds': ['PROVIDER:odsay:' + end_id]})
+            windows.extend({'line': line, 'station': stop} for stop in (start, end))
+        saved = {'routeJson': json.dumps(selected)}
+        evaluation = {'automaticScheduling': True, 'successfulUiCreateCount': 1, 'savedScheduleInput': saved,
+                      'savedScheduleAfterEvaluation': saved,
+                      'effectiveSnapshot': {'effectiveTransitRoute': {'provider': 'odsay', 'segments': segments}},
+                      'journeyMatchTrace': {'searches': [{'provider': 'odsay', 'candidates': [
+                          {'provider': 'odsay', 'matched': True, 'rides': candidate_rides}]}]}}
+        self.assertEqual(['상계', '노원', '창동', '사당', '남태령'],
+                         automatic_odsay_station_orders(evaluation, selected, windows)['LINE_4'])
+        candidate_rides[1]['toIds'] = ['PROVIDER:odsay:231']
+        with self.assertRaisesRegex(AssertionError, 'No same-provider candidate'):
+            automatic_odsay_station_orders(evaluation, selected, windows)
+
     order = ['낙성대', '서울대입구', '봉천', '신림']
     window = {
         'station': '신림', 'line': 'LINE_2', 'trainNumbers': ['2148'], 'direction': 'UP', 'serviceClass': 'LOCAL',
@@ -90,6 +120,15 @@ class AcceptedTrainObservationTest(unittest.TestCase):
         self.assertIsNone(paired_absolute_error_change({'upper': bounds['upper']}, table, feed))
         self.assertIsNone(paired_absolute_error_change(bounds, None, feed))
 
+    def test_one_sided_arrival_evidence_compares_errors_when_both_forecasts_are_on_the_same_side(self):
+        legacy, corrected = '2026-11-30T08:37:00Z', '2026-11-30T08:37:30Z'
+        self.assertEqual(paired_absolute_error_change({'lastConfirmedBeforeEventAt': '2026-11-30T08:41:57Z'},
+                                                     legacy, corrected), [-30, -30])
+        self.assertEqual(paired_absolute_error_change({'upper': '2026-11-30T08:36:30Z'},
+                                                     legacy, corrected), [30, 30])
+        self.assertIsNone(paired_absolute_error_change({'lastConfirmedBeforeEventAt': '2026-11-30T08:37:10Z'},
+                                                      legacy, corrected))
+
     def test_late_upstream_position_proves_minimum_delay_without_confirming_arrival(self):
         result = audit_event(dict(self.window, event='ALIGHTING'), [
             self.sample('35:10', '봉천', 'DEPARTED'),
@@ -110,6 +149,27 @@ class AcceptedTrainObservationTest(unittest.TestCase):
         final['matches'][0]['sourceUpdatedAt'] = '2026-11-15T02:36:31Z'
         result = bound_station_event(self.window, [before, final], self.order)
         self.assertEqual(result['result'], 'NO_ARRIVAL_BOUND')
+
+    def test_midnight_observation_requires_the_same_seoul_service_day(self):
+        def sample_at(source, stop, state):
+            response = self.sample('33:00', stop, state)
+            response['receivedAt'] = source
+            response['matches'][0]['sourceUpdatedAt'] = source
+            return response
+
+        window = dict(self.window, scheduledAt='2026-11-15T14:59:30Z', predictedAt='2026-11-15T14:59:30Z',
+                      serviceDate='2026-11-15', **{'from': '2026-11-15T14:58:00Z', 'until': '2026-11-15T15:02:00Z'})
+        records = [sample_at('2026-11-15T14:59:40Z', '봉천', 'DEPARTED'),
+                   sample_at('2026-11-15T15:00:50Z', '신림', 'ARRIVED')]
+        result = bound_station_event(window, records, self.order)
+        self.assertEqual(result['upper'], '2026-11-15T15:00:50+00:00')
+        self.assertEqual(result['widthSeconds'], 70)
+
+        cutoff = dict(window, scheduledAt='2026-11-15T17:59:30Z', predictedAt='2026-11-15T17:59:30Z',
+                      **{'from': '2026-11-15T17:58:00Z', 'until': '2026-11-15T18:02:00Z'})
+        records = [sample_at('2026-11-15T17:59:40Z', '봉천', 'DEPARTED'),
+                   sample_at('2026-11-15T18:00:50Z', '신림', 'ARRIVED')]
+        self.assertEqual(bound_station_event(cutoff, records, self.order)['result'], 'NO_ARRIVAL_BOUND')
 
     def test_odsay_stop_order_is_bound_to_selected_provider_ids(self):
         seed = {'provider': 'odsay', 'legs': []}
@@ -132,6 +192,13 @@ class AcceptedTrainObservationTest(unittest.TestCase):
         orders = odsay_station_orders(seed, selected, windows)
         self.assertEqual(orders['LINE_4'], ['상계', '노원', '창동', '사당', '남태령'])
         self.assertEqual(orders['LINE_2'], ['방배', '사당', '낙성대', '서울대입구', '봉천', '신림', '신대방'])
+
+        seed['legs'][0].update(orderedStopNames=['동작', '총신대입구(이수)', '사당'])
+        seed['legs'][0]['from'].update(name='동작', providerStopId='431')
+        selected['transitLegs'][0].update(startName='동작', startID='431')
+        windows[0]['station'] = '동작'
+        self.assertEqual(odsay_station_orders(seed, selected, windows)['LINE_4'],
+                         ['이촌', '동작', '총신대입구', '사당', '남태령'])
 
         selected['transitLegs'][1]['startID'] = '433'
         with self.assertRaises(AssertionError):
@@ -255,6 +322,27 @@ class AcceptedTrainObservationTest(unittest.TestCase):
                          ['gapAfterModeledWalkToScheduledDepartureBoundsSeconds'], [None, None])
         self.assertIsNone(partial['observedTrainGapSeconds'])
 
+    def test_transfer_one_sided_actual_observations_only_score_a_proven_direction(self):
+        first = {'predictedAt': '2026-11-15T02:30:00Z',
+                 'lastConfirmedBeforeEventAt': '2026-11-15T02:31:15Z'}
+        second = {'predictedAt': '2026-11-15T02:33:00Z', 'scheduledAt': '2026-11-15T02:33:00Z',
+                  'departureObservation': {'upper': '2026-11-15T02:34:00Z'}}
+        late = transfer_window(first, second, 120, 60)
+        self.assertEqual(late['observedTrainGapBoundsSeconds'], [None, 165])
+        self.assertEqual(late['observedSlackAfterModeledWalkAndMarginBoundsSeconds'], [None, -15])
+        self.assertEqual(late['modeledMarginAssessment'], 'OBSERVED_UPPER_BOUND_FALLS_SHORT_OF_MODELED_MARGIN')
+        self.assertIsNone(late['observedTrainGapSeconds'])
+        self.assertIsNone(late['observedMinusPredictedGapSeconds'])
+        self.assertFalse(late['stationInteriorWalkOrPassengerTransferVerified'])
+
+        first = {'predictedAt': first['predictedAt'], 'upper': '2026-11-15T02:31:30Z'}
+        second['departureObservation'] = {'lastConfirmedBeforeEventAt': '2026-11-15T02:34:30Z'}
+        reached = transfer_window(first, second, 120, 60)
+        self.assertEqual(reached['observedSlackAfterModeledWalkAndMarginBoundsSeconds'], [0, None])
+        self.assertEqual(reached['modeledMarginAssessment'], 'OBSERVED_LOWER_BOUND_COVERS_MODELED_MARGIN')
+        self.assertEqual(transfer_window(first, second, 120, 65)['modeledMarginAssessment'], 'OBSERVATION_BOUNDS_MISSING')
+        self.assertEqual(transfer_window(first, second, 120, None)['modeledMarginAssessment'], 'OBSERVATION_BOUNDS_MISSING')
+
     def test_realtime_transfer_wait_error_excludes_station_dwell(self):
         first = {'predictedAt': '2026-11-15T02:30:00Z', 'lower': '2026-11-15T02:30:00Z',
                  'upper': '2026-11-15T02:30:15Z'}
@@ -287,6 +375,56 @@ class AcceptedTrainObservationTest(unittest.TestCase):
         self.assertIsNone(initial_departure_window({'predictedAt': observed['predictedAt']}, first_boarding)
                           ['trainArrivalBasedDepartureWindow'])
 
+    def test_train_departure_and_arrival_windows_keep_distinct_results_for_the_4117_run(self):
+        saved, refreshed, expected = '2026-11-30T06:21:43Z', '2026-11-30T06:15:53Z', '2026-11-30T06:19:10Z'
+        observation = {'departureAt': refreshed, 'readyAt': expected, 'expectedBoardingAt': expected}
+        event = {'predictedAt': expected, 'lower': '2026-11-30T06:18:39Z', 'upper': '2026-11-30T06:19:41Z',
+                 'departureObservation': {'lower': '2026-11-30T06:19:41Z', 'upper': '2026-11-30T06:20:53Z'}}
+
+        report = initial_departure_window(event, observation)
+        arrival = compare_departure_readiness(report['trainArrivalBasedDepartureWindow'], saved, refreshed)
+        departure = compare_departure_readiness(report['trainDepartureBasedDepartureWindow'], saved, refreshed)
+
+        self.assertEqual(arrival['refreshed']['result'], 'UNCERTAIN_WITHIN_OBSERVED_WINDOW')
+        self.assertEqual(report['trainDepartureWindowMinusPlanningDepartureSeconds'], [31, 103])
+        self.assertEqual(departure['saved']['result'], 'LATE_THROUGHOUT_OBSERVED_WINDOW')
+        self.assertEqual(departure['refreshed']['result'], 'READY_THROUGHOUT_OBSERVED_WINDOW')
+        self.assertFalse(departure['actualPassengerOrAlternateTrainVerified'])
+        incomplete = dict(event, departureObservation={'upper': event['departureObservation']['upper']})
+        self.assertIsNone(initial_departure_window(incomplete, observation)['trainDepartureBasedDepartureWindow'])
+
+    def test_saved_and_refreshed_departures_are_scored_against_the_same_bounded_train(self):
+        window = {'lower': '2026-11-30T01:05:26Z', 'upper': '2026-11-30T01:06:22Z'}
+        saved, refreshed = '2026-11-30T01:15:43Z', '2026-11-30T01:04:00Z'
+        comparison = compare_departure_readiness(window, saved, refreshed)
+        self.assertEqual(comparison['saved']['result'], 'LATE_THROUGHOUT_OBSERVED_WINDOW')
+        self.assertEqual(comparison['saved']['departureMinusWindowSeconds'], [617, 561])
+        self.assertEqual(comparison['refreshed']['result'], 'READY_THROUGHOUT_OBSERVED_WINDOW')
+        self.assertEqual(comparison['refreshed']['departureMinusWindowSeconds'], [-86, -142])
+        self.assertFalse(comparison['actualPassengerOrAlternateTrainVerified'])
+        self.assertEqual(compare_departure_readiness(window, saved, window['upper'])['refreshed']['result'],
+                         'UNCERTAIN_WITHIN_OBSERVED_WINDOW')
+        self.assertEqual(compare_departure_readiness(window, saved, window['lower'])['refreshed']['result'],
+                         'READY_THROUGHOUT_OBSERVED_WINDOW')
+        self.assertEqual(compare_departure_readiness(None, saved, refreshed)['result'], 'NO_BOUNDED_DEPARTURE_WINDOW')
+
+    def test_only_the_original_matching_automatic_ui_creation_supplies_the_saved_departure(self):
+        evaluation = {'memberId': 296, 'scheduleId': 363, 'automaticScheduling': True, 'successfulUiCreateCount': 1,
+                      'targetArrivalAt': '2026-11-30T02:23:00Z', 'evaluatedAt': '2026-11-30T01:03:47Z'}
+        schedule = {'id': 363, 'startAt': '2026-11-30T11:23:00+09:00',
+                    'departAt': '2026-11-30T01:15:43Z', 'notificationEnabled': True, 'alertMode': 'ALARM'}
+        creation = {'method': 'POST', 'successfulUiCreateCount': 1, 'observedAt': '2026-11-30T00:56:07Z',
+                    'response': {'success': True, 'data': schedule}}
+        with tempfile.TemporaryDirectory() as root:
+            worker = Path(root, 'evaluation-2.json')
+            source = worker.with_name('ui-created.json')
+            self.assertIsNone(saved_automatic_departure(evaluation, worker))
+            source.write_text(json.dumps(creation))
+            self.assertEqual(saved_automatic_departure(evaluation, worker), schedule['departAt'])
+            self.assertIsNone(saved_automatic_departure(dict(evaluation, automaticScheduling=False), worker))
+            self.assertIsNone(saved_automatic_departure(dict(evaluation, targetArrivalAt='2026-11-30T02:28:00Z'), worker))
+            self.assertIsNone(saved_automatic_departure(dict(evaluation, evaluatedAt='2026-11-30T00:55:00Z'), worker))
+
     def test_destination_window_projects_only_the_original_exact_egress_duration(self):
         alighting = {'predictedAt': '2026-11-18T06:41:00Z',
                      'lower': '2026-11-18T06:40:45Z', 'upper': '2026-11-18T06:41:40Z'}
@@ -304,6 +442,37 @@ class AcceptedTrainObservationTest(unittest.TestCase):
                          'NO_EXACT_EGRESS_DURATION')
         self.assertIsNone(destination_arrival_window({'predictedAt': alighting['predictedAt']}, route, egress)
                           ['trainArrivalPlusModeledEgressWindow'])
+
+    def test_rounded_odsay_egress_is_a_conditional_scenario_only(self):
+        alighting = {'predictedAt': '2026-11-30T05:16:00Z',
+                     'lower': '2026-11-30T05:15:40Z', 'upper': '2026-11-30T05:16:40Z'}
+        route = {'arrivalAt': '2026-11-30T05:24:00Z'}
+        egress = {'walkingScope': 'EGRESS', 'durationSeconds': None, 'durationMinutes': 8,
+                  'walkingTiming': {'source': 'ROUTE_MINUTES', 'originalDurationMinutes': 8, 'movementSeconds': 480}}
+
+        value = destination_arrival_window(alighting, route, egress)
+        self.assertEqual(value['result'], 'NO_EXACT_EGRESS_DURATION')
+        self.assertIsNone(value['trainArrivalPlusModeledEgressWindow'])
+        self.assertEqual(value['roundedEgressScenario']['windowMinusPlanningArrivalSeconds'], [-20, 40])
+        self.assertEqual(value['roundedEgressScenario']['egressMinutesAssumed'], 8)
+        self.assertFalse(value['physicalDestinationArrivalVerified'])
+        self.assertNotIn('roundedEgressScenario', destination_arrival_window(
+            alighting, route, {**egress, 'durationMinutes': 7}))
+
+    def test_destination_keeps_one_sided_train_evidence_without_scoring_an_arrival_interval(self):
+        alighting = {'predictedAt': '2026-11-30T05:16:00Z',
+                     'lastConfirmedBeforeEventAt': '2026-11-30T05:17:20Z'}
+        route = {'arrivalAt': '2026-11-30T05:17:13Z'}
+        egress = {'walkingScope': 'EGRESS', 'durationSeconds': 73}
+        checked = destination_arrival_window(alighting, route, egress)
+        self.assertEqual(checked['result'], 'MODELED_DESTINATION_ARRIVAL_ONE_SIDED')
+        self.assertEqual(checked['trainArrivalPlusModeledEgressBounds'], {'lower': '2026-11-30T05:18:33+00:00'})
+        self.assertEqual(checked['boundsMinusPlanningArrivalSeconds'], {'lower': 80})
+        self.assertIsNone(checked['trainArrivalPlusModeledEgressWindow'])
+        self.assertIsNone(checked['windowMinusPlanningArrivalSeconds'])
+        self.assertFalse(checked['physicalDestinationArrivalVerified'])
+        self.assertNotIn('roundedEgressScenario', destination_arrival_window(
+            {'predictedAt': alighting['predictedAt']}, route, egress))
 
     def test_same_event_shift_changes_transfer_at_the_confidence_boundary(self):
         timetable = {

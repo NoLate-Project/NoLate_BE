@@ -59,6 +59,33 @@ data class EffectiveTransitRoute(
         } }
     }
 
+    fun latestDepartureForFirstTrain(boardingBufferSeconds: Long): Instant? {
+        val ordered = segments.sortedBy { it.sequence }
+        val access = ordered.takeWhile { it.kind == EffectiveTransitRouteSegmentKind.WALK }
+        val cutoff = ordered.getOrNull(access.size)?.rideTiming?.timetable?.firstBoardingCutoff() ?: return null
+        return cutoff.minusSeconds(boardingBufferSeconds + access.sumOf { it.durationSeconds ?: it.durationMinutes * 60L })
+    }
+
+    /** Keep the same trains when a later retained alarm only shortens the wait at the first platform. */
+    fun atRetainedTimetableDeparture(retained: Instant, boardingBufferSeconds: Long): EffectiveTransitRoute? {
+        if (retained <= departureAt) return this
+        val ordered = segments.sortedBy { it.sequence }
+        val access = ordered.takeWhile { it.kind == EffectiveTransitRouteSegmentKind.WALK }
+        val firstRide = ordered.getOrNull(access.size) ?: return null
+        val timing = firstRide.rideTiming?.takeIf { it.basis == EffectiveTransitRideTimingBasis.TIMETABLE } ?: return null
+        val platformAt = retained.plusSeconds(access.sumOf { it.durationSeconds ?: it.durationMinutes * 60L })
+        if (platformAt.plusSeconds(boardingBufferSeconds) > timing.timetable.firstBoardingCutoff()) return null
+        fun minutesBetween(start: Instant, end: Instant): Int {
+            val elapsed = java.time.Duration.between(start, end)
+            val wholeMinutes = elapsed.toMinutes()
+            return (if (elapsed == java.time.Duration.ofMinutes(wholeMinutes)) wholeMinutes else wholeMinutes + 1).toInt()
+        }
+        val adjusted = firstRide.copy(durationMinutes = minutesBetween(platformAt, timing.predictedArrivalAt),
+            waitingMinutes = minutesBetween(platformAt, timing.predictedBoardingAt))
+        return copy(departureAt = retained, totalMinutes = minutesBetween(retained, arrivalAt),
+            segments = segments.map { if (it.sequence == adjusted.sequence) adjusted else it })
+    }
+
     private companion object {
         val SHA_256_HEX_PATTERN = Regex("[0-9a-f]{64}")
     }
@@ -114,6 +141,9 @@ data class EffectiveTransitRideTiming(
     val observedService: ObservedTransitSubwayService? = null,
     @get:com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
     val reportedBoarding: ReportedSubwayBoardingEvidence? = null,
+    /** 공급자 하차역 상태의 게시시각. 이 시각으로 사용자의 실제 하차를 확인할 수 없다. */
+    @get:com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    val reportedAlightingAt: Instant? = null,
 ) {
     fun selectedTrainNumber(): String = observedService?.trainNumber ?: timetable.trainNumber
 
@@ -161,6 +191,8 @@ data class EffectiveTransitRideTiming(
             EffectiveTransitRideTimingBasis.PLANNED_RIDE_BASELINE,
             EffectiveTransitRideTimingBasis.PLANNED_RIDE_ALIGHTING_REALTIME))
         require(predictedArrivalAt.isAfter(predictedBoardingAt))
+        require(reportedAlightingAt == null || basis == EffectiveTransitRideTimingBasis.PLANNED_RIDE_BASELINE &&
+            reportedAlightingAt == predictedArrivalAt)
         observedService?.let {
             require(it.matchesReference(timetable))
             require(basis in setOf(EffectiveTransitRideTimingBasis.OBSERVED_SUBWAY_SERVICE_REALTIME,
@@ -225,8 +257,17 @@ data class EffectiveBusRidePrediction(
     val boardingAt: Instant,
     val alightingAt: Instant,
     val sourceUpdatedAt: Instant,
+    /** After departure, a direct same-vehicle alighting forecast has a different source time. */
+    @get:com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    val alightingObservationSourceUpdatedAt: Instant? = null,
+    @get:com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    val reportedAlightingAt: Instant? = null,
 ) {
-    init { require(sourceUpdatedAt <= boardingAt && boardingAt < alightingAt) }
+    init {
+        require(sourceUpdatedAt <= boardingAt && boardingAt < alightingAt)
+        require(alightingObservationSourceUpdatedAt == null || alightingObservationSourceUpdatedAt in boardingAt..alightingAt)
+        require(reportedAlightingAt == null || reportedAlightingAt == alightingAt && alightingObservationSourceUpdatedAt == null)
+    }
 }
 
 data class EffectiveTransitRouteSegment(
@@ -309,6 +350,10 @@ data class TrafficResult(
     val firstBoardingObservation: TransitFirstBoardingObservation? = null,
     /** 현재 실패 진단과 분리해 같은 요청에서 확인한 미래 시간표 계획을 보존한다. */
     val futureTimetablePlanEvidence: TransitTimetablePlanEvidence? = null,
+    @get:com.fasterxml.jackson.annotation.JsonIgnore
+    val seoulBusJourney: PlannedSeoulBusJourney? = null,
+    @get:com.fasterxml.jackson.annotation.JsonIgnore
+    val deferredSeoulBusTransfer: DeferredSeoulBusTransfer? = null,
 ) {
     /**
      * 추천 출발 판단에 정상 provider 결과로 채택할 수 있는지 나타낸다.
@@ -434,6 +479,8 @@ object TrafficFailureReasons {
         "TRANSIT_JOURNEY_PROVIDER_UNAVAILABLE: 선택한 대중교통 경로 공급자로 여정을 다시 조회할 수 없습니다."
     const val TRANSIT_SELECTED_ROUTE_NOT_FOUND =
         "TRANSIT_SELECTED_ROUTE_NOT_FOUND: 재조회 결과에서 사용자가 선택한 대중교통 경로를 찾을 수 없습니다."
+    const val TRANSIT_ARRIVAL_BUFFER_REDUCED =
+        "TRANSIT_ARRIVAL_BUFFER_REDUCED: 예상 도착이 설정한 여유시간보다 늦습니다."
     const val TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE =
         "TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE: 현재 확인된 동일 경로 차량으로는 일정 시각까지 도착할 수 없습니다."
     const val TRANSIT_TRANSFER_MISSED =
@@ -444,6 +491,8 @@ object TrafficFailureReasons {
         "TRANSIT_TRANSFER_REALTIME_DELAY: 선택한 환승 열차의 실시간 지연으로 시간표 도착시각을 사용할 수 없습니다."
     const val TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY =
         "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다."
+    const val TRANSIT_TRACKING_SAVED_ROUTE =
+        "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다."
     const val UNSUPPORTED_TRAVEL_MODE =
         "UNSUPPORTED_TRAVEL_MODE: 선택한 이동 수단은 실시간 ETA 조회를 지원하지 않습니다."
     const val ROUTE_STALE =
@@ -491,6 +540,7 @@ fun sanitizeTrafficFailureReason(reason: String?): String? {
             TrafficFailureReasons.TRANSIT_JOURNEY_PROVIDER_UNAVAILABLE
         "TRANSIT_SELECTED_ROUTE_NOT_FOUND" ->
             TrafficFailureReasons.TRANSIT_SELECTED_ROUTE_NOT_FOUND
+        "TRANSIT_ARRIVAL_BUFFER_REDUCED" -> TrafficFailureReasons.TRANSIT_ARRIVAL_BUFFER_REDUCED
         "TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE" ->
             TrafficFailureReasons.TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE
         "TRANSIT_TRANSFER_MISSED" -> TrafficFailureReasons.TRANSIT_TRANSFER_MISSED
@@ -500,6 +550,7 @@ fun sanitizeTrafficFailureReason(reason: String?): String? {
             TrafficFailureReasons.TRANSIT_TRANSFER_REALTIME_DELAY
         "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY" ->
             TrafficFailureReasons.TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY
+        "TRANSIT_TRACKING_SAVED_ROUTE" -> TrafficFailureReasons.TRANSIT_TRACKING_SAVED_ROUTE
         "UNSUPPORTED_TRAVEL_MODE" -> TrafficFailureReasons.UNSUPPORTED_TRAVEL_MODE
         "ROUTE_STALE" -> TrafficFailureReasons.ROUTE_STALE
         else -> TrafficFailureReasons.ETA_FALLBACK

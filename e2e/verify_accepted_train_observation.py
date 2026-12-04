@@ -16,6 +16,7 @@ CORRIDOR_BOUNDARIES = {
     'LINE_4': ('상계', '노원', '사당', '남태령'),
     'LINE_2': ('방배', '사당', '신림', '신대방'),
 }
+SHORT_LINE_4_BOUNDARIES = ('이촌', '동작', '사당', '남태령')
 
 
 def station_orders(saved_journey, windows):
@@ -51,6 +52,38 @@ def odsay_station_orders(seed, selected, windows):
     return corridor_station_orders(stops_by_line, windows)
 
 
+def automatic_odsay_station_orders(evaluation, selected, windows):
+    """Use the app's saved route and the logged ODsay candidate from the real scheduled tick."""
+    assert evaluation['automaticScheduling'] is True and evaluation['successfulUiCreateCount'] == 1
+    assert evaluation['savedScheduleInput'] == evaluation['savedScheduleAfterEvaluation']
+    assert json.loads(evaluation['savedScheduleInput']['routeJson']) == selected
+    route = evaluation['effectiveSnapshot']['effectiveTransitRoute']
+    assert route['provider'] == selected['provider'] == 'odsay'
+    rides = [segment for segment in route['segments'] if segment['kind'] == 'SUBWAY']
+    saved = [leg for leg in selected['transitLegs'] if leg['kind'] == 'SUBWAY']
+    assert len(rides) == len(saved) == 2
+    signatures, stops_by_line = [], {}
+    for segment, selection in zip(rides, saved, strict=True):
+        line = segment['rideTiming']['timetable']['line']
+        assert selection['lineName'].replace(' ', '') == segment['lineName'].replace(' ', '') == LINES[line]
+        stops = [station(stop['name']) for stop in selection['passStops']]
+        assert stops == [station(name) for name in segment['orderedStopNames']]
+        ends = [station(selection[k]) for k in ('startName', 'endName')]
+        assert ends == [station(segment[k]) for k in ('fromName', 'toName')] == [stops[0], stops[-1]]
+        signatures.append((selection['providerRouteId'], *ends, f"PROVIDER:odsay:{selection['startID']}",
+                           f"PROVIDER:odsay:{selection['endID']}"))
+        stops_by_line[line] = stops
+    searches = evaluation['journeyMatchTrace']['searches']
+    matching = [candidate for search in searches if search['provider'] == 'odsay'
+                for candidate in search['candidates'] if candidate['matched'] and candidate['provider'] == 'odsay'
+                and len(candidate['rides']) == len(signatures)
+                and all(ride['lineId'] == line_id and station(ride['from']) == start and station(ride['to']) == end
+                        and from_id in ride['fromIds'] and to_id in ride['toIds']
+                        for ride, (line_id, start, end, from_id, to_id) in zip(candidate['rides'], signatures, strict=True))]
+    assert matching, 'No same-provider candidate matches the saved ordered rides'
+    return corridor_station_orders(stops_by_line, windows)
+
+
 def corridor_station_orders(stops_by_line, windows):
     orders = {}
     for line, stops in stops_by_line.items():
@@ -58,7 +91,8 @@ def corridor_station_orders(stops_by_line, windows):
         assert len(order) >= 2 and len(order) == len(set(order))
         planned_stops = [station(window['station']) for window in windows if window['line'] == line]
         assert planned_stops == [order[0], order[-1]]
-        previous, boarding, alighting, following = CORRIDOR_BOUNDARIES[line]
+        previous, boarding, alighting, following = (
+            SHORT_LINE_4_BOUNDARIES if line == 'LINE_4' and planned_stops == ['동작', '사당'] else CORRIDOR_BOUNDARIES[line])
         assert planned_stops == [boarding, alighting]
         orders[line] = [previous, *order, following]
     return orders
@@ -68,11 +102,18 @@ def terminal_key(name):
     return station(name).removesuffix('종착').removesuffix('행').removesuffix('역')
 
 
+def service_day(value):
+    return (value.astimezone(SEOUL) - dt.timedelta(hours=3)).date().isoformat()
+
+
 def bound_station_event(window, records, order, reached_state='ARRIVED'):
     lower_window, upper_window = instant(window['from']), instant(window['until'])
     first_slot = lower_window.replace(second=0, microsecond=0)
     # A newly selected actual service has no proven timetable-number alias.
     scheduled = instant(window.get('scheduledAt') or window['predictedAt'])
+    scheduled_service_day = service_day(scheduled)
+    if window.get('serviceDate') and window['serviceDate'] != scheduled_service_day:
+        return {'result': 'TIMETABLE_SERVICE_DATE_MISMATCH'}
     target = order.index(station(window['station']))
     by_source = {}
     for response in records:
@@ -92,7 +133,7 @@ def bound_station_event(window, records, order, reached_state='ARRIVED'):
             if (row['line'] != window['line'] or row['trainNumber'] not in window['trainNumbers']
                     or row['directionCode'] != window['direction'] or row['serviceClass'] != window['serviceClass']
                     or terminal_key(row['terminalName']) != terminal_key(window['terminal'])
-                    or source.astimezone(SEOUL).date() != scheduled.astimezone(SEOUL).date()
+                    or service_day(source) != scheduled_service_day
                     or not fresh(source, received) or not lower_window <= source <= upper_window):
                 continue
             name, state = station(row['stationName']), row['state']
@@ -136,16 +177,23 @@ def offsets(observed, reference):
 
 def paired_absolute_error_change(observed, before, after):
     """Range of new minus old absolute error for the same event. Positive means worse."""
-    if before is None or 'lower' not in observed or 'upper' not in observed:
+    if before is None:
         return None
     baseline, candidate = instant(before), instant(after)
+    lower, upper = observation_bounds(observed)
+    if lower is None or upper is None:
+        # If both predictions are on the same side of the observation, the
+        # difference in error is fixed even when the event time remains unbounded.
+        if lower is not None and lower >= max(baseline, candidate):
+            fixed_change = (baseline - candidate).total_seconds()
+        elif upper is not None and upper <= min(baseline, candidate):
+            fixed_change = (candidate - baseline).total_seconds()
+        else:
+            return None
+        return [fixed_change, fixed_change]
     # For two fixed predictions this difference is monotone in the event time.
     # Evaluating both ends preserves the uncertainty without inventing a midpoint.
-    changes = []
-    for boundary in ('lower', 'upper'):
-        event = instant(observed[boundary])
-        changes.append((abs(candidate - event) - abs(baseline - event)).total_seconds())
-    return sorted(changes)
+    return sorted((abs(candidate - event) - abs(baseline - event)).total_seconds() for event in (lower, upper))
 
 
 def minimum_offset_without_upper_bound(observed, reference):
@@ -263,18 +311,70 @@ def initial_departure_window(boarding_event, observation):
     readiness_duration = instant(observation['readyAt']) - departure
     assert readiness_duration >= dt.timedelta()
     assert instant(boarding_event['predictedAt']) == instant(observation['expectedBoardingAt'])
-    window, offsets_from_departure = None, None
-    if 'lower' in boarding_event and 'upper' in boarding_event:
-        bounds = [instant(boarding_event[key]) - readiness_duration for key in ('lower', 'upper')]
-        window = {'lower': bounds[0].isoformat(), 'upper': bounds[1].isoformat()}
-        offsets_from_departure = [(bound - departure).total_seconds() for bound in bounds]
+    def departure_window(event):
+        if 'lower' not in event or 'upper' not in event:
+            return None
+        return {key: (instant(event[key]) - readiness_duration).isoformat() for key in ('lower', 'upper')}
+
+    arrival_window = departure_window(boarding_event)
+    # The arrival window checks the conservative planning cutoff. The departure
+    # window checks when the modeled readiness margin still fit before the train left.
+    train_departure_window = departure_window(boarding_event.get('departureObservation') or {})
     return {
         'planningDepartureAt': observation['departureAt'],
         'modeledAccessAndBoardingMarginSeconds': readiness_duration.total_seconds(),
-        'trainArrivalBasedDepartureWindow': window,
-        'windowMinusPlanningDepartureSeconds': offsets_from_departure,
+        'trainArrivalBasedDepartureWindow': arrival_window,
+        'windowMinusPlanningDepartureSeconds': offsets(arrival_window, observation['departureAt']) if arrival_window else None,
+        'trainDepartureBasedDepartureWindow': train_departure_window,
+        'trainDepartureWindowMinusPlanningDepartureSeconds': offsets(train_departure_window, observation['departureAt'])
+        if train_departure_window else None,
         'passengerDepartureVerified': False,
     }
+
+
+def compare_departure_readiness(window, saved_departure, recommended_departure):
+    """Use one observed train and unchanged access assumptions for both clocks."""
+    if window is None:
+        return {'result': 'NO_BOUNDED_DEPARTURE_WINDOW'}
+    lower, upper = (instant(window[key]) for key in ('lower', 'upper'))
+
+    def assess(value):
+        at = instant(value)
+        if at <= lower:
+            outcome = 'READY_THROUGHOUT_OBSERVED_WINDOW'
+        elif at > upper:
+            outcome = 'LATE_THROUGHOUT_OBSERVED_WINDOW'
+        else:
+            outcome = 'UNCERTAIN_WITHIN_OBSERVED_WINDOW'
+        return {'departureAt': value, 'result': outcome,
+                'departureMinusWindowSeconds': [(at - lower).total_seconds(), (at - upper).total_seconds()]}
+
+    return {
+        'result': 'COMPARED_FOR_SAME_SELECTED_TRAIN_AND_MODELED_ACCESS',
+        'saved': assess(saved_departure),
+        'refreshed': assess(recommended_departure),
+        'actualPassengerOrAlternateTrainVerified': False,
+    }
+
+
+def saved_automatic_departure(evaluation, evidence_path):
+    if (evaluation.get('automaticScheduling') is not True or evaluation.get('successfulUiCreateCount') != 1
+            or evaluation.get('memberId') != 296 or evaluation.get('scheduleId') != 363):
+        return None
+    creation = evidence_path.with_name('ui-created.json')
+    if not creation.is_file():
+        return None
+    record = json.loads(creation.read_text())
+    envelope = record.get('response') or {}
+    schedule = envelope.get('data') or {}
+    if (record.get('method') != 'POST' or record.get('successfulUiCreateCount') != 1
+            or envelope.get('success') is not True or schedule.get('id') != evaluation.get('scheduleId')
+            or schedule.get('notificationEnabled') is not True or schedule.get('alertMode') != 'ALARM'
+            or not schedule.get('startAt') or not schedule.get('departAt')
+            or instant(schedule['startAt']) != instant(evaluation['targetArrivalAt'])
+            or instant(record['observedAt']) > instant(evaluation['evaluatedAt'])):
+        return None
+    return schedule['departAt']
 
 
 def destination_arrival_window(alighting_event, route, egress):
@@ -288,12 +388,34 @@ def destination_arrival_window(alighting_event, route, egress):
     }
     seconds = report['modeledEgressSeconds']
     if type(seconds) is not int or seconds < 0 or egress.get('walkingScope') != 'EGRESS':
-        return {**report, 'result': 'NO_EXACT_EGRESS_DURATION'}
+        report['result'] = 'NO_EXACT_EGRESS_DURATION'
+        timing = egress.get('walkingTiming') or {}
+        minutes = egress.get('durationMinutes')
+        if (seconds is None and egress.get('walkingScope') == 'EGRESS' and type(minutes) is int and minutes > 0
+                and timing.get('source') == 'ROUTE_MINUTES' and timing.get('originalDurationMinutes') == minutes
+                and timing.get('movementSeconds') == minutes * 60 and 'lower' in alighting_event and 'upper' in alighting_event):
+            walk = dt.timedelta(minutes=minutes)
+            if instant(alighting_event['predictedAt']) + walk == instant(route['arrivalAt']):
+                window = {key: (instant(alighting_event[key]) + walk).isoformat() for key in ('lower', 'upper')}
+                report['roundedEgressScenario'] = {
+                    'egressMinutesAssumed': minutes, 'trainArrivalPlusAssumedEgressWindow': window,
+                    'windowMinusPlanningArrivalSeconds': offsets(window, route['arrivalAt']),
+                }
+        return report
     walk = dt.timedelta(seconds=seconds)
     if instant(alighting_event['predictedAt']) + walk != instant(route['arrivalAt']):
         return {**report, 'result': 'PREDICTION_DOES_NOT_MATCH_FINAL_ALIGHTING_PLUS_EGRESS'}
     if 'lower' not in alighting_event or 'upper' not in alighting_event:
-        return {**report, 'result': 'FINAL_TRAIN_OBSERVATION_BOUNDS_MISSING'}
+        projected = {side: (bound + walk).isoformat()
+                     for side, bound in zip(('lower', 'upper'), observation_bounds(alighting_event), strict=True)
+                     if bound is not None}
+        if not projected:
+            return {**report, 'result': 'FINAL_TRAIN_OBSERVATION_BOUNDS_MISSING'}
+        return {**report, 'result': 'MODELED_DESTINATION_ARRIVAL_ONE_SIDED',
+                'trainArrivalPlusModeledEgressBounds': projected,
+                'boundsMinusPlanningArrivalSeconds': {
+                    side: (instant(value) - instant(route['arrivalAt'])).total_seconds()
+                    for side, value in projected.items()}}
     window = {key: (instant(alighting_event[key]) + walk).isoformat() for key in ('lower', 'upper')}
     return {
         **report,
@@ -389,20 +511,27 @@ def transfer_window(first_alighting, second_boarding, transfer_seconds, required
     same_event = elapsed_bounds(incoming, observation_bounds(second_boarding)) if reference == 'ARRIVAL' else departure_gap
     referenced_gap = same_event if None not in same_event else None
     walk_adjusted_gap = [bound - transfer_seconds for bound in observed_gap] if observed_gap is not None and transfer_seconds is not None else None
-    margin_slack = None
+    slack_bounds = [bound - transfer_seconds - required_margin_seconds
+                    if bound is not None and transfer_seconds is not None and required_margin_seconds is not None
+                    else None for bound in departure_gap]
+    minimum_slack, maximum_slack = slack_bounds
+    margin_slack = slack_bounds if None not in slack_bounds else None
     assessment = 'OBSERVATION_BOUNDS_MISSING'
     if observed_gap is not None and transfer_seconds is None:
         assessment = 'TRANSFER_WALK_NOT_RECORDED'
     elif observed_gap is not None and required_margin_seconds is None:
         assessment = 'TRANSFER_MARGIN_NOT_RECORDED'
-    if walk_adjusted_gap is not None and required_margin_seconds is not None:
-        margin_slack = [bound - required_margin_seconds for bound in walk_adjusted_gap]
-        if margin_slack[0] >= 0:
+    if margin_slack is not None:
+        if minimum_slack >= 0:
             assessment = 'MODELED_MARGIN_FITS_THROUGHOUT_INTERVAL'
-        elif margin_slack[1] < 0:
+        elif maximum_slack < 0:
             assessment = 'MODELED_MARGIN_FALLS_SHORT_THROUGHOUT_INTERVAL'
         else:
             assessment = 'INTERVAL_STRADDLES_MODELED_MARGIN'
+    elif maximum_slack is not None and maximum_slack < 0:
+        assessment = 'OBSERVED_UPPER_BOUND_FALLS_SHORT_OF_MODELED_MARGIN'
+    elif minimum_slack is not None and minimum_slack >= 0:
+        assessment = 'OBSERVED_LOWER_BOUND_COVERS_MODELED_MARGIN'
     return {'predictedGapSeconds': predicted_gap, 'modeledWalkingSeconds': transfer_seconds,
             'requiredMarginSeconds': required_margin_seconds,
             'predictedGapAfterModeledWalkSeconds': predicted_gap - transfer_seconds if transfer_seconds is not None else None,
@@ -415,8 +544,10 @@ def transfer_window(first_alighting, second_boarding, transfer_seconds, required
             'maximumSlackAgainstScheduledDepartureSeconds': maximum_scheduled_slack,
             'gapAfterModeledWalkToScheduledDepartureBoundsSeconds': until_scheduled,
             'observedTrainGapSeconds': observed_gap,
+            'observedTrainGapBoundsSeconds': departure_gap,
             'observedGapAfterModeledWalkSeconds': walk_adjusted_gap,
             'observedSlackAfterModeledWalkAndMarginSeconds': margin_slack,
+            'observedSlackAfterModeledWalkAndMarginBoundsSeconds': slack_bounds,
             'modeledMarginAssessment': assessment,
             'stationInteriorWalkOrPassengerTransferVerified': False}
 
@@ -452,6 +583,8 @@ def compare_first_ride_shifts(timing, alighting, transfer):
         'observedMinusCurrentSeconds': offsets(alighting, current.isoformat()),
         'observedMinusLegacySeconds': offsets(alighting, legacy.isoformat()),
         'observedMinusSameEventSeconds': offsets(alighting, corrected.isoformat()),
+        'sameEventAbsoluteErrorChangeFromLegacySeconds': paired_absolute_error_change(
+            alighting, legacy.isoformat(), corrected.isoformat()),
         'sameEventTransferStatusForOriginalTrain': status,
         'sameEventTransferConfidenceSlackSeconds': (transfer_cutoff - margin_at).total_seconds(),
     }
@@ -579,10 +712,14 @@ def main():
     assert provider in ('odsay', 'tmap')
     if args.copied_input is None:
         assert provider == 'odsay'
-        seed = json.loads(evidence_path.with_name('odsay-seed-journey.json').read_text())
         selected = json.loads(evidence_path.with_name('selected-route.json').read_text())
-        orders = odsay_station_orders(seed, selected, plan['windows'])
-        stop_order_source = 'ODSAY_SELECTED_ROUTE'
+        if evaluation.get('automaticScheduling') is True:
+            orders = automatic_odsay_station_orders(evaluation, selected, plan['windows'])
+            stop_order_source = 'ODSAY_APP_SAVED_AND_MATCHED_AUTOMATIC_ROUTE'
+        else:
+            seed = json.loads(evidence_path.with_name('odsay-seed-journey.json').read_text())
+            orders = odsay_station_orders(seed, selected, plan['windows'])
+            stop_order_source = 'ODSAY_SELECTED_ROUTE'
     else:
         copied = args.copied_input.resolve(strict=True)
         assert str(copied).startswith('/private/tmp/nolate-real-naver-requery-04-')
@@ -626,6 +763,13 @@ def main():
         assert instant(supplemental_evidence['observedStationArrivalPrediction']) == instant(first_timing['predictedBoardingAt'])
         first_timing = {**first_timing, 'timetable': {**first_table,
             'boardingStationArrivalAt': supplemental_evidence['scheduledStationArrivalAt']}}
+    departure_timing = initial_departure_window(events[0], effective['firstBoardingObservation'])
+    saved_departure = saved_automatic_departure(evaluation, evidence_path)
+    if saved_departure is not None:
+        departure_timing['savedVersusRefreshedReadiness'] = compare_departure_readiness(
+            departure_timing['trainArrivalBasedDepartureWindow'], saved_departure, evaluation['recommendedDepartureAt'])
+        departure_timing['savedVersusRefreshedTrainDepartureReadiness'] = compare_departure_readiness(
+            departure_timing['trainDepartureBasedDepartureWindow'], saved_departure, evaluation['recommendedDepartureAt'])
     print(json.dumps({
         'classification': 'OBSERVED_PROVIDER_TRAIN_STATION_ARRIVAL_INTERVALS',
         'collection': collection, 'snapshotsRead': len(records),
@@ -634,7 +778,7 @@ def main():
         'stationOrderSource': stop_order_source,
         'sourceEvaluation': plan['sourceEvaluation'], 'events': events,
         'rideComponents': route_component_intervals(route, events),
-        'initialDepartureTiming': initial_departure_window(events[0], effective['firstBoardingObservation']),
+        'initialDepartureTiming': departure_timing,
         'transferTiming': transfer_window(events[1], events[2], transfer_seconds, margin),
         'destinationArrivalTiming': destination_arrival_window(events[3], route, segments[-1]),
         'firstRideShiftComparison': compare_first_ride_shifts(
