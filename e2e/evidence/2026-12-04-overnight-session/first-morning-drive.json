@@ -1,0 +1,69 @@
+{
+  "scheduleId": 120405,
+  "environment": "designated installed app; actual first automatic worker; calendar, detailed route and CoreSimulator notification store",
+  "worker": {
+    "schedule_id": 120405,
+    "evaluated_at": "2026-12-03T21:10:58.56177Z",
+    "eta_source": "LIVE_PROVIDER",
+    "eta_stale": false,
+    "failure_reason": null,
+    "travel_minutes": 80,
+    "recommended_departure_at": "2026-12-03T22:10:23Z",
+    "predicted_arrival_at": "2026-12-03T23:30:00Z"
+  },
+  "sampleAt": "2026-12-03T21:11:26.456118+00:00",
+  "status": {
+    "evaluatedAt": null,
+    "recommendedDepartureAt": "2026-12-03T22:10:23Z",
+    "predictedArrivalAt": "2026-12-03T23:30:00Z",
+    "source": "LIVE_PROVIDER",
+    "stale": false,
+    "travelMinutes": 80,
+    "failureReason": null
+  },
+  "serverAlarm": {
+    "schedule_id": 120405,
+    "generation": 0,
+    "operation": "UPSERT",
+    "trigger_at": "2026-12-03T22:10:23Z"
+  },
+  "systemPending": [
+    {
+      "id": 120405,
+      "occurrence": "M0",
+      "generation": "0",
+      "identifier": "nolate.departure.4e100e08-9fc4-5a5b-be9e-321e57e77bba",
+      "triggerAt": "2026-12-04T07:10:23+09:00"
+    },
+    {
+      "id": 120405,
+      "occurrence": "M10",
+      "generation": "0",
+      "identifier": "nolate.departure.43a9e248-2ed6-5d12-adaa-14811359aa5a",
+      "triggerAt": "2026-12-04T07:00:23+09:00"
+    },
+    {
+      "id": 120405,
+      "occurrence": "M15",
+      "generation": "0",
+      "identifier": "nolate.departure.3c441a09-28bd-5ba1-9a38-2b34e81c7d5f",
+      "triggerAt": "2026-12-04T06:55:23+09:00"
+    },
+    {
+      "id": 120405,
+      "occurrence": "M5",
+      "generation": "0",
+      "identifier": "nolate.departure.40ad0ac6-8523-5ba0-b6ba-525c36103985",
+      "triggerAt": "2026-12-04T07:05:23+09:00"
+    }
+  ],
+  "calendar": "ETA E2E real isolated fixture, 12월 4일 오전 8:30, 자차 이동, 신림역, 권장 출발 오전 7:10 · 80분",
+  "collapsed": [
+    "일정 상세 시트 펼치기, 권장 출발 07:10, 59분 남음, 일정 08:30"
+  ],
+  "expanded": [
+    "권장 출발 07:10",
+    "도착, 신림역, 예상 08:30"
+  ],
+  "notificationDeliveredAtThisStage": false
+}

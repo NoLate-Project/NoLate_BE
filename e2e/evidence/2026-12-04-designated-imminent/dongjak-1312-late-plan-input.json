@@ -1,0 +1,563 @@
+{
+  "sourceSchedule": 120708,
+  "displaySchedule": 120802,
+  "shiftSeconds": 1427.0,
+  "target": "2026-12-04T04:12:00+00:00",
+  "status": {
+    "confidence": "LOW",
+    "effectiveTransitRoute": null,
+    "etaRefreshDueAt": "2026-12-04T03:51:07.116438Z",
+    "evaluatedAt": "2026-12-04T04:06:58.764525+00:00",
+    "failureReason": null,
+    "firstBoardingObservation": null,
+    "firstBoardingWaitMinutes": null,
+    "futureTimetablePrediction": null,
+    "futureTimetableRouteProvenance": null,
+    "lastChangedAt": null,
+    "lastTrafficChangeMinutes": null,
+    "liveFetchedAt": null,
+    "nextCheckAt": "2026-12-04T03:51:07.116438Z",
+    "onTimeArrivalPossible": null,
+    "originReplanDiagnostic": null,
+    "plannedJourneyArrivalPrediction": {
+      "basis": "LAST_ACCEPTED_PLAN",
+      "effectiveTransitRoute": {
+        "arrivalAt": "2026-12-04T04:17:00Z",
+        "departureAt": "2026-12-04T03:49:47Z",
+        "identity": "bda096829f1873f08ce742bd6aabe380f883162fe540db96fb76f7ed5080e82e",
+        "provider": "odsay",
+        "segments": [
+          {
+            "busRidePrediction": null,
+            "directionName": null,
+            "durationMinutes": 1,
+            "durationSeconds": null,
+            "fromName": null,
+            "kind": "WALK",
+            "lineName": null,
+            "rideTiming": null,
+            "sequence": 0,
+            "toName": null,
+            "transferTiming": null,
+            "waitingMinutes": 0,
+            "walkingGeometry": {
+              "distanceMeters": 57,
+              "endpointBasis": "UNKNOWN",
+              "from": null,
+              "pathEvidence": {
+                "provider": "odsay",
+                "stationInteriorCoverage": "UNKNOWN",
+                "status": "PROVIDED",
+                "steps": [
+                  {
+                    "coordinates": [
+                      {
+                        "lat": 37.50300475518758,
+                        "lng": 126.98069288051023
+                      },
+                      {
+                        "lat": 37.50299204875226,
+                        "lng": 126.98069805528397
+                      }
+                    ],
+                    "description": null,
+                    "distanceMeters": 1
+                  },
+                  {
+                    "coordinates": [
+                      {
+                        "lat": 37.50299204875226,
+                        "lng": 126.98069805528397
+                      },
+                      {
+                        "lat": 37.50297291559547,
+                        "lng": 126.98071300890223
+                      }
+                    ],
+                    "description": null,
+                    "distanceMeters": 2
+                  },
+                  {
+                    "coordinates": [
+                      {
+                        "lat": 37.50297291559547,
+                        "lng": 126.98071300890223
+                      },
+                      {
+                        "lat": 37.50291335938807,
+                        "lng": 126.98075935544202
+                      },
+                      {
+                        "lat": 37.50291219163861,
+                        "lng": 126.98076026863359
+                      },
+                      {
+                        "lat": 37.50290096331625,
+                        "lng": 126.98076905802318
+                      },
+                      {
+                        "lat": 37.502896216606345,
+                        "lng": 126.9807759923154
+                      }
+                    ],
+                    "description": null,
+                    "distanceMeters": 10
+                  },
+                  {
+                    "coordinates": [
+                      {
+                        "lat": 37.502896216606345,
+                        "lng": 126.9807759923154
+                      },
+                      {
+                        "lat": 37.502913636748985,
+                        "lng": 126.98076093745395
+                      },
+                      {
+                        "lat": 37.50291335938807,
+                        "lng": 126.98075935544202
+                      },
+                      {
+                        "lat": 37.50291168477868,
+                        "lng": 126.98074748754368
+                      },
+                      {
+                        "lat": 37.50288735511658,
+                        "lng": 126.98060555469094
+                      }
+                    ],
+                    "description": null,
+                    "distanceMeters": 16
+                  },
+                  {
+                    "coordinates": [
+                      {
+                        "lat": 37.50288735511658,
+                        "lng": 126.98060555469094
+                      },
+                      {
+                        "lat": 37.502855048439,
+                        "lng": 126.98041242570744
+                      },
+                      {
+                        "lat": 37.50284690275213,
+                        "lng": 126.98036383283674
+                      }
+                    ],
+                    "description": null,
+                    "distanceMeters": 21
+                  },
+                  {
+                    "coordinates": [
+                      {
+                        "lat": 37.50284690275213,
+                        "lng": 126.98036383283674
+                      },
+                      {
+                        "lat": 37.502911614787934,
+                        "lng": 126.98033980287111
+                      }
+                    ],
+                    "description": null,
+                    "distanceMeters": 7
+                  }
+                ]
+              },
+              "providerQueryEndpoints": {
+                "end": {
+                  "lat": 37.50291307539968,
+                  "lng": 126.98034600000001
+                },
+                "originalEgressEndpoint": null,
+                "start": {
+                  "lat": 37.502989465399864,
+                  "lng": 126.98063373
+                }
+              },
+              "to": null
+            },
+            "walkingScope": "ACCESS",
+            "walkingTiming": {
+              "fetchedAt": null,
+              "movementSeconds": 60,
+              "originalDurationMinutes": 1,
+              "sameOrderedPathVerified": false,
+              "source": "ROUTE_MINUTES",
+              "transferReference": null
+            }
+          },
+          {
+            "busRidePrediction": null,
+            "directionName": null,
+            "durationMinutes": 12,
+            "durationSeconds": null,
+            "fromName": "동작",
+            "kind": "SUBWAY",
+            "lineName": "수도권 4호선",
+            "orderedStopNames": [
+              "동작",
+              "총신대입구(이수)",
+              "사당"
+            ],
+            "rideTiming": {
+              "basis": "TIMETABLE",
+              "boardingObservationSourceUpdatedAt": null,
+              "observationSourceUpdatedAt": null,
+              "plannedBoardingIsStationArrival": null,
+              "predictedArrivalAt": "2026-12-04T04:02:17Z",
+              "predictedBoardingAt": "2026-12-04T03:57:47Z",
+              "timetable": {
+                "arrivalAt": "2026-12-04T04:02:17Z",
+                "boardingAt": "2026-12-04T03:57:47Z",
+                "boardingStationArrivalAt": "2026-12-04T03:57:17Z",
+                "directionCode": "DOWN",
+                "fetchedAt": "2026-12-04T03:39:46.323084Z",
+                "fromStationCode": "0431",
+                "line": "LINE_4",
+                "provider": "seoul-timetable",
+                "realtimeTrainNumber": null,
+                "serviceClass": "LOCAL",
+                "serviceDate": "2026-12-04",
+                "terminalName": "사당",
+                "toStationCode": "0433",
+                "trainNumber": "4083"
+              }
+            },
+            "sequence": 1,
+            "toName": "사당",
+            "transferTiming": null,
+            "waitingMinutes": 7,
+            "walkingGeometry": null,
+            "walkingScope": null,
+            "walkingTiming": null
+          },
+          {
+            "busRidePrediction": null,
+            "directionName": null,
+            "durationMinutes": 3,
+            "durationSeconds": 157,
+            "fromName": null,
+            "kind": "WALK",
+            "lineName": null,
+            "rideTiming": null,
+            "sequence": 2,
+            "toName": null,
+            "transferTiming": null,
+            "waitingMinutes": 0,
+            "walkingGeometry": {
+              "distanceMeters": 170,
+              "endpointBasis": "UNKNOWN",
+              "from": null,
+              "pathEvidence": {
+                "provider": "odsay",
+                "stationInteriorCoverage": "UNKNOWN",
+                "status": "PROVIDED",
+                "steps": [
+                  {
+                    "coordinates": [
+                      {
+                        "lat": 37.47679013032343,
+                        "lng": 126.98167283045825
+                      },
+                      {
+                        "lat": 37.47679030082541,
+                        "lng": 126.98166816752526
+                      },
+                      {
+                        "lat": 37.476790777126816,
+                        "lng": 126.98165346140914
+                      },
+                      {
+                        "lat": 37.47679834053122,
+                        "lng": 126.98144621239518
+                      }
+                    ],
+                    "description": null,
+                    "distanceMeters": 20
+                  },
+                  {
+                    "coordinates": [
+                      {
+                        "lat": 37.47679834053122,
+                        "lng": 126.98144621239518
+                      },
+                      {
+                        "lat": 37.47696413646154,
+                        "lng": 126.98122848234775
+                      }
+                    ],
+                    "description": null,
+                    "distanceMeters": 26
+                  },
+                  {
+                    "coordinates": [
+                      {
+                        "lat": 37.47696413646154,
+                        "lng": 126.98122848234775
+                      },
+                      {
+                        "lat": 37.47705003375247,
+                        "lng": 126.9811253077268
+                      }
+                    ],
+                    "description": null,
+                    "distanceMeters": 13
+                  },
+                  {
+                    "coordinates": [
+                      {
+                        "lat": 37.47705003375247,
+                        "lng": 126.9811253077268
+                      },
+                      {
+                        "lat": 37.47718564112053,
+                        "lng": 126.981319805645
+                      }
+                    ],
+                    "description": null,
+                    "distanceMeters": 22
+                  },
+                  {
+                    "coordinates": [
+                      {
+                        "lat": 37.47718564112053,
+                        "lng": 126.981319805645
+                      },
+                      {
+                        "lat": 37.4771776339575,
+                        "lng": 126.98126161487467
+                      },
+                      {
+                        "lat": 37.47708185925482,
+                        "lng": 126.9811270103682
+                      }
+                    ],
+                    "description": null,
+                    "distanceMeters": 21
+                  },
+                  {
+                    "coordinates": [
+                      {
+                        "lat": 37.47708185925482,
+                        "lng": 126.9811270103682
+                      },
+                      {
+                        "lat": 37.47701710373018,
+                        "lng": 126.98103630029293
+                      }
+                    ],
+                    "description": null,
+                    "distanceMeters": 10
+                  },
+                  {
+                    "coordinates": [
+                      {
+                        "lat": 37.47701710373018,
+                        "lng": 126.98103630029293
+                      },
+                      {
+                        "lat": 37.47701101142366,
+                        "lng": 126.98104471174815
+                      },
+                      {
+                        "lat": 37.47700267869859,
+                        "lng": 126.98105607926804
+                      },
+                      {
+                        "lat": 37.47683414407021,
+                        "lng": 126.98128638269647
+                      },
+                      {
+                        "lat": 37.476777038003036,
+                        "lng": 126.98131606995292
+                      },
+                      {
+                        "lat": 37.47659639019979,
+                        "lng": 126.98133315225579
+                      }
+                    ],
+                    "description": null,
+                    "distanceMeters": 56
+                  },
+                  {
+                    "coordinates": [
+                      {
+                        "lat": 37.47659639019979,
+                        "lng": 126.98133315225579
+                      },
+                      {
+                        "lat": 37.476593635930946,
+                        "lng": 126.9813618086199
+                      }
+                    ],
+                    "description": null,
+                    "distanceMeters": 2
+                  }
+                ]
+              },
+              "providerQueryEndpoints": {
+                "end": {
+                  "lat": 37.47657507534361,
+                  "lng": 126.981359
+                },
+                "originalEgressEndpoint": null,
+                "start": {
+                  "lat": 37.476793075344084,
+                  "lng": 126.98167300000001
+                }
+              },
+              "to": null
+            },
+            "walkingScope": "TRANSFER",
+            "walkingTiming": {
+              "fetchedAt": "2026-12-04T00:48:54.410226Z",
+              "movementSeconds": 157,
+              "originalDurationMinutes": 3,
+              "sameOrderedPathVerified": true,
+              "source": "ODSAY_FULL_PATH_SECONDS",
+              "transferReference": {
+                "application": "REFERENCE_ONLY_DIRECTION_AND_PATH_UNVERIFIED",
+                "datasetDate": "2025-03-31",
+                "distanceMeters": 74,
+                "durationSeconds": 62,
+                "fromLine": "4호선",
+                "provider": "seoulmetro",
+                "sourceUrl": "https://data.seoul.go.kr/dataList/OA-13290/F/1/datasetView.do",
+                "stationName": "사당",
+                "toLine": "2호선",
+                "walkingSpeedMetersPerSecond": 1.2
+              }
+            }
+          },
+          {
+            "busRidePrediction": null,
+            "directionName": null,
+            "durationMinutes": 11,
+            "durationSeconds": null,
+            "fromName": "사당",
+            "kind": "SUBWAY",
+            "lineName": "수도권 2호선",
+            "orderedStopNames": [
+              "사당",
+              "낙성대",
+              "서울대입구",
+              "봉천",
+              "신림"
+            ],
+            "rideTiming": {
+              "basis": "TIMETABLE",
+              "boardingObservationSourceUpdatedAt": null,
+              "observationSourceUpdatedAt": null,
+              "plannedBoardingIsStationArrival": null,
+              "predictedArrivalAt": "2026-12-04T04:15:47Z",
+              "predictedBoardingAt": "2026-12-04T04:08:17Z",
+              "timetable": {
+                "arrivalAt": "2026-12-04T04:15:47Z",
+                "boardingAt": "2026-12-04T04:08:17Z",
+                "boardingStationArrivalAt": "2026-12-04T04:07:17Z",
+                "directionCode": "UP",
+                "fetchedAt": "2026-12-04T03:39:44.864711Z",
+                "fromStationCode": "0226",
+                "line": "LINE_2",
+                "provider": "seoul-timetable",
+                "realtimeTrainNumber": null,
+                "serviceClass": "LOCAL",
+                "serviceDate": "2026-12-04",
+                "terminalName": "성수",
+                "toStationCode": "0230",
+                "trainNumber": "2218"
+              }
+            },
+            "sequence": 3,
+            "toName": "신림",
+            "transferTiming": {
+              "boardingAt": "2026-12-04T04:08:17Z",
+              "bufferSeconds": 0,
+              "confidenceMarginSeconds": 60,
+              "confidenceReadyAt": "2026-12-04T04:05:54Z",
+              "physicalReadyAt": "2026-12-04T04:04:54Z",
+              "previousArrivalAt": "2026-12-04T04:02:17Z",
+              "remainingSlackSeconds": 143,
+              "requiredMarginSeconds": 60,
+              "walkingSeconds": 157
+            },
+            "waitingMinutes": 4,
+            "walkingGeometry": null,
+            "walkingScope": null,
+            "walkingTiming": null
+          },
+          {
+            "busRidePrediction": null,
+            "directionName": null,
+            "durationMinutes": 2,
+            "durationSeconds": 73,
+            "fromName": null,
+            "kind": "WALK",
+            "lineName": null,
+            "rideTiming": null,
+            "sequence": 4,
+            "toName": null,
+            "transferTiming": null,
+            "waitingMinutes": null,
+            "walkingGeometry": {
+              "distanceMeters": 78,
+              "endpointBasis": "PROVIDER_PATH_ENDPOINTS",
+              "from": {
+                "lat": 37.4839123631212,
+                "lng": 126.92990999996168
+              },
+              "pathEvidence": null,
+              "providerQueryEndpoints": {
+                "end": {
+                  "lat": 37.48426844,
+                  "lng": 126.92977778
+                },
+                "originalEgressEndpoint": {
+                  "lat": 37.48429580055334,
+                  "lng": 126.92977191554935
+                },
+                "start": {
+                  "lat": 37.48392182495826,
+                  "lng": 126.92989416822
+                }
+              },
+              "to": {
+                "lat": 37.48429580055334,
+                "lng": 126.92977191554935
+              }
+            },
+            "walkingScope": "EGRESS",
+            "walkingTiming": {
+              "fetchedAt": "2026-12-04T00:48:54.410118Z",
+              "movementSeconds": 73,
+              "originalDurationMinutes": 1,
+              "sameOrderedPathVerified": false,
+              "source": "ODSAY_EXIT_WALK_SECONDS",
+              "transferReference": null
+            }
+          }
+        ],
+        "totalMinutes": 28
+      },
+      "predictedArrivalAt": "2026-12-04T04:17:00Z",
+      "presentedAt": "2026-12-04T04:06:58.764525+00:00",
+      "routeIdentity": "bda096829f1873f08ce742bd6aabe380f883162fe540db96fb76f7ed5080e82e",
+      "sourceUpdatedAt": null
+    },
+    "plannedJourneyTimingFailureReason": null,
+    "predictedArrivalAt": null,
+    "preparationMinutes": null,
+    "preparationStartAt": null,
+    "recommendedDepartureAt": "2026-12-04T03:49:17Z",
+    "routeChanged": false,
+    "safetyBufferMinutes": null,
+    "savedRouteEstimatedDepartureAt": null,
+    "scheduleId": 120802,
+    "source": null,
+    "stale": true,
+    "timeZone": "Asia/Seoul",
+    "transitRouteProvenance": null,
+    "transitTimingBasis": null,
+    "travelMinutes": null
+  }
+}

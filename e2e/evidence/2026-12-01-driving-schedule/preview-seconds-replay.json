@@ -1,0 +1,17 @@
+{
+  "scope": "same TMAP option 02 prediction replayed through getDrivingAlternatives and buildRouteInfoFromAlternative",
+  "providerDepartureAt": "2026-12-02T08:30:00+0900",
+  "providerArrivalAt": "2026-12-02T09:06:27+0900",
+  "providerSeconds": 2187,
+  "before": {
+    "requestedDepartureAt": "2026-12-02T08:30:00+09:00",
+    "computedArrivalAt": "2026-12-02T09:07:00+09:00",
+    "displayedDurationMinutes": 37
+  },
+  "after": {
+    "requestedDepartureAt": "2026-12-02T08:30:00+09:00",
+    "computedArrivalAt": "2026-12-02T09:06:27+09:00",
+    "displayedDurationMinutes": 37
+  },
+  "actualArrival": null
+}

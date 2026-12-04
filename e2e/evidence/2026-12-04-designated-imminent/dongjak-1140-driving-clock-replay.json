@@ -1,0 +1,86 @@
+{
+  "actualInstalledRunBeforeFix": {
+    "schedule": 120705,
+    "registered": "2026-12-04T02:06:41Z",
+    "osDelivery": "2026-12-04T11:04:43+09:00",
+    "oneTap": "2026-12-04T11:04:44.584900+09:00",
+    "sameJourney": "2026-12-04T11:04:50.242885+09:00",
+    "atMovement": {
+      "actualDeparture": "2026-12-04T02:05:02.154262Z",
+      "id": 120705,
+      "observedStatus": {
+        "arrival": null,
+        "evaluated": "2026-12-04T02:05:04.344509Z",
+        "recommended": "2026-12-04T02:06:41Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true
+      },
+      "originalDeparture": "2026-12-04T02:06:41Z",
+      "readAt": "2026-12-04T02:05:04.360Z",
+      "target": "2026-12-04T02:40:00Z"
+    },
+    "atDestination": {
+      "actualDeparture": "2026-12-04T02:05:02.154262Z",
+      "id": 120705,
+      "observedStatus": {
+        "arrival": null,
+        "evaluated": "2026-12-04T02:10:45.230983Z",
+        "recommended": "2026-12-04T02:06:41Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true
+      },
+      "originalDeparture": "2026-12-04T02:06:41Z",
+      "readAt": "2026-12-04T02:10:45.242Z",
+      "target": "2026-12-04T02:40:00Z"
+    },
+    "routeLookups": [
+      {
+        "providerRequestAt": "2026-12-04T02:04:46.722Z",
+        "totalDistance": 12848,
+        "totalTime": 1800,
+        "estimatedArrivalAtLookup": "2026-12-04T02:34:46.722000+00:00"
+      },
+      {
+        "providerRequestAt": "2026-12-04T02:05:29.033Z",
+        "totalDistance": 10659,
+        "totalTime": 1849,
+        "estimatedArrivalAtLookup": "2026-12-04T02:36:18.033000+00:00"
+      }
+    ],
+    "fieldTrip": false
+  },
+  "afterSameRecordedInput": {
+    "verification": "ScheduleDepartureEtaServiceTest (current and pre-upgrade row), H2 query integration",
+    "recommendedAtDetailAndCalendar": "2026-12-04T02:04:43Z",
+    "currentPredictionAfterLeaving": null,
+    "archivedDeparturePrediction": "2026-12-04T02:33:59.290276Z",
+    "recommendationCorrectionSeconds": -118,
+    "currentArrivalPredictionDelta": null,
+    "suites": {
+      "ScheduleDepartureEtaServiceTest": {
+        "tests": 161,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "ScheduleDepartureStatusConcurrencyIntegrationTest": {
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "SchedulePushJobServiceTest": {
+        "tests": 11,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "ScheduleNotificationInputFingerprintTest": {
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      }
+    }
+  }
+}

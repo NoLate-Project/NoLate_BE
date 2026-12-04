@@ -1,0 +1,99 @@
+{
+  "classification": "NON_GRID_NAVER_REQUEST_AND_ACTUAL_ODSAY_TIMETABLE_PREVIEW",
+  "rawRunRoot": "/private/tmp/nolate-eta-real-e2e.4nl6ibba",
+  "actualEvaluationCount": 1,
+  "originalEndpointRestored": true,
+  "publicMapControls": {
+    "initial": "15:23",
+    "afterHourForward": "16:23",
+    "afterMinuteForward": "16:33",
+    "testedFutureDeparture": "15:38",
+    "arbitrarySecondsVerified": false
+  },
+  "mapCaptureSkewSeconds": 199.806859,
+  "requestedCoordinates": {
+    "origin": {
+      "lat": 37.6552,
+      "lng": 127.0612
+    },
+    "destination": {
+      "lat": 37.48285,
+      "lng": 126.9281
+    }
+  },
+  "requestedDepartureAt": "2026-11-30T15:38:00+09:00",
+  "appUi": "15:38 출발 예정, 16:56 도착 예상 · 시간표 기준",
+  "appTimetableArrivalAt": "2026-11-30T07:56:00Z",
+  "mapDisplayedArrivalAt": "2026-11-30T16:49:00+09:00",
+  "nominalGapSeconds": 420.0,
+  "publicRailTimingEvidence": {
+    "boardingClockComparisons": [
+      {
+        "appBoardingAt": "2026-11-30T06:50:00Z",
+        "naverVisibleBoardingAt": "2026-11-30T15:43:00+09:00",
+        "appClockMinusMapDisplayedSeconds": 420.0,
+        "boardingFallsInSameDisplayedMinute": false
+      },
+      {
+        "appBoardingAt": "2026-11-30T07:43:30Z",
+        "naverVisibleBoardingAt": "2026-11-30T16:37:00+09:00",
+        "appClockMinusMapDisplayedSeconds": 390.0,
+        "boardingFallsInSameDisplayedMinute": false
+      }
+    ],
+    "selectedPublicRideDetailVerified": true,
+    "allWalkingStagesDisplayed": true,
+    "sameVisibleInputsAndRideMinutes": false,
+    "exclusionReasons": [
+      "RIDE_BOARDING_CLOCKS_DIFFER"
+    ],
+    "firstBoardingReadiness": {
+      "departureAt": "2026-11-30T06:38:00Z",
+      "selectionEvaluatedAt": "2026-11-30T06:32:10.455254+00:00",
+      "accessWalkSeconds": 300,
+      "boardingMarginSeconds": 60.0,
+      "appReadyAt": "2026-11-30T06:44:00+00:00",
+      "mapDisplayedBoardingAt": "2026-11-30T15:43:00+09:00",
+      "appReadyMinusMapDisplayedBoardingSeconds": 60.0,
+      "mapVehicleDoorClosingTimeVerified": false
+    },
+    "naverEndpointExits": [
+      "2",
+      "3"
+    ],
+    "odsayEndpointExits": [
+      "3",
+      "4"
+    ],
+    "appWalkingMinutesRoundedUp": [
+      5,
+      3,
+      5
+    ],
+    "sameConditionDisplaySample": false,
+    "sameConditionExclusionReasons": [
+      "RIDE_BOARDING_CLOCKS_DIFFER",
+      "RAIL_ACCESS_EXIT_DIFFERS",
+      "RAIL_EGRESS_EXIT_DIFFERS",
+      "DISPLAYED_WALK_MINUTES_DIFFER"
+    ],
+    "sameConditionArrivalDeltaSeconds": null
+  },
+  "acceptedRealtimeEta": false,
+  "strictComparableMapSampleCount": 0,
+  "samePhysicalVehicleOrPassengerJourneyVerified": false,
+  "seoulBusCalls": 0,
+  "sourceSha256": {
+    "report.json": "24321fb484c24c91b30b5d40159e2931329236d01240eab20a735945a301828e",
+    "evaluation-1.json": "87af0b2348ccc9069eb34dd71bd3e2cce4922d18fadbfa7cd5d7f4ba63abef46",
+    "ui-status-1.json": "834b0d0c8ad857762cda82394ac12f6875d24769b8e6645ef35547d1bbbe7617",
+    "odsay-seed-journey.json": "0fb333000637977583dc2ce92e3ab6d10040749461dfea6efdfd9525a78674d0",
+    "ui-diagnostic-1/run.log": "e7807778d5950e728eebfbc6bcdb2b98e57c3efb0b3b8bde266cf41496486f66",
+    "initial.yml": "90f9795afba9b8968a24cc49e3b9af9d963f42dbf5b0bb8c951c0a35bc44af6c",
+    "next-hour.yml": "d4bbe76d839af7ee7b2355ac4395f1c3e807a7dbbfbb02ebbdb864322ab94744",
+    "next-minute.yml": "15e26d7468772190d0b412e4c897f83ca96df65fe2a55c0d4d1e6154c634f45f",
+    "at-1538-expanded.txt": "f0afaddd129855441227c01d8e4e884b18d347c312a52505f5df107fcbc82a74",
+    "at-1538-expanded.json": "8d74c4c9be7ca3555e5127da8fddb2d3ed0a05089c9c335dd07db778c91fc729",
+    "nolate-map-1538-readiness-audit.gESeU5": "107841eb40c15d99f7a5c5d3d893c4663860136f58ab8ea24a19eb617f1b2472"
+  }
+}

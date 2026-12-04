@@ -1,0 +1,59 @@
+{
+  "scheduleId": 121801,
+  "target": "2026-12-04T07:45:00Z",
+  "departure": "2026-12-04T07:36:00Z",
+  "registeredEstimate": "2026-12-04T07:54:00.000Z",
+  "registrationTime": "2026-12-04T16:36:27.527985+09:00",
+  "simulator": "5AFBC932-F9D6-412A-8A35-2E5DCDEA2E33",
+  "transport": "isolated H2, production FCM/APNs client pinned to the signed-in simulator and this test schedule",
+  "home": {
+    "at": "2026-12-04T16:36:30.377968+09:00",
+    "stage": "home",
+    "os": {
+      "pending": [],
+      "delivered": []
+    }
+  },
+  "push": {
+    "schedule_id": 121801,
+    "payload_type": "SCHEDULE_DEPARTURE_REMINDER",
+    "status": "SUCCESS",
+    "attempt_count": 1,
+    "error_code": null,
+    "client_received_at": "2026-12-04T07:37:10.968804Z",
+    "alarm_scheduled_at": null,
+    "provider_accepted": true
+  },
+  "banner": {
+    "at": "2026-12-04T16:37:10.447649+09:00",
+    "stage": "visibleRemoteReminder",
+    "label": "NOLATE, 지금, 지금 출발하세요, 'ETA E2E 출발 임박 대중교통'에 늦지 않으려면 지금 출발하세요.",
+    "os": {
+      "pending": [],
+      "delivered": [
+        {
+          "id": 121801,
+          "occurrence": null,
+          "generation": null,
+          "identifier": "ea91516cf0e0c010dd8012e01518efa87deb73c950fcc597d3c57b222c2d27a6"
+        }
+      ]
+    }
+  },
+  "tap": {
+    "at": "2026-12-04T16:37:10.611822+09:00",
+    "stage": "bodyTappedOnce"
+  },
+  "sameSchedule": "121801",
+  "nativeAfterTap": {
+    "session": null,
+    "status": "IDLE",
+    "scheduleId": null,
+    "action": null,
+    "currentLegIndex": null
+  },
+  "end": {
+    "at": "2026-12-04T16:38:31.530928+09:00",
+    "stage": "guidanceUnconfirmedAfterOneTap"
+  }
+}

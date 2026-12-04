@@ -1,0 +1,158 @@
+{
+  "case": "지정 시뮬레이터, 동일 일정 120405, 동작→사당→신림의 08:09 약속, 로컬 격리 5523",
+  "registered": {
+    "at": "2026-12-04T07:35:26.017863+09:00",
+    "stage": "savedInInstalledApp",
+    "scheduleId": "120405",
+    "depart": "2026-12-03T22:51:00Z",
+    "target": "2026-12-03T23:09:00Z",
+    "origin": {
+      "name": "동작역[수도권4호선]",
+      "address": "서울 동작구 현충로 257",
+      "lat": 37.50298939,
+      "lng": 126.98063373
+    },
+    "destination": {
+      "name": "신림역",
+      "address": null,
+      "lat": 37.48426844,
+      "lng": 126.92977778
+    }
+  },
+  "statusAndNativeBooking": {
+    "at": "2026-12-04T07:35:47.854275+09:00",
+    "stage": "statusAndBooking",
+    "cmd": {
+      "schedule_id": 120405,
+      "generation": 0,
+      "operation": "UPSERT",
+      "trigger_at": "2026-12-03T22:51:00Z"
+    },
+    "os": {
+      "id": 120405,
+      "occurrence": "M0",
+      "generation": "0",
+      "identifier": "nolate.departure.4e100e08-9fc4-5a5b-be9e-321e57e77bba",
+      "triggerAt": "2026-12-04T07:51:00+09:00"
+    },
+    "status": {
+      "firstEvaluationDue": "2026-12-03T22:36:00Z",
+      "id": "120405",
+      "predictedArrivalAt": null,
+      "recommendedDepartureAt": "2026-12-03T22:51:00Z",
+      "source": "SELECTED_ROUTE",
+      "stale": true,
+      "travelMinutes": 18
+    },
+    "worker": [
+      {
+        "schedule_id": 120405,
+        "evaluated_at": "2026-12-03T22:35:38.607413Z",
+        "eta_source": "SELECTED_ROUTE",
+        "eta_stale": true,
+        "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+        "travel_minutes": 18,
+        "recommended_departure_at": null,
+        "predicted_arrival_at": null
+      }
+    ]
+  },
+  "alarm": {
+    "bannerAt": "2026-12-04T07:51:01.637431+09:00",
+    "banner": "NOLATE, 지금, 지금 출발하세요, 'ETA E2E 출발 임박 대중교통'에 늦지 않으려면 지금 출발하세요., 긴급",
+    "ios": {
+      "pending": [],
+      "delivered": [
+        {
+          "id": 120405,
+          "occurrence": "M0",
+          "generation": "0",
+          "identifier": "nolate.departure.4e100e08-9fc4-5a5b-be9e-321e57e77bba",
+          "triggerAt": "2026-12-04T07:51:00+09:00"
+        }
+      ]
+    }
+  },
+  "opened": {
+    "at": "2026-12-04T07:51:08.739410+09:00",
+    "item": {
+      "arrival": "2026-12-03T23:09:00Z",
+      "clock": "2026-12-03T22:51:00Z",
+      "departure": "예상 출발",
+      "id": "120405",
+      "mode": "TRANSIT",
+      "overviewArrival": "도착시각을 확인하지 못했어요",
+      "steps": [
+        {
+          "title": "동작역[수도권4호선]",
+          "type": "ORIGIN"
+        },
+        {
+          "title": "도보",
+          "type": "WALK"
+        },
+        {
+          "title": "동작",
+          "type": "SUBWAY"
+        },
+        {
+          "title": "도보",
+          "type": "WALK"
+        },
+        {
+          "title": "사당",
+          "type": "SUBWAY"
+        },
+        {
+          "title": "도보",
+          "type": "WALK"
+        },
+        {
+          "title": "신림역",
+          "type": "DESTINATION"
+        }
+      ],
+      "type": "scheduleRoute"
+    },
+    "notification": {
+      "generation": "0",
+      "id": "120405",
+      "identifier": "nolate.departure.4e100e08-9fc4-5a5b-be9e-321e57e77bba",
+      "occurrence": "M0"
+    }
+  },
+  "tappedStartAt": "2026-12-04T07:51:09.062144+09:00",
+  "navigationStart": {
+    "at": "2026-12-04T07:55:32.544783+09:00",
+    "stage": "guidanceUnconfirmed",
+    "reason": "WALK_SNAPSHOT_HTTP_500",
+    "ui": [
+      "도보 경로를 불러오지 못했어요.",
+      "도보 경로 다시 시도"
+    ],
+    "serverError": "message = \"'void com.noLate.journey.application.ServerOwnedWalkingSnapshotFactory.<init>(com.fasterxml.jackson.databind.ObjectMapper, com.noLate.journey.application.ServerPedestrianProvider, java.time.Clock)'\""
+  },
+  "walkingApiAfterRetry": [
+    {
+      "clock": "2026-12-03T22:52:31.146Z",
+      "code": null,
+      "endpoint": "walking-snapshot/context",
+      "message": null,
+      "method": "GET",
+      "snapshot": false,
+      "status": 200
+    },
+    {
+      "clock": "2026-12-03T22:52:31.167Z",
+      "code": "C000",
+      "endpoint": "walking-snapshot",
+      "message": "서버 에러가 발생했습니다.",
+      "method": "POST",
+      "snapshot": false,
+      "status": 500
+    }
+  ],
+  "boarding": null,
+  "observedArrival": null,
+  "physicalTrip": false
+}

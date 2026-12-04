@@ -1,0 +1,146 @@
+{
+  "fixedApplicationClock": "2026-12-03T14:32:23.706Z",
+  "scope": "ordinary schedule APIs in isolated H2; real scheduler; same saved ODsay route; recorded preview or estimated timing; no installed UI or OS on these replay IDs",
+  "observedAt": "2026-12-03T14:47:13.163791Z",
+  "cases": {
+    "before": {
+      "id": 120481,
+      "registered": {
+        "departAt": "2026-12-03T14:56:00Z",
+        "startAt": "2026-12-03T15:56:00Z",
+        "travelMinutes": 60
+      },
+      "routeInfo": {
+        "timeBasis": "estimated",
+        "departureTime": "2026-12-03T14:56:00.000Z",
+        "arrivalTime": "2026-12-03T15:56:00.000Z"
+      },
+      "rides": [],
+      "jobs": [
+        {
+          "schedule_id": 120481,
+          "schedule_at": "2026-12-03T15:56:00Z",
+          "next_check_at": "2026-12-03T14:34:23.706Z",
+          "last_checked_at": "2026-12-03T14:32:23.706Z",
+          "last_eta_source": "SELECTED_ROUTE",
+          "last_recommended_departure_at": "2026-12-03T14:56:00Z",
+          "last_predicted_arrival_at": null
+        }
+      ],
+      "evaluations": [
+        {
+          "schedule_id": 120481,
+          "evaluated_at": "2026-12-03T14:32:23.706Z",
+          "eta_source": "SELECTED_ROUTE",
+          "eta_stale": true,
+          "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+          "travel_minutes": 60,
+          "recommended_departure_at": null,
+          "predicted_arrival_at": null
+        }
+      ],
+      "alarms": [
+        {
+          "schedule_id": 120481,
+          "generation": 0,
+          "operation": "UPSERT",
+          "trigger_at": "2026-12-03T14:56:00Z"
+        }
+      ],
+      "status": {
+        "recommendedDepartureAt": "2026-12-03T14:56:00Z",
+        "predictedArrivalAt": null,
+        "futureTimetablePrediction": null,
+        "source": "SELECTED_ROUTE",
+        "stale": true,
+        "failureReason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다."
+      }
+    },
+    "after": {
+      "id": 120482,
+      "registered": {
+        "departAt": "2026-12-03T14:38:13Z",
+        "startAt": "2026-12-03T15:56:00Z",
+        "travelMinutes": 74
+      },
+      "routeInfo": {
+        "timeBasis": "provider_schedule",
+        "departureTime": "2026-12-03T14:38:13.000Z",
+        "arrivalTime": "2026-12-03T15:52:13.000Z"
+      },
+      "rides": [
+        {
+          "provider": "seoul-timetable",
+          "line": "LINE_4",
+          "serviceDate": "2026-12-03",
+          "trainNumber": "4215",
+          "directionCode": "DOWN",
+          "serviceClass": "LOCAL",
+          "fromStationCode": "0411",
+          "toStationCode": "0433",
+          "terminalName": "사당",
+          "boardingAt": "2026-12-03T14:42:00Z",
+          "arrivalAt": "2026-12-03T15:30:00Z",
+          "fetchedAt": "2026-12-03T14:32:23.706Z",
+          "realtimeTrainNumber": null,
+          "boardingStationArrivalAt": "2026-12-03T14:41:30Z"
+        },
+        {
+          "provider": "seoul-timetable",
+          "line": "LINE_2",
+          "serviceDate": "2026-12-03",
+          "trainNumber": "2516",
+          "directionCode": "UP",
+          "serviceClass": "LOCAL",
+          "fromStationCode": "0226",
+          "toStationCode": "0230",
+          "terminalName": "신도림",
+          "boardingAt": "2026-12-03T15:43:30Z",
+          "arrivalAt": "2026-12-03T15:51:00Z",
+          "fetchedAt": "2026-12-03T14:32:23.706Z",
+          "realtimeTrainNumber": null,
+          "boardingStationArrivalAt": "2026-12-03T15:42:30Z"
+        }
+      ],
+      "jobs": [
+        {
+          "schedule_id": 120482,
+          "schedule_at": "2026-12-03T15:56:00Z",
+          "next_check_at": "2026-12-03T14:33:13Z",
+          "last_checked_at": "2026-12-03T14:32:23.706Z",
+          "last_eta_source": "TIMETABLE_PROVIDER",
+          "last_recommended_departure_at": "2026-12-03T14:38:13Z",
+          "last_predicted_arrival_at": null
+        }
+      ],
+      "evaluations": [
+        {
+          "schedule_id": 120482,
+          "evaluated_at": "2026-12-03T14:32:23.706Z",
+          "eta_source": "TIMETABLE_PROVIDER",
+          "eta_stale": true,
+          "failure_reason": "TRANSIT_ARRIVAL_RATE_LIMITED: 실시간 도착정보 API 호출 한도에 도달했습니다.",
+          "travel_minutes": 79,
+          "recommended_departure_at": "2026-12-03T14:34:00Z",
+          "predicted_arrival_at": "2026-12-03T15:52:13Z"
+        }
+      ],
+      "alarms": [
+        {
+          "schedule_id": 120482,
+          "generation": 0,
+          "operation": "UPSERT",
+          "trigger_at": "2026-12-03T14:38:13Z"
+        }
+      ],
+      "status": {
+        "recommendedDepartureAt": "2026-12-03T14:38:13Z",
+        "predictedArrivalAt": null,
+        "futureTimetablePrediction": null,
+        "source": "TIMETABLE_PROVIDER",
+        "stale": true,
+        "failureReason": "TRANSIT_ARRIVAL_RATE_LIMITED: 실시간 도착정보 API 호출 한도에 도달했습니다."
+      }
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+  "schedule": {
+    "id": 120407,
+    "title": "ETA E2E 출발 임박 대중교통",
+    "travelMode": "TRANSIT",
+    "startAt": "2026-12-03T15:56:00Z",
+    "departAt": "2026-12-03T14:56:00Z",
+    "origin": {
+      "name": "노원역",
+      "address": null,
+      "lat": 37.65636195,
+      "lng": 127.06342739
+    },
+    "destination": {
+      "name": "신림역",
+      "address": null,
+      "lat": 37.48426844,
+      "lng": 126.92977778
+    }
+  },
+  "registration": {
+    "requestStartedAt": "2026-12-03T14:27:24.511930Z",
+    "observedAt": "2026-12-03T14:27:25.040779Z",
+    "method": "POST",
+    "status": 200
+  },
+  "source": "Installed app calendar creation; autonomous worker; private H2; CoreSimulator iOS store",
+  "worker": {
+    "jobs": [
+      {
+        "schedule_id": 120407,
+        "schedule_at": "2026-12-03T15:56:00Z",
+        "next_check_at": "2026-12-03T14:29:27.623805Z",
+        "last_checked_at": "2026-12-03T14:27:27.623805Z",
+        "last_eta_source": "SELECTED_ROUTE",
+        "last_recommended_departure_at": "2026-12-03T14:56:00Z",
+        "last_predicted_arrival_at": null
+      }
+    ],
+    "evaluations": [
+      {
+        "schedule_id": 120407,
+        "evaluated_at": "2026-12-03T14:27:25.277664Z",
+        "eta_source": "SELECTED_ROUTE",
+        "eta_stale": true,
+        "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+        "travel_minutes": 60,
+        "recommended_departure_at": null,
+        "predicted_arrival_at": null
+      }
+    ],
+    "alarms": [
+      {
+        "schedule_id": 120407,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-03T14:56:00Z"
+      }
+    ]
+  },
+  "status": {
+    "evaluatedAt": "2026-12-03T14:27:27.623805Z",
+    "failureReason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+    "firstEvaluationDue": "2026-12-03T14:29:27.623805Z",
+    "futureProvenance": null,
+    "id": "120407",
+    "predictedArrivalAt": null,
+    "recommendedDepartureAt": "2026-12-03T14:56:00Z",
+    "source": "SELECTED_ROUTE",
+    "stale": true,
+    "timingBasis": null,
+    "travelMinutes": 60
+  },
+  "observedAt": "2026-12-03T14:28:19.964088+00:00",
+  "iOS": {
+    "pending": [
+      {
+        "id": 120407,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.be84fd9f-65f6-51fb-a823-667786bf44e8",
+        "triggerAt": "2026-12-03T23:56:00+09:00"
+      },
+      {
+        "id": 120407,
+        "occurrence": "M10",
+        "generation": "0",
+        "identifier": "nolate.departure.f3599ac0-b2db-54cb-bbe3-cab6ed166d32",
+        "triggerAt": "2026-12-03T23:46:00+09:00"
+      },
+      {
+        "id": 120407,
+        "occurrence": "M15",
+        "generation": "0",
+        "identifier": "nolate.departure.81e92972-4dfd-5643-9398-129d5b96cc8f",
+        "triggerAt": "2026-12-03T23:41:00+09:00"
+      },
+      {
+        "id": 120407,
+        "occurrence": "M5",
+        "generation": "0",
+        "identifier": "nolate.departure.b737c631-7c3e-5211-8d9a-bf97648d1bd4",
+        "triggerAt": "2026-12-03T23:51:00+09:00"
+      }
+    ],
+    "delivered": []
+  },
+  "detail": [
+    "12월 3일 (목) · 23:56 출발 예정",
+    "도착시각을 확인하지 못했어요"
+  ]
+}

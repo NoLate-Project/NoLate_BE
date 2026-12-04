@@ -187,7 +187,7 @@ class ScheduleDepartureEtaServiceTest {
 
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
-    fun `dongjak driving departure keeps the delivered alarm clock in detail and calendar`(legacy: Boolean) {
+    fun `dongjak driving departure retains the delivered clock in history and hides the ended alarm in the calendar`(legacy: Boolean) {
         val file = requireNotNull(javaClass.getResource("/eta/dongjak-1140-driving-clock-input.json"))
         val sample = objectMapper.readTree(file)
         val registration = objectMapper.treeToValue(sample["recordedSchedule"], ScheduleDto::class.java).copy(id = 10L)
@@ -222,7 +222,8 @@ class ScheduleDepartureEtaServiceTest {
         val reader = service(Clock.fixed(departedAt.plusSeconds(2), ZoneOffset.UTC))
         val detail = reader.readDepartureDetail(1L, 10L)
         assertEquals(alarm, detail.status.recommendedDepartureAt)
-        assertEquals(alarm, reader.getDepartureSummaries(1L, listOf(10L)).single().recommendedDepartureAt)
+        assertTrue(reader.getDepartureSummaries(1L, listOf(10L)).isEmpty())
+        assertNull(reader.getAlarmStatus(1L, 10L).recommendedDepartureAt)
         assertNull(detail.status.predictedArrivalAt)
         assertNull(detail.status.nextCheckAt)
         assertTrue(detail.status.stale)

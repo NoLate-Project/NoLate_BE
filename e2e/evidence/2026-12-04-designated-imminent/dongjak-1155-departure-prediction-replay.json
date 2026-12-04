@@ -1,0 +1,27 @@
+{
+  "schedule": 120706,
+  "scope": "same saved timetable, departure and evaluated clocks; service and receipt replay",
+  "before": {
+    "recommendedDeparture": "2026-12-04T02:32:00Z",
+    "arrival": "2026-12-04T02:56:43.610221Z",
+    "predictionBasis": "DEPARTURE_ANCHORED_DURATION"
+  },
+  "after": {
+    "recommendedDeparture": "2026-12-04T02:32:00Z",
+    "arrival": "2026-12-04T02:53:43Z",
+    "predictionBasis": "PROVIDER_ABSOLUTE",
+    "stale": true
+  },
+  "changeSeconds": {
+    "recommended": 0,
+    "arrival": -180.610221
+  },
+  "actualTripArrival": null,
+  "serverTests": {
+    "tests": 535,
+    "skipped": 5,
+    "errors": 0,
+    "failures": 0
+  },
+  "reproducedBeforeFix": "expected 02:53:43Z, received null from selectedTimetableArrivalAtDeparture; receipt used departure plus duration"
+}

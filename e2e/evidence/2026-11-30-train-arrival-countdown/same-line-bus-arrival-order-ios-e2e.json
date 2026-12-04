@@ -1,0 +1,40 @@
+{
+  "classification": "SYNTHETIC_PROVIDER_WORKER_REAL_IOS_RESERVATION",
+  "result": "PASSED",
+  "database": "H2_MEMORY_ONLY",
+  "physicalTransitHttpCalls": 0,
+  "simulatorUdid": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+  "timeZone": "Asia/Seoul",
+  "sameResponseRegression": {
+    "directBusSecondsFromDeparture": {"before": 984, "after": 948},
+    "busTransferSecondsFromDeparture": {"before": 920, "after": 870},
+    "serverTestsPassed": 398
+  },
+  "iosScenario": {
+    "line": "402",
+    "targetArrivalAt": "2026-11-30T19:58:52+09:00",
+    "earlierBoardingCandidate": {
+      "boardingAt": "2026-11-30T19:27:00+09:00",
+      "alightingAt": "2026-11-30T19:55:52+09:00",
+      "destinationAt": "2026-11-30T20:03:52+09:00"
+    },
+    "chosenCandidate": {
+      "boardingAt": "2026-11-30T19:27:20+09:00",
+      "alightingAt": "2026-11-30T19:53:52+09:00",
+      "destinationAt": "2026-11-30T20:01:52+09:00"
+    },
+    "failureCode": "TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE",
+    "timingBasis": "SAME_BUS_BOARDING_AND_ALIGHTING_REALTIME",
+    "workerHistoryStatusApiAndWarningPayloadAgree": true,
+    "appMessage": "정시 도착 어려움 · 가장 빠른 예상 도착 20:01",
+    "existingAlarmGeneration": 0,
+    "existingMainAlarmAt": "2026-11-30T19:38:15+09:00",
+    "osPendingReservationsPreserved": 4,
+    "osPendingReservationsAfterCleanup": 0,
+    "originalAppEndpointRestored": true
+  },
+  "actualTripAccuracyVerified": false,
+  "sameConditionsNaverComparisonVerified": false,
+  "nativeAudibleDeliveryVerified": false,
+  "privateEvidenceRoot": "/private/tmp/nolate-eta-mock-e2e.at28i5qt"
+}

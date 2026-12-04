@@ -1,0 +1,24 @@
+{
+  "scheduleId": 122201,
+  "kst": {
+    "willPresentRequested": "2026-12-04 17:19:09.030",
+    "receivedByApplication": "2026-12-04 17:19:09.060",
+    "iosRecordedPresentationOptionsZero": "2026-12-04 17:19:09.842",
+    "springboardEvaluatedAlert": "2026-12-04 17:19:11.585"
+  },
+  "activeAlertDestinations": 0,
+  "uiLocked": false,
+  "canPlaySound": true,
+  "hasSound": false,
+  "sentToBannerDestination": false,
+  "notificationPermissionsReadAfterOpening": {
+    "alert": true,
+    "alertStyle": 1,
+    "granted": true,
+    "lockScreen": true,
+    "notificationCenter": true,
+    "sound": true,
+    "status": "granted"
+  },
+  "interpretation": "푸시 수신 중 앱이 홈으로 전환됐다. iOS가 앱의 전경 표시 응답을 0으로 기록했다. 권한은 허용됐다. 이 시각에는 눈에 보이는 배너나 알림 탭이 확인되지 않았다."
+}

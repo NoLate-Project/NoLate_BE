@@ -1,0 +1,171 @@
+{
+  "classification": "REAL_PUBLIC_MAP_FUTURE_TIMETABLE_DISPLAY_COMPARISON",
+  "publicMap": {
+    "observedAt": "2026-11-30T02:05:22.381Z",
+    "requestedCoordinates": {
+      "origin": {
+        "lat": 37.6552,
+        "lng": 127.0612
+      },
+      "destination": {
+        "lat": 37.48285,
+        "lng": 126.9281
+      }
+    },
+    "queryDepartureAt": "2026-11-30T11:20:00+09:00",
+    "doorDepartureAt": "2026-11-30T11:20:00+09:00",
+    "walkingMeters": {
+      "access": 315,
+      "transfer": 155,
+      "egress": 316
+    },
+    "visibleFirstEntrance": "노원역 2번 출구",
+    "visibleLastExit": "신림역 3번 출구",
+    "publicSnapshotExcerptSha256": "13e2c4d5ebcfc05ea1daaa5ccae1cef737189cd147cde3b5419af81a968de710"
+  },
+  "actualIsolatedRun": {
+    "result": "PARTIAL",
+    "runRoot": "/private/tmp/nolate-eta-real-e2e.xb6fvz8h",
+    "workerEvaluatedAt": "2026-11-30T02:07:39.724780Z",
+    "statusApiReadWindow": {
+      "startedAt": "2026-11-30T02:08:17.751850Z",
+      "finishedAt": "2026-11-30T02:08:17.807584Z"
+    },
+    "workerSource": "TIMETABLE_PROVIDER",
+    "workerReason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+    "evaluationSha256": "8178ace95629cb2ebfbea79e9e968df11428d6c146fbe22cc8009e0958669330",
+    "publicStatusSha256": "2c2ebf94abd3dbe041d754d0d690b418b36a1a0e5001639fc5f107fafef14bf7",
+    "runReportSha256": "a46fd0aaad3d60350b898c9bc9a186aa319d9ce92858c936265c0ad64ae4fc09",
+    "installedAccessibilityLabels": [
+      "11:20 출발 예정",
+      "12:40 도착 예상 · 시간표 기준"
+    ],
+    "uiLogSha256": "987c98fd5c8e5395e44d808a36190c09cbd45726834fce0b77fc180e2477c0aa",
+    "originalUiTestPassed": false,
+    "originalAppEndpointRestored": true,
+    "providerFailures": []
+  },
+  "beforeReplayingVerifierFix": {
+    "recoveryDiagnosticDepartureAt": "2026-11-30T02:10:00Z",
+    "recoveryDiagnosticArrivalAt": "2026-11-30T03:25:30Z",
+    "planExposedByStatusApi": {
+      "departureAt": "2026-11-30T02:20:00Z",
+      "arrivalAt": "2026-11-30T03:40:30Z"
+    },
+    "uiVerifierCouldReadStoredPlan": false,
+    "cause": "Minutes-only ODsay endpoint walk rejected by the test witness."
+  },
+  "afterReplayingVerifierFix": {
+    "classification": "TIMETABLE_ONLY_FUTURE_DISPLAY_DIAGNOSTIC",
+    "result": "TIMETABLE_DISPLAY_COMPARED",
+    "exclusionReasons": [],
+    "requestedDepartureAt": "2026-11-30T11:20:00+09:00",
+    "appComputedDepartureAt": "2026-11-30T02:20:00Z",
+    "protectedAlarmDepartureAt": "2026-11-30T02:20:00Z",
+    "appArrivalAt": "2026-11-30T03:40:30Z",
+    "naverDisplayedArrivalAt": "2026-11-30T12:31:00+09:00",
+    "nominalArrivalDeltaSeconds": 570.0,
+    "nominalDisplayGapWithinTwoMinutes": false,
+    "appTrains": [
+      {
+        "number": "4587",
+        "boardingAt": "2026-11-30T02:32:00Z",
+        "arrivalAt": "2026-11-30T03:20:00Z"
+      },
+      {
+        "number": "2212",
+        "boardingAt": "2026-11-30T03:28:00Z",
+        "arrivalAt": "2026-11-30T03:35:30Z"
+      }
+    ],
+    "appBusRides": [],
+    "visibleBusStopArsVerified": false,
+    "busStopOccurrencesVerified": false,
+    "sameBusVehicleIdentityVerified": false,
+    "naverVisibleBoardingClocks": [
+      "2026-11-30T11:25:00+09:00",
+      "2026-11-30T12:19:00+09:00"
+    ],
+    "publicMapAddressPoints": "MATCHED_PUBLIC_NUMERIC_POINTS",
+    "appWalkingSeconds": [
+      300,
+      157,
+      300
+    ],
+    "mapMinuteClockRounding": "UNKNOWN",
+    "sameTrainIdentityVerified": false,
+    "stationPlatformWalkingCoverageVerified": false,
+    "mapAccuracyWithinTwoMinutesVerified": false,
+    "actualTripAccuracyVerified": false,
+    "snapshotEvidence": "sha256:13e2c4d5ebcfc05ea1daaa5ccae1cef737189cd147cde3b5419af81a968de710",
+    "naverVisibleComponents": {
+      "visibleTotalMinutes": 71,
+      "visibleRideMinutes": [
+        48,
+        7
+      ],
+      "visibleWalkingMinutes": {
+        "access": 4,
+        "transfers": [
+          2
+        ],
+        "egress": 4
+      },
+      "unallocatedDisplayedMinutes": 6
+    },
+    "publicRailTimingEvidence": {
+      "boardingClockComparisons": [
+        {
+          "appBoardingAt": "2026-11-30T02:32:00Z",
+          "naverVisibleBoardingAt": "2026-11-30T11:25:00+09:00",
+          "appClockMinusMapDisplayedSeconds": 420.0,
+          "boardingFallsInSameDisplayedMinute": false
+        },
+        {
+          "appBoardingAt": "2026-11-30T03:28:00Z",
+          "naverVisibleBoardingAt": "2026-11-30T12:19:00+09:00",
+          "appClockMinusMapDisplayedSeconds": 540.0,
+          "boardingFallsInSameDisplayedMinute": false
+        }
+      ],
+      "selectedPublicRideDetailVerified": true,
+      "allWalkingStagesDisplayed": true,
+      "sameVisibleInputsAndRideMinutes": false,
+      "exclusionReasons": [
+        "RIDE_BOARDING_CLOCKS_DIFFER"
+      ]
+    },
+    "acceptedRealtimeEtaVerified": false,
+    "futureTimetableDisplayOnly": true,
+    "publicApiCallsAdded": 0
+  },
+  "firstEarlierTimetableCandidate": {
+    "trainNumber": "4079",
+    "boardingStationArrivalAt": "2026-11-30T02:25:00Z",
+    "boardingAt": "2026-11-30T02:25:30Z",
+    "arrivalAt": "2026-11-30T03:13:30Z",
+    "accessWalkingSeconds": 300,
+    "boardingBufferSeconds": 60,
+    "readyAt": "2026-11-30T11:26:00+09:00"
+  },
+  "walkingRefinement": {
+    "provider": "odsay-walking",
+    "httpCalls": 1,
+    "cacheHits": 2,
+    "unavailableCalls": 1,
+    "cacheEntries": 1,
+    "failureCounts": {
+      "DISTANCE_MISMATCH": 1
+    },
+    "lastFailure": {
+      "reason": "DISTANCE_MISMATCH",
+      "observedAt": "2026-11-30T02:07:36.135926Z",
+      "httpStatus": null,
+      "providerCode": null
+    }
+  },
+  "predictionDisplaySampleCount": 1,
+  "sameVisibleRideTimingsSampleCount": 0,
+  "acceptedRealtimeMapComparisonSampleCount": 0,
+  "physicalTripSampleCount": 0
+}

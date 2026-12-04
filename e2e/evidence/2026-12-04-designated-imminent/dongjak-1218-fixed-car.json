@@ -1,0 +1,101 @@
+{
+  "schedule": 120801,
+  "mode": "CAR",
+  "target": "2026-12-04T03:18:00Z",
+  "registrationObserved": "2026-12-04T11:32:48.357715+09:00",
+  "registeredRecommendation": "2026-12-04T02:46:25Z",
+  "matchedReservations": [
+    {
+      "observedAt": "2026-12-04T11:32:48.715577+09:00",
+      "server": "2026-12-04T02:46:25Z",
+      "iOS": "2026-12-04T11:46:25+09:00",
+      "generation": 0
+    },
+    {
+      "observedAt": "2026-12-04T11:32:58.096930+09:00",
+      "server": "2026-12-04T02:46:25Z",
+      "iOS": "2026-12-04T11:46:25+09:00",
+      "generation": 0
+    },
+    {
+      "observedAt": "2026-12-04T11:36:05.272097+09:00",
+      "server": "2026-12-04T02:46:24Z",
+      "iOS": "2026-12-04T11:46:24+09:00",
+      "generation": 1
+    },
+    {
+      "observedAt": "2026-12-04T11:37:07.277919+09:00",
+      "server": "2026-12-04T02:46:25Z",
+      "iOS": "2026-12-04T11:46:25+09:00",
+      "generation": 2
+    },
+    {
+      "observedAt": "2026-12-04T11:38:07.854609+09:00",
+      "server": "2026-12-04T02:44:47Z",
+      "iOS": "2026-12-04T11:44:47+09:00",
+      "generation": 3
+    },
+    {
+      "observedAt": "2026-12-04T11:39:06.515232+09:00",
+      "server": "2026-12-04T02:46:25Z",
+      "iOS": "2026-12-04T11:46:25+09:00",
+      "generation": 4
+    }
+  ],
+  "observedDelivery": "2026-12-04T11:46:25+09:00",
+  "bodyTappedOnce": "2026-12-04T11:46:28.497385+09:00",
+  "sameRouteSeen": "2026-12-04T11:46:32.296647+09:00",
+  "device": "7E9AB10C-7F86-4700-8E6F-BC73E1C46341",
+  "supplementary": true,
+  "oneTapGuidanceAt": "2026-12-04T11:46:33.674990+09:00",
+  "routing": [
+    {
+      "stage": "trafficAtNavigationStart",
+      "totalTime": 1576,
+      "totalDistance": 13452,
+      "providerRequestAt": "2026-12-04T02:46:30.674Z",
+      "estimatedArrivalAtLookup": "2026-12-04T03:12:46.674000+00:00",
+      "geometryHash": "9e70c538585fee133920e2f6abdb8688100803a1fe22057bd9460c0ecddee19e"
+    },
+    {
+      "stage": "trafficAfterDeviation",
+      "totalTime": 1542,
+      "totalDistance": 11713,
+      "providerRequestAt": "2026-12-04T02:47:42.570Z",
+      "estimatedArrivalAtLookup": "2026-12-04T03:13:24.570000+00:00",
+      "geometryHash": "a449c9c4831da66e10ec86d4c034daf364d1a3404d9ad32797c00e24b22adfe9"
+    }
+  ],
+  "atDeparture": {
+    "actualDeparture": "2026-12-04T02:46:45.922754Z",
+    "id": 120801,
+    "observedStatus": {
+      "arrival": null,
+      "evaluated": "2026-12-04T02:46:02.915955Z",
+      "recommended": "2026-12-04T02:46:25Z",
+      "source": "SELECTED_ROUTE",
+      "stale": true
+    },
+    "originalDeparture": "2026-12-04T02:46:25Z",
+    "readAt": "2026-12-04T02:46:49.359Z",
+    "target": "2026-12-04T03:18:00Z"
+  },
+  "atDestination": {
+    "actualDeparture": "2026-12-04T02:46:45.922754Z",
+    "id": 120801,
+    "observedStatus": {
+      "arrival": null,
+      "evaluated": "2026-12-04T02:46:02.915955Z",
+      "recommended": "2026-12-04T02:46:25Z",
+      "source": "SELECTED_ROUTE",
+      "stale": true
+    },
+    "originalDeparture": "2026-12-04T02:46:25Z",
+    "readAt": "2026-12-04T02:53:27.881Z",
+    "target": "2026-12-04T03:18:00Z"
+  },
+  "destinationLabel": "신림역, 도착",
+  "arrivalObservedAt": "2026-12-04T11:53:28.210311+09:00",
+  "remainingMeters": 0,
+  "fieldTrip": false
+}

@@ -1,0 +1,434 @@
+[
+  {
+    "id": "task-without-place",
+    "text": "수요일 오후 3시 위클리 리포트 준비",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": "15:00",
+    "destination": null,
+    "title": "위클리 리포트 준비",
+    "review": []
+  },
+  {
+    "id": "voice-task",
+    "text": "수요일 오후 세 시 보고서 작성",
+    "inputType": "VOICE_TRANSCRIPT",
+    "date": "2026-12-09",
+    "time": "15:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": []
+  },
+  {
+    "id": "office-task",
+    "text": "수요일 오후 3시 회사에서 위클리 리포트 준비",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": "15:00",
+    "destination": "회사",
+    "title": "위클리 리포트 준비",
+    "review": []
+  },
+  {
+    "id": "station-task",
+    "text": "내일 오전 10시 서울역에서 고객 미팅",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-06",
+    "time": "10:00",
+    "destination": "서울역",
+    "title": "고객 미팅",
+    "review": []
+  },
+  {
+    "id": "cafe-task",
+    "text": "수요일 오후 3시 카페 레이어드에서 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": "15:00",
+    "destination": "카페 레이어드",
+    "title": "보고서 작성",
+    "review": []
+  },
+  {
+    "id": "task-first",
+    "text": "수요일 오후 3시 위클리 리포트 준비를 회사에서",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": "15:00",
+    "destination": "회사",
+    "title": "위클리 리포트 준비",
+    "review": []
+  },
+  {
+    "id": "missing-clock",
+    "text": "수요일 위클리 리포트 준비",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": null,
+    "destination": null,
+    "title": "위클리 리포트 준비",
+    "review": [
+      "time"
+    ]
+  },
+  {
+    "id": "place-missing-clock",
+    "text": "수요일 회사에서 위클리 리포트 준비",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": null,
+    "destination": "회사",
+    "title": "위클리 리포트 준비",
+    "review": [
+      "time"
+    ]
+  },
+  {
+    "id": "missing-date",
+    "text": "오후 3시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": null,
+    "time": "15:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "date"
+    ]
+  },
+  {
+    "id": "weekday-correction",
+    "text": "수요일 아니 목요일 오후 3시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-10",
+    "time": "15:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "date"
+    ]
+  },
+  {
+    "id": "weekday-malgo",
+    "text": "수요일 말고 금요일 오후 3시 회사에서 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-11",
+    "time": "15:00",
+    "destination": "회사",
+    "title": "보고서 작성",
+    "review": [
+      "date"
+    ]
+  },
+  {
+    "id": "week-scope",
+    "text": "다음주 수요일 말고 목요일 오후 3시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-10",
+    "time": "15:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "date"
+    ]
+  },
+  {
+    "id": "full-date-correction",
+    "text": "2026년 12월 9일 말고 2026년 12월 11일 오후 3시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-11",
+    "time": "15:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "date"
+    ]
+  },
+  {
+    "id": "month-scope",
+    "text": "2026년 12월 9일 아니 10일 오후 3시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-10",
+    "time": "15:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "date"
+    ]
+  },
+  {
+    "id": "iso-date-correction",
+    "text": "2026-12-09 말고 2026-12-11 오후 3시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-11",
+    "time": "15:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "date"
+    ]
+  },
+  {
+    "id": "relative-correction",
+    "text": "내일 말고 모레 오후 3시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-07",
+    "time": "15:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "date"
+    ]
+  },
+  {
+    "id": "pm-scope",
+    "text": "수요일 오후 7시 말고 8시 회사에서 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": "20:00",
+    "destination": "회사",
+    "title": "보고서 작성",
+    "review": [
+      "time"
+    ]
+  },
+  {
+    "id": "am-scope",
+    "text": "수요일 오전 9시 아니 10시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": "10:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "time"
+    ]
+  },
+  {
+    "id": "explicit-period-change",
+    "text": "수요일 오후 7시 말고 오전 9시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": "09:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "time"
+    ]
+  },
+  {
+    "id": "colon-correction",
+    "text": "수요일 15:00 말고 16:30 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": "16:30",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "time"
+    ]
+  },
+  {
+    "id": "colon-pm-scope",
+    "text": "수요일 오후 3:00 말고 4:30 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": "16:30",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "time"
+    ]
+  },
+  {
+    "id": "dual-correction",
+    "text": "수요일 아니 목요일 오후 7시 말고 8시 회사에서 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-10",
+    "time": "20:00",
+    "destination": "회사",
+    "title": "보고서 작성",
+    "review": [
+      "date",
+      "time"
+    ]
+  },
+  {
+    "id": "chained-time",
+    "text": "수요일 오후 7시 말고 8시 아니 9시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": "21:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "time"
+    ]
+  },
+  {
+    "id": "spoken-correction",
+    "text": "수요일 오후 일곱 시 말고 여덟 시 보고서 작성",
+    "inputType": "VOICE_TRANSCRIPT",
+    "date": "2026-12-09",
+    "time": "20:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "time"
+    ]
+  },
+  {
+    "id": "shared-original",
+    "text": "수요일 오후 3시 자료 번역",
+    "inputType": "SHARE_TEXT",
+    "date": "2026-12-09",
+    "time": "15:00",
+    "destination": null,
+    "title": "자료 번역",
+    "review": []
+  },
+  {
+    "id": "conflicting-days",
+    "text": "수요일 목요일 오후 3시 회사에서 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": "15:00",
+    "destination": "회사",
+    "title": null,
+    "review": [
+      "date"
+    ]
+  },
+  {
+    "id": "conflicting-clocks",
+    "text": "수요일 오후 3시 오후 4시 회사에서 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": "15:00",
+    "destination": "회사",
+    "title": null,
+    "review": [
+      "time"
+    ]
+  },
+  {
+    "id": "vague-place",
+    "text": "수요일 오후 3시 그 카페에서 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": "15:00",
+    "destination": "카페",
+    "title": null,
+    "review": [
+      "destination"
+    ]
+  },
+  {
+    "id": "unknown-venue",
+    "text": "수요일 오후 3시 모노룸에서 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-09",
+    "time": "15:00",
+    "destination": "모노룸",
+    "title": null,
+    "review": []
+  },
+  {
+    "id": "text-channel-correction",
+    "text": "수요일 아니 목요일 오후 7시 말고 8시 보고서 작성",
+    "inputType": "TEXT",
+    "date": "2026-12-10",
+    "time": "20:00",
+    "destination": null,
+    "title": null,
+    "review": [
+      "date",
+      "time"
+    ]
+  },
+  {
+    "id": "two-digit-year-correction",
+    "text": "26.12.09 말고 26.12.11 오후 3시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-11",
+    "time": "15:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "date"
+    ]
+  },
+  {
+    "id": "short-date-correction",
+    "text": "12/9 말고 12/11 오후 3시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-11",
+    "time": "15:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "date"
+    ]
+  },
+  {
+    "id": "iso-month-scope",
+    "text": "2027-01-09 말고 10일 오후 3시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2027-01-10",
+    "time": "15:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "date"
+    ]
+  },
+  {
+    "id": "year-month-scope",
+    "text": "2027년 1월 9일 아니 2월 10일 오후 3시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2027-02-10",
+    "time": "15:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "date"
+    ]
+  },
+  {
+    "id": "whole-clause-correction",
+    "text": "수요일 오후 7시 아니 목요일 오후 8시 회사에서 보고서 작성",
+    "inputType": "VOICE_TRANSCRIPT",
+    "date": "2026-12-10",
+    "time": "20:00",
+    "destination": "회사",
+    "title": "보고서 작성",
+    "review": [
+      "date",
+      "time"
+    ]
+  },
+  {
+    "id": "whole-clause-pm-scope",
+    "text": "수요일 오후 7시 말고 목요일 8시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": "2026-12-10",
+    "time": "20:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "date",
+      "time"
+    ]
+  },
+  {
+    "id": "invalid-corrected-date",
+    "text": "2026년 12월 9일 말고 32일 오후 3시 보고서 작성",
+    "inputType": "CONVERSATION",
+    "date": null,
+    "time": "15:00",
+    "destination": null,
+    "title": "보고서 작성",
+    "review": [
+      "date"
+    ]
+  }
+]

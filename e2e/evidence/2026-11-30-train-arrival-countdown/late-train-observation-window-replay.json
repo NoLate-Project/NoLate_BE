@@ -1,0 +1,82 @@
+{
+  "classification": "SAME_RECORDED_POSITION_RESPONSES_OBSERVATION_WINDOW_REPLAY",
+  "sourceRoot": "e2e/evidence/2026-11-19-ride-arrival-recalculation/planned-route-refresh/real-20261120-delayed-boarding",
+  "positionResponseHashes": {
+    "train-position-10.json": "d32861cec0db197e44ea36e02a68df90f9b6512cab03f6916018dc8f649d738a",
+    "train-position-11.json": "9bc23f4670b962bc04862f799463fe9141b6d93e0e17055fad9d48906bca57b8",
+    "train-position-12.json": "4b2e5fae8b152c420e0190e2f6df18de3f88a2a0e0286e85f72d8f386d43b633",
+    "train-position-13.json": "ea1282bd3b70549808346f5f9a31b625c71f098ed7f076e24d71b238dacd83dd",
+    "train-position-14.json": "09e86ceb9aea346e78808fab6439b215c0ad8d9c2dc02f77a019e5f7e560f143",
+    "train-position-15.json": "74a7214287605482575c87196c91e8f04e26f2b9cf12bee504f25922abe8ab7a",
+    "train-position-16.json": "664c278edacb8e963b4310d807b93d47e57f9179fe0e6800da50fd41a9786d0c",
+    "train-position-9.json": "9745acfa0f6009bfaea6b6940205f9fbcfb7b43290cd0b29c69aece342c1f0ce"
+  },
+  "publicStatusHash": "398572000938918570f2c1c94ef773d2ccf17194ec882725aeeb63fd6fadf541",
+  "physicalHttpCallsForReplay": 0,
+  "maximumPositionHttpCallsPerNewCollection": 24,
+  "eventKey": {
+    "line": "LINE_2",
+    "station": "신림",
+    "trainNumbers": [
+      "2200"
+    ],
+    "direction": "UP",
+    "terminal": "성수",
+    "serviceDate": "2026-11-20",
+    "serviceClass": "LOCAL",
+    "predictedAt": "2026-11-20T02:58:30+00:00"
+  },
+  "before": {
+    "window": {
+      "line": "LINE_2",
+      "station": "신림",
+      "trainNumbers": [
+        "2200"
+      ],
+      "direction": "UP",
+      "serviceClass": "LOCAL",
+      "terminal": "성수",
+      "serviceDate": "2026-11-20",
+      "predictedAt": "2026-11-20T02:58:30+00:00",
+      "scheduledAt": "2026-11-20T02:58:30+00:00",
+      "from": "2026-11-20T02:57:30+00:00",
+      "until": "2026-11-20T03:00:30+00:00"
+    },
+    "result": {
+      "result": "NO_ARRIVAL_BOUND",
+      "freshMatchingRowsInKnownOrder": 2,
+      "lastConfirmedBeforeEventAt": "2026-11-20T02:59:11+00:00"
+    }
+  },
+  "after": {
+    "window": {
+      "line": "LINE_2",
+      "station": "신림",
+      "trainNumbers": [
+        "2200"
+      ],
+      "direction": "UP",
+      "serviceClass": "LOCAL",
+      "terminal": "성수",
+      "serviceDate": "2026-11-20",
+      "predictedAt": "2026-11-20T02:58:30+00:00",
+      "scheduledAt": "2026-11-20T02:58:30+00:00",
+      "from": "2026-11-20T02:57:30+00:00",
+      "until": "2026-11-20T03:06:30+00:00"
+    },
+    "result": {
+      "result": "BOUNDED_PROVIDER_TRAIN_ARRIVAL",
+      "lower": "2026-11-20T03:03:01+00:00",
+      "upper": "2026-11-20T03:04:53+00:00",
+      "widthSeconds": 112.0
+    },
+    "observedMinusPredictionSeconds": [
+      271.0,
+      383.0
+    ]
+  },
+  "additionalBoundedHistoricalProviderEvents": 1,
+  "additionalIndependentPassengerTrips": 0,
+  "actualPassengerArrivalVerified": false,
+  "productionEtaComputationChanged": false
+}

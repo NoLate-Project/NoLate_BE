@@ -1,0 +1,314 @@
+{
+  "scheduleId": 120433,
+  "environment": "보조 iOS 27 시뮬레이터 설치 앱 · 격리 H2 · 실제 공급자 조회",
+  "registration": {
+    "observedAt": "2026-12-03T09:32:02.893365Z",
+    "appointmentAt": "2026-12-03T10:52:00Z",
+    "savedDepartureAt": "2026-12-03T09:41:43Z",
+    "savedProviderArrivalAt": "2026-12-03T10:52:00.000Z",
+    "savedRouteArrivalTime": "2026-12-03T10:48:43.000Z",
+    "origin": {
+      "name": "노원역",
+      "address": null,
+      "lat": 37.65636195,
+      "lng": 127.06342739
+    },
+    "destination": {
+      "name": "신림역",
+      "address": null,
+      "lat": 37.48426844,
+      "lng": 126.92977778
+    }
+  },
+  "automaticEvaluation": {
+    "schedule_id": 120433,
+    "evaluated_at": "2026-12-03T09:32:12.094531Z",
+    "eta_source": "LIVE_PROVIDER",
+    "eta_stale": false,
+    "failure_reason": null,
+    "travel_minutes": 66,
+    "recommended_departure_at": "2026-12-03T09:33:03Z",
+    "predicted_arrival_at": "2026-12-03T10:38:43Z"
+  },
+  "appReadback": {
+    "observedAt": "2026-12-03T09:32:37.704Z",
+    "stateApi": {
+      "id": "120433",
+      "source": "LIVE_PROVIDER",
+      "stale": false,
+      "predictedArrivalAt": "2026-12-03T10:38:43Z",
+      "recommendedDepartureAt": "2026-12-03T09:33:03Z"
+    },
+    "calendarSummary": {
+      "recommendedDepartureAt": "2026-12-03T09:33:03Z",
+      "scheduleId": 120433,
+      "targetArrivalAt": "2026-12-03T10:52:00Z",
+      "travelMinutes": 66
+    },
+    "activeDeviceAlarm": {
+      "generation": 1,
+      "occurrenceId": "M0",
+      "scheduleId": "120433",
+      "triggerAt": "2026-12-03T09:33:03.000Z"
+    },
+    "osCalendarTrigger": {
+      "class": "UNCalendarNotificationTrigger",
+      "dateComponents": {
+        "calendar": "gregorian",
+        "day": 3,
+        "hour": 9,
+        "isLeapMonth": false,
+        "minute": 33,
+        "month": 12,
+        "second": 3,
+        "timeZone": "GMT (GMT) offset 0",
+        "year": 2026
+      },
+      "repeats": false,
+      "type": "calendar"
+    },
+    "legs": [
+      {
+        "sequence": 0,
+        "kind": "WALK",
+        "fromName": null,
+        "toName": null,
+        "durationSeconds": 137
+      },
+      {
+        "sequence": 1,
+        "kind": "SUBWAY",
+        "fromName": "노원",
+        "toName": "사당",
+        "durationSeconds": null,
+        "timetable": {
+          "trainNumber": "K4673",
+          "terminalName": "오이도",
+          "boardingAt": "2026-12-03T09:38:00Z",
+          "arrivalAt": "2026-12-03T10:26:00Z"
+        },
+        "prediction": {
+          "predictedBoardingAt": "2026-12-03T09:36:20Z",
+          "predictedArrivalAt": "2026-12-03T10:26:00Z",
+          "plannedBoardingIsStationArrival": null
+        }
+      },
+      {
+        "sequence": 2,
+        "kind": "WALK",
+        "fromName": null,
+        "toName": null,
+        "durationSeconds": 157
+      },
+      {
+        "sequence": 3,
+        "kind": "SUBWAY",
+        "fromName": "사당",
+        "toName": "신림",
+        "durationSeconds": null,
+        "timetable": {
+          "trainNumber": "2394",
+          "terminalName": "성수",
+          "boardingAt": "2026-12-03T10:30:00Z",
+          "arrivalAt": "2026-12-03T10:37:30Z"
+        },
+        "prediction": {
+          "predictedBoardingAt": "2026-12-03T10:30:00Z",
+          "predictedArrivalAt": "2026-12-03T10:37:30Z",
+          "plannedBoardingIsStationArrival": null
+        }
+      },
+      {
+        "sequence": 4,
+        "kind": "WALK",
+        "fromName": null,
+        "toName": null,
+        "durationSeconds": 73
+      }
+    ]
+  },
+  "alarmNavigation": [
+    {
+      "stage": "os-banner",
+      "observedAt": "2026-12-03T09:33:04.800169+00:00",
+      "screenText": "NOLATE, 지금, 지금 출발하세요, 'ETA E2E real isolated fixture'에 늦지 않으려면 지금 출발하세요., 긴급"
+    },
+    {
+      "stage": "opened-alarm",
+      "observedAt": "2026-12-03T09:33:06.521737+00:00",
+      "screenText": "출발 알람이 울리고 있어요"
+    },
+    {
+      "stage": "opened-assigned-route",
+      "observedAt": "2026-12-03T09:33:11.294092+00:00",
+      "screenText": "12.03 · 19:52 일정"
+    },
+    {
+      "stage": "started-route-after-notice",
+      "observedAt": "2026-12-03T09:34:28.910971+00:00",
+      "screenText": "대중교통 길안내, 4호선 → 2호선, 환승 1회"
+    }
+  ],
+  "displayedDeparture": "18:33 출발 예정",
+  "displayedArrival": "19:38 도착 예상",
+  "simulatedAccess": {
+    "source": "TMAP 접근 도보 경로에 시뮬레이터 위치 입력",
+    "nativeStatusBefore": "ARMED",
+    "samples": [
+      {
+        "at": "2026-12-03T09:33:56.372299+00:00",
+        "meters": 0
+      },
+      {
+        "at": "2026-12-03T09:34:00.546361+00:00",
+        "meters": 0
+      },
+      {
+        "at": "2026-12-03T09:34:04.729753+00:00",
+        "meters": 10
+      },
+      {
+        "at": "2026-12-03T09:34:08.886821+00:00",
+        "meters": 20
+      },
+      {
+        "at": "2026-12-03T09:34:13.039586+00:00",
+        "meters": 30
+      },
+      {
+        "at": "2026-12-03T09:34:17.231215+00:00",
+        "meters": 40
+      },
+      {
+        "at": "2026-12-03T09:34:21.410435+00:00",
+        "meters": 50
+      },
+      {
+        "at": "2026-12-03T09:34:25.575018+00:00",
+        "meters": 60
+      },
+      {
+        "at": "2026-12-03T09:34:29.772928+00:00",
+        "meters": 70.45
+      }
+    ],
+    "nativeAfter": {
+      "status": "ACTIVE",
+      "qualityReason": "DEPARTURE_DETECTED",
+      "alongRouteMeters": 70.45452884823447,
+      "departureAcknowledged": true,
+      "pendingDeparture": false,
+      "boardingConfirmed": false,
+      "subwayTransportState": "SUBWAY_INPUT_NO_FRESH_MATCH"
+    },
+    "screen": "안내 중",
+    "subsequentAlarmState": {
+      "schedule_id": 120433,
+      "generation": 2,
+      "operation": "CANCEL",
+      "trigger_at": null
+    }
+  },
+  "boardingStationSample": {
+    "firstAt": "2026-12-03T09:35:54.912419+00:00",
+    "lastAt": "2026-12-03T09:41:50.077247+00:00",
+    "samples": 55,
+    "transportCounts": {
+      "SUBWAY_INPUT_NO_FRESH_MATCH": 55
+    },
+    "boardingConfirmed": false
+  },
+  "officialTrainPositions": [
+    {
+      "requestedAt": "2026-12-03T18:39:48+09:00",
+      "line": 4,
+      "requestedTrain": "4673",
+      "code": "INFO-000",
+      "complete": true,
+      "matches": [
+        {
+          "trainNo": "4673",
+          "subwayId": "1004",
+          "statnId": "1004000411",
+          "statnNm": "노원",
+          "statnTid": "1004000456",
+          "statnTnm": "오이도",
+          "updnLine": "1",
+          "directAt": "0",
+          "trainSttus": "2",
+          "recptnDt": "2026-12-03 18:39:19",
+          "lastRecptnDt": "20261203"
+        }
+      ]
+    },
+    {
+      "requestedAt": "2026-12-03T18:40:13+09:00",
+      "line": 4,
+      "requestedTrain": "4673",
+      "code": "INFO-000",
+      "complete": true,
+      "matches": [
+        {
+          "trainNo": "4673",
+          "subwayId": "1004",
+          "statnId": "1004000411",
+          "statnNm": "노원",
+          "statnTid": "1004000456",
+          "statnTnm": "오이도",
+          "updnLine": "1",
+          "directAt": "0",
+          "trainSttus": "2",
+          "recptnDt": "2026-12-03 18:39:44",
+          "lastRecptnDt": "20261203"
+        }
+      ]
+    },
+    {
+      "requestedAt": "2026-12-03T18:40:38+09:00",
+      "line": 4,
+      "requestedTrain": "4673",
+      "code": "INFO-000",
+      "complete": true,
+      "matches": [
+        {
+          "trainNo": "4673",
+          "subwayId": "1004",
+          "statnId": "1004000412",
+          "statnNm": "창동",
+          "statnTid": "1004000456",
+          "statnTnm": "오이도",
+          "updnLine": "1",
+          "directAt": "0",
+          "trainSttus": "1",
+          "recptnDt": "2026-12-03 18:40:02",
+          "lastRecptnDt": "20261203"
+        }
+      ]
+    },
+    {
+      "requestedAt": "2026-12-03T18:41:03+09:00",
+      "line": 4,
+      "requestedTrain": "4673",
+      "code": "INFO-000",
+      "complete": true,
+      "matches": [
+        {
+          "trainNo": "4673",
+          "subwayId": "1004",
+          "statnId": "1004000412",
+          "statnNm": "창동",
+          "statnTid": "1004000456",
+          "statnTnm": "오이도",
+          "updnLine": "1",
+          "directAt": "0",
+          "trainSttus": "1",
+          "recptnDt": "2026-12-03 18:40:26",
+          "lastRecptnDt": "20261203"
+        }
+      ]
+    }
+  ],
+  "passengerObserved": false,
+  "actualPassengerArrival": null,
+  "notes": "서울시 위치는 열차 상태의 수신 기록이다. 노원 출발 상태와 창동 도착 상태를 확인했다. 승객의 첫 승차·환승·목적지 도착은 미확인이다."
+}

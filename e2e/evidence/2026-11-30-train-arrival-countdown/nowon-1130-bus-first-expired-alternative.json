@@ -1,0 +1,82 @@
+{
+  "classification": "REAL_ODSAY_BUS_FIRST_REQUEST_WITH_RAIL_ALTERNATIVE_AND_EXPIRED_APP_READ",
+  "result": "PARTIAL",
+  "realEvaluationCount": 1,
+  "seed": {
+    "requestedDepartureAt": "2026-11-30T02:30:00Z",
+    "bus": "8146(새벽맞춤버스.평일운행)",
+    "routeId": "110000004",
+    "boardingArs": "11186",
+    "alightingArs": "23218"
+  },
+  "providerWire": [
+    {
+      "provider": "seoul_subway",
+      "operation": "arrival",
+      "outcome": "success",
+      "count": 1
+    },
+    {
+      "provider": "seoul_timetable",
+      "operation": "station_lookup",
+      "outcome": "success",
+      "count": 5
+    },
+    {
+      "provider": "seoul_timetable",
+      "operation": "timetable",
+      "outcome": "success",
+      "count": 9
+    },
+    {
+      "provider": "seoul_bus",
+      "operation": "arrival",
+      "outcome": "empty",
+      "count": 2
+    },
+    {
+      "provider": "seoul_bus",
+      "operation": "station_lookup",
+      "outcome": "success",
+      "count": 1
+    }
+  ],
+  "providerFailures": [],
+  "workerAccepted": {
+    "source": "LIVE_PROVIDER",
+    "provenance": "ODSAY_ALTERNATIVE_ROUTE",
+    "rides": [
+      "SUBWAY",
+      "SUBWAY"
+    ],
+    "arrivalAt": "2026-11-30T03:36:43Z",
+    "departureRecommendation": "2026-11-30T02:26:00Z",
+    "sourceAgeSeconds": 83.49
+  },
+  "expiredApiRead": {
+    "readWindow": {
+      "startedAt": "2026-11-30T02:25:41.706628Z",
+      "finishedAt": "2026-11-30T02:25:41.740674Z"
+    },
+    "sourceAgeSeconds": 121.707,
+    "reason": "TRANSIT_ARRIVAL_SOURCE_STALE: 실시간 차량의 원천 관측시각이 오래되어 보정에 사용할 수 없습니다.",
+    "predictedArrivalAt": null,
+    "departureRecommendation": "2026-11-30T02:26:00Z"
+  },
+  "installedApp": {
+    "departureLabel": "11:26 출발 예정",
+    "fallbackLabel": "출발 시각 안전 유지 · 차량 관측정보 오래됨 · 저장 경로 기준",
+    "initialAcceptedUiTestPassed": false
+  },
+  "actualBusForecastSampleCount": 0,
+  "physicalTripSampleCount": 0,
+  "originalAppEndpointRestored": true,
+  "productionDatabaseModified": false,
+  "sourceHashes": {
+    "odsay-seed-journey.json": "673595d38391c250e2ba1b0ebcc9dc61c12a8d3a0372ffc2e22ec892b5a87305",
+    "evaluation-1.json": "fff0de7ee8ff61f8715591ab7fbca0bdf4aca39ab967e668c69909b13c038c32",
+    "ui-status.json": "2249cb081b1ca5faa1043ffd7bddde94312ad2dbc64f19db58481e96744015d8",
+    "ui-evaluation-1/run.log": "b5497b03c2a4b0dd810b46fb0d2fe0c8f1a9502eb17280e0ff043c46c5e144c8",
+    "report.json": "705fcdabd29b7924a8e80db7075d0cdc6566ba3b315d378baa1f50db89639151"
+  }
+}

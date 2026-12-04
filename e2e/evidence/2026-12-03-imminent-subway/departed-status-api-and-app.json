@@ -1,0 +1,174 @@
+{
+  "sourceScheduleId": 120434,
+  "isolatedScheduleId": 563,
+  "scheduleTarget": "2026-12-03T20:31:00+09:00",
+  "source": "설치 앱에서 만든 일정의 선택 경로와 자동 재조회가 저장한 시간표를 복사했다. 격리 H2에 같은 경로·추천시각·취소 상태의 알림 작업을 복원했다.",
+  "input": "서울시 사당·신림 도착정보, 위치정보의 대상 열차 행, 시간표 조회 결과를 저장해 같은 요청 시각에 재생했다. 공급자 응답 경계 아래를 기록으로 대체했고, 경로 계산과 상태 API 및 설치 앱은 제품 코드를 사용했다.",
+  "previousReadPath": "수정 전 상태 엔드포인트가 사용한 읽기 메서드를 독립 H2에 같은 입력·시계로 실행했다. 공급자 조회를 호출하지 않는 경로다.",
+  "baseline": [
+    {
+      "recommendedDeparture": "2026-12-03T19:14:00+09:00",
+      "plannedDestination": "2026-12-03T20:20:13+09:00",
+      "predictionBasis": "LAST_ACCEPTED_PLAN",
+      "failure": null,
+      "nextAlarmJobCheck": null,
+      "normalPredictedArrival": null,
+      "trains": [
+        "4683",
+        "2420"
+      ]
+    },
+    {
+      "recommendedDeparture": "2026-12-03T19:14:00+09:00",
+      "plannedDestination": "2026-12-03T20:20:13+09:00",
+      "predictionBasis": "LAST_ACCEPTED_PLAN",
+      "failure": null,
+      "nextAlarmJobCheck": null,
+      "normalPredictedArrival": null,
+      "trains": [
+        "4683",
+        "2420"
+      ]
+    }
+  ],
+  "after": [
+    {
+      "backendAt": "2026-12-03T20:08:55+09:00",
+      "actualAppGetAt": "2026-12-03T20:17:11+09:00",
+      "http": 200,
+      "recommendedDeparture": "2026-12-03T19:14:00+09:00",
+      "plannedDestination": null,
+      "predictionBasis": null,
+      "failure": "TRAIN_STILL_BEFORE_TRANSFER",
+      "nextAlarmJobCheck": null,
+      "normalPredictedArrival": null,
+      "trains": []
+    },
+    {
+      "backendAt": "2026-12-03T20:09:56+09:00",
+      "actualAppGetAt": "2026-12-03T20:19:12+09:00",
+      "http": 200,
+      "recommendedDeparture": "2026-12-03T19:14:00+09:00",
+      "plannedDestination": "2026-12-03T20:29:13+09:00",
+      "predictionBasis": "MATCHED_RIDE_AND_ONWARD_TIMETABLE",
+      "failure": null,
+      "nextAlarmJobCheck": null,
+      "normalPredictedArrival": null,
+      "trains": [
+        "4683",
+        "2426"
+      ]
+    },
+    {
+      "backendAt": "2026-12-03T20:21:23+09:00",
+      "actualAppGetAt": "2026-12-03T20:23:12+09:00",
+      "http": 200,
+      "recommendedDeparture": "2026-12-03T19:14:00+09:00",
+      "plannedDestination": "2026-12-03T20:29:13+09:00",
+      "predictionBasis": "LAST_ACCEPTED_PLAN",
+      "failure": null,
+      "nextAlarmJobCheck": null,
+      "normalPredictedArrival": null,
+      "trains": [
+        "4683",
+        "2426"
+      ]
+    }
+  ],
+  "fixedResponseDifferenceSeconds": {
+    "recommendation": 0,
+    "plannedDestinationAfterReconnection": 540,
+    "firstReadWhenTrainStillUpstream": "수정 후에는 기존 예상을 보류해 전후 도착시각 차이를 계산할 수 없다."
+  },
+  "osAlarmRead": "보조 시뮬레이터의 NoLate 예약을 실행 전후에 확인했다. 출발 알림 작업은 취소 상태를 유지한다.",
+  "staleResponseVisual": {
+    "before": {
+      "route-sheet-overview-duration": "1시간 6분",
+      "route-sheet-overview-departure": "19:14 출발 예정",
+      "route-sheet-overview-status": "계획 경로의 잠정 도착 · 실제 탑승 미확인",
+      "route-step-row-leg-1": "4호선 노원 승차 19:27 20:15 예상 하차",
+      "route-step-row-leg-3": "2호선 사당 승차 20:20 20:28 예상 하차",
+      "route-step-row-destination": "도착, 신림역, 20:29"
+    },
+    "after": {
+      "route-sheet-overview-departure": "19:14 출발 예정",
+      "route-sheet-overview-status": "최신 운행 시각을 확인하지 못했어요",
+      "route-step-row-leg-1": "4호선 노원 승차",
+      "route-step-row-leg-3": "2호선 사당 승차",
+      "route-step-row-destination": "도착, 신림역"
+    },
+    "scope": "동일 응답의 재생 시계보다 기기 시계가 늦어 예보가 만료된 상태에서 확인했다."
+  },
+  "retainedRouteVisual": {
+    "route-sheet-overview-duration": "1시간 16분",
+    "route-sheet-overview-departure": "19:14 출발 예정",
+    "route-sheet-overview-status": "계획 경로의 잠정 도착 · 실제 탑승 미확인",
+    "route-step-row-leg-1": "4호선 노원 19:19 승차 계획 20:14 예상 하차",
+    "route-step-row-leg-3": "2호선 사당 20:20 승차 계획 20:28 예상 하차",
+    "route-step-row-destination": "도착, 신림역, 20:29"
+  },
+  "realPassengerObserved": false,
+  "sourceFiles": {
+    "fullCapture": "departed-status-api-replay.json.gz",
+    "priorScreenshot": "departed-expired-saved-clock-before.png",
+    "fixedScreenshot": "departed-expired-saved-clock-after.png",
+    "retainedRouteScreenshot": "departed-reconnected-route.png"
+  },
+  "automationNote": "기존 길안내 진입 XCUITest는 로그인과 일정 진입 뒤 버튼 문구 검증에서 실패했다. 상태 검증은 실제 GET 응답, 별도 접근성 트리와 화면 캡처로 확인했다.",
+  "pendingNotificationsReadback": [
+    {
+      "simulator": "ED518BDC-874C-48C0-90AF-D77FF3665946",
+      "bundle": "com.anonymous.nolatefe",
+      "pending": 0,
+      "observedAt": "2026-12-03T20:33:43+09:00"
+    },
+    {
+      "simulator": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+      "bundle": "com.anonymous.nolatefe",
+      "pending": 0,
+      "observedAt": "2026-12-03T20:33:43+09:00"
+    }
+  ],
+  "alignedInstalledAppRepeat": {
+    "sourceScheduleId": 120434,
+    "secondsAddedToAllAbsoluteClocks": 1476,
+    "frame0": "2026-12-03T11:33:31.005797Z",
+    "frame1": "2026-12-03T11:34:32.051057Z",
+    "method": "모든 절대시각을 24분 36초 함께 옮겨 설치 앱의 시계를 기록 시각과 맞췄다. 역·열차·도보·환승 간격은 같다. 기기에서 응답을 실시간으로 받아들이는 상태 전환을 검증한 재생 시험이다.",
+    "firstGet": "2026-12-03T11:33:41.052322Z",
+    "laterGet": "2026-12-03T11:35:42.129705Z",
+    "sourceSwitch": {
+      "at": "2026-12-03T11:33:46.827772+00:00",
+      "action": "recorded feed switch only; app remains on the detail screen"
+    },
+    "freshApi": {
+      "basis": "MATCHED_RIDE_AND_ONWARD_TIMETABLE",
+      "predictedArrivalAt": "2026-12-03T11:53:49Z",
+      "sourceUpdatedAt": "2026-12-03T11:33:51Z"
+    },
+    "surface": {
+      "pending-closed": {
+        "route-sheet-overview-departure": "19:38 출발 예정",
+        "route-sheet-overview-status": "환승 재확인 필요"
+      },
+      "fresh-closed": {
+        "route-sheet-overview-duration": "1시간 16분",
+        "route-sheet-overview-departure": "19:38 출발 예정",
+        "route-sheet-overview-status": "계획 경로의 잠정 도착 · 실제 탑승 미확인"
+      },
+      "fresh-expanded": {
+        "route-sheet-overview-duration": "1시간 16분",
+        "route-sheet-overview-departure": "19:38 출발 예정",
+        "route-sheet-overview-status": "계획 경로의 잠정 도착 · 실제 탑승 미확인",
+        "route-step-row-leg-1": "4호선 노원 19:43 승차 계획 20:38 예상 하차",
+        "route-step-row-leg-3": "2호선 사당 20:45 승차 계획 20:52 예상 하차",
+        "route-step-row-destination": "도착, 신림역, 20:53"
+      }
+    }
+  },
+  "validation": {
+    "backendTests": 385,
+    "frontendExistingAndRegressionTests": 150,
+    "typescript": "pass"
+  }
+}

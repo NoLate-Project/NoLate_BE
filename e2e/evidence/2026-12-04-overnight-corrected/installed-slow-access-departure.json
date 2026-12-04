@@ -1,0 +1,59 @@
+{
+  "scope": "보조 시뮬레이터의 같은 설치 앱과 일정 120501. 출발 버튼을 누르고 현재 서버가 확인한 같은 노원역 첫 도보 좌표 8개를 따라 GPS를 모의 입력했다. 수정 전후 모두 원점에서 잠시 기다린 뒤 움직였다.",
+  "replayInput": "slow-access-walk-with-origin-wait.json",
+  "inputSha256": "cf40beeff6c6fae150b8f05a81dc8ef5793641516260e0697724e998a209e08d",
+  "sameReplay": {
+    "initialStationarySeconds": 8,
+    "walkingSeconds": 137,
+    "meters": 70.4545,
+    "firstCorrection": {
+      "status": "ARMED",
+      "evidenceCount": 8,
+      "departureAtSeconds": []
+    },
+    "finalCorrection": {
+      "departureAtSeconds": [
+        145
+      ],
+      "evidenceCount": 8,
+      "meters": 70.45452884823447,
+      "status": "ACTIVE"
+    }
+  },
+  "installedAppBefore": {
+    "binary": {
+      "build": "59",
+      "executableSha256": "955cc62b253bfc50d58f537300600804e6a1303a5e5cc21c5bf315d9fc745e62"
+    },
+    "session": "703d8021-a77c-4ca9-b271-9356064809d1",
+    "status": "ARMED",
+    "recordedDeparture": null
+  },
+  "installedAppAfter": {
+    "binary": {
+      "build": "59",
+      "executableSha256": "edd5d83af7af93c3184094599906d79c7540535fef7755f2fbdc6b6d1ab21d75"
+    },
+    "session": "5b387ce1-b24c-4357-9468-aac7fb8f6dab",
+    "nativeActiveObservedAt": "2026-12-04T07:36:12.921642+09:00",
+    "metersAtRead": 70.22,
+    "elapsedSecondsAtRead": 136.54,
+    "acknowledgedObservedAt": "2026-12-04T07:36:16.566366+09:00",
+    "recordedDepartureFromAuthenticatedSchedule": "2026-12-03T22:36:12.652925Z",
+    "trip": {
+      "id": 120501,
+      "originalDeparture": "2026-12-03T22:26:00Z",
+      "readAt": "2026-12-03T22:36:23.723Z",
+      "recordedDeparture": "2026-12-03T22:36:12.652925Z",
+      "registeredArrival": "2026-12-03T23:26:00.000Z",
+      "target": "2026-12-03T23:26:00Z"
+    }
+  },
+  "regression": {
+    "nativePackageTotal": 454,
+    "skipped": 3,
+    "failures": 0
+  },
+  "realPassengerTrip": false,
+  "boardingOrArrivalConfirmed": false
+}

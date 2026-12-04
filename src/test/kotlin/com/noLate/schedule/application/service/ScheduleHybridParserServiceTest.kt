@@ -40,9 +40,9 @@ class ScheduleHybridParserServiceTest {
             )
             val result = ScheduleHybridParserService(ruleParser, aiParser).parse(text, inputType, "2026-11-26", 60)
 
-            assertEquals(1, aiParser.calls)
+            assertEquals(0, aiParser.calls)
             assertEquals("2026-11-28", result.date)
-            assertEquals("17:00", result.time)
+            assertNull(result.time)
             assertEquals(text, result.notes)
         }
     }
@@ -79,7 +79,7 @@ class ScheduleHybridParserServiceTest {
             defaultDurationMinutes = 60,
         )
 
-        assertEquals(1, aiParser.calls)
+        assertEquals(0, aiParser.calls)
         assertEquals("Photo Fixture Marigold", result.title)
         assertEquals("14:00", result.time)
         assertNull(result.destination)
@@ -130,7 +130,7 @@ class ScheduleHybridParserServiceTest {
     }
 
     @Test
-    fun `does not need AI for a natural shared drinking plan`() {
+    fun `reviews inferred meridiem in a natural shared drinking plan`() {
         val aiParser = RecordingAiParser(
             ScheduleAiParseOutcome(
                 attempted = true,
@@ -155,7 +155,7 @@ class ScheduleHybridParserServiceTest {
     }
 
     @Test
-    fun `does not call AI when purpose precedes place in a pasted quick plan`() {
+    fun `reviews inferred meridiem independently of purpose word order`() {
         val aiParser = RecordingAiParser(
             ScheduleAiParseOutcome(
                 attempted = true,
@@ -178,7 +178,7 @@ class ScheduleHybridParserServiceTest {
     }
 
     @Test
-    fun `keeps explicit end evidence when AI only fills a missing destination`() {
+    fun `keeps explicit end evidence when an ungrounded AI destination is rejected`() {
         val aiParser = RecordingAiParser(
             ScheduleAiParseOutcome(
                 attempted = true,
@@ -201,7 +201,8 @@ class ScheduleHybridParserServiceTest {
         assertEquals("2026-07-17T06:00:00Z", result.startAt)
         assertEquals("2026-07-17T08:00:00Z", result.endAt)
         assertTrue(result.hasExplicitEndTime)
-        assertEquals(ScheduleParseSource.AI_ASSISTED, result.parseSource)
+        assertNull(result.destination)
+        assertEquals(ScheduleParseSource.RULE_FALLBACK, result.parseSource)
     }
 
     @Test
@@ -229,7 +230,7 @@ class ScheduleHybridParserServiceTest {
     }
 
     @Test
-    fun `lets confident AI override canceled date and time in unnormalized input`() {
+    fun `normalizes TEXT corrections before merging an AI result`() {
         val aiParser = RecordingAiParser(
             ScheduleAiParseOutcome(
                 attempted = true,
@@ -247,8 +248,7 @@ class ScheduleHybridParserServiceTest {
         )
         val service = ScheduleHybridParserService(ruleParser, aiParser)
 
-        // 범용 TEXT에는 빠른 입력 정규화를 적용하지 않는다. 이 경로에서도 `아니` 앞의 첫 후보를
-        // 규칙 우선 정책이 고정하지 않고, Groq가 찾은 정정 이후 값을 반영해야 한다.
+        // 범용 TEXT도 같은 정정 규칙을 사용한다. AI는 정정된 명시 값을 덮어쓰지 못한다.
         val result = service.parse(
             text = "금요일 아니 토요일 7시 아니 8시 신촌역 술약속",
             inputType = ScheduleParseInputType.TEXT,
@@ -265,7 +265,7 @@ class ScheduleHybridParserServiceTest {
     }
 
     @Test
-    fun `moves AI only location from origin to destination without route evidence`() {
+    fun `rejects an AI only location that is absent from the source`() {
         val aiParser = RecordingAiParser(
             ScheduleAiParseOutcome(
                 attempted = true,
@@ -286,10 +286,11 @@ class ScheduleHybridParserServiceTest {
             defaultDurationMinutes = 60,
         )
 
-        assertEquals(1, aiParser.calls)
+        assertEquals(0, aiParser.calls)
         assertNull(result.origin)
-        assertEquals("신촌역", result.destination?.name)
-        assertEquals(ScheduleParseSource.AI_ASSISTED, result.parseSource)
+        assertNull(result.destination)
+        assertEquals(ScheduleParseSource.RULE, result.parseSource)
+        assertFalse(result.needsReview)
     }
 
     @Test
@@ -320,11 +321,11 @@ class ScheduleHybridParserServiceTest {
         assertEquals("08:00", result.time)
         assertEquals("강남 용용선생", result.destination?.name)
         assertTrue(result.needsReview)
-        assertTrue(result.warnings.any { "오전·오후가 없어 AI가" in it })
+        assertTrue(result.warnings.any { "오전·오후가 없어" in it })
     }
 
     @Test
-    fun `requires review without AI when complete OCR fields contain conflicting weekdays`() {
+    fun `keeps complete OCR conflicts in review without an unnecessary AI call`() {
         val aiParser = RecordingAiParser(
             ScheduleAiParseOutcome(
                 attempted = true,
@@ -382,7 +383,7 @@ class ScheduleHybridParserServiceTest {
     }
 
     @Test
-    fun `fills missing origin with confident AI result`() {
+    fun `rejects origin and destination absent from the source even with confident AI`() {
         val aiParser = RecordingAiParser(
             ScheduleAiParseOutcome(
                 attempted = true,
@@ -405,13 +406,13 @@ class ScheduleHybridParserServiceTest {
         )
 
         assertEquals(1, aiParser.calls)
-        assertEquals("강남역", result.origin?.name)
-        assertEquals("판교 네이버", result.destination?.name)
-        assertEquals("07:00 판교 네이버", result.title)
+        assertNull(result.origin)
+        assertNull(result.destination)
+        assertEquals("07:00", result.title)
         assertEquals(ScheduleParseSource.AI_ASSISTED, result.parseSource)
         assertTrue(result.needsReview)
         assertTrue(result.warnings.any { "오전·오후가 없어" in it })
-        assertFalse("origin" in result.missingFields)
+        assertTrue("origin" in result.missingFields)
     }
 
     @Test
@@ -435,8 +436,8 @@ class ScheduleHybridParserServiceTest {
 
         assertNull(result.destination)
         assertEquals(ScheduleParseSource.RULE_FALLBACK, result.parseSource)
-        assertTrue(result.needsReview)
-        assertTrue("destination" in result.missingFields)
+        assertFalse(result.needsReview)
+        assertFalse("destination" in result.missingFields)
         assertTrue(result.warnings.any { "신뢰도가 낮아" in it })
     }
 
@@ -459,12 +460,12 @@ class ScheduleHybridParserServiceTest {
         assertEquals("2026-05-30", result.date)
         assertEquals("20:30", result.time)
         assertEquals(ScheduleParseSource.RULE_FALLBACK, result.parseSource)
-        assertTrue(result.needsReview)
+        assertFalse(result.needsReview)
         assertTrue(result.warnings.any { "AI 분석에 실패" in it })
     }
 
     @Test
-    fun `uses AI to fill a missing field in a voice transcript`() {
+    fun `does not infer an unwritten place from a voice activity`() {
         val aiParser = RecordingAiParser(
             ScheduleAiParseOutcome(
                 attempted = true,
@@ -474,7 +475,7 @@ class ScheduleHybridParserServiceTest {
         val service = ScheduleHybridParserService(ruleParser, aiParser)
 
         // 원본 음성은 서버에 올리지 않고 개인정보가 마스킹된 전사문만 AI에 전달한다.
-        // 규칙으로 찾지 못한 목적지는 신뢰도 기준을 통과한 결과로 보완한다.
+        // 높은 모델 신뢰도만으로 원문에 없는 목적지를 채우지 않는다.
         val result = service.parse(
             text = "다음 수요일 오후 7시 약속 등록해줘",
             inputType = ScheduleParseInputType.VOICE_TRANSCRIPT,
@@ -482,14 +483,14 @@ class ScheduleHybridParserServiceTest {
             defaultDurationMinutes = 60,
         )
 
-        assertEquals(1, aiParser.calls)
-        assertTrue(result.aiAttempted)
-        assertEquals("AI가 추론한 장소", result.destination?.name)
+        assertEquals(0, aiParser.calls)
+        assertFalse(result.aiAttempted)
+        assertNull(result.destination)
         assertFalse("destination" in result.missingFields)
     }
 
     @Test
-    fun `selects an exact supplied voice candidate before rule parsing`() {
+    fun `selects an exact supplied voice candidate after initial rule parsing`() {
         val aiParser = RecordingAiParser(
             outcome = ScheduleAiParseOutcome(attempted = true),
             correctionOutcome = ScheduleTranscriptCorrectionOutcome(
@@ -552,11 +553,11 @@ class ScheduleHybridParserServiceTest {
         )
 
         assertEquals(1, aiParser.correctionCalls)
-        // 원문에는 시간이 없으므로 기존 음성 정책대로 일정 필드 AI 추론은 호출하지 않는다.
+        // 규칙으로 제목·장소를 찾았으므로 없는 시각 때문에 추가 AI 호출을 하지 않는다.
         assertEquals(0, aiParser.calls)
         assertNull(result.time)
         assertTrue("time" in result.missingFields)
-        assertEquals(ScheduleParseSource.RULE_FALLBACK, result.parseSource)
+        assertEquals(ScheduleParseSource.RULE, result.parseSource)
         assertTrue(result.aiAttempted)
         assertTrue(result.warnings.any { "불확실해 첫 번째 인식 결과" in it })
     }
@@ -629,7 +630,7 @@ class ScheduleHybridParserServiceTest {
             recognitionConfidence = 0.52,
         )
 
-        assertEquals(1, aiParser.calls)
+        assertEquals(0, aiParser.calls)
         assertTrue(result.needsReview)
         assertTrue(result.warnings.any { "인식 신뢰도가 낮아" in it })
     }
@@ -680,7 +681,7 @@ class ScheduleHybridParserServiceTest {
     }
 
     @Test
-    fun `does not call AI fallback for one shot voice transcript`() {
+    fun `does not call AI merely because a voice clock was not mentioned`() {
         val aiParser = RecordingAiParser(
             ScheduleAiParseOutcome(
                 attempted = true,
@@ -698,11 +699,11 @@ class ScheduleHybridParserServiceTest {
 
         assertEquals(0, aiParser.calls)
         assertEquals("2026-07-03", result.date)
-        assertEquals(ScheduleParseSource.RULE_FALLBACK, result.parseSource)
+        assertEquals(ScheduleParseSource.RULE, result.parseSource)
         assertFalse(result.aiAttempted)
         assertTrue(result.needsReview)
         assertTrue("time" in result.missingFields)
-        assertTrue("destination" in result.missingFields)
+        assertFalse("destination" in result.missingFields)
     }
 
     /**

@@ -1,0 +1,32 @@
+{
+  "classification": "SAME_SYNTHETIC_PROVIDER_RESPONSE_BEFORE_AFTER",
+  "providers": ["ODsay", "Seoul bus arrivals"],
+  "physicalTransitHttpCalls": 0,
+  "sameResponseRegression": {
+    "beforeOnTimeAccepted": false,
+    "afterOnTimeAccepted": true,
+    "routeQueryMinuteOffsetSeconds": 60,
+    "recommendedDepartureOffsetSeconds": 23,
+    "accessWalkingSeconds": 120,
+    "boardingMarginSeconds": 60,
+    "boardingReadinessOffsetSeconds": 203,
+    "firstVehicleArrivalAtBoardingStopOffsetSeconds": 205,
+    "firstVehicleArrivalAtAlightingStopOffsetSeconds": 330,
+    "egressWalkingSeconds": 63,
+    "firstVehicleDestinationOffsetSeconds": 393,
+    "nextVehicleDestinationOffsetSeconds": 523,
+    "seoulPairedArrivalLookupsPerEvaluation": 1,
+    "oneSecondAfterDeadlineShownAsConfirmedLate": true,
+    "earlyOrExpiredFirstVehicleRejected": true,
+    "serverTestsPassed": 960,
+    "iosHarnessTestsPassed": 356
+  },
+  "matchedPhysicalBusAccuracySamples": 0,
+  "sameConditionsNaverSamples": 0,
+  "previousPublicBusProbe": {
+    "observedAt": "2026-11-30T11:47:30.906837+09:00",
+    "httpStatus": 401,
+    "followupAuthenticatedRequestsThisTurn": 0,
+    "evidence": "nangok-1150-odsay-5524.json"
+  }
+}

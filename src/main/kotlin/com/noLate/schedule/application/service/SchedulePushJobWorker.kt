@@ -97,6 +97,7 @@ class SchedulePushJobWorker(
     @Value("\${eta.transit.boarding-buffer-seconds:60}") private val boardingBufferSeconds: Long = 60,
     private val timetableTransferEvaluator: com.noLate.eta.application.transit.TransitTransferFeasibilityEvaluator =
         com.noLate.eta.application.transit.TransitTransferFeasibilityEvaluator(),
+    private val departureAlarmEstimate: DepartureAlarmEstimate? = null,
     private val plannedSeoulBusRouteRefresher: com.noLate.eta.application.transit.PlannedSeoulBusRouteRefresher? = null,
 ) {
     init {
@@ -267,8 +268,9 @@ class SchedulePushJobWorker(
             val singleCheck = job.departureCheckGeneration != null && route.travelMode in setOf(ScheduleTravelMode.CAR, ScheduleTravelMode.TRANSIT)
             val freshRegistration = selectedRoute.providerCheckedAt?.let {
                 !it.isAfter(now) && !it.isBefore(now.minusSeconds(120)) && job.departureAt <= now.plusSeconds(300)
-            } == true && (selectedRoute.drivingEstimate != null || selectedRoute.odsayBusPreview != null || selectedRoute.odsayTimetable != null)
-            val reminderOnly = singleCheck && (!job.firstDepartureCheckInGeneration || freshRegistration)
+            } == true && (selectedRoute.alarmOnly || selectedRoute.drivingEstimate != null || selectedRoute.odsayBusPreview != null || selectedRoute.odsayTimetable != null)
+            val reminderOnly = route.travelMode !in setOf(ScheduleTravelMode.CAR, ScheduleTravelMode.TRANSIT) ||
+                singleCheck && (!job.firstDepartureCheckInGeneration || freshRegistration)
             val canonicalMinutes = route.travelMinutes?.let {
                 require(EtaTravelTimePolicy.isValid(it, maxTravelMinutes)) {
                     "저장된 이동 시간은 1~$maxTravelMinutes 사이여야 합니다."
@@ -331,7 +333,10 @@ class SchedulePushJobWorker(
             val providerResult = when {
                 reminderOnly -> request.fallbackResult(TrafficFailureReasons.ETA_FALLBACK)
                 trackSavedPlan -> request.fallbackResult(TrafficFailureReasons.TRANSIT_TRACKING_SAVED_ROUTE)
-                singleCheck -> DepartureProviderBudget.run(job.scheduleId, job.memberId) { trafficClient.getTravelMinutes(request) }
+                singleCheck -> DepartureProviderBudget.run(job.scheduleId, job.memberId) {
+                    if (selectedRoute.alarmOnly && departureAlarmEstimate != null) departureAlarmEstimate.calculate(request)
+                    else trafficClient.getTravelMinutes(request)
+                }
                 else -> trafficClient.getTravelMinutes(request)
             }
 

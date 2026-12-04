@@ -1,0 +1,38 @@
+{
+  "classification": "REAL_SIMULATOR_OS_DELIVERY_CONTROLLED_PROVIDER_INPUT",
+  "result": "PASSED",
+  "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+  "scope": [
+    "background"
+  ],
+  "database": "H2_MEMORY_ONLY",
+  "physicalTransitHttpCalls": 0,
+  "effectiveJourneyDepartureAt": "2026-11-30T03:05:16Z",
+  "protectedDepartureAt": "2026-11-30T03:04:37Z",
+  "nativeAlarm": {
+    "generation": 0,
+    "operation": "UPSERT",
+    "trigger_at": "2026-11-30T03:04:37Z"
+  },
+  "delivery": {
+    "mode": "background",
+    "result": "PASSED",
+    "scheduledAt": "2026-11-30T03:04:37+00:00",
+    "observedAt": "2026-11-30T03:04:38+00:00",
+    "deliveryDelaySeconds": 1.0,
+    "audibleSoundMeasured": false
+  },
+  "nativeAndOsPendingAfterCleanup": 0,
+  "nativePendingCleanup": "PASSED",
+  "originalAppEndpointRestored": true,
+  "audibleSoundMeasured": false,
+  "fcmDeliveryVerified": false,
+  "realWorldAccuracyVerified": false,
+  "reportSourceRoot": "/private/tmp/nolate-eta-mock-e2e.9t67puob",
+  "sourceHashes": {
+    "report.json": "4c25558ae34532ae9fca9982a4c89f0a5f09f748ab2c47c86ba4b3ce737fd83d",
+    "success-before-background.json": "c5c864149158b7a901a8d2e008df15be50d5374a3f345e817e89b64d82b4c5d6",
+    "ui-delivery-background/run.log": "6f77e87196e556bad455e1a1cf5353e4703f3c1640dbc3c0e34c24f7323bd386",
+    "ui-native-cleanup/run.log": "a5d801ff103d120d5cb2437defc090c1304e7eb71b7853cdc0cacf3f4345239a"
+  }
+}

@@ -1,0 +1,265 @@
+{
+  "id": 121501,
+  "appointment": "2026-12-04T15:22:00+09:00",
+  "scope": "Existing authenticated test account in the installed simulator app, journey features enabled. Real provider timetable and operating-system local alarm. Server push transport is simulated in this fixture. Home after first automatic check. GPS movement, when observed, is supplied by the simulator.",
+  "physicalTripObserved": false,
+  "events": [
+    {
+      "at": "2026-12-04T14:36:08.847177+09:00",
+      "stage": "newForm"
+    },
+    {
+      "at": "2026-12-04T14:36:14.498269+09:00",
+      "stage": "existingAuthenticatedSessionAndGuidanceEnabled",
+      "capabilities": {
+        "automaticEntry": true,
+        "base": "http://127.0.0.1:5550",
+        "journeyEnabled": true,
+        "memberId": 296,
+        "notification": "authorized",
+        "sound": "enabled"
+      }
+    },
+    {
+      "at": "2026-12-04T14:36:14.705624+09:00",
+      "stage": "foregroundWorkerAndReservation"
+    },
+    {
+      "at": "2026-12-04T14:36:17.435088+09:00",
+      "stage": "foregroundStatus",
+      "status": {
+        "firstEvaluationDue": "2026-12-04T05:36:51.919014Z",
+        "futureRail": {
+          "arrival": "2026-12-04T06:21:13Z",
+          "departure": "2026-12-04T05:59:00Z",
+          "identity": "bda096829f1873f08ce742bd6aabe380f883162fe540db96fb76f7ed5080e82e",
+          "provider": "odsay",
+          "rides": [
+            {
+              "basis": "TIMETABLE",
+              "from": "동작",
+              "line": "수도권 4호선",
+              "plannedAlight": "2026-12-04T06:06:00Z",
+              "plannedBoard": "2026-12-04T06:01:30Z",
+              "scheduledTrain": "K4617",
+              "sequence": 1,
+              "terminal": "오이도",
+              "to": "사당"
+            },
+            {
+              "basis": "TIMETABLE",
+              "from": "사당",
+              "line": "수도권 2호선",
+              "plannedAlight": "2026-12-04T06:20:00Z",
+              "plannedBoard": "2026-12-04T06:12:30Z",
+              "scheduledTrain": "2268",
+              "sequence": 3,
+              "terminal": "성수",
+              "to": "신림"
+            }
+          ]
+        },
+        "id": "121501",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-04T05:59:00Z",
+        "source": "TIMETABLE_PROVIDER",
+        "stale": true,
+        "travelMinutes": 28
+      },
+      "calendar": [
+        {
+          "recommendedDepartureAt": "2026-12-04T05:59:00Z",
+          "scheduleId": 121501,
+          "targetArrivalAt": "2026-12-04T06:22:00Z",
+          "travelMinutes": null
+        }
+      ],
+      "labels": [
+        "14:59 출발 예정",
+        "15:21 도착 예상 · 시간표 기준"
+      ]
+    },
+    {
+      "at": "2026-12-04T14:36:20.243526+09:00",
+      "stage": "homeAfterFirstWorkerAndReservation"
+    },
+    {
+      "at": "2026-12-04T14:36:20.246021+09:00",
+      "stage": "systemReservation",
+      "pending": {
+        "id": 121501,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.575e1169-7ed7-5034-b4b4-0d13fa9ea321",
+        "triggerAt": "2026-12-04T14:59:00+09:00"
+      },
+      "delivered": null,
+      "desired": {
+        "schedule_id": 121501,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T05:59:00Z"
+      }
+    },
+    {
+      "at": "2026-12-04T14:59:00.461610+09:00",
+      "stage": "systemReservation",
+      "pending": null,
+      "delivered": {
+        "id": 121501,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.575e1169-7ed7-5034-b4b4-0d13fa9ea321",
+        "triggerAt": "2026-12-04T14:59:00+09:00"
+      },
+      "desired": {
+        "schedule_id": 121501,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T05:59:00Z"
+      }
+    },
+    {
+      "at": "2026-12-04T14:59:00.461948+09:00",
+      "stage": "observedOsDelivery",
+      "receipt": {
+        "id": 121501,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.575e1169-7ed7-5034-b4b4-0d13fa9ea321",
+        "triggerAt": "2026-12-04T14:59:00+09:00"
+      },
+      "cmd": {
+        "schedule_id": 121501,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T05:59:00Z"
+      }
+    },
+    {
+      "at": "2026-12-04T14:59:02.068673+09:00",
+      "stage": "banner",
+      "deviceNotificationCenter": [
+        {
+          "occurrence": "M0",
+          "generation": "0",
+          "identifier": "nolate.departure.575e1169-7ed7-5034-b4b4-0d13fa9ea321",
+          "triggerAt": "2026-12-04T14:59:00+09:00"
+        },
+        {
+          "occurrence": "M10",
+          "generation": "0",
+          "identifier": "nolate.departure.9e33ecd1-b322-5af0-8a1b-6365a4e4f050",
+          "triggerAt": "2026-12-04T14:49:00+09:00"
+        },
+        {
+          "occurrence": "M15",
+          "generation": "0",
+          "identifier": "nolate.departure.77693e05-12c6-5d01-ba6d-bc7cf296ca75",
+          "triggerAt": "2026-12-04T14:44:00+09:00"
+        },
+        {
+          "occurrence": "M5",
+          "generation": "0",
+          "identifier": "nolate.departure.0d4c48d1-57cc-5691-964f-6610b15a2e32",
+          "triggerAt": "2026-12-04T14:54:00+09:00"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T14:59:02.588721+09:00",
+      "stage": "notificationBodyTappedOnce"
+    },
+    {
+      "at": "2026-12-04T14:59:07.604061+09:00",
+      "stage": "sameScheduleAfterOneTap",
+      "route": {
+        "id": "121501",
+        "basis": "TIMETABLE",
+        "clock": "2026-12-04T05:59:00Z",
+        "arrival": "2026-12-04T06:21:13Z",
+        "summary": "15:21 도착 예상 · 총 23분",
+        "steps": [
+          {
+            "title": "동작역[수도권4호선]",
+            "type": "ORIGIN"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T05:59:00.000Z",
+            "title": "도보",
+            "to": "2026-12-04T06:00:00.000Z",
+            "type": "WALK"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T06:01:30.000Z",
+            "scheduledAlight": "2026-12-04T06:06:00Z",
+            "scheduledBoard": "2026-12-04T06:01:30Z",
+            "scheduledTrain": "K4617",
+            "title": "동작",
+            "to": "2026-12-04T06:06:00.000Z",
+            "type": "SUBWAY"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T06:06:00.000Z",
+            "title": "도보",
+            "to": "2026-12-04T06:08:37.000Z",
+            "type": "WALK"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T06:12:30.000Z",
+            "scheduledAlight": "2026-12-04T06:20:00Z",
+            "scheduledBoard": "2026-12-04T06:12:30Z",
+            "scheduledTrain": "2268",
+            "title": "사당",
+            "to": "2026-12-04T06:20:00.000Z",
+            "type": "SUBWAY"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T06:20:00.000Z",
+            "title": "도보",
+            "to": "2026-12-04T06:21:13.000Z",
+            "type": "WALK"
+          },
+          {
+            "title": "신림역",
+            "type": "DESTINATION"
+          }
+        ]
+      },
+      "notification": {
+        "generation": "0",
+        "id": "121501",
+        "identifier": "nolate.departure.575e1169-7ed7-5034-b4b4-0d13fa9ea321",
+        "occurrence": "M0"
+      }
+    },
+    {
+      "at": "2026-12-04T15:00:28.011560+09:00",
+      "stage": "guidanceUnconfirmed",
+      "native": {
+        "status": "IDLE",
+        "scheduleId": null,
+        "qualityReason": "NOT_ARMED",
+        "session": null
+      }
+    }
+  ],
+  "navigationDiagnosis": {
+    "appReported": "PENDING_STOP_BLOCKS_PREPARE",
+    "queue": {
+      "checkpointState": "NONE",
+      "errorCode": "AUTOMATIC_AUTH_CHANGED",
+      "pendingStopCount": 1,
+      "status": "RETRY_WAIT"
+    },
+    "olderStopBelongsToDifferentIsolatedServer": true,
+    "olderScheduleId": "120435",
+    "visibleError": "길안내를 준비하지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "evidence": "dongjak-1522-navigation-error.png"
+  }
+}

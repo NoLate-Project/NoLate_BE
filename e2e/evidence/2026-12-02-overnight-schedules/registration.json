@@ -1,0 +1,289 @@
+{
+  "environment": "pinned iOS 27 simulator, installed NoLate, isolated H2 and real ODsay/TMAP, scheduled wall clock in Asia/Seoul",
+  "observedAt": "2026-12-01T12:47:36.371Z",
+  "uiCreateCount": 2,
+  "schedules": [
+    {
+      "id": 363,
+      "createdAt": "2026-12-01T12:45:41.959813Z",
+      "requestMethod": "POST",
+      "httpStatus": 200,
+      "mode": "CAR",
+      "from": "노원역",
+      "to": "신림역",
+      "targetAt": "2026-12-01T23:30:00Z",
+      "initialRecommendedDepartureAt": "2026-12-01T22:05:00Z",
+      "routeArrivalAtRegistration": "2026-12-01T23:30:00.000Z",
+      "initialMinutes": 85,
+      "notificationEnabled": true,
+      "nextCheckAt": "2026-12-01T21:05:00Z",
+      "savedStatus": {
+        "id": "363",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-01T22:05:00Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true,
+        "travelMinutes": 85
+      },
+      "nativeReservations": [
+        {
+          "generation": 0,
+          "occurrenceId": "M15",
+          "scheduleId": "363",
+          "triggerAt": "2026-12-01T21:50:00.000Z"
+        },
+        {
+          "generation": 0,
+          "occurrenceId": "M10",
+          "scheduleId": "363",
+          "triggerAt": "2026-12-01T21:55:00.000Z"
+        },
+        {
+          "generation": 0,
+          "occurrenceId": "M5",
+          "scheduleId": "363",
+          "triggerAt": "2026-12-01T22:00:00.000Z"
+        },
+        {
+          "generation": 0,
+          "occurrenceId": "M0",
+          "scheduleId": "363",
+          "triggerAt": "2026-12-01T22:05:00.000Z"
+        }
+      ],
+      "osPending": [
+        {
+          "generation": "0",
+          "id": "363",
+          "identifier": "nolate.departure.e4c96e67-9cd5-5e05-b958-64af5ef373e4",
+          "occurrence": "M15",
+          "trigger": {
+            "class": "UNCalendarNotificationTrigger",
+            "dateComponents": {
+              "calendar": "gregorian",
+              "day": 1,
+              "hour": 21,
+              "isLeapMonth": false,
+              "minute": 50,
+              "month": 12,
+              "second": 0,
+              "timeZone": "GMT (GMT) offset 0",
+              "year": 2026
+            },
+            "repeats": false,
+            "type": "calendar"
+          }
+        },
+        {
+          "generation": "0",
+          "id": "363",
+          "identifier": "nolate.departure.28ebc338-7e17-5b1f-9beb-f658918eb333",
+          "occurrence": "M10",
+          "trigger": {
+            "class": "UNCalendarNotificationTrigger",
+            "dateComponents": {
+              "calendar": "gregorian",
+              "day": 1,
+              "hour": 21,
+              "isLeapMonth": false,
+              "minute": 55,
+              "month": 12,
+              "second": 0,
+              "timeZone": "GMT (GMT) offset 0",
+              "year": 2026
+            },
+            "repeats": false,
+            "type": "calendar"
+          }
+        },
+        {
+          "generation": "0",
+          "id": "363",
+          "identifier": "nolate.departure.908a5329-d715-59ce-829e-ecd202c96826",
+          "occurrence": "M5",
+          "trigger": {
+            "class": "UNCalendarNotificationTrigger",
+            "dateComponents": {
+              "calendar": "gregorian",
+              "day": 1,
+              "hour": 22,
+              "isLeapMonth": false,
+              "minute": 0,
+              "month": 12,
+              "second": 0,
+              "timeZone": "GMT (GMT) offset 0",
+              "year": 2026
+            },
+            "repeats": false,
+            "type": "calendar"
+          }
+        },
+        {
+          "generation": "0",
+          "id": "363",
+          "identifier": "nolate.departure.78427c81-0158-5a87-9b6c-0c631fb68250",
+          "occurrence": "M0",
+          "trigger": {
+            "class": "UNCalendarNotificationTrigger",
+            "dateComponents": {
+              "calendar": "gregorian",
+              "day": 1,
+              "hour": 22,
+              "isLeapMonth": false,
+              "minute": 5,
+              "month": 12,
+              "second": 0,
+              "timeZone": "GMT (GMT) offset 0",
+              "year": 2026
+            },
+            "repeats": false,
+            "type": "calendar"
+          }
+        }
+      ]
+    },
+    {
+      "id": 364,
+      "createdAt": "2026-12-01T12:47:20.991896Z",
+      "requestMethod": "POST",
+      "httpStatus": 200,
+      "mode": "TRANSIT",
+      "from": "노원역",
+      "to": "신림역",
+      "targetAt": "2026-12-02T01:30:00Z",
+      "initialRecommendedDepartureAt": "2026-12-02T00:31:00Z",
+      "routeArrivalAtRegistration": "2026-12-02T01:30:00Z",
+      "initialMinutes": 59,
+      "notificationEnabled": true,
+      "nextCheckAt": "2026-12-01T23:31:00Z",
+      "savedStatus": {
+        "id": "364",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-02T00:31:00Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true,
+        "travelMinutes": 59
+      },
+      "nativeReservations": [
+        {
+          "generation": 0,
+          "occurrenceId": "M15",
+          "scheduleId": "364",
+          "triggerAt": "2026-12-02T00:16:00.000Z"
+        },
+        {
+          "generation": 0,
+          "occurrenceId": "M10",
+          "scheduleId": "364",
+          "triggerAt": "2026-12-02T00:21:00.000Z"
+        },
+        {
+          "generation": 0,
+          "occurrenceId": "M5",
+          "scheduleId": "364",
+          "triggerAt": "2026-12-02T00:26:00.000Z"
+        },
+        {
+          "generation": 0,
+          "occurrenceId": "M0",
+          "scheduleId": "364",
+          "triggerAt": "2026-12-02T00:31:00.000Z"
+        }
+      ],
+      "osPending": [
+        {
+          "generation": "0",
+          "id": "364",
+          "identifier": "nolate.departure.7a835edd-d5f1-507a-a0b1-f36a693c5268",
+          "occurrence": "M15",
+          "trigger": {
+            "class": "UNCalendarNotificationTrigger",
+            "dateComponents": {
+              "calendar": "gregorian",
+              "day": 2,
+              "hour": 0,
+              "isLeapMonth": false,
+              "minute": 16,
+              "month": 12,
+              "second": 0,
+              "timeZone": "GMT (GMT) offset 0",
+              "year": 2026
+            },
+            "repeats": false,
+            "type": "calendar"
+          }
+        },
+        {
+          "generation": "0",
+          "id": "364",
+          "identifier": "nolate.departure.c59ec7f6-2ff6-568e-96f1-4a0389c4b5c0",
+          "occurrence": "M10",
+          "trigger": {
+            "class": "UNCalendarNotificationTrigger",
+            "dateComponents": {
+              "calendar": "gregorian",
+              "day": 2,
+              "hour": 0,
+              "isLeapMonth": false,
+              "minute": 21,
+              "month": 12,
+              "second": 0,
+              "timeZone": "GMT (GMT) offset 0",
+              "year": 2026
+            },
+            "repeats": false,
+            "type": "calendar"
+          }
+        },
+        {
+          "generation": "0",
+          "id": "364",
+          "identifier": "nolate.departure.3bda7239-e9be-5ee7-94a2-6fd6e39ae257",
+          "occurrence": "M5",
+          "trigger": {
+            "class": "UNCalendarNotificationTrigger",
+            "dateComponents": {
+              "calendar": "gregorian",
+              "day": 2,
+              "hour": 0,
+              "isLeapMonth": false,
+              "minute": 26,
+              "month": 12,
+              "second": 0,
+              "timeZone": "GMT (GMT) offset 0",
+              "year": 2026
+            },
+            "repeats": false,
+            "type": "calendar"
+          }
+        },
+        {
+          "generation": "0",
+          "id": "364",
+          "identifier": "nolate.departure.efef1b32-18b8-545f-b514-0807678af821",
+          "occurrence": "M0",
+          "trigger": {
+            "class": "UNCalendarNotificationTrigger",
+            "dateComponents": {
+              "calendar": "gregorian",
+              "day": 2,
+              "hour": 0,
+              "isLeapMonth": false,
+              "minute": 31,
+              "month": 12,
+              "second": 0,
+              "timeZone": "GMT (GMT) offset 0",
+              "year": 2026
+            },
+            "repeats": false,
+            "type": "calendar"
+          }
+        }
+      ]
+    }
+  ],
+  "installedCalendarCards": [
+    "ETA E2E real isolated fixture, 12월 2일 오전 8:30, 자차 이동, 신림역, 권장 출발 오전 7:05 · 85분",
+    "ETA E2E real isolated fixture, 12월 2일 오전 10:30, 대중교통 이동, 신림역, 권장 출발 오전 9:31 · 59분"
+  ]
+}

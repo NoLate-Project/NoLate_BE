@@ -54,6 +54,7 @@ class ScheduleTravelPlanService(
     private val routeSetupReminderPolicy: RouteSetupReminderPolicy? = null,
     private val schedulePushJobRepository: SchedulePushJobRepository? = null,
     private val clock: Clock = Clock.systemUTC(),
+    private val departureAlarmEstimate: DepartureAlarmEstimate? = null,
 ) {
     private val seoulZone: ZoneId = ZoneId.of("Asia/Seoul")
 
@@ -92,12 +93,29 @@ class ScheduleTravelPlanService(
             canEditCommonDestination = access?.canEdit ?: canViewAllTravelPlans(memberId, schedule),
         )
 
+        val route = command.routeJson?.let(objectMapper::readTree)
+        val alarmOnly = route?.path("departureAlarmOnly")?.asBoolean() == true
+        val prepared = if (alarmOnly && departureAlarmEstimate != null) {
+            val base = schedule.toDto(objectMapper)
+            val previous = travelPlanRepository.findByScheduleIdAndMemberIdAndDeletedFalse(scheduleId, memberId)
+            val previousInput = previous?.takeIf { ScheduleTravelPlanFingerprint.matches(it, schedule) }?.let {
+                base.copy(origin = SchedulePlaceDto(it.originName, it.originAddress, it.originLat, it.originLng),
+                    travelMode = it.travelMode, route = it.routeJson?.let(objectMapper::readTree),
+                    notificationEnabled = it.notificationEnabled, travelMinutes = it.travelMinutes, departAt = it.departAt?.toString())
+            }
+            val origin = SchedulePlaceDto(command.originName, command.originAddress, command.originLat, command.originLng)
+            ScheduleCoordinateValidator.validateOptional("출발지", command.originLat, command.originLng)
+            val input = base.copy(origin = origin, travelMode = command.travelMode, route = route, notificationEnabled = command.notificationEnabled)
+            val estimate = departureAlarmEstimate.prepare(memberId, input, previousInput)
+            command.copy(routeJson = estimate.route?.toString(), travelMinutes = estimate.travelMinutes, departAt = estimate.departAt)
+        } else command
+
         return upsertLocked(
             memberId = memberId,
             schedule = schedule,
-            command = command,
+            command = prepared,
 
-            requireCompleteRoute = true,
+            requireCompleteRoute = !alarmOnly || command.notificationEnabled,
         )
     }
 

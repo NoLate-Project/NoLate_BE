@@ -1,0 +1,50 @@
+{
+  "scheduleId": 120433,
+  "inputRouteIdentity": "5efbee2d61165d6d5f6aaa7832284ed140d5a45d0e09db9da0602666f45f127b",
+  "before": {
+    "recommendedDepartureAt": "2026-12-03T09:41:43Z",
+    "jobStatus": "CANCELED",
+    "predictedArrivalAt": null,
+    "nextCheckAt": null,
+    "failureReason": "NOTIFICATION_DISABLED: 출발 알림이 비활성화되어 저장된 이동 시간을 사용합니다.",
+    "plannedArrival": null,
+    "plannedTrains": null
+  },
+  "after": {
+    "recommendedDepartureAt": "2026-12-03T09:33:03Z",
+    "jobStatus": "CANCELED",
+    "predictedArrivalAt": null,
+    "nextCheckAt": null,
+    "failureReason": null,
+    "plannedArrival": "2026-12-03T10:38:43Z",
+    "basis": "LAST_ACCEPTED_PLAN",
+    "plannedTrains": [
+      "K4673",
+      "2394"
+    ]
+  },
+  "replayedAt": "2026-12-03T09:35:00Z",
+  "method": "설치 앱의 저장 경로와 자동 재조회 후 받은 전체 유효 경로·첫 승차 응답을 같은 작업 메타데이터로 재생했다. 수정 전 출발 확인 후 실제로 읽은 응답과 대조했다.",
+  "observedBefore": {
+    "source": "SELECTED_ROUTE",
+    "recommendedDepartureAt": "2026-12-03T09:41:43Z",
+    "predictedArrivalAt": null,
+    "plannedJourneyArrivalPrediction": null,
+    "nextCheckAt": null,
+    "failureReason": "NOTIFICATION_DISABLED: 출발 알림이 비활성화되어 저장된 이동 시간을 사용합니다."
+  },
+  "savedPreviewTrains": [
+    "K4675",
+    "2402"
+  ],
+  "alarmReferenceDeparture": "2026-12-03T09:33:03Z",
+  "alarmReferenceArrival": "2026-12-03T10:38:43Z",
+  "recommendedDepartureDifferenceSeconds": -520,
+  "plannedArrivalDifferenceSeconds": null,
+  "plannedArrivalNote": "수정 전에는 출발 확인 후 잠정 도착이 사라져 전후 초 차이를 계산할 수 없다. 수정 후 잠정 도착과 출발 알림 당시 예상 도착은 0초 차이였다.",
+  "sha256": {
+    "savedRoute": "836077f51491b91b5b3ca130090f909b7db5b83f2fca42df30d7ce0d300ff2df",
+    "effectiveRoute": "5a780f2c1c69a5636095a4bf6d69174c48f36bcefab9d1b6b37efa4f93da1e81",
+    "firstBoardingObservation": "be6984878c9cdb85153aae495f7798d9185f87b45a3922aaf29166a769abc240"
+  }
+}

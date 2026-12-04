@@ -1,0 +1,41 @@
+{
+  "input": "dongjak-1234-retained-alarm-input.json",
+  "scope": "Recorded supplementary installed-app input replayed through getDepartureStatus. Times are UTC.",
+  "before": {
+    "recommendedDepartureAt": "2026-12-04T03:01:00Z",
+    "routeStartsAt": "2026-12-04T02:58:00Z",
+    "expectedArrivalAt": "2026-12-04T03:21:43Z",
+    "journeyMinutes": 24,
+    "trainBoardings": [
+      "2026-12-04T03:03:30Z",
+      "2026-12-04T03:13:00Z"
+    ]
+  },
+  "after": {
+    "recommendedDepartureAt": "2026-12-04T03:01:00Z",
+    "routeStartsAt": "2026-12-04T03:01:00Z",
+    "expectedArrivalAt": "2026-12-04T03:21:43Z",
+    "journeyMinutes": 21,
+    "trainBoardings": [
+      "2026-12-04T03:03:30Z",
+      "2026-12-04T03:13:00Z"
+    ]
+  },
+  "deltaSeconds": {
+    "recommendation": 0,
+    "displayedRouteStart": 180,
+    "predictedArrival": 0
+  },
+  "departureRecordObservedInInstalledApp": {
+    "schedule_id": 120901,
+    "departed_at": "2026-12-04T03:03:41.758512Z",
+    "eta_snapshot_evaluated_at": "2026-12-04T03:02:42.607905Z",
+    "eta_snapshot_recommended_departure_at": "2026-12-04T03:01:00Z",
+    "eta_snapshot_predicted_arrival_at": "2026-12-04T03:21:43Z",
+    "eta_snapshot_target_arrival_at": "2026-12-04T03:34:00Z",
+    "eta_snapshot_prediction_basis": "PROVIDER_ABSOLUTE",
+    "eta_snapshot_source": "SELECTED_ROUTE",
+    "eta_snapshot_stale": true
+  },
+  "fieldTrip": false
+}

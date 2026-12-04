@@ -1,0 +1,20 @@
+{
+  "source": "TMAP prediction first-feature properties replayed by TmapTrafficClientTest",
+  "properties": {
+    "departureTime": "2026-12-01T08:18:01+0900",
+    "arrivalTime": "2026-12-01T09:00:00+0900",
+    "totalTime": 2519,
+    "totalDistance": 13557
+  },
+  "before": {
+    "providerMinutes": 42,
+    "workerDepartureAfterMinuteSubtraction": "08:18:00",
+    "providerReturnedToWorkerArrival": null
+  },
+  "after": {
+    "providerMinutes": 42,
+    "workerDepartureFromForecast": "08:18:01",
+    "providerReturnedToWorkerArrival": "09:00:00"
+  },
+  "actualDestinationArrival": null
+}

@@ -14,7 +14,7 @@ import java.time.Clock
 import java.time.Duration
 import java.util.UUID
 
-const val QUICK_SCHEDULE_CONFIDENCE_VERSION = "quick-schedule-v1"
+const val QUICK_SCHEDULE_CONFIDENCE_VERSION = "quick-schedule-v2"
 
 @Service
 class QuickScheduleReliabilityTelemetryService(

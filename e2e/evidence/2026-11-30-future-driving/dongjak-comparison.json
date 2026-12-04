@@ -1,0 +1,35 @@
+{
+  "naverUrl": "https://map.naver.com/p/directions/14135419.07220908,4509403.23481543,Dongjak,,/14129917.66297407,4506440.23301717,Sillim,,/-/car",
+  "origin": [
+    37.50265,
+    126.98063
+  ],
+  "destination": [
+    37.481531,
+    126.93121
+  ],
+  "requestInitiatedAt": "2026-11-30T22:22:38+09:00",
+  "tmapReceivedAt": "2026-11-30T22:22:38+09:00",
+  "durationSeconds": 1767,
+  "distanceMeters": 13475,
+  "naver": {
+    "source": "Public route result, real-time recommendation",
+    "minutesDisplayed": 27,
+    "distanceDisplayed": "16km",
+    "roadNames": [
+      "동작대로",
+      "강남순환도시고속도로",
+      "신림로"
+    ]
+  },
+  "tmap": {
+    "source": "Direct request with the NoLate car provider parameters, searchOption=0 and trafficInfo=Y",
+    "minutesRoundedUp": 30,
+    "firstRoads": [
+      "동작대로",
+      "서빙고로"
+    ],
+    "responseFile": "dongjak-tmap.json"
+  },
+  "actualArrivalAt": null
+}

@@ -1,0 +1,105 @@
+{
+  "scope": "Local H2 replicas of installed-app schedules. Authenticated POST depart-now, POST eta-observations/arrival, and GET departure-status. Arrival reports were sent only to disposable test accounts. All clocks in response fields are UTC.",
+  "physicalTrips": 0,
+  "productionDeployed": false,
+  "tests": {
+    "ScheduleDepartureEtaServiceTest": 151,
+    "ScheduleDepartureStatusConcurrencyIntegrationTest": 3,
+    "ScheduleDepartureStatusServiceUnitTest": 9,
+    "ScheduleEtaAccuracyServiceTest": 17,
+    "ScheduleEtaAccuracyControllerUnitTest": 3
+  },
+  "transit": {
+    "recommendedDepartureAt": "2026-12-03T10:14:00Z",
+    "departedAt": "2026-12-03T10:01:09.873943Z",
+    "actualArrivalAt": "2026-12-03T11:21:13Z",
+    "targetArrivalAt": "2026-12-03T11:31:00Z",
+    "observationVerification": "UNVERIFIED_CLIENT",
+    "accuracyEligible": false,
+    "installedSchedule": 120434,
+    "beforeForecast": {
+      "scheduleId": 563,
+      "evaluatedAt": "2026-12-03T10:00:18.391037Z",
+      "recommendedDepartureAt": "2026-12-03T10:14:00Z",
+      "predictedArrivalAt": null,
+      "futureTimetablePrediction": "2026-12-03T11:20:13Z",
+      "source": "TIMETABLE_PROVIDER",
+      "stale": true,
+      "failureReason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "inJourneyArrival": null
+    },
+    "predictedArrivalBefore": "2026-12-03T11:10:09.873943Z",
+    "predictedArrivalAfter": "2026-12-03T11:20:13Z",
+    "basisBefore": "DEPARTURE_ANCHORED_DURATION",
+    "basisAfter": "PROVIDER_ABSOLUTE",
+    "etaSourceAfter": "TIMETABLE_PROVIDER",
+    "etaStaleAfter": true,
+    "signedErrorBeforeSeconds": 663,
+    "signedErrorAfterSeconds": 60,
+    "actualMinusAppointmentSeconds": -587.0,
+    "duplicatePostsKeptFirstRecord": true,
+    "departureInput": "Time at which the original simulator observer saw the native departure acknowledgement; the replay uses it as the time of the depart-now receipt.",
+    "arrivalInput": "Synthetic, exactly 60 seconds after the original timetable arrival. No passenger arrival was observed.",
+    "displayBeforeGuidance": "20:20 도착 예상 · 시간표 기준",
+    "priorAppEvidence": "../2026-12-03-imminent-subway/early-departure-installed-app.json",
+    "screenFile": "timetable-before-guidance-120434.png",
+    "appliedTimetable": {
+      "identity": "5efbee2d61165d6d5f6aaa7832284ed140d5a45d0e09db9da0602666f45f127b",
+      "arrivalAt": "2026-12-03T11:20:13Z",
+      "trains": [
+        {
+          "sequence": 1,
+          "fromName": "노원",
+          "toName": "사당",
+          "train": "4683",
+          "boardingAt": "2026-12-03T10:19:00Z",
+          "arrivalAt": "2026-12-03T11:07:00Z"
+        },
+        {
+          "sequence": 3,
+          "fromName": "사당",
+          "toName": "신림",
+          "train": "2420",
+          "boardingAt": "2026-12-03T11:11:30Z",
+          "arrivalAt": "2026-12-03T11:19:00Z"
+        }
+      ]
+    },
+    "archivedStatusSHA256": "b148274dd1604eb7c0fd50ccf8b15010b88df08c4474a0da792d69725e12fac6"
+  },
+  "driving": {
+    "recommendedDepartureAt": "2026-12-03T12:45:25Z",
+    "departedAt": "2026-12-03T12:46:59.830740Z",
+    "actualArrivalAt": "2026-12-03T13:02:10.610Z",
+    "targetArrivalAt": "2026-12-03T13:36:00Z",
+    "observationVerification": "UNVERIFIED_CLIENT",
+    "accuracyEligible": false,
+    "installedSchedule": 120437,
+    "beforeForecast": {
+      "scheduleId": 563,
+      "evaluatedAt": "2026-12-03T12:45:31.319238Z",
+      "recommendedDepartureAt": "2026-12-03T12:45:25Z",
+      "predictedArrivalAt": "2026-12-03T13:32:29.319238Z",
+      "futureTimetablePrediction": null,
+      "source": "LIVE_PROVIDER",
+      "stale": false,
+      "failureReason": null,
+      "inJourneyArrival": null
+    },
+    "predictedArrivalBefore": "2026-12-03T13:32:29.319238Z",
+    "predictedArrivalAfter": "2026-12-03T13:32:29.319238Z",
+    "basisBefore": "PROVIDER_ABSOLUTE",
+    "basisAfter": "PROVIDER_ABSOLUTE",
+    "etaSourceAfter": "LIVE_PROVIDER",
+    "etaStaleAfter": false,
+    "signedErrorBeforeSeconds": -1819,
+    "signedErrorAfterSeconds": -1819,
+    "actualMinusAppointmentSeconds": -2029.39,
+    "duplicatePostsKeptFirstRecord": true,
+    "departureInput": "Server receipt from the original simulator drive",
+    "arrivalInput": "Accepted CoreSimulator destination fix from the original drive",
+    "displayAtMovement": "신림역, 22:33 도착 예정, 47분 · 31.2km 남음",
+    "priorAppEvidence": "../2026-12-03-imminent-driving/registered-alarm-to-destination.json",
+    "trafficReplay": "TMAP option 2 and totalTime 2818 seconds, with the same evaluation clock. The tracking screen made its own traffic request."
+  }
+}

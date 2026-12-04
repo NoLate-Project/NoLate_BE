@@ -1,0 +1,37 @@
+{
+  "scheduleId": 120433,
+  "source": "https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do",
+  "provider": "Seoul realtimePosition",
+  "firstRide": "노원역→사당역 4호선 K4673 오이도행",
+  "firstAlightingExpected": "2026-12-03T10:26:00+00:00",
+  "earliestCapturedArrivedState": {
+    "trainNo": "4673",
+    "subwayId": "1004",
+    "statnId": "1004000433",
+    "statnNm": "사당",
+    "statnTid": "1004000456",
+    "statnTnm": "오이도",
+    "updnLine": "1",
+    "directAt": "0",
+    "trainSttus": "1",
+    "recptnDt": "2026-12-03 19:31:04",
+    "lastRecptnDt": "20261203"
+  },
+  "observedByCollectorAt": "2026-12-03T19:31:20+09:00",
+  "sourceTimestampMinusPredictionSeconds": 304,
+  "plannedTransferWalkSeconds": 157,
+  "plannedSecondBoarding": "2026-12-03T10:30:00Z",
+  "estimatedPlatformReachUsingSourceAndPlannedWalk": "2026-12-03T19:33:41+09:00",
+  "secondRideLookup": {
+    "timetableNumber": "2394",
+    "sameNumberRows": [],
+    "sampleCount": 57,
+    "range": [
+      "2026-12-03T18:45:00+09:00",
+      "2026-12-03T19:43:50+09:00"
+    ]
+  },
+  "passengerTransfer": null,
+  "passengerDestinationArrival": null,
+  "scope": "서울시가 해당 열차의 사당 도착 상태를 생성한 시각이다. 같은 상태가 뒤에 반복되어 가장 이른 보존 표본을 사용했다. 실제 문 열림, 승객의 환승 및 도착은 관측하지 않았다. 2호선의 시간표 번호만으로 실시간 차량 신원을 확정할 수 없다."
+}

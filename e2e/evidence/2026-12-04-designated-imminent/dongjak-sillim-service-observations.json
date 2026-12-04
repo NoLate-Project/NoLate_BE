@@ -1,0 +1,813 @@
+{
+  "source": "서울시 실시간 지하철 도착 정보 · 실시간 열차 위치",
+  "requestedLine": "2호선",
+  "station": "신림",
+  "expectedTrainNumbers": [
+    "2080",
+    "2082"
+  ],
+  "passengerTrip": false,
+  "stationReports": [
+    {
+      "receivedAt": "2026-12-04T08:04:56.459769+09:00",
+      "station": "신림",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "btrainNo": "2073",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:04:01",
+          "barvlDt": "120",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "2075",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "3분 30초 후",
+          "arvlMsg3": "구로디지털단지",
+          "recptnDt": "2026-12-04 08:04:01",
+          "barvlDt": "210",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "3080",
+          "bstatnNm": "성수",
+          "arvlCd": "3",
+          "arvlMsg2": "전역 출발",
+          "arvlMsg3": "봉천",
+          "recptnDt": "2026-12-04 08:04:01",
+          "barvlDt": "100",
+          "updnLine": "내선"
+        },
+        {
+          "btrainNo": "3082",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "5분 50초 후",
+          "arvlMsg3": "사당",
+          "recptnDt": "2026-12-04 08:04:01",
+          "barvlDt": "350",
+          "updnLine": "내선"
+        }
+      ]
+    },
+    {
+      "receivedAt": "2026-12-04T08:05:36.503674+09:00",
+      "station": "신림",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "btrainNo": "2073",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:04:28",
+          "barvlDt": "120",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "2075",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "3분 30초 후",
+          "arvlMsg3": "구로디지털단지",
+          "recptnDt": "2026-12-04 08:04:28",
+          "barvlDt": "210",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "3080",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "봉천",
+          "recptnDt": "2026-12-04 08:04:28",
+          "barvlDt": "90",
+          "updnLine": "내선"
+        },
+        {
+          "btrainNo": "3082",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "4분 후",
+          "arvlMsg3": "낙성대",
+          "recptnDt": "2026-12-04 08:04:28",
+          "barvlDt": "240",
+          "updnLine": "내선"
+        }
+      ]
+    },
+    {
+      "receivedAt": "2026-12-04T08:06:16.540760+09:00",
+      "station": "신림",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "btrainNo": "2073",
+          "bstatnNm": "성수",
+          "arvlCd": "3",
+          "arvlMsg2": "전역 출발",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:05:26",
+          "barvlDt": "110",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "2077",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "3분 30초 후",
+          "arvlMsg3": "구로디지털단지",
+          "recptnDt": "2026-12-04 08:05:26",
+          "barvlDt": "210",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "3080",
+          "bstatnNm": "성수",
+          "arvlCd": "3",
+          "arvlMsg2": "전역 출발",
+          "arvlMsg3": "봉천",
+          "recptnDt": "2026-12-04 08:05:26",
+          "barvlDt": "80",
+          "updnLine": "내선"
+        },
+        {
+          "btrainNo": "3082",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "4분 후",
+          "arvlMsg3": "낙성대",
+          "recptnDt": "2026-12-04 08:05:26",
+          "barvlDt": "240",
+          "updnLine": "내선"
+        }
+      ]
+    },
+    {
+      "receivedAt": "2026-12-04T08:06:56.571500+09:00",
+      "station": "신림",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "btrainNo": "2075",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:06:25",
+          "barvlDt": "120",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "2073",
+          "bstatnNm": "성수",
+          "arvlCd": "3",
+          "arvlMsg2": "전역 출발",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:06:25",
+          "barvlDt": "110",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "3082",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "2분 30초 후",
+          "arvlMsg3": "서울대입구",
+          "recptnDt": "2026-12-04 08:06:25",
+          "barvlDt": "150",
+          "updnLine": "내선"
+        },
+        {
+          "btrainNo": "2084",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "5분 50초 후",
+          "arvlMsg3": "사당",
+          "recptnDt": "2026-12-04 08:06:25",
+          "barvlDt": "350",
+          "updnLine": "내선"
+        }
+      ]
+    },
+    {
+      "receivedAt": "2026-12-04T08:07:36.611876+09:00",
+      "station": "신림",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "btrainNo": "2075",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:06:46",
+          "barvlDt": "120",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "2073",
+          "bstatnNm": "성수",
+          "arvlCd": "3",
+          "arvlMsg2": "전역 출발",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:06:46",
+          "barvlDt": "110",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "3082",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "2분 30초 후",
+          "arvlMsg3": "서울대입구",
+          "recptnDt": "2026-12-04 08:06:46",
+          "barvlDt": "150",
+          "updnLine": "내선"
+        },
+        {
+          "btrainNo": "2084",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "4분 후",
+          "arvlMsg3": "낙성대",
+          "recptnDt": "2026-12-04 08:06:46",
+          "barvlDt": "240",
+          "updnLine": "내선"
+        }
+      ]
+    },
+    {
+      "receivedAt": "2026-12-04T08:08:16.645634+09:00",
+      "station": "신림",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "btrainNo": "2075",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:07:13",
+          "barvlDt": "120",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "2077",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "3분 30초 후",
+          "arvlMsg3": "구로디지털단지",
+          "recptnDt": "2026-12-04 08:07:13",
+          "barvlDt": "210",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "3082",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "2분 30초 후",
+          "arvlMsg3": "서울대입구",
+          "recptnDt": "2026-12-04 08:07:13",
+          "barvlDt": "150",
+          "updnLine": "내선"
+        },
+        {
+          "btrainNo": "2084",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "4분 후",
+          "arvlMsg3": "낙성대",
+          "recptnDt": "2026-12-04 08:07:13",
+          "barvlDt": "240",
+          "updnLine": "내선"
+        }
+      ]
+    },
+    {
+      "receivedAt": "2026-12-04T08:08:56.681281+09:00",
+      "station": "신림",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "btrainNo": "2075",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:08:11",
+          "barvlDt": "120",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "2077",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "3분 20초 후",
+          "arvlMsg3": "구로디지털단지",
+          "recptnDt": "2026-12-04 08:08:11",
+          "barvlDt": "200",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "3082",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "2분 20초 후",
+          "arvlMsg3": "서울대입구",
+          "recptnDt": "2026-12-04 08:08:11",
+          "barvlDt": "140",
+          "updnLine": "내선"
+        },
+        {
+          "btrainNo": "2084",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "4분 후",
+          "arvlMsg3": "낙성대",
+          "recptnDt": "2026-12-04 08:08:11",
+          "barvlDt": "240",
+          "updnLine": "내선"
+        }
+      ]
+    },
+    {
+      "receivedAt": "2026-12-04T08:09:36.736579+09:00",
+      "station": "신림",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "btrainNo": "2075",
+          "bstatnNm": "성수",
+          "arvlCd": "3",
+          "arvlMsg2": "전역 출발",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:08:43",
+          "barvlDt": "110",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "2077",
+          "bstatnNm": "성수",
+          "arvlCd": "3",
+          "arvlMsg2": "전역 출발",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:08:43",
+          "barvlDt": "130",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "3082",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "봉천",
+          "recptnDt": "2026-12-04 08:08:43",
+          "barvlDt": "90",
+          "updnLine": "내선"
+        },
+        {
+          "btrainNo": "2084",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "3분 50초 후",
+          "arvlMsg3": "낙성대",
+          "recptnDt": "2026-12-04 08:08:43",
+          "barvlDt": "230",
+          "updnLine": "내선"
+        }
+      ]
+    },
+    {
+      "receivedAt": "2026-12-04T08:10:16.778447+09:00",
+      "station": "신림",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "btrainNo": "2077",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:09:15",
+          "barvlDt": "120",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "2075",
+          "bstatnNm": "성수",
+          "arvlCd": "3",
+          "arvlMsg2": "전역 출발",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:09:15",
+          "barvlDt": "110",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "3082",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "봉천",
+          "recptnDt": "2026-12-04 08:09:15",
+          "barvlDt": "90",
+          "updnLine": "내선"
+        },
+        {
+          "btrainNo": "2084",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "2분 30초 후",
+          "arvlMsg3": "서울대입구",
+          "recptnDt": "2026-12-04 08:09:15",
+          "barvlDt": "150",
+          "updnLine": "내선"
+        }
+      ]
+    },
+    {
+      "receivedAt": "2026-12-04T08:10:56.814678+09:00",
+      "station": "신림",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "btrainNo": "2077",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:09:41",
+          "barvlDt": "120",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "2075",
+          "bstatnNm": "성수",
+          "arvlCd": "3",
+          "arvlMsg2": "전역 출발",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:09:41",
+          "barvlDt": "110",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "3082",
+          "bstatnNm": "성수",
+          "arvlCd": "3",
+          "arvlMsg2": "전역 출발",
+          "arvlMsg3": "봉천",
+          "recptnDt": "2026-12-04 08:09:41",
+          "barvlDt": "80",
+          "updnLine": "내선"
+        },
+        {
+          "btrainNo": "2084",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "2분 30초 후",
+          "arvlMsg3": "서울대입구",
+          "recptnDt": "2026-12-04 08:09:41",
+          "barvlDt": "150",
+          "updnLine": "내선"
+        }
+      ]
+    },
+    {
+      "receivedAt": "2026-12-04T08:11:36.848498+09:00",
+      "station": "신림",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "btrainNo": "2077",
+          "bstatnNm": "성수",
+          "arvlCd": "3",
+          "arvlMsg2": "전역 출발",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:10:55",
+          "barvlDt": "110",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "3079",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:10:55",
+          "barvlDt": "130",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "2084",
+          "bstatnNm": "성수",
+          "arvlCd": "4",
+          "arvlMsg2": "전역 진입",
+          "arvlMsg3": "봉천",
+          "recptnDt": "2026-12-04 08:10:55",
+          "barvlDt": "100",
+          "updnLine": "내선"
+        },
+        {
+          "btrainNo": "2086",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "5분 50초 후",
+          "arvlMsg3": "사당",
+          "recptnDt": "2026-12-04 08:10:55",
+          "barvlDt": "350",
+          "updnLine": "내선"
+        }
+      ]
+    },
+    {
+      "receivedAt": "2026-12-04T08:12:16.900064+09:00",
+      "station": "신림",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "btrainNo": "2077",
+          "bstatnNm": "성수",
+          "arvlCd": "3",
+          "arvlMsg2": "전역 출발",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:11:16",
+          "barvlDt": "110",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "3079",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:11:16",
+          "barvlDt": "130",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "2084",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "봉천",
+          "recptnDt": "2026-12-04 08:11:16",
+          "barvlDt": "90",
+          "updnLine": "내선"
+        },
+        {
+          "btrainNo": "2086",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "5분 50초 후",
+          "arvlMsg3": "사당",
+          "recptnDt": "2026-12-04 08:11:16",
+          "barvlDt": "350",
+          "updnLine": "내선"
+        }
+      ]
+    },
+    {
+      "receivedAt": "2026-12-04T08:12:56.943469+09:00",
+      "station": "신림",
+      "code": "INFO-000",
+      "rows": [
+        {
+          "btrainNo": "3079",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:11:59",
+          "barvlDt": "120",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "2077",
+          "bstatnNm": "성수",
+          "arvlCd": "3",
+          "arvlMsg2": "전역 출발",
+          "arvlMsg3": "신대방",
+          "recptnDt": "2026-12-04 08:11:59",
+          "barvlDt": "110",
+          "updnLine": "외선"
+        },
+        {
+          "btrainNo": "2084",
+          "bstatnNm": "성수",
+          "arvlCd": "5",
+          "arvlMsg2": "전역 도착",
+          "arvlMsg3": "봉천",
+          "recptnDt": "2026-12-04 08:11:59",
+          "barvlDt": "90",
+          "updnLine": "내선"
+        },
+        {
+          "btrainNo": "2086",
+          "bstatnNm": "성수",
+          "arvlCd": "99",
+          "arvlMsg2": "4분 후",
+          "arvlMsg3": "낙성대",
+          "recptnDt": "2026-12-04 08:11:59",
+          "barvlDt": "240",
+          "updnLine": "내선"
+        }
+      ]
+    }
+  ],
+  "positionPollsFor2082": [
+    {
+      "receivedAt": "2026-12-04T08:04:30.323713+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 61,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:05:07.740048+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 61,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:05:44.794945+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 62,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:06:21.851284+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 62,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:06:58.918404+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 62,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:07:35.982478+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 63,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:08:13.039622+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 64,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:08:50.112980+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 64,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:09:27.357976+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 62,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:10:04.433512+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 63,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:10:41.492868+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 62,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:11:18.612830+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 61,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:11:55.732439+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 61,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:12:32.856272+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 60,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:13:09.923364+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 64,
+      "matched": []
+    },
+    {
+      "receivedAt": "2026-12-04T08:13:46.980887+09:00",
+      "api": "seoul realtimePosition",
+      "line": "2호선",
+      "scheduledTrain": "2082",
+      "providerCode": "INFO-000",
+      "returnedRows": 64,
+      "matched": []
+    }
+  ],
+  "independentPositionReport": {
+    "receivedAt": "2026-12-04T08:12:13.830355+09:00",
+    "api": "seoul realtimePosition",
+    "line": "2호선",
+    "scheduledTrain": "2082",
+    "providerCode": "INFO-000",
+    "returnedRows": 60,
+    "matched": [
+      {
+        "subwayId": "1002",
+        "statnNm": "구로디지털단지",
+        "trainNo": "3080",
+        "updnLine": "0",
+        "trainSttus": "1",
+        "recptnDt": "2026-12-04 08:10:52",
+        "lastRecptnDt": "20261204",
+        "statnTid": "1002000211",
+        "statnTnm": "성수종착"
+      },
+      {
+        "subwayId": "1002",
+        "statnNm": "봉천",
+        "trainNo": "2084",
+        "updnLine": "0",
+        "trainSttus": "1",
+        "recptnDt": "2026-12-04 08:11:00",
+        "lastRecptnDt": "20261204",
+        "statnTid": "1002000211",
+        "statnTnm": "성수종착"
+      },
+      {
+        "subwayId": "1002",
+        "statnNm": "신림",
+        "trainNo": "3082",
+        "updnLine": "0",
+        "trainSttus": "2",
+        "recptnDt": "2026-12-04 08:11:46",
+        "lastRecptnDt": "20261204",
+        "statnTid": "1002000211",
+        "statnTnm": "성수종착"
+      }
+    ]
+  },
+  "interpretation": "08:11:46에 3082열차가 신림역 출발 상태로 보고됐다. 시간표 열차 2080·2082와 동일한 편성이라는 근거가 없어 어느 경로의 승객 도착시각으로도 집계하지 않았다."
+}

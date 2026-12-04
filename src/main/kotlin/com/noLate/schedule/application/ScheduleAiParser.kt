@@ -21,6 +21,13 @@ data class ScheduleAiParseResult(
     val destinationConfidence: Double = 0.0,
     val summary: String? = null,
     val summaryConfidence: Double = 0.0,
+    val title: String? = null,
+    val titleConfidence: Double = 0.0,
+    val titleEvidence: String? = null,
+    val dateEvidence: String? = null,
+    val timeEvidence: String? = null,
+    val originEvidence: String? = null,
+    val destinationEvidence: String? = null,
 )
 
 /**

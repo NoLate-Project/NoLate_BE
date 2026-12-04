@@ -1,0 +1,78 @@
+{
+  "classification": "NAVER_PUBLIC_GROUPED_BUS_DISPLAY",
+  "serviceDate": "2026-11-30",
+  "provider": "NAVER_MAP_PUBLIC_UI",
+  "queryMode": "DEPART_AT",
+  "mocked": false,
+  "arrivalClockRounding": "UNKNOWN",
+  "requestedDepartureAt": "2026-11-30T17:30:00+09:00",
+  "suggestedDepartureAt": "2026-11-30T17:31:00+09:00",
+  "displayedArrivalAt": "2026-11-30T17:44:00+09:00",
+  "observedAt": "2026-11-30T17:18:50+09:00",
+  "requestedCoordinates": {
+    "origin": {
+      "lat": 37.497952,
+      "lng": 127.027619
+    },
+    "destination": {
+      "lat": 37.500622,
+      "lng": 127.036456
+    }
+  },
+  "visibleEvidenceLabels": [
+    "오늘 오후 05:30 출발 접기",
+    "13분 오후 5:44 도착 1,500원 도보 5분 간선버스 2분 도보 5분 간선 간선 강남역1번출구.역삼세무서 도착정보 146 740 360 040 341 버스 146 2분 1정류장 여유 버스 740 4분 1정류장 여유 하차 역삼역.포스코타워역삼 상세보기",
+    "도보 5분 17:31 출발 NoLate-public-Gangnam 파노라마 보기 도보 174m",
+    "간선버스 2분 강남역1번출구.역삼세무서 승차 23287 파노라마 보기 버스 146, 740, 360, 040, 341 146 2분1정류장 여유 740 4분1정류장 여유 버스 도착정보 더보기 1개 정류장 이동",
+    "도보 5분 역삼역.포스코타워역삼 하차 23288 파노라마 보기 도보 279m",
+    "도착 17:44 NoLate-public-Yeoksam 상세정보 파노라마 보기"
+  ],
+  "routeEvidenceLabel": "13분 오후 5:44 도착 1,500원 도보 5분 간선버스 2분 도보 5분 간선 간선 강남역1번출구.역삼세무서 도착정보 146 740 360 040 341 버스 146 2분 1정류장 여유 버스 740 4분 1정류장 여유 하차 역삼역.포스코타워역삼 상세보기",
+  "displayedBusNumbers": [
+    "146",
+    "740",
+    "360",
+    "040",
+    "341"
+  ],
+  "walks": {
+    "access": {
+      "minutes": 5,
+      "meters": 174
+    },
+    "egress": {
+      "minutes": 5,
+      "meters": 279
+    }
+  },
+  "visibleStopIds": {
+    "boardingArs": "23287",
+    "alightingArs": "23288"
+  },
+  "groupRideMinutes": 2,
+  "separate360StopPanelLabel": "간선 360 7분2정류장14분4정류장 저장",
+  "singleRouteVerifierRejection": "The selected card must show each boarding in order and a single bus with both stops",
+  "exclusionReasons": [
+    "GROUPED_ROUTE_NO_360_DESTINATION_ETA",
+    "DISPLAYED_DOOR_DEPARTURE_DIFFERS",
+    "NO_PAIRED_NOLATE_WORKER_EVALUATION"
+  ],
+  "sameConditionMapSamples": 0,
+  "sameVehicleSamples": 0,
+  "nolateEvaluationCount": 0,
+  "seoulBusApiCalls": 0,
+  "snapshots": {
+    "detail-1730": {
+      "file": "NoLate_FE/output/playwright/eta-1130-direct-360/detail-1730.txt",
+      "sha256": "6ac933c2ce5a805b0dba3d7cc80ab31977e3bdd6d6ec2f9f381c8f125a04977a"
+    },
+    "detail-all-arrivals-1730": {
+      "file": "NoLate_FE/output/playwright/eta-1130-direct-360/detail-all-arrivals-1730.txt",
+      "sha256": "4b4974cb96e3f015545ea99928cb223afa4ff99be32c2aaf1233e77a8463a3c7"
+    },
+    "line-360": {
+      "file": "NoLate_FE/output/playwright/eta-1130-direct-360/line-360.txt",
+      "sha256": "102610af691b8701173515305e4f4a8d604e8dc7491f267c7127d9e4bd835595"
+    }
+  }
+}

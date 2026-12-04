@@ -1,0 +1,247 @@
+{
+  "classification": "ACTUAL_LIVE_WORKER_VERSUS_APP_AT_DEPARTURE_BOUNDARY_BEFORE_FIX",
+  "rawRoot": "/private/tmp/nolate-eta-real-e2e.aqp7h9jd",
+  "actualWorkerEvaluations": 1,
+  "source": "LIVE_PROVIDER",
+  "checkedAt": "2026-11-30T06:52:31.819512Z",
+  "nextRefreshAt": "2026-11-30T06:53:00Z",
+  "sourceUpdatedAt": "2026-11-30T06:52:05Z",
+  "trainNumbers": [
+    "4627",
+    "2288"
+  ],
+  "secondWorkerEvaluationPresent": false,
+  "recommendedDepartureAt": "2026-11-30T06:53:00Z",
+  "workerPredictedArrivalAt": "2026-11-30T07:19:00Z",
+  "workerTravelMinutes": 26,
+  "originalPublicStatus": {
+    "stale": true,
+    "source": "LIVE_PROVIDER",
+    "failureReason": "TRANSIT_ARRIVAL_UNAVAILABLE: 첫 승차 구간의 실시간 도착정보를 조회할 수 없습니다.",
+    "predictedArrivalAt": null,
+    "plannedJourneyArrivalPrediction": null
+  },
+  "originalInstalledApp": {
+    "overview": "15:53 출발 예정 · 23분",
+    "status": "출발 시각 안전 유지 · 실시간 도착정보 없음 · 저장 경로 기준"
+  },
+  "beforeFixResult": "PARTIAL",
+  "endpointRestored": true,
+  "productionDatabaseModified": false,
+  "walk": {
+    "effectiveOdsay": [
+      {
+        "scope": "ACCESS",
+        "minutes": 4,
+        "seconds": null,
+        "meters": 256
+      },
+      {
+        "scope": "TRANSFER",
+        "minutes": 3,
+        "seconds": 157,
+        "meters": 170
+      },
+      {
+        "scope": "EGRESS",
+        "minutes": 3,
+        "seconds": null,
+        "meters": 169
+      }
+    ],
+    "odsaySeedExitNumbers": [
+      "1",
+      "3"
+    ],
+    "naverEndpointWalkLabels": {
+      "accessExit": "1",
+      "accessMeters": 152,
+      "egressExit": "2",
+      "egressMeters": 163
+    }
+  },
+  "naver": {
+    "requestedCoordinates": {
+      "origin": {
+        "lat": 37.50336564655894,
+        "lng": 126.98250218021728
+      },
+      "destination": {
+        "lat": 37.48307949343096,
+        "lng": 126.92995596168424
+      }
+    },
+    "requestedDepartureAt": "2026-11-30T16:00:00+09:00",
+    "observedAt": "2026-11-30T15:50:50.002863+09:00",
+    "displayedArrivalAt": "2026-11-30T16:24:00+09:00",
+    "rides": [
+      {
+        "kind": "SUBWAY",
+        "line": "LINE_4",
+        "fromName": "동작",
+        "toName": "사당",
+        "displayedBoardingAt": "2026-11-30T16:03:00+09:00",
+        "visibleTerminal": "사당행"
+      },
+      {
+        "kind": "SUBWAY",
+        "line": "LINE_2",
+        "fromName": "사당",
+        "toName": "신림",
+        "displayedBoardingAt": "2026-11-30T16:14:00+09:00",
+        "visibleTerminal": "내선순환행"
+      }
+    ]
+  },
+  "strictMapAccuracySampleCount": 0,
+  "mapExclusion": [
+    "ACTUAL_RECOMMENDED_DEPARTURE_DIFFERS_FROM_MAP_INPUT",
+    "EGRESS_EXIT_DIFFERS",
+    "WALKING_SCOPE_DIFFERS"
+  ],
+  "physicalPassengerAccuracyVerified": false,
+  "uncertainArrivalAndOsReservationRegression": {
+    "classification": "SYNTHETIC_ETA_RESPONSE_WITH_NATIVE_IOS_PENDING_RESERVATION",
+    "root": "/private/tmp/nolate-eta-mock-e2e.6q_9nhbg",
+    "result": "PASSED",
+    "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+    "failureCode": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY",
+    "workerEvaluatedAt": "2026-11-30T07:57:06.605759Z",
+    "preservedAlarmOperation": "UPSERT",
+    "preservedAlarmGeneration": 0,
+    "preservedServerTriggerAt": "2026-11-30T08:27:06Z",
+    "appWarning": "도착시각을 확인하지 못했어요",
+    "appEstimatedDepartureRetained": "2026-11-30T07:56:06.605759Z",
+    "osPendingM0At": "2026-11-30T08:27:06Z",
+    "osPendingOccurrenceIds": ["M15", "M10", "M5", "M0"],
+    "repeatedSnapshotProducedSameOsPendingRequests": true,
+    "pendingReservationCleaned": true,
+    "originalAppEndpointRestored": true,
+    "physicalTransitHttpCalls": 0,
+    "nativeAlarmDeliveryObserved": false,
+    "sourceSha256": {
+      "unknown.json": "6ffa58f412d1e0d7242a5cfa1f5f8aa99e77ee6bb1836c351b6468ff5119f2c9",
+      "unknown-status.json": "067957af1072c7bccd50ba430ae52bb4a7d7746234c649ffdb714ba0b16020f6",
+      "report.json": "5480ccc44b34c5aae830be1469fb847bd890092a63427fd135ff8900b0cd4eef",
+      "ui-unknown/run.log": "b064600499538bcb1e30db33b9db320602bce3cac3df47c1238ac75c79d01501",
+      "ui-uncertain-alarm/run.log": "b4aefafbd7ddc76d939dda14c2616cb576c8074ebdc3faf5818aad6b60109d7c",
+      "ui-risk-alarm-cleanup/run.log": "1a585d9346c548c025db18d82e3991e11b30d2bf2baef6ee59bef3bad4951858"
+    }
+  },
+  "installedSimulatorRegression": {
+    "classification": "SYNTHETIC_ACCEPTED_PLAN_AT_DEPARTURE_BOUNDARY",
+    "root": "/private/tmp/nolate-eta-mock-e2e.lrwfvnbj",
+    "result": "PASSED",
+    "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+    "historyCount": 1,
+    "recommendedDepartureAt": "2026-11-30T07:41:00Z",
+    "calculatedJourneyDepartureAt": "2026-11-30T07:41:39Z",
+    "statusReadAt": "2026-11-30T07:42:04Z",
+    "acceptedAndProvisionalArrivalAt": "2026-11-30T08:07:52Z",
+    "basis": "LAST_ACCEPTED_PLAN",
+    "physicalTransitHttpCalls": 0,
+    "nativeAlarmDeliveryVerified": false,
+    "originalAppEndpointRestored": true,
+    "sourceSha256": {
+      "departure-boundary.json": "c7276c0f8c6d829e589ab4fb92ac7204bff84c68757cc2179747033754e370ee",
+      "departure-boundary-status.json": "3ce2904aee081b142eaf0244f9895d488ed8faf70471b1e9bac812d90cf06211",
+      "report.json": "1f43e5616dfd72ee7d3428ff67f5d1f798900573bc0c46fc939b251f9ea6442e",
+      "ui-departure-boundary/run.log": "36542e5800743e66e22ccbc3b233223aa8128ca92c7d765e69d37e2b60a08046"
+    }
+  },
+  "realProviderSimulatorVerification": {
+    "classification": "ACCEPTED_PLAN_BEFORE_NEXT_WORKER",
+    "root": "/private/tmp/nolate-eta-real-e2e.bqjub4k1",
+    "result": "PASSED",
+    "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+    "provider": "odsay",
+    "targetArrivalAt": "2026-11-30T09:05:00Z",
+    "evaluatedAt": "2026-11-30T07:44:22.788781Z",
+    "workerEvaluations": 1,
+    "acceptedSource": "LIVE_PROVIDER",
+    "recommendedDepartureAt": "2026-11-30T07:45:43Z",
+    "publicPlanPresentedAt": "2026-11-30T07:46:36.950679Z",
+    "arrivalAtBeforeAndAfterDeparture": "2026-11-30T08:52:13Z",
+    "plannedArrivalBasis": "LAST_ACCEPTED_PLAN",
+    "installedAppArrivalLabel": "17:52 도착 예상 · 총 67분",
+    "retainedTrainNumbers": ["4129", "2332"],
+    "originalAppEndpointRestored": true,
+    "productionDatabaseModified": false,
+    "automaticAlarmStateCount": 0,
+    "mapComparisonSampleCount": 0,
+    "sourceSha256": {
+      "evaluation-1.json": "7dd9ccf744cd69fd2986379c4893680327776007af2acbdd9fba2711006a75e5",
+      "ui-status.json": "e5c8b9ee16394d8093f67b36bb8335334493717f17eeea8a0b33440b81291399",
+      "report.json": "dc8befaead958b748f1cd847c19779311fb3376804f9650bb7f8c16576417bee",
+      "ui-departure-boundary/run.log": "143d2ce0a68ea3c4fdd8ddd83832755c969393988ad9a96e3b897bfdfc9000fc"
+    },
+    "independentTrainObservation": {
+      "root": "/private/tmp/nolate-accepted-train-observation.vDRTYI",
+      "execSession": 73904,
+      "maximumPublicRequests": 24,
+      "firstScheduledAt": "2026-11-30T07:48:00Z",
+      "lastScheduledAt": "2026-11-30T08:58:00Z",
+      "initialBoardingStation": {
+        "snapshotsRead": 4,
+        "trainNumber": "4129",
+        "station": "노원",
+        "predictedArrivalAt": "2026-11-30T07:49:00Z",
+        "providerArrivalBounds": ["2026-11-30T07:48:39Z", "2026-11-30T07:49:34Z"],
+        "providerDepartureBounds": ["2026-11-30T07:49:34Z", "2026-11-30T07:50:53Z"],
+        "observedMinusPredictionSeconds": [-21, 34],
+        "modeledReadinessBeforeReportedDepartureSeconds": [34, 113],
+        "physicalPassengerBoardingVerified": false,
+        "audit": "/private/tmp/nolate-4129-first-station.2lqDas",
+        "auditSha256": "d253d9af0d6ae5f562edc096103ccf6ccaa8741a0a870e02d38bf7c0809cda94"
+      }
+    }
+  },
+  "sourceSha256": {
+    "evaluation-1.json": "e01dc864bfd27c9ce782c159fa9376da2743f2cab154fd5e39fd53698f6b113d",
+    "report.json": "7feb2f4f905a6abc0e1e7a06c3ea63d6b673e2a1cb60c6397e20156e23049a20",
+    "ui-status.json": "8ed1495ba8385b40104a86ba196da18080f1063bcb7f958863a398c8ea96f9ba",
+    "ui-evaluation-1/run.log": "ea97284fb9eea30d2207b78b69a48dcd092812b0ba6aee90a421184d8df86b51",
+    "odsay-seed-journey.json": "0af4d33633e1c4925196e01929f39e26947d29a826048df0a97139876b6df8cd",
+    "dongjak-1600-expanded.json": "e83baf4a4d2f4ce8dad9b0a6441fb9f966b4f9268557ec076fade1d4db2410a9"
+  },
+  "afterBackendFixAttempt": {
+    "classification": "NO_ACCEPTED_ROUTE_FOR_BOUNDARY_CHECK",
+    "rawRoot": "/private/tmp/nolate-eta-real-e2e.5uw1m46t",
+    "actualWorkerEvaluations": 1,
+    "evaluatedAt": "2026-11-30T07:04:01.622906Z",
+    "source": "SELECTED_ROUTE",
+    "failureCode": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY",
+    "providerWire": [
+      {
+        "provider": "seoul_subway",
+        "operation": "arrival",
+        "outcome": "success",
+        "count": 1
+      },
+      {
+        "provider": "seoul_timetable",
+        "operation": "station_lookup",
+        "outcome": "success",
+        "count": 3
+      },
+      {
+        "provider": "seoul_timetable",
+        "operation": "timetable",
+        "outcome": "empty",
+        "count": 3
+      }
+    ],
+    "providerFailures": [],
+    "recommendedDepartureAt": "2026-11-30T07:12:00Z",
+    "installedAppBeforeWarningFix": "16:12 출발 예정 · 23분 · 도착 미확인 안내 없음",
+    "boundaryUiVerified": false,
+    "result": "PARTIAL",
+    "endpointRestored": true,
+    "sourceSha256": {
+      "report.json": "ddc0306ff4f61b1a25851fa8d899c7571ef9775e7910a6c14971ee1bf486995a",
+      "evaluation-1.json": "ad1ab150fd6a32d495d7a2afc71507b9c0b4f84b129ca57dcabcba1452b1788e",
+      "ui-status.json": "0e25b10d01c2b1273b220310e632ab62b9905bf5008b77a55dfc81639ae9276b",
+      "ui-diagnostic-1/run.log": "1a8f387d4de487abbc82df5568741dee2c10949da0cf8a4d3b7f838dc25e355d"
+    }
+  }
+}

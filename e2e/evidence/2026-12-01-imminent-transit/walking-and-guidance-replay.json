@@ -1,0 +1,337 @@
+{
+  "observedAt": "2026-12-01T13:22:54.373423Z",
+  "scheduleId": 365,
+  "originalMovements": 4,
+  "guidanceMovements": 5,
+  "savedClientInputMatched": true,
+  "fieldObservation": false,
+  "officialRailCrosswalk": [
+    {
+      "legIndex": 1,
+      "result": "UNAVAILABLE",
+      "requests": [
+        {
+          "query": "노원 → 사당",
+          "errorClass": "IllegalStateException"
+        }
+      ]
+    },
+    {
+      "legIndex": 3,
+      "result": "UNAVAILABLE",
+      "requests": [
+        {
+          "query": "사당 → 신림",
+          "errorClass": "IllegalStateException"
+        }
+      ]
+    }
+  ],
+  "rawRailEvidence": [
+    "RAW_SAVED_SUBWAY_METADATA_ONLY",
+    "RAW_SAVED_SUBWAY_METADATA_ONLY"
+  ],
+  "walkingProviderResults": [
+    {
+      "distanceMeters": 127,
+      "durationSeconds": 110,
+      "legIndex": 0,
+      "coordinates": 9
+    },
+    {
+      "distanceMeters": 56,
+      "durationSeconds": 68,
+      "legIndex": 2,
+      "coordinates": 5
+    },
+    {
+      "distanceMeters": 120,
+      "durationSeconds": 166,
+      "legIndex": 4,
+      "coordinates": 13
+    }
+  ],
+  "provider": "TMAP pedestrian API",
+  "officialPathDiagnostic": {
+    "at": "2026-12-01T13:24:26.861728+00:00",
+    "path": "/B553766/path2/getShtrmPath2",
+    "httpStatus": 200,
+    "contentType": "application/json;charset=UTF-8",
+    "bytes": 115,
+    "keys": [
+      "header",
+      "body"
+    ],
+    "resultCode": "99",
+    "resultKeys": [],
+    "providerMessage": "서버 내부 오류입니다."
+  },
+  "newGuidanceButtonInInstalledApp": true,
+  "installedAppStartAttempt": {
+    "contextRequest": "GET /api/schedules/365/walking-snapshot/context",
+    "httpStatus": 500,
+    "visibleAction": "도보 경로 다시 시도",
+    "server": "original ETA-only fixture",
+    "started": false
+  },
+  "walkingComparisonFromInstalledApp": [
+    {
+      "count": 9,
+      "first": {
+        "lat": 37.65634854071915,
+        "lng": 127.06343016986794
+      },
+      "from": {
+        "lat": 37.65636195,
+        "lng": 127.06342739
+      },
+      "label": "accessStation",
+      "last": {
+        "lat": 37.65645963794988,
+        "lng": 127.0633773937315
+      },
+      "meters": 127,
+      "minutes": 2,
+      "to": {
+        "lat": 37.656363,
+        "lng": 127.063412
+      }
+    },
+    {
+      "count": 8,
+      "first": {
+        "lat": 37.65634854071915,
+        "lng": 127.06343016986794
+      },
+      "from": {
+        "lat": 37.65636195,
+        "lng": 127.06342739
+      },
+      "label": "accessExit",
+      "last": {
+        "lat": 37.65659574439886,
+        "lng": 127.06399677780918
+      },
+      "meters": 71,
+      "minutes": 2,
+      "to": {
+        "lat": 37.656590053614906,
+        "lng": 127.06400007271506
+      }
+    },
+    {
+      "count": 5,
+      "first": {
+        "lat": 37.47678739182778,
+        "lng": 126.9816704904526
+      },
+      "from": {
+        "lat": 37.476793,
+        "lng": 126.981673
+      },
+      "label": "transfer",
+      "last": {
+        "lat": 37.476573522211055,
+        "lng": 126.98135941368646
+      },
+      "meters": 56,
+      "minutes": 2,
+      "to": {
+        "lat": 37.476575,
+        "lng": 126.981359
+      }
+    },
+    {
+      "count": 13,
+      "first": {
+        "lat": 37.48424392902681,
+        "lng": 126.92969167950972
+      },
+      "from": {
+        "lat": 37.484228,
+        "lng": 126.929695
+      },
+      "label": "egressStation",
+      "last": {
+        "lat": 37.4842744838615,
+        "lng": 126.92984999756577
+      },
+      "meters": 120,
+      "minutes": 3,
+      "to": {
+        "lat": 37.48426844,
+        "lng": 126.92977778
+      }
+    },
+    {
+      "count": 7,
+      "first": {
+        "lat": 37.48392174786244,
+        "lng": 126.92989444788847
+      },
+      "from": {
+        "lat": 37.48392182495826,
+        "lng": 126.92989416822
+      },
+      "label": "egressExit",
+      "last": {
+        "lat": 37.4842744838615,
+        "lng": 126.92984999756577
+      },
+      "meters": 46,
+      "minutes": 2,
+      "to": {
+        "lat": 37.48426844,
+        "lng": 126.92977778
+      }
+    }
+  ],
+  "authenticatedIsolatedReplay": {
+    "observedAt": "2026-12-01T13:38:50.414699+00:00",
+    "case": "same original app-saved ODsay route copied into an isolated fixture",
+    "sourceScheduleId": 365,
+    "isolatedScheduleId": 563,
+    "memberId": 496,
+    "operations": [
+      {
+        "path": "/api/member/auth/login",
+        "method": "POST",
+        "status": 200,
+        "errorCode": null
+      },
+      {
+        "path": "/api/schedules/563/walking-snapshot/context",
+        "method": "GET",
+        "status": 200,
+        "errorCode": null
+      },
+      {
+        "path": "/api/schedules/563/walking-snapshot",
+        "method": "POST",
+        "status": 200,
+        "errorCode": null
+      },
+      {
+        "path": "/api/schedules/563/walking-snapshot",
+        "method": "GET",
+        "status": 200,
+        "errorCode": null
+      }
+    ],
+    "navigationReady": false,
+    "walkingSnapshotReReadMatched": true,
+    "walks": [
+      {
+        "legIndex": 0,
+        "provider": "tmap",
+        "points": 9
+      },
+      {
+        "legIndex": 2,
+        "provider": "tmap",
+        "points": 5
+      },
+      {
+        "legIndex": 4,
+        "provider": "tmap",
+        "points": 13
+      }
+    ]
+  },
+  "installedReadOnlyAssessment": {
+    "oldNativeBuild": 58,
+    "oldNativeResult": "INVALID_ROUTE_INPUT",
+    "verifiedBuild": 59,
+    "accessAndTransferAndEgressRead": true,
+    "nativeReturnedAssessment": true,
+    "automaticGuidanceStarted": false,
+    "fieldValidated": false,
+    "routeReasons": [
+      "SAVED_ROUTE_REVALIDATION_REQUIRED",
+      "ROUTE_SERVICE_UNVERIFIED"
+    ],
+    "legResults": [
+      {
+        "index": 0,
+        "kind": "WALK",
+        "geometryUsable": true,
+        "reasonCodes": []
+      },
+      {
+        "index": 1,
+        "kind": "SUBWAY",
+        "geometryUsable": false,
+        "reasonCodes": [
+          "GEOMETRY_DUPLICATE_COORDINATE",
+          "STOP_GEOMETRY_UNUSABLE",
+          "STATION_COUNT_MISMATCH_OR_MISSING"
+        ]
+      },
+      {
+        "index": 2,
+        "kind": "WALK",
+        "geometryUsable": true,
+        "reasonCodes": []
+      },
+      {
+        "index": 3,
+        "kind": "SUBWAY",
+        "geometryUsable": false,
+        "reasonCodes": [
+          "GEOMETRY_DUPLICATE_COORDINATE",
+          "STOP_GEOMETRY_UNUSABLE",
+          "STATION_COUNT_MISMATCH_OR_MISSING"
+        ]
+      },
+      {
+        "index": 4,
+        "kind": "WALK",
+        "geometryUsable": false,
+        "reasonCodes": [
+          "GEOMETRY_BACKTRACKING"
+        ]
+      }
+    ]
+  },
+  "overnightReservationsAfterInstalledBuildUpgrade": {
+    "observedAt": "2026-12-01T13:38:48.420Z",
+    "sameIdentifiersAndTriggers": true,
+    "count": 8,
+    "accountAndScheduleStatusesReadable": true
+  },
+  "freshOdsaySelection": {
+    "id": "odsay-transit-0-59-2",
+    "legs": [
+      {
+        "index": 0,
+        "kind": "WALK"
+      },
+      {
+        "boardingExit": "10번 출구",
+        "boardingExitCoord": {
+          "lat": 37.656590053614906,
+          "lng": 127.06400007271506
+        },
+        "end": "사당",
+        "index": 1,
+        "kind": "SUBWAY",
+        "start": "노원"
+      },
+      {
+        "index": 2,
+        "kind": "WALK"
+      },
+      {
+        "alightingExit": "2번 출구",
+        "alightingExitCoord": {
+          "lat": 37.48392182495826,
+          "lng": 126.92989416822
+        },
+        "end": "신림",
+        "index": 3,
+        "kind": "SUBWAY",
+        "start": "사당"
+      }
+    ]
+  }
+}

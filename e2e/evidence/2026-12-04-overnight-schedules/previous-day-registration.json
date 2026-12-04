@@ -1,0 +1,144 @@
+{
+  "environment": "지정 iOS 시뮬레이터의 설치 앱 · 격리 H2 · 운영 공급자 경로",
+  "initialStatusObservedAt": "2026-12-03T08:27:57.196Z",
+  "schedules": [
+    {
+      "registeredAt": "2026-12-03T08:25:08.061984Z",
+      "method": "POST",
+      "id": 120403,
+      "mode": "CAR",
+      "targetAt": "2026-12-03T23:30:00Z",
+      "departureAt": "2026-12-03T22:10:23Z",
+      "savedEstimateArrivalAt": "2026-12-03T23:30:00.000Z",
+      "travelMinutes": 80,
+      "fromName": "노원역",
+      "toName": "신림역",
+      "status": {
+        "id": "120403",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-03T22:10:00Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true,
+        "travelMinutes": 80
+      },
+      "firstScheduledCheck": "2026-12-03T21:10:23Z",
+      "ios": {
+        "M15": {
+          "calendar": "gregorian",
+          "day": 3,
+          "hour": 21,
+          "isLeapMonth": false,
+          "minute": 55,
+          "month": 12,
+          "second": 23,
+          "timeZone": "GMT (GMT) offset 0",
+          "year": 2026
+        },
+        "M10": {
+          "calendar": "gregorian",
+          "day": 3,
+          "hour": 22,
+          "isLeapMonth": false,
+          "minute": 0,
+          "month": 12,
+          "second": 23,
+          "timeZone": "GMT (GMT) offset 0",
+          "year": 2026
+        },
+        "M5": {
+          "calendar": "gregorian",
+          "day": 3,
+          "hour": 22,
+          "isLeapMonth": false,
+          "minute": 5,
+          "month": 12,
+          "second": 23,
+          "timeZone": "GMT (GMT) offset 0",
+          "year": 2026
+        },
+        "M0": {
+          "calendar": "gregorian",
+          "day": 3,
+          "hour": 22,
+          "isLeapMonth": false,
+          "minute": 10,
+          "month": 12,
+          "second": 23,
+          "timeZone": "GMT (GMT) offset 0",
+          "year": 2026
+        }
+      },
+      "calendarCard": "ETA E2E real isolated fixture, 12월 4일 오전 8:30, 자차 이동, 신림역, 권장 출발 오전 7:10 · 80분",
+      "detailDeparture": "07:10"
+    },
+    {
+      "registeredAt": "2026-12-03T08:27:40.340483Z",
+      "method": "POST",
+      "id": 120404,
+      "mode": "TRANSIT",
+      "targetAt": "2026-12-04T01:30:00Z",
+      "departureAt": "2026-12-04T00:20:43Z",
+      "savedEstimateArrivalAt": "2026-12-04T01:24:43.000Z",
+      "travelMinutes": 64,
+      "fromName": "노원역",
+      "toName": "신림역",
+      "status": {
+        "id": "120404",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-04T00:20:43Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true,
+        "travelMinutes": 64
+      },
+      "firstScheduledCheck": "2026-12-03T23:20:43Z",
+      "ios": {
+        "M15": {
+          "calendar": "gregorian",
+          "day": 4,
+          "hour": 0,
+          "isLeapMonth": false,
+          "minute": 5,
+          "month": 12,
+          "second": 43,
+          "timeZone": "GMT (GMT) offset 0",
+          "year": 2026
+        },
+        "M10": {
+          "calendar": "gregorian",
+          "day": 4,
+          "hour": 0,
+          "isLeapMonth": false,
+          "minute": 10,
+          "month": 12,
+          "second": 43,
+          "timeZone": "GMT (GMT) offset 0",
+          "year": 2026
+        },
+        "M5": {
+          "calendar": "gregorian",
+          "day": 4,
+          "hour": 0,
+          "isLeapMonth": false,
+          "minute": 15,
+          "month": 12,
+          "second": 43,
+          "timeZone": "GMT (GMT) offset 0",
+          "year": 2026
+        },
+        "M0": {
+          "calendar": "gregorian",
+          "day": 4,
+          "hour": 0,
+          "isLeapMonth": false,
+          "minute": 20,
+          "month": 12,
+          "second": 43,
+          "timeZone": "GMT (GMT) offset 0",
+          "year": 2026
+        }
+      },
+      "calendarCard": "ETA E2E real isolated fixture, 12월 4일 오전 10:30, 대중교통 이동, 신림역, 권장 출발 오전 9:20 · 64분",
+      "detailDeparture": "09:20 출발 예정"
+    }
+  ]
+}

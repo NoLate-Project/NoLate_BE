@@ -1,0 +1,63 @@
+{
+  "origin": [
+    37.50265,
+    126.98063
+  ],
+  "destination": [
+    37.481531,
+    126.93121
+  ],
+  "requestedDeparture": "2026-12-02T08:30:00+09:00",
+  "installedAppRequests": [
+    {
+      "arrivalTime": "2026-12-02T09:07:22+0900",
+      "at": "2026-12-01T12:10:47.863Z",
+      "departureTime": "2026-12-02T08:30:00+0900",
+      "option": "00",
+      "path": "/tmap/routes/prediction",
+      "requested": "2026-12-02T08:30:00+0900",
+      "status": 200,
+      "totalDistance": 12237,
+      "totalTime": 2242,
+      "type": "arrival"
+    },
+    {
+      "arrivalTime": "2026-12-02T09:09:45+0900",
+      "at": "2026-12-01T12:10:47.864Z",
+      "departureTime": "2026-12-02T08:30:00+0900",
+      "option": "01",
+      "path": "/tmap/routes/prediction",
+      "requested": "2026-12-02T08:30:00+0900",
+      "status": 200,
+      "totalDistance": 12672,
+      "totalTime": 2385,
+      "type": "arrival"
+    },
+    {
+      "arrivalTime": "2026-12-02T09:06:27+0900",
+      "at": "2026-12-01T12:10:47.865Z",
+      "departureTime": "2026-12-02T08:30:00+0900",
+      "option": "02",
+      "path": "/tmap/routes/prediction",
+      "requested": "2026-12-02T08:30:00+0900",
+      "status": 200,
+      "totalDistance": 12803,
+      "totalTime": 2187,
+      "type": "arrival"
+    }
+  ],
+  "display": {
+    "durationMinutes": 37,
+    "departure": "08:30",
+    "arrival": "09:07",
+    "distanceKm": 12.8
+  },
+  "actualArrivalAt": null,
+  "naver": {
+    "source": "네이버 지도 나중에 출발",
+    "forecastInput": "2026-12-02T08:30:00+09:00",
+    "durationMinutes": 40,
+    "inferredArrival": "09:10",
+    "capture": "naver-next-day.png"
+  }
+}

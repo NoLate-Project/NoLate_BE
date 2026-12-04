@@ -1,0 +1,76 @@
+{
+  "sourceSchedule": 120407,
+  "requestClock": "2026-12-03T14:32:23.706Z",
+  "database": "separate in-memory H2 instances, actual schedule POST, normal 60-second scheduler",
+  "liveObservation": "Seoul ERROR-337 reproduced at the realtime-arrival service boundary. No observed passenger.",
+  "sameTrafficResult": {
+    "sha256": "56058077e03bf5ce642cf5a10a68c75664a4d35f7ed388b7ac80cc17e38ee410",
+    "rawFile": "rate-limited-timetable-input.json",
+    "before": {
+      "registeredDeparture": "2026-12-03T14:38:13Z",
+      "statusRecommended": "2026-12-03T14:38:13Z",
+      "statusLiveArrival": null,
+      "timetableDoor": null,
+      "timetableArrival": null,
+      "automaticEvaluations": 1,
+      "diagnostic": "TRANSIT_ARRIVAL_RATE_LIMITED: 실시간 도착정보 API 호출 한도에 도달했습니다.",
+      "alarmGeneration": 0,
+      "serverAlarm": "2026-12-03T14:38:13Z"
+    },
+    "after": {
+      "registeredDeparture": "2026-12-03T14:38:13Z",
+      "statusRecommended": "2026-12-03T14:38:13Z",
+      "statusLiveArrival": null,
+      "timetableDoor": "2026-12-03T14:38:13Z",
+      "timetableArrival": "2026-12-03T15:52:13Z",
+      "automaticEvaluations": 1,
+      "diagnostic": "TRANSIT_ARRIVAL_RATE_LIMITED: 실시간 도착정보 API 호출 한도에 도달했습니다.",
+      "alarmGeneration": 0,
+      "serverAlarm": "2026-12-03T14:38:13Z"
+    }
+  },
+  "missedLastConnection": {
+    "initial": "23:56 fallback saved when no timetable was returned at registration",
+    "before": {
+      "registeredDeparture": "2026-12-03T14:56:00Z",
+      "statusRecommended": "2026-12-03T14:56:00Z",
+      "statusLiveArrival": null,
+      "timetableDoor": null,
+      "timetableArrival": null,
+      "automaticEvaluations": 1,
+      "diagnostic": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "alarmGeneration": 0,
+      "serverAlarm": "2026-12-03T14:56:00Z"
+    },
+    "after": {
+      "registeredDeparture": "2026-12-03T14:56:00Z",
+      "statusRecommended": "2026-12-03T14:38:13Z",
+      "statusLiveArrival": null,
+      "timetableDoor": "2026-12-03T14:38:13Z",
+      "timetableArrival": "2026-12-03T15:52:13Z",
+      "automaticEvaluations": 1,
+      "diagnostic": "TRANSIT_ARRIVAL_RATE_LIMITED: 실시간 도착정보 API 호출 한도에 도달했습니다.",
+      "alarmGeneration": 1,
+      "serverAlarm": "2026-12-03T14:38:13Z"
+    },
+    "inputScope": "Same saved ODsay route, target, clock and ERROR-337. ODsay route and Seoul station timetables queried again by automatic worker."
+  },
+  "alreadyCatchable": {
+    "registeredDeparture": "2026-12-03T14:38:13Z",
+    "statusRecommended": "2026-12-03T14:38:13Z",
+    "statusLiveArrival": null,
+    "timetableDoor": "2026-12-03T14:38:13Z",
+    "timetableArrival": "2026-12-03T15:52:13Z",
+    "automaticEvaluations": 1,
+    "diagnostic": "TRANSIT_ARRIVAL_RATE_LIMITED: 실시간 도착정보 API 호출 한도에 도달했습니다.",
+    "alarmGeneration": 0,
+    "serverAlarm": "2026-12-03T14:38:13Z"
+  },
+  "checks": {
+    "httpStatusShowsTimetable": true,
+    "estimateRecovered": true,
+    "checkedTrainPlan": true,
+    "alreadyCatchableAlarmPreserved": true,
+    "preservedDepartureMatchesDisplayedRoute": true
+  }
+}

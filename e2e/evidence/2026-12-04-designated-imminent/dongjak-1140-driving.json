@@ -1,0 +1,1486 @@
+{
+  "scheduleId": 120705,
+  "eventTime": "2026-12-04T02:40:00Z",
+  "registeredRecommendation": "2026-12-04T02:06:41Z",
+  "places": [
+    {
+      "name": "동작역[수도권4호선]",
+      "address": "서울 동작구 현충로 257",
+      "lat": 37.50298939,
+      "lng": 126.98063373
+    },
+    {
+      "name": "신림역",
+      "address": null,
+      "lat": 37.48426844,
+      "lng": 126.92977778
+    }
+  ],
+  "mode": "CAR",
+  "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+  "fieldTrip": false,
+  "remotePush": "disabled on private server",
+  "registration": [
+    {
+      "at": "2026-12-04T10:48:35.289579+09:00",
+      "stage": "beforeRegistration",
+      "bundle": {
+        "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+        "sha256": "c675cececaee796bec8b6a922640b363a8c2354a25f3b5cfa2ff0218f2d17f12",
+        "unchangedNative": true
+      },
+      "target": "2026-12-04T11:40:00+09:00"
+    },
+    {
+      "at": "2026-12-04T10:50:57.689522+09:00",
+      "stage": "beforeRegistration",
+      "bundle": {
+        "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+        "sha256": "c675cececaee796bec8b6a922640b363a8c2354a25f3b5cfa2ff0218f2d17f12",
+        "unchangedNative": true
+      },
+      "target": "2026-12-04T11:40:00+09:00"
+    },
+    {
+      "at": "2026-12-04T10:53:57.260017+09:00",
+      "stage": "savedInVisibleForm",
+      "schedule": "120705",
+      "uiExit": 0
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-12-04T10:52:27.877745+09:00",
+      "stage": "savedInInstalledApp",
+      "scheduleId": "120705",
+      "depart": "2026-12-04T02:06:41Z",
+      "target": "2026-12-04T02:40:00Z",
+      "origin": {
+        "name": "동작역[수도권4호선]",
+        "address": "서울 동작구 현충로 257",
+        "lat": 37.50298939,
+        "lng": 126.98063373
+      },
+      "destination": {
+        "name": "신림역",
+        "address": null,
+        "lat": 37.48426844,
+        "lng": 126.92977778
+      }
+    },
+    {
+      "at": "2026-12-04T10:52:28.218842+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:06:41Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:06:41+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": null,
+        "id": "120705",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-04T02:06:41Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true,
+        "travelMinutes": 34
+      },
+      "worker": null
+    },
+    {
+      "at": "2026-12-04T10:52:57.617017+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:06:41Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:06:41+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T01:53:52.676109Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:06:41Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 34
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T01:52:51.916882Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 34,
+          "recommended_departure_at": "2026-12-04T02:06:41Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T10:54:00.812579+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 1,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:06:42Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "1",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:06:42+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T01:54:53.334603Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:06:42Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 34
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T01:53:52.72304Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 34,
+          "recommended_departure_at": "2026-12-04T02:06:42Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T10:54:54.370988+09:00",
+      "stage": "routeSheet",
+      "sheet": {
+        "arrival": "2026-12-04T02:40:00.000Z",
+        "clock": "2026-12-04T02:06:42.000Z",
+        "departure": "권장 출발",
+        "id": "120705",
+        "mode": "CAR",
+        "overviewArrival": "일정 11:40",
+        "routeArrival": "일정 11:40",
+        "steps": [
+          {
+            "title": "동작역[수도권4호선]",
+            "type": "ORIGIN"
+          },
+          {
+            "title": "동작대로를 따라 1656m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "서빙고로, 784m",
+            "type": "DRIVE"
+          },
+          {
+            "title": "서빙고역에서 U턴 후 서빙고로를 따라 222m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "동작대교북단에서 동작대교 방면으로 오른쪽 방향 후 동작대로를 따라 598m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "동작대교북단에서 이촌1동 방면으로 오른쪽 방향 후 이촌로를 따라 567m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "분기점에서 왼쪽 도시고속도로 입구 후 강변북로를 따라 769m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "한강대교북단에서 신용산역 방면으로 오른쪽 방향 후 강변북로를 따라 172m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "한강대교북단에서 한강대교 방면으로 오른쪽 도시고속도로 출구 후 강변북로를 따라 176m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "이촌로46길, 280m",
+            "type": "DRIVE"
+          },
+          {
+            "title": "한강대교북단에서 한강대교 방면으로 좌회전 후 이촌로를 따라 286m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "한강대교북단에서 한강대교 방면으로 좌회전 후 일반도로를 따라 33m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "양녕로, 1203m",
+            "type": "DRIVE"
+          },
+          {
+            "title": "분기점에서 상도터널 방면으로 왼쪽 방향 후 양녕로를 따라 293m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "상도터널에서 터널 후 양녕로를 따라 1126m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "상도 지하차도에서 지하차도 후 양녕로를 따라 143m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "신상도 지하차도에서 지하차도 후 양녕로를 따라 902m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "국사봉터널에서 터널 후 양녕로를 따라 1416m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "교차로에서 우회전 후 남부순환로를 따라 1538m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "신림역에서 서원역 방면으로 좌회전 후 신림로를 따라 5m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "도착",
+            "type": "DRIVE"
+          },
+          {
+            "title": "신림역",
+            "type": "DESTINATION"
+          }
+        ],
+        "type": "scheduleRoute"
+      }
+    },
+    {
+      "at": "2026-12-04T10:54:56.643098+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 2,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:06:41Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "1",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:06:42+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T01:55:53.911874Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:06:41Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 34
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T01:54:53.378673Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 34,
+          "recommended_departure_at": "2026-12-04T02:06:41Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T10:55:05.419460+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 2,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:06:41Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "2",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:06:41+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T01:55:53.911874Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:06:41Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 34
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T01:54:53.378673Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 34,
+          "recommended_departure_at": "2026-12-04T02:06:41Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T10:56:44.144161+09:00",
+      "stage": "dismissedEarlyReminder"
+    },
+    {
+      "at": "2026-12-04T10:56:57.982767+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 3,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:06:42Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "2",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:06:41+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T01:57:55.382284Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:06:42Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 34
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T01:56:54.794976Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 34,
+          "recommended_departure_at": "2026-12-04T02:06:42Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T10:57:13.842179+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 3,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:06:42Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "3",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:06:42+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T01:57:55.382284Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:06:42Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 34
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T01:56:54.794976Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 34,
+          "recommended_departure_at": "2026-12-04T02:06:42Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T10:57:58.300355+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 4,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:06:43Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "3",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:06:42+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T01:58:56.032300Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:06:43Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 34
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T01:57:55.40461Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 34,
+          "recommended_departure_at": "2026-12-04T02:06:43Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T10:58:03.041097+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 4,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:06:43Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "4",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:06:43+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T01:58:56.032300Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:06:43Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 34
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T01:57:55.40461Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 34,
+          "recommended_departure_at": "2026-12-04T02:06:43Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T10:58:58.516319+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 5,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:06:39Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "4",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:06:43+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T01:59:56.621376Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:06:39Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 34
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T01:58:56.053967Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 34,
+          "recommended_departure_at": "2026-12-04T02:06:39Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T10:59:05.464992+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 5,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:06:39Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "5",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:06:39+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T01:59:56.621376Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:06:39Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 34
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T01:58:56.053967Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 34,
+          "recommended_departure_at": "2026-12-04T02:06:39Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T11:00:00.640524+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 6,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:06:41Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "5",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:06:39+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T02:00:57.240766Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:06:41Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 34
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T01:59:56.649909Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 34,
+          "recommended_departure_at": "2026-12-04T02:06:41Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T11:00:09.728602+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 6,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:06:41Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "6",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:06:41+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T02:00:57.240766Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:06:41Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 34
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T01:59:56.649909Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 34,
+          "recommended_departure_at": "2026-12-04T02:06:41Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T11:01:00.797740+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 7,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:04:42Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "6",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:06:41+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T02:01:58.003701Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:04:42Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 36
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T02:00:57.262888Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 36,
+          "recommended_departure_at": "2026-12-04T02:04:42Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T11:01:14.414643+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 7,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:04:42Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "7",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:04:42+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T02:01:58.003701Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:04:42Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 36
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T02:00:57.262888Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 36,
+          "recommended_departure_at": "2026-12-04T02:04:42Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T11:02:01.494716+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 8,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:04:44Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "7",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:04:42+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T02:02:58.785318Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:04:44Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 36
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T02:01:58.029526Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 36,
+          "recommended_departure_at": "2026-12-04T02:04:44Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T11:02:03.996372+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 8,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:04:44Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "8",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:04:44+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T02:02:58.785318Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:04:44Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 36
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T02:01:58.029526Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 36,
+          "recommended_departure_at": "2026-12-04T02:04:44Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T11:04:01.280904+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 9,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:04:43Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "8",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:04:44+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T02:04:43Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:04:43Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 36
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T02:03:59.652705Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 36,
+          "recommended_departure_at": "2026-12-04T02:04:43Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T11:04:10.424630+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 9,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:04:43Z"
+      },
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "9",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:04:43+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T02:04:43Z",
+        "id": "120705",
+        "predictedArrivalAt": "2026-12-04T02:40:00Z",
+        "recommendedDepartureAt": "2026-12-04T02:04:43Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 36
+      },
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T02:03:59.652705Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 36,
+          "recommended_departure_at": "2026-12-04T02:04:43Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T11:04:38.745430+09:00",
+      "stage": "inputBeforeAlarm",
+      "screens": [
+        "scheduleRoute",
+        "scheduleRoute"
+      ]
+    },
+    {
+      "at": "2026-12-04T11:04:39.501231+09:00",
+      "stage": "homeBeforeActualOsTrigger",
+      "os": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "9",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:04:43+09:00"
+      },
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 9,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:04:43Z"
+      }
+    },
+    {
+      "at": "2026-12-04T11:04:43.196481+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 9,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:04:43Z"
+      },
+      "os": null,
+      "delivered": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "9",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:04:43+09:00"
+      },
+      "status": null,
+      "worker": [
+        {
+          "schedule_id": 120705,
+          "evaluated_at": "2026-12-04T02:03:59.652705Z",
+          "eta_source": "LIVE_PROVIDER",
+          "eta_stale": false,
+          "failure_reason": null,
+          "travel_minutes": 36,
+          "recommended_departure_at": "2026-12-04T02:04:43Z",
+          "predicted_arrival_at": "2026-12-04T02:40:00Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T11:04:43.196661+09:00",
+      "stage": "observedOsDelivery",
+      "receipt": {
+        "id": 120705,
+        "occurrence": "M0",
+        "generation": "9",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "triggerAt": "2026-12-04T11:04:43+09:00"
+      },
+      "cmd": {
+        "schedule_id": 120705,
+        "generation": 9,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T02:04:43Z"
+      }
+    },
+    {
+      "at": "2026-12-04T11:04:44.430522+09:00",
+      "stage": "banner",
+      "label": "NOLATE, 지금, 지금 출발하세요, 'ETA E2E 출발 임박 자차'에 늦지 않으려면 지금 출발하세요., 긴급",
+      "store": {
+        "pending": [],
+        "delivered": [
+          {
+            "id": 120705,
+            "occurrence": "M0",
+            "generation": "9",
+            "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+            "triggerAt": "2026-12-04T11:04:43+09:00"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-04T11:04:44.584900+09:00",
+      "stage": "notificationBodyTappedOnce"
+    },
+    {
+      "at": "2026-12-04T11:04:48.740091+09:00",
+      "stage": "sameScheduleAfterOneTap",
+      "sheet": {
+        "arrival": "2026-12-04T02:40:00.000Z",
+        "clock": "2026-12-04T02:04:43.000Z",
+        "departure": "권장 출발",
+        "id": "120705",
+        "mode": "CAR",
+        "overviewArrival": "일정 11:40 · 현재 이동 36분",
+        "routeArrival": "일정 11:40 · 현재 이동 36분",
+        "steps": [
+          {
+            "title": "동작역[수도권4호선]",
+            "type": "ORIGIN"
+          },
+          {
+            "title": "동작대로를 따라 1656m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "서빙고로, 784m",
+            "type": "DRIVE"
+          },
+          {
+            "title": "서빙고역에서 U턴 후 서빙고로를 따라 222m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "동작대교북단에서 동작대교 방면으로 오른쪽 방향 후 동작대로를 따라 598m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "동작대교북단에서 이촌1동 방면으로 오른쪽 방향 후 이촌로를 따라 567m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "분기점에서 왼쪽 도시고속도로 입구 후 강변북로를 따라 769m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "한강대교북단에서 신용산역 방면으로 오른쪽 방향 후 강변북로를 따라 172m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "한강대교북단에서 한강대교 방면으로 오른쪽 도시고속도로 출구 후 강변북로를 따라 176m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "이촌로46길, 280m",
+            "type": "DRIVE"
+          },
+          {
+            "title": "한강대교북단에서 한강대교 방면으로 좌회전 후 이촌로를 따라 286m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "한강대교북단에서 한강대교 방면으로 좌회전 후 일반도로를 따라 33m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "양녕로, 1203m",
+            "type": "DRIVE"
+          },
+          {
+            "title": "분기점에서 상도터널 방면으로 왼쪽 방향 후 양녕로를 따라 293m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "상도터널에서 터널 후 양녕로를 따라 1126m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "상도 지하차도에서 지하차도 후 양녕로를 따라 143m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "신상도 지하차도에서 지하차도 후 양녕로를 따라 902m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "국사봉터널에서 터널 후 양녕로를 따라 1416m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "교차로에서 우회전 후 남부순환로를 따라 1538m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "신림역에서 서원역 방면으로 좌회전 후 신림로를 따라 5m 이동",
+            "type": "DRIVE"
+          },
+          {
+            "title": "도착",
+            "type": "DRIVE"
+          },
+          {
+            "title": "신림역",
+            "type": "DESTINATION"
+          }
+        ],
+        "type": "scheduleRoute"
+      },
+      "notification": {
+        "generation": "9",
+        "id": "120705",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "occurrence": "M0"
+      }
+    },
+    {
+      "at": "2026-12-04T11:04:50.242885+09:00",
+      "stage": "carStartedAfterOneTap",
+      "car": {
+        "activeRoad": {
+          "first": {
+            "latitude": 37.502964886248215,
+            "longitude": 126.98055874206815
+          },
+          "last": {
+            "latitude": 37.48426614975921,
+            "longitude": 126.92975278443092
+          },
+          "meters": 12845.152349310209,
+          "seconds": 1800,
+          "source": "refreshed"
+        },
+        "current": {
+          "acceptedFix": 1796349886398,
+          "remaining": null,
+          "seconds": null,
+          "status": "ACQUIRING"
+        },
+        "destination": "신림역",
+        "id": "120705",
+        "origin": "동작역[수도권4호선]",
+        "recorded": false,
+        "type": "drivingNavigation"
+      },
+      "notification": {
+        "generation": "9",
+        "id": "120705",
+        "identifier": "nolate.departure.38f2f98a-d674-579f-b594-48f6a58e492e",
+        "occurrence": "M0"
+      }
+    },
+    {
+      "at": "2026-12-04T11:04:52.342015+09:00",
+      "stage": "navigationEntryClocks",
+      "scheduleId": "120705",
+      "schedule": {
+        "actualDeparture": null,
+        "id": 120705,
+        "observedStatus": {
+          "arrival": "2026-12-04T02:40:00Z",
+          "evaluated": "2026-12-04T02:04:00.270897Z",
+          "recommended": "2026-12-04T02:04:43Z",
+          "source": "LIVE_PROVIDER",
+          "stale": false
+        },
+        "originalDeparture": "2026-12-04T02:06:41Z",
+        "readAt": "2026-12-04T02:04:51.441Z",
+        "target": "2026-12-04T02:40:00Z"
+      },
+      "labels": {
+        "driving-navigation-instruction": "현재 위치를 확인하는 중",
+        "driving-navigation-arrival-summary": "신림역, 자차 길안내"
+      }
+    },
+    {
+      "at": "2026-12-04T11:04:52.343095+09:00",
+      "stage": "trafficAtNavigationStart",
+      "scheduleId": "120705",
+      "option": "0",
+      "status": 200,
+      "path": "/tmap/routes",
+      "totalDistance": 12848,
+      "totalTime": 1800,
+      "providerRequestAt": "2026-12-04T02:04:46.722Z",
+      "source": "capturedHttpResponse",
+      "capturedAt": null,
+      "geometryHash": "6a135a3451e4ed25804319b947272b5e3cd3a25f0cd6aa027e2d554f3ed2d96e",
+      "origin": [
+        126.98055874206815,
+        37.502964886248215
+      ],
+      "destination": [
+        126.92975278443092,
+        37.48426614975921
+      ],
+      "estimatedArrivalAtLookup": "2026-12-04T02:34:46.722000+00:00"
+    },
+    {
+      "at": "2026-12-04T11:04:52.343458+09:00",
+      "stage": "selectedRoadOption",
+      "scheduleId": "120705",
+      "saved": "0",
+      "received": "0",
+      "activeRoad": {
+        "first": {
+          "latitude": 37.502964886248215,
+          "longitude": 126.98055874206815
+        },
+        "last": {
+          "latitude": 37.48426614975921,
+          "longitude": 126.92975278443092
+        },
+        "meters": 12845.152349310209,
+        "seconds": 1800,
+        "source": "refreshed"
+      }
+    },
+    {
+      "at": "2026-12-04T11:05:05.340047+09:00",
+      "stage": "movementDeparture",
+      "scheduleId": "120705",
+      "schedule": {
+        "actualDeparture": "2026-12-04T02:05:02.154262Z",
+        "id": 120705,
+        "observedStatus": {
+          "arrival": null,
+          "evaluated": "2026-12-04T02:05:04.344509Z",
+          "recommended": "2026-12-04T02:06:41Z",
+          "source": "SELECTED_ROUTE",
+          "stale": true
+        },
+        "originalDeparture": "2026-12-04T02:06:41Z",
+        "readAt": "2026-12-04T02:05:04.360Z",
+        "target": "2026-12-04T02:40:00Z"
+      },
+      "labels": {
+        "driving-navigation-instruction": "2.4km, 서빙고역에서 U턴 후 서빙고로를 따라 2403m 이동",
+        "driving-navigation-arrival-summary": "신림역, 11:35 도착 예정, 30분 · 12.8km 남음"
+      },
+      "state": {
+        "acceptedFix": 1796349902080,
+        "remaining": 12783,
+        "seconds": 1797,
+        "status": "GUIDING"
+      }
+    },
+    {
+      "at": "2026-12-04T11:05:22.355517+09:00",
+      "stage": "offRoad",
+      "scheduleId": "120705",
+      "screen": {
+        "acceptedFix": 1796349921212,
+        "remaining": null,
+        "seconds": null,
+        "status": "OFF_ROUTE"
+      },
+      "labels": {
+        "driving-navigation-instruction": "경로를 벗어났어요",
+        "driving-navigation-arrival-summary": "신림역, 자차 길안내"
+      }
+    },
+    {
+      "at": "2026-12-04T11:05:30.221489+09:00",
+      "stage": "trafficAfterDeviation",
+      "scheduleId": "120705",
+      "option": "0",
+      "status": 200,
+      "path": "/tmap/routes",
+      "totalDistance": 10659,
+      "totalTime": 1849,
+      "providerRequestAt": "2026-12-04T02:05:29.033Z",
+      "source": "capturedHttpResponse",
+      "capturedAt": null,
+      "geometryHash": "1de0a0b1a7b1dc18e5e7a3134dbdfcc4a0e0f2196e3e5e8ea2786fde82328208",
+      "origin": [
+        126.97881998712371,
+        37.50382864361852
+      ],
+      "destination": [
+        126.92975278443092,
+        37.48426614975921
+      ],
+      "estimatedArrivalAtLookup": "2026-12-04T02:36:18.033000+00:00"
+    },
+    {
+      "at": "2026-12-04T11:05:30.930344+09:00",
+      "stage": "followingReplacement",
+      "scheduleId": "120705",
+      "roadMeters": 10668,
+      "positionSource": "CoreSimulator",
+      "labels": {
+        "driving-navigation-instruction": "현재 위치를 확인하는 중",
+        "driving-navigation-arrival-summary": "신림역, 자차 길안내"
+      }
+    },
+    {
+      "at": "2026-12-04T11:05:31.357678+09:00",
+      "stage": "roadProgress",
+      "scheduleId": "120705",
+      "state": {
+        "acceptedFix": 1796349930765,
+        "remaining": 10654,
+        "seconds": 1849,
+        "status": "GUIDING"
+      },
+      "departureRecorded": true
+    },
+    {
+      "at": "2026-12-04T11:05:58.173548+09:00",
+      "stage": "roadProgress",
+      "scheduleId": "120705",
+      "state": {
+        "acceptedFix": 1796349957582,
+        "remaining": 9689,
+        "seconds": 1781,
+        "status": "GUIDING"
+      },
+      "departureRecorded": true
+    },
+    {
+      "at": "2026-12-04T11:06:24.690303+09:00",
+      "stage": "roadProgress",
+      "scheduleId": "120705",
+      "state": {
+        "acceptedFix": 1796349983438,
+        "remaining": 8758,
+        "seconds": 1715,
+        "status": "GUIDING"
+      },
+      "departureRecorded": true
+    },
+    {
+      "at": "2026-12-04T11:06:50.724118+09:00",
+      "stage": "roadProgress",
+      "scheduleId": "120705",
+      "state": {
+        "acceptedFix": 1796350010248,
+        "remaining": 7793,
+        "seconds": 1647,
+        "status": "GUIDING"
+      },
+      "departureRecorded": true
+    },
+    {
+      "at": "2026-12-04T11:07:16.840797+09:00",
+      "stage": "roadProgress",
+      "scheduleId": "120705",
+      "state": {
+        "acceptedFix": 1796350036125,
+        "remaining": 6862,
+        "seconds": 1560,
+        "status": "GUIDING"
+      },
+      "departureRecorded": true
+    },
+    {
+      "at": "2026-12-04T11:07:43.438235+09:00",
+      "stage": "roadProgress",
+      "scheduleId": "120705",
+      "state": {
+        "acceptedFix": 1796350062917,
+        "remaining": 5897,
+        "seconds": 1223,
+        "status": "GUIDING"
+      },
+      "departureRecorded": true
+    },
+    {
+      "at": "2026-12-04T11:08:10.071298+09:00",
+      "stage": "roadProgress",
+      "scheduleId": "120705",
+      "state": {
+        "acceptedFix": 1796350089734,
+        "remaining": 4931,
+        "seconds": 1047,
+        "status": "GUIDING"
+      },
+      "departureRecorded": true
+    },
+    {
+      "at": "2026-12-04T11:08:37.172783+09:00",
+      "stage": "roadProgress",
+      "scheduleId": "120705",
+      "state": {
+        "acceptedFix": 1796350116537,
+        "remaining": 3967,
+        "seconds": 837,
+        "status": "GUIDING"
+      },
+      "departureRecorded": true
+    },
+    {
+      "at": "2026-12-04T11:09:04.059336+09:00",
+      "stage": "roadProgress",
+      "scheduleId": "120705",
+      "state": {
+        "acceptedFix": 1796350143363,
+        "remaining": 3001,
+        "seconds": 624,
+        "status": "GUIDING"
+      },
+      "departureRecorded": true
+    },
+    {
+      "at": "2026-12-04T11:09:31.271622+09:00",
+      "stage": "roadProgress",
+      "scheduleId": "120705",
+      "state": {
+        "acceptedFix": 1796350170171,
+        "remaining": 2036,
+        "seconds": 415,
+        "status": "GUIDING"
+      },
+      "departureRecorded": true
+    },
+    {
+      "at": "2026-12-04T11:09:58.559068+09:00",
+      "stage": "roadProgress",
+      "scheduleId": "120705",
+      "state": {
+        "acceptedFix": 1796350197885,
+        "remaining": 1038,
+        "seconds": 234,
+        "status": "GUIDING"
+      },
+      "departureRecorded": true
+    },
+    {
+      "at": "2026-12-04T11:10:25.970991+09:00",
+      "stage": "roadProgress",
+      "scheduleId": "120705",
+      "state": {
+        "acceptedFix": 1796350224706,
+        "remaining": 124,
+        "seconds": 20,
+        "status": "GUIDING"
+      },
+      "departureRecorded": true
+    },
+    {
+      "at": "2026-12-04T11:10:45.575447+09:00",
+      "stage": "simulatedArrival",
+      "scheduleId": "120705",
+      "instruction": "목적지에 도착했어요",
+      "summary": "신림역, 도착",
+      "screen": {
+        "activeRoad": {
+          "first": {
+            "latitude": 37.50382864361852,
+            "longitude": 126.97881998712371
+          },
+          "last": {
+            "latitude": 37.48426614975921,
+            "longitude": 126.92975278443092
+          },
+          "meters": 10655.020895857753,
+          "seconds": 1849,
+          "source": "refreshed"
+        },
+        "current": {
+          "acceptedFix": 1796350243888,
+          "remaining": 0,
+          "seconds": 0,
+          "status": "ARRIVED"
+        },
+        "destination": "신림역",
+        "id": "120705",
+        "origin": "동작역[수도권4호선]",
+        "recorded": true,
+        "type": "drivingNavigation"
+      },
+      "schedule": {
+        "actualDeparture": "2026-12-04T02:05:02.154262Z",
+        "id": 120705,
+        "observedStatus": {
+          "arrival": null,
+          "evaluated": "2026-12-04T02:10:45.230983Z",
+          "recommended": "2026-12-04T02:06:41Z",
+          "source": "SELECTED_ROUTE",
+          "stale": true
+        },
+        "originalDeparture": "2026-12-04T02:06:41Z",
+        "readAt": "2026-12-04T02:10:45.242Z",
+        "target": "2026-12-04T02:40:00Z"
+      },
+      "fieldTrip": false
+    }
+  ]
+}

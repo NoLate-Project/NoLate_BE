@@ -132,7 +132,7 @@ class ScheduleTextParserServiceTest {
         assertEquals(ScheduleOriginSource.REQUIRED, result.originSource)
         assertTrue(result.originRequired)
         assertTrue("origin" in result.missingFields)
-        assertTrue(result.warnings.isEmpty())
+        assertTrue(result.warnings.any { "오전·오후가 없어" in it })
     }
 
     @Test

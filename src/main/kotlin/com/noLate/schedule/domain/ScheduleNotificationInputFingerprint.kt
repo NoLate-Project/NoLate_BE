@@ -25,9 +25,10 @@ object ScheduleNotificationInputFingerprint {
 
     private fun scheduleFields(memberId: Long, schedule: ScheduleDto): Array<Any?> {
         val scheduleAt = parseInstant(schedule.startAt)
+        val alarmOnly = schedule.route?.path("departureAlarmOnly")?.asBoolean() == true
         return arrayOf(
             memberId,
-            schedule.title,
+            schedule.title.takeUnless { alarmOnly },
             scheduleAt,
             schedule.destination?.name,
             schedule.destination?.address,

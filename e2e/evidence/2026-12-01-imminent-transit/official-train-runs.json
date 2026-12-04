@@ -1,0 +1,422 @@
+{
+  "date": "2026-12-01",
+  "zone": "Asia/Seoul",
+  "scope": "보조 시뮬레이터 설치 앱에서 등록한 일정 363, 노원역 인근에서 신림역 인근, 본인 이동 관측 없음",
+  "scheduleAt": "2026-12-01T23:59:00+09:00",
+  "recommendation": "2026-12-01T22:48:38+09:00",
+  "predictedDestinationAt": "2026-12-01T23:55:13+09:00",
+  "timetableSource": "https://data.seoul.go.kr/dataList/OA-22750/A/1/datasetView.do",
+  "trainPositionSource": "https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do",
+  "rawPositionTimeMeaning": "recptnDt는 서울시가 위치 상태를 수신한 시각",
+  "sameResponseTimeDeltaSeconds": {
+    "recommendedDeparture": 0,
+    "predictedDestination": 0,
+    "scope": "길안내 정차역 검증만 변경. 출발 및 도착 예측 입력은 동일."
+  },
+  "backendReplay": {
+    "capturedAt": "2026-12-01T14:29:53.077720Z",
+    "isolatedBackendReplay": true,
+    "scheduleId": 363,
+    "requests": [
+      {
+        "source": "shortest path",
+        "error": "IllegalStateException"
+      },
+      {
+        "source": "getTrainSch",
+        "train": "4209",
+        "remainingStations": 23,
+        "alightingIndex": 22
+      },
+      {
+        "source": "shortest path",
+        "error": "IllegalStateException"
+      },
+      {
+        "source": "getTrainSch",
+        "train": "2502",
+        "remainingStations": 29,
+        "alightingIndex": 4
+      }
+    ],
+    "results": [
+      {
+        "leg": 1,
+        "stationCount": 22,
+        "identityEvidence": "OFFICIAL_STATION_PATH_CROSSWALK"
+      },
+      {
+        "leg": 3,
+        "stationCount": 4,
+        "identityEvidence": "OFFICIAL_STATION_PATH_CROSSWALK"
+      }
+    ]
+  },
+  "passengerActualDeparture": null,
+  "passengerDestinationArrival": null,
+  "lateOrEarlyVsAppointment": null,
+  "legs": [
+    {
+      "line": "4",
+      "train": "4209",
+      "officialRows": 50,
+      "currentRows": 25,
+      "rawResponseSha256": "76bfce67339e63b71fcf757f2cc2ac9601d1de02a00720243e5d9d202def33a3",
+      "scheduledBoard": "2026-12-01T22:48:00+09:00",
+      "scheduledAlight": "2026-12-01T23:36:00+09:00",
+      "predictedBoard": "2026-12-01T22:51:55+09:00",
+      "predictedAlight": "2026-12-01T23:40:25+09:00",
+      "stopChecks": [
+        {
+          "station": "노원",
+          "code": "0411",
+          "savedName": "노원",
+          "coordinateDistanceMeters": 23
+        },
+        {
+          "station": "창동",
+          "code": "0412",
+          "savedName": "창동",
+          "coordinateDistanceMeters": 111
+        },
+        {
+          "station": "쌍문",
+          "code": "0413",
+          "savedName": "쌍문",
+          "coordinateDistanceMeters": 45
+        },
+        {
+          "station": "수유",
+          "code": "0414",
+          "savedName": "수유(강북구청)",
+          "coordinateDistanceMeters": 102
+        },
+        {
+          "station": "미아",
+          "code": "0415",
+          "savedName": "미아",
+          "coordinateDistanceMeters": 3
+        },
+        {
+          "station": "미아사거리",
+          "code": "0416",
+          "savedName": "미아사거리",
+          "coordinateDistanceMeters": 2
+        },
+        {
+          "station": "길음",
+          "code": "0417",
+          "savedName": "길음",
+          "coordinateDistanceMeters": 100
+        },
+        {
+          "station": "성신여대입구",
+          "code": "0418",
+          "savedName": "성신여대입구",
+          "coordinateDistanceMeters": 71
+        },
+        {
+          "station": "한성대입구",
+          "code": "0419",
+          "savedName": "한성대입구",
+          "coordinateDistanceMeters": 49
+        },
+        {
+          "station": "혜화",
+          "code": "0420",
+          "savedName": "혜화",
+          "coordinateDistanceMeters": 13
+        },
+        {
+          "station": "동대문",
+          "code": "0421",
+          "savedName": "동대문",
+          "coordinateDistanceMeters": 41
+        },
+        {
+          "station": "동대문역사문화공원",
+          "code": "0422",
+          "savedName": "동대문역사문화공원",
+          "coordinateDistanceMeters": 17
+        },
+        {
+          "station": "충무로",
+          "code": "0423",
+          "savedName": "충무로",
+          "coordinateDistanceMeters": 112
+        },
+        {
+          "station": "명동",
+          "code": "0424",
+          "savedName": "명동",
+          "coordinateDistanceMeters": 159
+        },
+        {
+          "station": "회현",
+          "code": "0425",
+          "savedName": "회현",
+          "coordinateDistanceMeters": 136
+        },
+        {
+          "station": "서울역",
+          "code": "0426",
+          "savedName": "서울역",
+          "coordinateDistanceMeters": 40
+        },
+        {
+          "station": "숙대입구",
+          "code": "0427",
+          "savedName": "숙대입구",
+          "coordinateDistanceMeters": 61
+        },
+        {
+          "station": "삼각지",
+          "code": "0428",
+          "savedName": "삼각지",
+          "coordinateDistanceMeters": 65
+        },
+        {
+          "station": "신용산",
+          "code": "0429",
+          "savedName": "신용산",
+          "coordinateDistanceMeters": 56
+        },
+        {
+          "station": "이촌",
+          "code": "0430",
+          "savedName": "이촌",
+          "coordinateDistanceMeters": 93
+        },
+        {
+          "station": "동작",
+          "code": "0431",
+          "savedName": "동작",
+          "coordinateDistanceMeters": 74
+        },
+        {
+          "station": "총신대입구",
+          "code": "0432",
+          "savedName": "총신대입구(이수)",
+          "coordinateDistanceMeters": 80
+        },
+        {
+          "station": "사당",
+          "code": "0433",
+          "savedName": "사당",
+          "coordinateDistanceMeters": 27
+        }
+      ],
+      "positionPolls": 8,
+      "observedPositions": [
+        {
+          "sourceReceivedAtKst": "2026-12-01 23:11:13",
+          "station": "혜화",
+          "stationId": "1004000420",
+          "state": "1",
+          "observedInResponseAt": "2026-12-01T23:11:59+09:00"
+        },
+        {
+          "sourceReceivedAtKst": "2026-12-01 23:19:40",
+          "station": "명동",
+          "stationId": "1004000424",
+          "state": "2",
+          "observedInResponseAt": "2026-12-01T23:20:00+09:00"
+        },
+        {
+          "sourceReceivedAtKst": "2026-12-01 23:28:29",
+          "station": "신용산",
+          "stationId": "1004000429",
+          "state": "1",
+          "observedInResponseAt": "2026-12-01T23:29:00+09:00"
+        },
+        {
+          "sourceReceivedAtKst": "2026-12-01 23:34:01",
+          "station": "동작",
+          "stationId": "1004000431",
+          "state": "1",
+          "observedInResponseAt": "2026-12-01T23:35:00+09:00"
+        },
+        {
+          "sourceReceivedAtKst": "2026-12-01 23:34:41",
+          "station": "동작",
+          "stationId": "1004000431",
+          "state": "2",
+          "observedInResponseAt": "2026-12-01T23:35:00+09:00"
+        },
+        {
+          "sourceReceivedAtKst": "2026-12-01 23:36:39",
+          "station": "총신대입구(이수)",
+          "stationId": "1004000432",
+          "state": "1",
+          "observedInResponseAt": "2026-12-01T23:37:00+09:00"
+        },
+        {
+          "sourceReceivedAtKst": "2026-12-01 23:38:31",
+          "station": "사당",
+          "stationId": "1004000433",
+          "state": "1",
+          "observedInResponseAt": "2026-12-01T23:39:00+09:00"
+        },
+        {
+          "sourceReceivedAtKst": "2026-12-01 23:38:32",
+          "station": "사당",
+          "stationId": "1004000433",
+          "state": "1",
+          "observedInResponseAt": "2026-12-01T23:39:00+09:00"
+        },
+        {
+          "sourceReceivedAtKst": "2026-12-01 23:38:52",
+          "station": "사당",
+          "stationId": "1004000433",
+          "state": "1",
+          "observedInResponseAt": "2026-12-01T23:40:00+09:00"
+        }
+      ],
+      "municipalAlightingStationArrivalReceipt": "2026-12-01 23:38:31",
+      "observedMinusPredictedAlightingSeconds": -114,
+      "observedMinusScheduledAlightingSeconds": 151
+    },
+    {
+      "line": "2",
+      "train": "2502",
+      "officialRows": 44,
+      "currentRows": 44,
+      "rawResponseSha256": "6fd592e5d81c992797035261813e0be38d765f004601664bb1c3bea42ddd46cf",
+      "scheduledBoard": "2026-12-01T23:46:30+09:00",
+      "scheduledAlight": "2026-12-01T23:54:00+09:00",
+      "predictedBoard": "2026-12-01T23:46:30+09:00",
+      "predictedAlight": "2026-12-01T23:54:00+09:00",
+      "stopChecks": [
+        {
+          "station": "사당",
+          "code": "0226",
+          "savedName": "사당",
+          "coordinateDistanceMeters": 24
+        },
+        {
+          "station": "낙성대",
+          "code": "0227",
+          "savedName": "낙성대",
+          "coordinateDistanceMeters": 38
+        },
+        {
+          "station": "서울대입구",
+          "code": "0228",
+          "savedName": "서울대입구",
+          "coordinateDistanceMeters": 3
+        },
+        {
+          "station": "봉천",
+          "code": "0229",
+          "savedName": "봉천",
+          "coordinateDistanceMeters": 28
+        },
+        {
+          "station": "신림",
+          "code": "0230",
+          "savedName": "신림",
+          "coordinateDistanceMeters": 11
+        }
+      ],
+      "positionPolls": 19,
+      "observedPositions": [],
+      "municipalAlightingStationArrivalReceipt": null,
+      "observedMinusPredictedAlightingSeconds": null,
+      "observedMinusScheduledAlightingSeconds": null
+    }
+  ],
+  "positionPollThrough": "2026-12-01T23:58:00+09:00",
+  "sillimStationArrivalFeed": {
+    "station": "신림",
+    "train": "2502",
+    "source": "서울시 realtimeStationArrival",
+    "polls": [
+      {
+        "polledAt": "2026-12-01T23:50:59+09:00",
+        "code": "INFO-000",
+        "rows": 5,
+        "matches": []
+      },
+      {
+        "polledAt": "2026-12-01T23:52:20+09:00",
+        "code": "INFO-000",
+        "rows": 7,
+        "matches": []
+      },
+      {
+        "polledAt": "2026-12-01T23:53:15+09:00",
+        "code": "INFO-000",
+        "rows": 7,
+        "matches": []
+      },
+      {
+        "polledAt": "2026-12-01T23:54:05+09:00",
+        "code": "INFO-000",
+        "rows": 7,
+        "matches": []
+      },
+      {
+        "polledAt": "2026-12-01T23:55:05+09:00",
+        "code": "INFO-000",
+        "rows": 6,
+        "matches": []
+      },
+      {
+        "polledAt": "2026-12-01T23:56:15+09:00",
+        "code": "INFO-000",
+        "rows": 6,
+        "matches": []
+      },
+      {
+        "polledAt": "2026-12-01T23:58:10+09:00",
+        "code": "INFO-000",
+        "rows": 6,
+        "matches": []
+      },
+      {
+        "polledAt": "2026-12-02T00:00:05+09:00",
+        "code": "INFO-000",
+        "rows": 6,
+        "matches": []
+      }
+    ],
+    "identifiedRows": 0
+  },
+  "scheduleStatusReplay": {
+    "capturedAt": "2026-12-01T14:42:21.377579Z",
+    "isolatedBackendReplay": true,
+    "scheduleId": 363,
+    "requests": [
+      {
+        "source": "shortest path",
+        "error": "IllegalStateException"
+      },
+      {
+        "source": "saved schedule status + getTrainSch",
+        "leg": 1,
+        "remainingStations": 23
+      },
+      {
+        "source": "shortest path",
+        "error": "IllegalStateException"
+      },
+      {
+        "source": "saved schedule status + getTrainSch",
+        "leg": 3,
+        "remainingStations": 29
+      }
+    ],
+    "results": [
+      {
+        "leg": 1,
+        "stationCount": 22,
+        "identityEvidence": "OFFICIAL_STATION_PATH_CROSSWALK"
+      },
+      {
+        "leg": 3,
+        "stationCount": 4,
+        "identityEvidence": "OFFICIAL_STATION_PATH_CROSSWALK"
+      }
+    ]
+  }
+}

@@ -36,6 +36,13 @@ class GroqScheduleAiParserTest {
             assertEquals(2, calls.get())
             assertNotNull(outcome.result)
             assertEquals("신촌역", outcome.result?.destinationName)
+            assertEquals("신촌역", outcome.result?.destinationEvidence)
+            val schema = objectMapper.readTree(lastRequestBody).path("response_format").path("json_schema")
+            assertTrue(schema.path("strict").asBoolean())
+            val properties = schema.path("schema").path("properties").fieldNames().asSequence().toSet()
+            val required = schema.path("schema").path("required").map { it.asText() }.toSet()
+            assertEquals(properties, required)
+            assertTrue(required.containsAll(listOf("title", "titleEvidence", "dateEvidence", "timeEvidence", "destinationEvidence")))
             assertEquals(null, outcome.warning)
         }
     }
@@ -132,6 +139,13 @@ class GroqScheduleAiParserTest {
                 "destinationConfidence" to 0.99,
                 "summary" to "술약속",
                 "summaryConfidence" to 0.95,
+                "title" to "술약속",
+                "titleConfidence" to 0.95,
+                "titleEvidence" to "술약속",
+                "dateEvidence" to "금요일",
+                "timeEvidence" to "7시",
+                "originEvidence" to null,
+                "destinationEvidence" to "신촌역",
             ),
         )
         return objectMapper.writeValueAsString(

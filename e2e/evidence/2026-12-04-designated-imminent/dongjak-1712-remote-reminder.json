@@ -1,0 +1,133 @@
+{
+  "environment": "보조 iOS 시뮬레이터, 격리 H2 서버, 실제 교통 공급자와 이 설치 기기에 한정된 원격 푸시",
+  "registered": {
+    "at": "2026-12-04T17:01:36.337420+09:00",
+    "stage": "registered",
+    "id": 122001,
+    "title": "ETA E2E 출발 임박 대중교통",
+    "appointment": "2026-12-04T08:12:00Z",
+    "departure": "2026-12-04T08:01:00Z",
+    "os": {
+      "pending": [],
+      "delivered": []
+    }
+  },
+  "home": {
+    "at": "2026-12-04T17:01:39.176714+09:00",
+    "stage": "home",
+    "os": {
+      "pending": [],
+      "delivered": []
+    }
+  },
+  "job": {
+    "schedule_id": 122001,
+    "schedule_at": "2026-12-04T08:12:00Z",
+    "status": "ACTIVE",
+    "retry_count": 0,
+    "next_check_at": "2026-12-04T08:05:30.060102Z",
+    "last_checked_at": "2026-12-04T08:02:30.060102Z",
+    "last_eta_source": "LIVE_PROVIDER",
+    "last_recommended_departure_at": "2026-12-04T08:01:00Z",
+    "last_predicted_arrival_at": "2026-12-04T08:23:13Z",
+    "departure_notice_sent_at": "2026-12-04T08:02:27.184409Z",
+    "last_departure_reminder_stage": "DEPART_NOW",
+    "last_handled_departure_reminder_stage": "DEPART_NOW"
+  },
+  "delivery": {
+    "schedule_id": 122001,
+    "payload_type": "SCHEDULE_DEPARTURE_REMINDER",
+    "status": "SUCCESS",
+    "attempt_count": 1,
+    "error_code": null,
+    "client_received_at": null,
+    "alarm_scheduled_at": null,
+    "provider_accepted": true
+  },
+  "visibleReminder": "NOLATE, 지금, 정시 도착이 어려워요, 'ETA E2E 출발 임박 대중교통'에 제시간 도착하기 어려워요. 현재 확인한 가장 빠른 예상 도착은 17:23예요. 아직 출발 전이면 지금 출발하세요.",
+  "tap": {
+    "at": "2026-12-04T17:02:34.721799+09:00",
+    "stage": "bodyTappedOnce"
+  },
+  "scheduleSheet": {
+    "arrival": "2026-12-04T08:19:00.000Z",
+    "clock": "2026-12-04T08:01:00.000Z",
+    "departure": "예상 출발",
+    "id": "122001",
+    "mode": "TRANSIT",
+    "steps": [
+      {
+        "title": "동작역[수도권4호선]",
+        "type": "ORIGIN"
+      },
+      {
+        "title": "도보",
+        "type": "WALK"
+      },
+      {
+        "title": "동작",
+        "type": "SUBWAY"
+      },
+      {
+        "title": "도보",
+        "type": "WALK"
+      },
+      {
+        "title": "사당",
+        "type": "SUBWAY"
+      },
+      {
+        "title": "도보",
+        "type": "WALK"
+      },
+      {
+        "title": "신림역",
+        "type": "DESTINATION"
+      }
+    ],
+    "type": "scheduleRoute"
+  },
+  "native": {
+    "session": null,
+    "status": "IDLE",
+    "scheduleId": null,
+    "action": null,
+    "currentLegIndex": null
+  },
+  "routeAfterTap": [
+    {
+      "hasTap": true,
+      "keys": [
+        "guidanceEndedHandoff",
+        "guidanceResumeHandoff",
+        "guidanceHandoffPending",
+        "journeyGuidanceAvailable"
+      ],
+      "member": 296,
+      "mode": "TRANSIT",
+      "name": "ScheduleDetailRouteSheet",
+      "nav": true,
+      "route": "122001",
+      "visible": true
+    }
+  ],
+  "end": {
+    "at": "2026-12-04T17:03:54.780972+09:00",
+    "stage": "guidanceUnconfirmedAfterOneTap"
+  },
+  "serverRejection": "LiveJourneySubwayDeviceAdmissionVerifier.verify (line 32)",
+  "sameInputStationOrder": {
+    "queryAt": "2026-12-04T08:02:34Z",
+    "officialSeoulTimetableDay": "평일",
+    "note": "같은 저장 경로와 조회 시각으로 시간표와 공식 열차 정차 순서·좌표 대조. 해당 열차 탑승이나 실측 도착을 뜻하지 않는다.",
+    "results": [
+      "leg=1 queryDirection=DOWN rides=97",
+      "train=4125 direction=DOWN officialRun=true",
+      "order=true coordinates=true calls=[동작, 총신대입구, 사당]",
+      "leg=3 queryDirection=DOWN rides=0",
+      "leg=3 queryDirection=null rides=101",
+      "train=2310 direction=UP officialRun=true",
+      "order=true coordinates=true calls=[사당, 낙성대, 서울대입구, 봉천, 신림]"
+    ]
+  }
+}

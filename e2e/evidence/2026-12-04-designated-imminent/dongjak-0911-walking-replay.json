@@ -1,0 +1,210 @@
+{
+  "input": "dongjak-0911-native-route.json.gz",
+  "uncompressedSHA256": "ce7095cb5da16e32e5dabea238d8aa75a3a07bc6c80781a71a800a6212ee1784",
+  "scheduleId": "120602",
+  "beforeInstalled": [
+    {
+      "geometryLengthMeters": 888.7384266874033,
+      "geometryUsable": false,
+      "index": 0,
+      "kind": "WALK",
+      "reasonCodes": [
+        "GEOMETRY_SELF_INTERSECTION"
+      ]
+    },
+    {
+      "geometryLengthMeters": 56.256621824179106,
+      "geometryUsable": true,
+      "index": 2,
+      "kind": "WALK",
+      "reasonCodes": []
+    },
+    {
+      "geometryLengthMeters": 45.92790986525478,
+      "geometryUsable": true,
+      "index": 4,
+      "kind": "WALK",
+      "reasonCodes": []
+    }
+  ],
+  "afterCompiledNative": [
+    {
+      "geometryLengthMeters": 888.7384266874033,
+      "geometryUsable": false,
+      "index": 0,
+      "kind": "WALK",
+      "reasonCodes": [
+        "GEOMETRY_SELF_INTERSECTION"
+      ]
+    },
+    {
+      "geometryLengthMeters": 176.6006212622826,
+      "geometryUsable": true,
+      "index": 2,
+      "kind": "WALK",
+      "reasonCodes": []
+    },
+    {
+      "geometryLengthMeters": 45.92790986525478,
+      "geometryUsable": true,
+      "index": 4,
+      "kind": "WALK",
+      "reasonCodes": []
+    }
+  ],
+  "beforeStartReasons": [
+    "SAVED_ROUTE_REVALIDATION_REQUIRED",
+    "ROUTE_SERVICE_UNVERIFIED",
+    "FIRST_WALK_GEOMETRY_UNUSABLE"
+  ],
+  "afterStartReasons": [
+    "SAVED_ROUTE_REVALIDATION_REQUIRED",
+    "ROUTE_SERVICE_UNVERIFIED",
+    "FIRST_WALK_GEOMETRY_UNUSABLE"
+  ],
+  "issuedWalkingPointCounts": [
+    32,
+    5,
+    7
+  ],
+  "savedWalks": [
+    {
+      "index": 0,
+      "distanceMeters": 57,
+      "durationMinutes": 1,
+      "geometryInputComplete": false
+    },
+    {
+      "index": 2,
+      "distanceMeters": 170,
+      "durationMinutes": 3,
+      "geometryInputComplete": true
+    },
+    {
+      "index": 4,
+      "distanceMeters": 14,
+      "durationMinutes": 1,
+      "geometryInputComplete": false
+    }
+  ],
+  "independentFirstWalkV2": {
+    "start": {
+      "x": 126.98063373,
+      "y": 37.502989465399864
+    },
+    "end": {
+      "x": 126.98034600000001,
+      "y": 37.50291307539968
+    },
+    "distance": 57,
+    "duration": 54
+  },
+  "timingChangeSeconds": null,
+  "timingChangeReason": "The change selects navigation geometry after the departure plan. No new departure or arrival calculation was performed.",
+  "afterInstalledNative": [
+    {
+      "geometryLengthMeters": 888.7384266874033,
+      "geometryUsable": false,
+      "index": 0,
+      "kind": "WALK",
+      "reasonCodes": [
+        "GEOMETRY_SELF_INTERSECTION"
+      ]
+    },
+    {
+      "geometryLengthMeters": 176.6006212622826,
+      "geometryUsable": true,
+      "index": 2,
+      "kind": "WALK",
+      "reasonCodes": []
+    },
+    {
+      "geometryLengthMeters": 45.92790986525478,
+      "geometryUsable": true,
+      "index": 4,
+      "kind": "WALK",
+      "reasonCodes": []
+    }
+  ],
+  "afterServerExitAndInstalledNative": [
+    {
+      "geometryLengthMeters": 1.0275684672857877,
+      "geometryUsable": true,
+      "index": 0,
+      "kind": "WALK",
+      "reasonCodes": []
+    },
+    {
+      "geometryLengthMeters": 176.6006212622826,
+      "geometryUsable": true,
+      "index": 2,
+      "kind": "WALK",
+      "reasonCodes": []
+    },
+    {
+      "geometryLengthMeters": 45.92790986525478,
+      "geometryUsable": true,
+      "index": 4,
+      "kind": "WALK",
+      "reasonCodes": []
+    }
+  ],
+  "afterServerExitStartReasons": [
+    "SAVED_ROUTE_REVALIDATION_REQUIRED",
+    "ROUTE_SERVICE_UNVERIFIED",
+    "FIRST_WALK_TOO_SHORT"
+  ],
+  "matchedGate": {
+    "number": null,
+    "coordinate": {
+      "lat": 37.50300707649764,
+      "lng": 126.98063411726956
+    }
+  },
+  "installedBinarySHA256": "87896e0b3b9d2d7781fe324bc348253cde1b7211c88e6bfbbac56f21794a476f",
+  "serverTests": {
+    "tests": 102,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "nativeTests": {
+    "tests": 455,
+    "skipped": 3,
+    "failures": 0
+  },
+  "originalPedestrianPointsIdenticalToReplay": true,
+  "pedestrianRequests": {
+    "before": {
+      "origin": {
+        "lat": 37.502989465399864,
+        "lng": 126.98063373
+      },
+      "destination": {
+        "lat": 37.50291307539968,
+        "lng": 126.98034600000001
+      }
+    },
+    "after": {
+      "origin": {
+        "lat": 37.502989465399864,
+        "lng": 126.98063373
+      },
+      "destination": {
+        "lat": 37.50300707649764,
+        "lng": 126.98063411726956
+      }
+    }
+  },
+  "providerResponses": {
+    "file": "dongjak-0911-provider-walks.json.gz",
+    "uncompressedSHA256": "a56d8119ebbe9669230d61c63d2f825a2ed249c66404e559cb78e6fbb5fd931f"
+  },
+  "matchingProviderItineraries": [
+    {
+      "minutes": 1,
+      "meters": 57,
+      "replaceWithOutdoorBoundaryWalk": false
+    }
+  ]
+}

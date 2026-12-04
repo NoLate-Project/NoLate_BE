@@ -1,0 +1,90 @@
+{
+  "environment": "Installed iOS development client, private H2, system clock, live TMAP",
+  "scheduleId": 363,
+  "successfulUiCreateCount": 1,
+  "createdAt": "2026-12-01T12:06:12.689679Z",
+  "targetArrivalAt": "2026-12-01T13:02:00Z",
+  "savedDeparture": "2026-12-01T12:09:00Z",
+  "savedTravelMinutes": 53,
+  "requestsDuringRegistration": [
+    {
+      "arrivalTime": "2026-12-01T22:02:00+0900",
+      "at": "2026-12-01T12:05:52.215Z",
+      "departureTime": "2026-12-01T21:09:03+0900",
+      "option": "00",
+      "path": "/tmap/routes/prediction",
+      "requested": "2026-12-01T22:02:00+0900",
+      "status": 200,
+      "totalDistance": 31274,
+      "totalTime": 3177,
+      "type": "departure"
+    },
+    {
+      "arrivalTime": "2026-12-01T22:02:00+0900",
+      "at": "2026-12-01T12:05:52.216Z",
+      "departureTime": "2026-12-01T21:09:03+0900",
+      "option": "01",
+      "path": "/tmap/routes/prediction",
+      "requested": "2026-12-01T22:02:00+0900",
+      "status": 200,
+      "totalDistance": 31274,
+      "totalTime": 3177,
+      "type": "departure"
+    },
+    {
+      "arrivalTime": "2026-12-01T22:02:00+0900",
+      "at": "2026-12-01T12:05:52.216Z",
+      "departureTime": "2026-12-01T21:11:08+0900",
+      "option": "02",
+      "path": "/tmap/routes/prediction",
+      "requested": "2026-12-01T22:02:00+0900",
+      "status": 200,
+      "totalDistance": 31274,
+      "totalTime": 3052,
+      "type": "departure"
+    }
+  ],
+  "worker": {
+    "evaluatedAt": "2026-12-01T12:06:50.313537Z",
+    "source": "LIVE_PROVIDER",
+    "stale": false,
+    "recommendedDepartureAt": "2026-12-01T12:09:06Z",
+    "predictedArrivalAt": "2026-12-01T13:02:00Z",
+    "drivingRequests": [
+      {
+        "path": "/tmap/routes/prediction",
+        "requestedAt": "2026-12-01T12:06:49.118584Z",
+        "status": 200
+      }
+    ],
+    "automaticScheduling": true,
+    "executionThread": "nolate-scheduler-5"
+  },
+  "nativeReservation": {
+    "generation": 1,
+    "operation": "UPSERT",
+    "trigger_at": "2026-12-01T12:09:06Z"
+  },
+  "installedAppReads": {
+    "calendar": [
+      {
+        "recommendedDepartureAt": "2026-12-01T12:09:06Z",
+        "scheduleId": 363,
+        "targetArrivalAt": "2026-12-01T13:02:00Z",
+        "travelMinutes": 53
+      }
+    ],
+    "status": {
+      "predictedArrivalAt": "2026-12-01T13:02:00Z",
+      "recommendedDepartureAt": "2026-12-01T12:09:06Z",
+      "scheduleId": 363,
+      "source": "LIVE_PROVIDER",
+      "stale": false,
+      "travelMinutes": 53
+    }
+  },
+  "nativeBackgroundDelivery": "background: scheduled=2026-12-01T12:09:06Z observed=2026-12-01T12:09:07Z",
+  "scheduleOpenedFromAlarm": true,
+  "drivingGuidanceButtonVisible": false,
+  "actualArrivalAt": null
+}

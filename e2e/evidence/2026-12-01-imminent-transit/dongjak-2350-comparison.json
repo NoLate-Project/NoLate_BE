@@ -1,0 +1,137 @@
+{
+  "scope": "동작역 인근→신림역 인근. 같은 경위도와 23:50 출발 조건.",
+  "requestedDepartureAt": "2026-12-01T14:50:00Z",
+  "appointmentAt": "2026-12-01T15:12:00Z",
+  "origin": {
+    "address": "서울 동작구 현충로 257",
+    "lat": 37.50298939,
+    "lng": 126.98063373,
+    "name": "동작역[수도권4호선]"
+  },
+  "destination": {
+    "address": null,
+    "lat": 37.48426844,
+    "lng": 126.92977778,
+    "name": "신림역"
+  },
+  "naverUrl": "https://map.naver.com/p/directions/14135419.48743,4509450.85817,%EB%8F%99%EC%9E%91%EC%97%AD%5B%EC%88%98%EB%8F%84%EA%B6%8C4%ED%98%B8%EC%84%A0%5D,,/14129758.22897,4506824.24939,%EC%8B%A0%EB%A6%BC%EC%97%AD,,/-/transit?c=14.00,0,0,0,dh",
+  "naverPublicDetail": {
+    "displayedDepartureAt": "2026-12-02T00:01:00+09:00",
+    "firstTrainDisplay": "00:01 금정행",
+    "transferTrainDisplay": "00:10 신도림행",
+    "destinationDisplay": "00:18",
+    "totalDisplayedMinutes": 17,
+    "accessWalk": {
+      "meters": 30,
+      "displayMinutes": 1
+    },
+    "firstRideDisplayMinutes": 4,
+    "transferWalk": {
+      "meters": 155,
+      "displayMinutes": 2
+    },
+    "secondRideDisplayMinutes": 7,
+    "egressWalkDisplayMinutes": null
+  },
+  "noLate": {
+    "requestDispatchedAt": "2026-12-01T14:49:08.836Z",
+    "source": "설치 앱 시간표 미리보기 모듈의 입력과 동일 경로 상태 API. 저장 시의 추천 출발과는 별도 조회.",
+    "savedOdsayLegs": [
+      {
+        "kind": "WALK",
+        "durationMinutes": 1,
+        "distanceMeters": 57
+      },
+      {
+        "kind": "SUBWAY",
+        "durationMinutes": 5,
+        "distanceMeters": 2900
+      },
+      {
+        "kind": "WALK",
+        "durationMinutes": 3,
+        "distanceMeters": 170
+      },
+      {
+        "kind": "SUBWAY",
+        "durationMinutes": 8,
+        "distanceMeters": 4800
+      },
+      {
+        "kind": "WALK",
+        "durationMinutes": 1,
+        "distanceMeters": 14
+      }
+    ],
+    "publishedRunRides": [
+      {
+        "line": "LINE_4",
+        "trainNumber": "K4335",
+        "boardingAt": "2026-12-01T15:01:30Z",
+        "arrivalAt": "2026-12-01T15:06:00Z",
+        "terminalName": "금정"
+      },
+      {
+        "line": "LINE_2",
+        "trainNumber": "2510",
+        "boardingAt": "2026-12-01T15:10:30Z",
+        "arrivalAt": "2026-12-01T15:18:00Z",
+        "terminalName": "신도림"
+      }
+    ],
+    "arrivalAt": "2026-12-01T15:19:13Z",
+    "exitWalk": {
+      "distanceMeters": 78,
+      "seconds": 73
+    }
+  },
+  "comparison": "표시상 첫 차이는 접근 도보 거리에서 발생한다. 두 지도에서 첫 승차와 환승 승차는 각각 00:01, 00:10으로 분 단위 일치한다. 네이버는 00:18 신림역 하차로 안내를 끝낸다. NoLate는 시간표상 00:18:00 하차 후 목적지 도보 73초를 더해 00:19:13으로 표시한다. 네이버 시각은 분 단위다.",
+  "passengerActualArrivalAt": null,
+  "municipalPositionObservations": [
+    {
+      "line": 4,
+      "train": "4335",
+      "scope": "서울시 열차 위치 응답. 탑승자 위치 미관측.",
+      "polls": 8,
+      "completeSuccessfulResponses": 8,
+      "lastPolledAt": "2026-12-02T00:09:00+09:00",
+      "matchedRows": [
+        {
+          "station": "동작",
+          "stationId": "1004000431",
+          "sourceReceivedAtKst": "2026-12-02 00:04:11",
+          "state": "1",
+          "terminal": "금정",
+          "observedInResponseAt": "2026-12-02T00:05:00+09:00"
+        },
+        {
+          "station": "총신대입구(이수)",
+          "stationId": "1004000432",
+          "sourceReceivedAtKst": "2026-12-02 00:06:49",
+          "state": "1",
+          "terminal": "금정",
+          "observedInResponseAt": "2026-12-02T00:07:00+09:00"
+        },
+        {
+          "station": "사당",
+          "stationId": "1004000433",
+          "sourceReceivedAtKst": "2026-12-02 00:08:35",
+          "state": "1",
+          "terminal": "금정",
+          "observedInResponseAt": "2026-12-02T00:09:00+09:00"
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "train": "2510",
+      "scope": "서울시 열차 위치 응답. 탑승자 위치 미관측.",
+      "polls": 8,
+      "completeSuccessfulResponses": 8,
+      "lastPolledAt": "2026-12-02T00:21:00+09:00",
+      "matchedRows": []
+    }
+  ],
+  "firstRideObservedAlightingMinusScheduledSeconds": 155,
+  "transferPassengerBoardingConfirmed": false
+}

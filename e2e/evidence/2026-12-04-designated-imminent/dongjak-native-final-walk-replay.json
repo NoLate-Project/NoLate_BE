@@ -1,0 +1,65 @@
+{
+  "actualPassenger": false,
+  "boardingConfirmed": false,
+  "departureSeconds": 12,
+  "departureTrace": [
+    {
+      "boardingConfirmed": false,
+      "seconds": 1,
+      "state": "ARMED"
+    },
+    {
+      "boardingConfirmed": false,
+      "seconds": 5,
+      "state": "ARMED"
+    },
+    {
+      "boardingConfirmed": false,
+      "seconds": 9,
+      "state": "ARMED"
+    },
+    {
+      "boardingConfirmed": false,
+      "seconds": 12,
+      "state": "ARMED"
+    },
+    {
+      "boardingConfirmed": false,
+      "seconds": 16,
+      "state": "ARMED"
+    },
+    {
+      "boardingConfirmed": false,
+      "seconds": 20,
+      "state": "ARMED"
+    },
+    {
+      "boardingConfirmed": false,
+      "seconds": 24,
+      "state": "ACTIVE"
+    },
+    {
+      "boardingConfirmed": false,
+      "seconds": 28,
+      "state": "ACTIVE"
+    },
+    {
+      "boardingConfirmed": false,
+      "seconds": 32,
+      "state": "ACTIVE"
+    }
+  ],
+  "destinationDwellOnly": "ACTIVE",
+  "firstFinalWalkSeconds": 1141.0498845312636,
+  "inputSchedule": 120602,
+  "liveTrainFeed": false,
+  "terminalReason": "DESTINATION_ARRIVED",
+  "terminalSeconds": 1162.3355022779099,
+  "replayDescription": "설치 앱에서 확보한 동작→신림 경로와 마지막 도보 좌표에 모의 위치를 적용한 독립 Swift 재생이다.",
+  "locationFixture": "첫 역에서 32초 이동 후 지하 위치 공백을 두고 1100초째부터 마지막 도보와 목적지 체류를 입력했다.",
+  "nativeSuite": {
+    "tests": 460,
+    "skips": 3,
+    "failures": 0
+  }
+}

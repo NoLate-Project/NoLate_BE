@@ -1,0 +1,225 @@
+{
+  "scheduleId": 120501,
+  "environment": "보조 설치 앱, 실시간 ODsay 경로와 서울시 시간표, 위치 이동은 CoreSimulator",
+  "realPassengerTrip": false,
+  "registrationTarget": "2026-12-04T08:26:00+09:00",
+  "observedChanges": [
+    {
+      "at": "2026-12-03T21:55:45.785961+00:00",
+      "os": {
+        "id": 120501,
+        "occurrence": "M0",
+        "generation": "1",
+        "identifier": "nolate.departure.c62df415-2bc5-5661-abbb-2bb4714f1648",
+        "triggerAt": "2026-12-04T07:13:00+09:00"
+      },
+      "server": "2026-12-03T22:13:00Z",
+      "status": {
+        "firstEvaluationDue": "2026-12-03T21:56:16.061467Z",
+        "futureRail": {
+          "arrival": "2026-12-03T23:21:13Z",
+          "departure": "2026-12-03T22:13:00Z",
+          "identity": "5efbee2d61165d6d5f6aaa7832284ed140d5a45d0e09db9da0602666f45f127b",
+          "provider": "odsay",
+          "rides": [
+            {
+              "basis": "TIMETABLE",
+              "from": "노원",
+              "line": "수도권 4호선",
+              "plannedAlight": "2026-12-03T23:08:00Z",
+              "plannedBoard": "2026-12-03T22:20:00Z",
+              "scheduledTrain": "4535",
+              "sequence": 1,
+              "terminal": "오이도",
+              "to": "사당"
+            },
+            {
+              "basis": "TIMETABLE",
+              "from": "사당",
+              "line": "수도권 2호선",
+              "plannedAlight": "2026-12-03T23:20:00Z",
+              "plannedBoard": "2026-12-03T23:12:30Z",
+              "scheduledTrain": "2088",
+              "sequence": 3,
+              "terminal": "성수",
+              "to": "신림"
+            }
+          ]
+        },
+        "id": "120501",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-03T22:13:00Z",
+        "source": "TIMETABLE_PROVIDER",
+        "stale": true,
+        "travelMinutes": 69
+      }
+    },
+    {
+      "at": "2026-12-03T22:03:32.800437+00:00",
+      "os": {
+        "id": 120501,
+        "occurrence": "M0",
+        "generation": "2",
+        "identifier": "nolate.departure.c62df415-2bc5-5661-abbb-2bb4714f1648",
+        "triggerAt": "2026-12-04T07:04:38+09:00"
+      },
+      "server": "2026-12-03T22:04:38Z",
+      "status": {
+        "evaluatedRail": {
+          "arrival": "2026-12-03T23:11:43Z",
+          "departure": "2026-12-03T22:04:38Z",
+          "identity": "5efbee2d61165d6d5f6aaa7832284ed140d5a45d0e09db9da0602666f45f127b",
+          "provider": "odsay",
+          "rides": [
+            {
+              "basis": "FIRST_BOARDING_REALTIME_ADJUSTED_TIMETABLE",
+              "from": "노원",
+              "line": "수도권 4호선",
+              "plannedAlight": "2026-12-03T22:56:25Z",
+              "plannedBoard": "2026-12-03T22:07:55Z",
+              "scheduledTrain": "K4531",
+              "sequence": 1,
+              "terminal": "오이도",
+              "to": "사당"
+            },
+            {
+              "basis": "TIMETABLE",
+              "from": "사당",
+              "line": "수도권 2호선",
+              "plannedAlight": "2026-12-03T23:10:30Z",
+              "plannedBoard": "2026-12-03T23:03:00Z",
+              "scheduledTrain": "2082",
+              "sequence": 3,
+              "terminal": "성수",
+              "to": "신림"
+            }
+          ]
+        },
+        "firstEvaluationDue": "2026-12-03T22:04:25.158827Z",
+        "id": "120501",
+        "predictedArrivalAt": "2026-12-03T23:11:43Z",
+        "recommendedDepartureAt": "2026-12-03T22:04:38Z",
+        "source": "LIVE_PROVIDER",
+        "stale": false,
+        "travelMinutes": 68
+      }
+    }
+  ],
+  "systemBanner": {
+    "at": "2026-12-03T22:04:40.320162+00:00",
+    "text": "NOLATE, 지금, 지금 출발하세요, 'ETA E2E 출발 임박 대중교통'에 늦지 않으려면 지금 출발하세요., 긴급"
+  },
+  "afterTap": {
+    "at": "2026-12-03T22:04:47.986165+00:00",
+    "openedSchedule": "120501",
+    "notification": {
+      "generation": "2",
+      "id": "120501",
+      "identifier": "nolate.departure.c62df415-2bc5-5661-abbb-2bb4714f1648",
+      "occurrence": "M0"
+    },
+    "activeSheet": {
+      "arrival": "2026-12-03T23:11:43Z",
+      "clock": "2026-12-03T22:05:33Z",
+      "departure": "권장 출발",
+      "durationSeconds": 3970,
+      "id": "120501",
+      "mode": "TRANSIT",
+      "overviewArrival": "08:11 도착 예상",
+      "steps": [
+        {
+          "title": "노원역",
+          "type": "ORIGIN"
+        },
+        {
+          "from": "2026-12-03T22:05:33.000Z",
+          "title": "도보",
+          "to": "2026-12-03T22:07:50.000Z",
+          "type": "WALK"
+        },
+        {
+          "from": "2026-12-03T22:08:50.000Z",
+          "title": "노원",
+          "to": "2026-12-03T22:57:20.000Z",
+          "type": "SUBWAY"
+        },
+        {
+          "from": "2026-12-03T22:57:20.000Z",
+          "title": "도보",
+          "to": "2026-12-03T22:59:57.000Z",
+          "type": "WALK"
+        },
+        {
+          "from": "2026-12-03T23:03:00.000Z",
+          "title": "사당",
+          "to": "2026-12-03T23:10:30.000Z",
+          "type": "SUBWAY"
+        },
+        {
+          "from": "2026-12-03T23:10:30.000Z",
+          "title": "도보",
+          "to": "2026-12-03T23:11:43.000Z",
+          "type": "WALK"
+        },
+        {
+          "title": "신림역",
+          "type": "DESTINATION"
+        }
+      ],
+      "summary": "07:05 경로 출발 · 08:11 도착 · 총 67분",
+      "type": "scheduleRoute"
+    }
+  },
+  "start": {
+    "actionAt": "2026-12-03T22:04:48.798596+00:00",
+    "nativeAt": "2026-12-03T22:04:55.884278+00:00",
+    "native": {
+      "boardingConfirmed": false,
+      "departureAcknowledged": false,
+      "destinationEvidenceCount": 0,
+      "finalWalkPhase": "UNAVAILABLE",
+      "qualityReason": "STALE_OBSERVATION",
+      "session": "c7e68517-ab2b-49a9-86b0-153e5a74ffe5",
+      "status": "ARMED",
+      "subwayPhase": "UNAVAILABLE",
+      "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+      "subwayTransportState": "SUBWAY_INPUT_WAITING_FOR_PASSENGER_EVIDENCE",
+      "transferWalkPhase": "UNAVAILABLE"
+    }
+  },
+  "verificationThrough": "알림 재예약·전달·같은 일정 진입·네이티브 ARMED 확인. 첫 승차 직전 현재 열차를 확인할 수 없었고 출발·승차·도착은 미확인.",
+  "nativeDelivery": {
+    "at": "2026-12-03T22:04:38.300094Z",
+    "pending": [],
+    "delivered": [
+      {
+        "id": 120501,
+        "occurrence": "M0",
+        "generation": "2",
+        "identifier": "nolate.departure.c62df415-2bc5-5661-abbb-2bb4714f1648",
+        "triggerAt": "2026-12-04T07:04:38+09:00"
+      }
+    ]
+  },
+  "afterSuperseded0713Booking": {
+    "observedAt": "2026-12-04T07:16:07.212312+09:00",
+    "systemStore": {
+      "pending": [],
+      "delivered": []
+    },
+    "sampleChangesAfterTap": [],
+    "nativeGuidance": {
+      "boardingConfirmed": false,
+      "departureAcknowledged": false,
+      "destinationEvidenceCount": 0,
+      "finalWalkPhase": "UNAVAILABLE",
+      "qualityReason": "STALE_OBSERVATION",
+      "session": "c7e68517-ab2b-49a9-86b0-153e5a74ffe5",
+      "status": "ARMED",
+      "subwayPhase": "UNAVAILABLE",
+      "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+      "subwayTransportState": "SUBWAY_INPUT_WAITING_FOR_PASSENGER_EVIDENCE",
+      "transferWalkPhase": "UNAVAILABLE"
+    }
+  }
+}

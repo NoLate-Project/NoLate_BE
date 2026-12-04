@@ -1,0 +1,204 @@
+{
+  "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+  "cases": [
+    {
+      "scheduleId": "120701",
+      "case": "prior-car",
+      "uiRecordedAt": "2026-12-04T09:25:32.936059+09:00",
+      "startAt": "2026-12-04T23:30:00Z",
+      "mode": "CAR",
+      "title": "ETA E2E 전날 자차",
+      "origin": {
+        "name": "동작역[수도권4호선]",
+        "address": "서울 동작구 현충로 257",
+        "lat": 37.50298939,
+        "lng": 126.98063373
+      },
+      "destination": {
+        "name": "신림역",
+        "address": null,
+        "lat": 37.48426844,
+        "lng": 126.92977778
+      },
+      "provider": "tmap",
+      "uiSavedDeparture": "2026-12-04T22:58:43Z",
+      "authenticatedStatus": {
+        "firstEvaluationDue": null,
+        "id": "120701",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-04T22:58:43Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true,
+        "travelMinutes": 32
+      },
+      "nativeReservations": [
+        {
+          "id": 120701,
+          "occurrence": "M0",
+          "generation": "0",
+          "identifier": "nolate.departure.ddaf190f-0a51-5395-b92f-61eed2333624",
+          "triggerAt": "2026-12-05T07:58:43+09:00"
+        },
+        {
+          "id": 120701,
+          "occurrence": "M10",
+          "generation": "0",
+          "identifier": "nolate.departure.5729f842-9702-5385-b786-86b72b2044a5",
+          "triggerAt": "2026-12-05T07:48:43+09:00"
+        },
+        {
+          "id": 120701,
+          "occurrence": "M15",
+          "generation": "0",
+          "identifier": "nolate.departure.c9632e82-eded-5161-9fb6-9c94e4c98721",
+          "triggerAt": "2026-12-05T07:43:43+09:00"
+        },
+        {
+          "id": 120701,
+          "occurrence": "M5",
+          "generation": "0",
+          "identifier": "nolate.departure.c4603fdf-fd5f-5714-a2eb-edaea362fd96",
+          "triggerAt": "2026-12-05T07:53:43+09:00"
+        }
+      ]
+    },
+    {
+      "scheduleId": "120702",
+      "case": "prior-transit",
+      "uiRecordedAt": "2026-12-04T09:28:02.771864+09:00",
+      "startAt": "2026-12-05T01:30:00Z",
+      "mode": "TRANSIT",
+      "title": "ETA E2E 전날 대중교통",
+      "origin": {
+        "name": "동작역[수도권4호선]",
+        "address": "서울 동작구 현충로 257",
+        "lat": 37.50298939,
+        "lng": 126.98063373
+      },
+      "destination": {
+        "name": "신림역",
+        "address": null,
+        "lat": 37.48426844,
+        "lng": 126.92977778
+      },
+      "provider": "odsay",
+      "uiSavedDeparture": "2026-12-05T00:58:30Z",
+      "authenticatedStatus": {
+        "firstEvaluationDue": null,
+        "id": "120702",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-05T00:58:30Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true,
+        "travelMinutes": 20
+      },
+      "nativeReservations": [
+        {
+          "id": 120702,
+          "occurrence": "M0",
+          "generation": "0",
+          "identifier": "nolate.departure.35bdec7c-5b5e-54e9-a4af-e3a2fcd1a7db",
+          "triggerAt": "2026-12-05T09:58:30+09:00"
+        },
+        {
+          "id": 120702,
+          "occurrence": "M10",
+          "generation": "0",
+          "identifier": "nolate.departure.3cfd07aa-9e3b-59e6-bc55-c4d9b1427338",
+          "triggerAt": "2026-12-05T09:48:30+09:00"
+        },
+        {
+          "id": 120702,
+          "occurrence": "M15",
+          "generation": "0",
+          "identifier": "nolate.departure.c09ab298-3bcc-5677-b80a-a8af3c04be12",
+          "triggerAt": "2026-12-05T09:43:30+09:00"
+        },
+        {
+          "id": 120702,
+          "occurrence": "M5",
+          "generation": "0",
+          "identifier": "nolate.departure.a31cdf6c-c862-51e6-b834-94e4d432c949",
+          "triggerAt": "2026-12-05T09:53:30+09:00"
+        }
+      ]
+    },
+    {
+      "scheduleId": "120703",
+      "case": "imminent-transit",
+      "uiRecordedAt": "2026-12-04T09:30:39.900180+09:00",
+      "startAt": "2026-12-04T01:13:00Z",
+      "mode": "TRANSIT",
+      "title": "ETA E2E 출발 임박 대중교통",
+      "origin": {
+        "name": "동작역[수도권4호선]",
+        "address": "서울 동작구 현충로 257",
+        "lat": 37.50298939,
+        "lng": 126.98063373
+      },
+      "destination": {
+        "name": "신림역",
+        "address": null,
+        "lat": 37.48426844,
+        "lng": 126.92977778
+      },
+      "provider": "odsay",
+      "uiSavedDeparture": "2026-12-04T00:55:00Z",
+      "authenticatedStatus": {
+        "firstEvaluationDue": null,
+        "id": "120703",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-04T00:55:00Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true,
+        "travelMinutes": 18
+      },
+      "nativeReservations": [
+        {
+          "id": 120703,
+          "occurrence": "M0",
+          "generation": "0",
+          "identifier": "nolate.departure.f3bacc28-eb76-5618-b856-7319504512ad",
+          "triggerAt": "2026-12-04T09:55:00+09:00"
+        },
+        {
+          "id": 120703,
+          "occurrence": "M10",
+          "generation": "0",
+          "identifier": "nolate.departure.81239dcc-c34e-5a4e-8717-ec6e45215405",
+          "triggerAt": "2026-12-04T09:45:00+09:00"
+        },
+        {
+          "id": 120703,
+          "occurrence": "M15",
+          "generation": "0",
+          "identifier": "nolate.departure.c083e422-1d79-5c98-b326-9e078578a917",
+          "triggerAt": "2026-12-04T09:40:00+09:00"
+        },
+        {
+          "id": 120703,
+          "occurrence": "M5",
+          "generation": "0",
+          "identifier": "nolate.departure.600d284b-3c26-51d7-ba7f-28fa63038c97",
+          "triggerAt": "2026-12-04T09:50:00+09:00"
+        }
+      ]
+    }
+  ],
+  "overnightObservation": [
+    {
+      "scheduleId": 120701,
+      "observedAt": "2026-12-04T13:30:20.698694+09:00",
+      "pendingM0": "2026-12-05T07:58:43+09:00",
+      "generation": "0",
+      "mode": "Passive OS and server observation until the departure alert. This isolated server uses a test relay for subsequent FCM commands."
+    },
+    {
+      "scheduleId": 120702,
+      "observedAt": "2026-12-04T13:30:20.994407+09:00",
+      "pendingM0": "2026-12-05T09:58:30+09:00",
+      "generation": "0",
+      "mode": "Passive OS and server observation until the departure alert. This isolated server uses a test relay for subsequent FCM commands."
+    }
+  ]
+}

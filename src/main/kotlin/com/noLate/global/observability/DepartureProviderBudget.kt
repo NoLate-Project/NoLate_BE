@@ -19,15 +19,15 @@ object DepartureProviderBudget {
         execution.execute(request, body)
     }
 
-    fun <T> run(scheduleId: Long, memberId: Long, check: () -> T): T {
+    fun <T> run(scheduleId: Long?, memberId: Long, phase: String = "recheck", check: () -> T): T {
         val counts = mutableMapOf<Provider, Int>()
         requests.set(counts)
         try {
             return check()
         } finally {
             requests.remove()
-            log.info("Departure check HTTP requests scheduleId={} memberId={} odsay={} tmap={}",
-                scheduleId, memberId, counts.getOrDefault(Provider.ODSAY, 0), counts.getOrDefault(Provider.TMAP, 0))
+            log.info("Departure check HTTP requests scheduleId={} memberId={} phase={} odsay={} tmap={}",
+                scheduleId, memberId, phase, counts.getOrDefault(Provider.ODSAY, 0), counts.getOrDefault(Provider.TMAP, 0))
         }
     }
 }

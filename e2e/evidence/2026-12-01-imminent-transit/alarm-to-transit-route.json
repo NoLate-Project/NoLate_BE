@@ -1,0 +1,148 @@
+{
+  "scope": "installed iOS 27 app, test account 296, isolated H2, real ODsay, system wall clock",
+  "scheduleId": 365,
+  "targetAt": "2026-12-01T14:07:00Z",
+  "uiRegisteredAt": "2026-12-01T12:54:44.835789Z",
+  "initialDepartureAt": "2026-12-01T12:56:13Z",
+  "initialRouteArrival": "2026-12-01T14:03:13.000Z",
+  "initialMinutes": 67,
+  "dbAutomaticEvaluationsBeforeDelivery": [
+    {
+      "schedule_id": 365,
+      "evaluated_at": "2026-12-01T12:55:03.926813Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 68,
+      "recommended_departure_at": "2026-12-01T12:56:00Z",
+      "predicted_arrival_at": "2026-12-01T14:03:13Z"
+    },
+    {
+      "schedule_id": 365,
+      "evaluated_at": "2026-12-01T12:56:05.175609Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-01T12:57:28Z",
+      "predicted_arrival_at": "2026-12-01T14:03:13Z"
+    }
+  ],
+  "appStatusAfterTap": {
+    "id": "365",
+    "predictedArrivalAt": "2026-12-01T14:03:13Z",
+    "recommendedDepartureAt": "2026-12-01T12:56:13Z",
+    "source": "LIVE_PROVIDER",
+    "stale": false,
+    "travelMinutes": 66
+  },
+  "nativeDeparture": {
+    "generation": 0,
+    "occurrenceId": "M0",
+    "scheduleId": "365",
+    "triggerAt": "2026-12-01T12:56:13.000Z"
+  },
+  "osReservation": {
+    "generation": "0",
+    "id": "365",
+    "identifier": "nolate.departure.3cb0306f-7743-58e3-bf67-67ec0443098a",
+    "occurrence": "M0",
+    "trigger": {
+      "class": "UNCalendarNotificationTrigger",
+      "dateComponents": {
+        "calendar": "gregorian",
+        "day": 1,
+        "hour": 12,
+        "isLeapMonth": false,
+        "minute": 56,
+        "month": 12,
+        "second": 13,
+        "timeZone": "GMT (GMT) offset 0",
+        "year": 2026
+      },
+      "repeats": false,
+      "type": "calendar"
+    }
+  },
+  "springBoardPipelineAcceptedKst": "2026-12-01 21:56:13.006",
+  "banner": {
+    "stage": "banner",
+    "at": "2026-12-01T12:56:15.043677+00:00",
+    "scheduleId": "365",
+    "due": "2026-12-01T12:56:13+00:00",
+    "label": "NOLATE, 지금, 지금 출발하세요, 'ETA E2E real isolated fixture'에 늦지 않으려면 지금 출발하세요., 긴급"
+  },
+  "navigationAfterBanner": [
+    "iOS 출발 알림 누르기",
+    "알람 끄기",
+    "경로 보기"
+  ],
+  "openedScheduleLabel": "12.01 · 23:07 일정",
+  "routeSummary": "현재 보정 여정, 21:57 경로 출발 · 23:03 도착 · 총 66분, 접근 도보 · 약 2분 17초 · 148m  →  수도권 4호선 · 노원→사당 · 첫 승차 대기 약 1분 (열차 도착 기준) · 승차역부터 하차역까지 약 48분 30초 · 4203열차 · 첫 승차 실시간 반영 · 22:00:45 승차역 열차 도착 예측 → 22:49:15 하차 예측  →  환승 도보 · 약 2분 37초 · 170m  →  수도권 2호선 · 사당→신림 · 환승 대기 약 2분 38초 · 승차역부터 하차역까지 약 7분 30초 · 2486열차 · 시간표 · 22:54:30 승차 → 23:02:00 하차 예측  →  도착 도보 · 약 1분 13초 · 78m, 승하차 시각을 분리할 수 없는 열차 구간은 대기 포함·분 단위 올림값이에요. 도보는 원본 초가 있으면 초 단위로 표시해요 · 도착 도보는 총시간에 포함돼요. 역 내부 이동 포함 범위는 확인되지 않았어요, 지도에는 저장한 경로가 표시돼요",
+  "expandedControls": [
+    "이전 화면으로 돌아가기",
+    "일정 공유",
+    "일정 수정",
+    "경로 시트 접기",
+    "출발, 노원역",
+    "도보 148m · 3분, 10번 출구로 진입",
+    "4호선 노원 승차 21:59 22:47 예상 하차",
+    "열차 도착 정보 더보기",
+    "4호선 경유지 보기, 22정거장 · 48분",
+    "환승 도보 170m · 3분, 2호선 타는 곳까지",
+    "2호선 사당 승차 22:54 23:02 예상 하차",
+    "열차 도착 정보 더보기",
+    "2호선 경유지 보기, 4정거장 · 8분",
+    "도착, 신림역, 23:03",
+    "지도에서 내 현재 위치 보기"
+  ],
+  "collapsedStatus": "23:03 도착 예상",
+  "rawRouteRequeriedAtSameRequestedTime": {
+    "option": "odsay-transit-0-59-2",
+    "requestedProviderDepartureAt": "2026-12-01T13:07:00.000Z",
+    "legs": [
+      {
+        "meters": 2,
+        "type": 3,
+        "durationMinutes": 1,
+        "walkLinks": 2
+      },
+      {
+        "end": "사당",
+        "exitX": 0,
+        "exitY": 0,
+        "meters": 27300,
+        "start": "노원",
+        "type": 1,
+        "durationMinutes": 47,
+        "walkLinks": null
+      },
+      {
+        "meters": 170,
+        "type": 3,
+        "durationMinutes": 3,
+        "walkLinks": 8
+      },
+      {
+        "end": "신림",
+        "exit": "2",
+        "exitX": 126.92989416822,
+        "exitY": 37.48392182495826,
+        "meters": 4800,
+        "start": "사당",
+        "type": 1,
+        "durationMinutes": 8,
+        "walkLinks": null
+      }
+    ]
+  },
+  "savedLegTypes": [
+    "WALK",
+    "SUBWAY",
+    "WALK",
+    "SUBWAY"
+  ],
+  "turnByTurnStarted": false,
+  "physicalDeparture": null,
+  "physicalArrival": null
+}

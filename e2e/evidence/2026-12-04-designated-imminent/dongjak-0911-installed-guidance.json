@@ -1,0 +1,99 @@
+{
+  "device": "7E9AB10C-7F86-4700-8E6F-BC73E1C46341",
+  "designated": false,
+  "scheduleId": "120602",
+  "registeredAt": "2026-12-04T08:30:25.134163+09:00",
+  "appointment": "2026-12-04T00:11:00Z",
+  "origin": {
+    "name": "동작역[수도권4호선]",
+    "address": "서울 동작구 현충로 257",
+    "lat": 37.50298939,
+    "lng": 126.98063373
+  },
+  "destination": {
+    "name": "신림역",
+    "address": null,
+    "lat": 37.48426844,
+    "lng": 126.92977778
+  },
+  "matchedServerAndOs": [
+    {
+      "observedAt": "2026-12-04T08:30:28.089727+09:00",
+      "generation": 0,
+      "serverDeparture": "2026-12-03T23:53:00Z",
+      "serverArrival": null,
+      "serverSource": "SELECTED_ROUTE",
+      "iosDeparture": "2026-12-04T08:53:00+09:00",
+      "evaluatedRail": null
+    },
+    {
+      "observedAt": "2026-12-04T08:32:44.025334+09:00",
+      "generation": 1,
+      "serverDeparture": "2026-12-03T23:43:00Z",
+      "serverArrival": null,
+      "serverSource": "TIMETABLE_PROVIDER",
+      "iosDeparture": "2026-12-04T08:43:00+09:00",
+      "evaluatedRail": null
+    },
+    {
+      "observedAt": "2026-12-04T08:33:44.706853+09:00",
+      "generation": 2,
+      "serverDeparture": "2026-12-03T23:36:00Z",
+      "serverArrival": "2026-12-03T23:58:13Z",
+      "serverSource": "LIVE_PROVIDER",
+      "iosDeparture": "2026-12-04T08:36:00+09:00",
+      "evaluatedRail": {
+        "arrival": "2026-12-03T23:58:13Z",
+        "departure": "2026-12-03T23:36:00Z",
+        "identity": "bda096829f1873f08ce742bd6aabe380f883162fe540db96fb76f7ed5080e82e",
+        "provider": "odsay",
+        "rides": [
+          {
+            "basis": "FIRST_BOARDING_REALTIME_ADJUSTED_TIMETABLE",
+            "from": "동작",
+            "line": "수도권 4호선",
+            "plannedAlight": "2026-12-03T23:43:40Z",
+            "plannedBoard": "2026-12-03T23:38:40Z",
+            "scheduledTrain": "4033",
+            "sequence": 1,
+            "terminal": "사당",
+            "to": "사당"
+          },
+          {
+            "basis": "TIMETABLE",
+            "from": "사당",
+            "line": "수도권 2호선",
+            "plannedAlight": "2026-12-03T23:57:00Z",
+            "plannedBoard": "2026-12-03T23:49:30Z",
+            "scheduledTrain": "2110",
+            "sequence": 3,
+            "terminal": "성수",
+            "to": "신림"
+          }
+        ]
+      }
+    }
+  ],
+  "backgroundedAt": "2026-12-04T08:35:56.952156+09:00",
+  "alarmObserved": "2026-12-04T08:36:00.190259+09:00",
+  "openedAt": "2026-12-04T08:36:12.431173+09:00",
+  "openedId": "120602",
+  "openedDeparture": "2026-12-03T23:36:00Z",
+  "openedArrival": "2026-12-03T23:58:13Z",
+  "openedBasis": "PLANNED",
+  "startTapped": "2026-12-04T08:36:13.030765+09:00",
+  "native": {
+    "boardingConfirmed": false,
+    "departureAcknowledged": false,
+    "destinationEvidenceCount": 0,
+    "finalWalkPhase": "UNAVAILABLE",
+    "qualityReason": "NOT_ARMED",
+    "session": null,
+    "status": "IDLE",
+    "subwayPhase": "UNAVAILABLE",
+    "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+    "subwayTransportState": "NOT_REQUESTED",
+    "transferWalkPhase": "UNAVAILABLE"
+  },
+  "passengerArrivalObserved": false
+}

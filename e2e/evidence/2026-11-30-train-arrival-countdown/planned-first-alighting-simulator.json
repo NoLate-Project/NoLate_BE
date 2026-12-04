@@ -1,0 +1,34 @@
+{
+  "classification": "SYNTHETIC_PLANNED_FIRST_ALIGHTING_SIMULATOR_E2E",
+  "result": "PASSED",
+  "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+  "database": "H2_MEMORY_ONLY",
+  "publicTransitHttpCalls": 0,
+  "evaluatedAt": "2026-11-30T08:58:58.497612+09:00",
+  "apiAndInstalledAppAgree": true,
+  "acceptedDepartureAtUnchanged": "2026-11-30T08:53:00+09:00",
+  "provisionalArrivalAt": "2026-11-30T09:25:32+09:00",
+  "displayedArrival": "09:25",
+  "basis": "MATCHED_RIDE_AND_ONWARD_TIMETABLE",
+  "syntheticRides": [
+    {"train": "4012", "boardingAt": "2026-11-30T08:56:30+09:00", "alightingAt": "2026-11-30T09:04:40+09:00"},
+    {"train": "2014", "boardingAt": "2026-11-30T09:14:40+09:00", "alightingAt": "2026-11-30T09:22:41+09:00"}
+  ],
+  "transferWalkSeconds": 243,
+  "transferWaitingSeconds": 357,
+  "newOriginReplanRequests": 0,
+  "originalAppEndpointRestored": true,
+  "ownedPortsReleased": true,
+  "actualTripAccuracyVerified": false,
+  "nativeAlarmDeliveryVerified": false,
+  "sha256": {
+    "finalReport": "868fd392ad530220610352500268159c81519cbd7866cc629070db064c3de4c1",
+    "worker": "dba06706a11e239d7632f400150300624426a4771a6a2bdd0b60fd4e4f38ac39",
+    "apiStatus": "645992fb3a7f009263d6c488b4b38ec98bcfd20e1818ed6c8ab9859beac8421c",
+    "xcresultSummary": "6eff9555b81d4e945988b358e5528faeeb1fc281a31eead8c90b382514bdfbbd"
+  },
+  "preservedPartialAttempts": [
+    {"reason": "OLD_EXPANSION_SELECTOR", "reportSha256": "090bbc418b3139c8293f4ac84774c67be0c8b9ca4e979055234d9802004e2440"},
+    {"reason": "SAVED_ROUTE_TRACKING_HAS_NO_ORIGIN_REPLAN_DIAGNOSTIC", "reportSha256": "742f12d4f36d0963835a9b932f87aa4b7a1b52ed0e37af5ce65cf8fee6a47599"}
+  ]
+}

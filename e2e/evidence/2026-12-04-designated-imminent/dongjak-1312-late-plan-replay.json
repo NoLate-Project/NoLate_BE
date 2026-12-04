@@ -1,0 +1,31 @@
+{
+  "mode": "TRANSIT",
+  "environment": "Supplemental installed iOS app, ordinary saved schedule route. Controlled response replay through an authenticated loopback proxy; not an observed late train or a physical passenger trip.",
+  "seoulTarget": "2026-12-04T04:12:00+00:00",
+  "recommendedBeforeAndAfter": "2026-12-04T03:49:17Z",
+  "arrivalBeforeAndAfter": "2026-12-04T04:17:00Z",
+  "scheduleId": 120802,
+  "firstInputScheduleId": 120708,
+  "timeShiftSeconds": 1427.0,
+  "lateMinutes": 5,
+  "regressionBefore": "The unmodified summary showed the arrival clock and timetable basis without a late-minute value.",
+  "sameResponsePostFix": {
+    "late-compact": [
+      "13:17 도착 예상 · 5분 지각 예상 · 시간표 기준 · 탑승 미확인"
+    ],
+    "late-expanded": [
+      "시간표 기준 · 탑승 미확인, 12:49 경로 출발 · 13:17 도착 예상 · 5분 지각 예상"
+    ]
+  },
+  "sourceBasis": "LAST_ACCEPTED_PLAN",
+  "fieldTrip": false,
+  "sameResponsePresentation": {
+    "before": "13:17 도착 예상 · 시간표 기준 · 탑승 미확인",
+    "after": "13:17 도착 예상 · 5분 지각 예상 · 시간표 기준 · 탑승 미확인"
+  },
+  "displayedThemes": [
+    "NoLate light",
+    "NoLate dark"
+  ],
+  "initialThemeRestored": "light"
+}

@@ -1,0 +1,58 @@
+{
+  "id": 121502,
+  "appointment": "2026-12-04T15:48:00+09:00",
+  "scope": "Fresh supplementary simulator with an unchanged older app container on a separate device. The isolated server mocked remote sends. An ordinary return to foreground was attempted after the first timetable check. iOS rejected the local departure alarm. No one-tap journey or GPS trip occurred.",
+  "physicalTripObserved": false,
+  "events": [
+    {
+      "at": "2026-12-04T15:12:41.756239+09:00",
+      "stage": "newForm"
+    },
+    {
+      "at": "2026-12-04T15:12:42.126358+09:00",
+      "stage": "existingAuthenticatedSessionAndGuidanceEnabled",
+      "capabilities": {
+        "automaticEntry": true,
+        "base": "http://127.0.0.1:5550",
+        "journeyEnabled": true,
+        "memberId": 296,
+        "notification": "authorized",
+        "sound": "enabled"
+      }
+    },
+    {
+      "at": "2026-12-04T15:12:42.429387+09:00",
+      "stage": "foregroundWorkerAndReservation"
+    },
+    {
+      "at": "2026-12-04T15:13:10.515189+09:00",
+      "stage": "foregroundWorkerAndReservation"
+    },
+    {
+      "at": "2026-12-04T15:14:10.463937+09:00",
+      "stage": "foregroundWorkerAndReservation"
+    },
+    {
+      "at": "2026-12-04T15:14:45.160631+09:00",
+      "stage": "ordinaryForegroundRecoveryAttempt"
+    },
+    {
+      "at": "2026-12-04T15:15:11.964995+09:00",
+      "stage": "foregroundWorkerAndReservation"
+    },
+    {
+      "at": "2026-12-04T15:18:12.875445+09:00",
+      "stage": "systemDeliveryFailed"
+    }
+  ],
+  "alarmFailure": [
+    {
+      "occurrence": "M0",
+      "outcome": "FAILED",
+      "reason": "NOTIFICATION_SCHEDULE_FAILED",
+      "scheduled": false,
+      "generation": 1
+    }
+  ],
+  "detail": "dongjak-clean-registration.json"
+}

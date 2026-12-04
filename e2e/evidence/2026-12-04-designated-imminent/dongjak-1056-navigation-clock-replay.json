@@ -1,0 +1,38 @@
+{
+  "scheduleId": 120704,
+  "before": {
+    "departure": "2026-12-04T01:28:00.000Z",
+    "arrival": "2026-12-04T01:46:00.000Z",
+    "basis": "estimated",
+    "legs": [
+      {
+        "station": "동작",
+        "boarding": null,
+        "alighting": null
+      },
+      {
+        "station": "사당",
+        "boarding": null,
+        "alighting": null
+      }
+    ]
+  },
+  "after": {
+    "departure": "2026-12-04T01:28:00Z",
+    "arrival": "2026-12-04T01:47:43Z",
+    "basis": "PLANNED",
+    "legs": [
+      {
+        "station": "동작",
+        "boarding": "2026-12-04T01:30:30.000Z",
+        "alighting": "2026-12-04T01:35:00.000Z"
+      },
+      {
+        "station": "사당",
+        "boarding": "2026-12-04T01:39:00.000Z",
+        "alighting": "2026-12-04T01:46:30.000Z"
+      }
+    ]
+  },
+  "fieldTrip": false
+}

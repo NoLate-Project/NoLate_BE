@@ -1,0 +1,163 @@
+{
+  "date": "2026-12-04",
+  "requestedDepartureKst": "14:20",
+  "coordinates": {
+    "origin": {
+      "lat": 37.50298939,
+      "lng": 126.98063373,
+      "name": "동작역[수도권4호선]"
+    },
+    "destination": {
+      "lat": 37.48426844,
+      "lng": 126.92977778,
+      "name": "신림역"
+    }
+  },
+  "naver": {
+    "sourceUrl": "https://map.naver.com/p/directions/14135419.48743,4509450.85817,%EB%8F%99%EC%9E%91%EC%97%AD%5B%EC%88%98%EB%8F%84%EA%B6%8C4%ED%98%B8%EC%84%A0%5D,,/14129758.22897,4506824.24939,%EC%8B%A0%EB%A6%BC%EC%97%AD,,/-/transit?c=13.00,0,0,0,dh",
+    "mapInput": "오늘 오후 02:20 출발",
+    "detailDeparture": "14:22",
+    "access": {
+      "minutesShown": 1,
+      "meters": 30
+    },
+    "firstBoarding": "14:22",
+    "firstService": "오이도행",
+    "firstRideMinutesShown": 4,
+    "transfer": {
+      "station": "사당",
+      "minutesShown": 2,
+      "meters": 155
+    },
+    "secondBoarding": "14:32",
+    "secondRideMinutesShown": 7,
+    "arrivalLabel": "14:40 신림역",
+    "displayPrecision": "minute",
+    "transferWaitSeconds": null,
+    "finalWalkShown": false,
+    "displayedTotalMinutes": 18
+  },
+  "noLate": {
+    "scheduleId": 121402,
+    "savedAccess": {
+      "meters": 57,
+      "minutesShown": 1
+    },
+    "registeredOption": "odsay-transit-0-18-2",
+    "sameDepartureRequestAndResponse": {
+      "requestedAt": "2026-12-04T14:17:52.434135+09:00",
+      "input": {
+        "startX": 126.98063373,
+        "startY": 37.50298939,
+        "endX": 126.92977778,
+        "endY": 37.48426844,
+        "requestedDepartureAt": "2026-12-04T05:20:00Z",
+        "nextStops": [
+          "총신대입구(이수)",
+          "낙성대"
+        ],
+        "route": {
+          "provider": "odsay",
+          "transitLegs": [
+            {
+              "kind": "SUBWAY",
+              "lineName": "수도권 4호선",
+              "providerRouteId": "1000:4",
+              "serviceClass": "LOCAL",
+              "startName": "동작",
+              "endName": "사당",
+              "directionCode": "DOWN",
+              "directionName": "사당",
+              "startID": "431",
+              "endID": "433"
+            },
+            {
+              "kind": "SUBWAY",
+              "lineName": "수도권 2호선",
+              "providerRouteId": "1000:2",
+              "serviceClass": "LOCAL",
+              "startName": "사당",
+              "endName": "신림",
+              "directionCode": "DOWN",
+              "directionName": "신림",
+              "startID": "226",
+              "endID": "230"
+            }
+          ]
+        }
+      },
+      "response": {
+        "preview": {
+          "departureAt": "2026-12-04T05:20:00Z",
+          "arrivalAt": "2026-12-04T05:41:13Z",
+          "rides": [
+            {
+              "provider": "seoul-timetable",
+              "line": "LINE_4",
+              "serviceDate": "2026-12-04",
+              "trainNumber": "K4611",
+              "directionCode": "DOWN",
+              "serviceClass": "LOCAL",
+              "fromStationCode": "0431",
+              "toStationCode": "0433",
+              "terminalName": "오이도",
+              "boardingAt": "2026-12-04T05:22:30Z",
+              "arrivalAt": "2026-12-04T05:27:00Z",
+              "fetchedAt": "2026-12-04T05:03:35.686077Z",
+              "realtimeTrainNumber": "4611",
+              "boardingStationArrivalAt": "2026-12-04T05:22:00Z"
+            },
+            {
+              "provider": "seoul-timetable",
+              "line": "LINE_2",
+              "serviceDate": "2026-12-04",
+              "trainNumber": "2254",
+              "directionCode": "UP",
+              "serviceClass": "LOCAL",
+              "fromStationCode": "0226",
+              "toStationCode": "0230",
+              "terminalName": "성수",
+              "boardingAt": "2026-12-04T05:32:30Z",
+              "arrivalAt": "2026-12-04T05:40:00Z",
+              "fetchedAt": "2026-12-04T05:03:34.781026Z",
+              "realtimeTrainNumber": null,
+              "boardingStationArrivalAt": "2026-12-04T05:31:30Z"
+            }
+          ],
+          "transferTimings": [
+            {
+              "previousArrivalAt": "2026-12-04T05:27:00Z",
+              "walkingSeconds": 157,
+              "bufferSeconds": 0,
+              "confidenceMarginSeconds": 60,
+              "boardingAt": "2026-12-04T05:32:30Z",
+              "requiredMarginSeconds": 60,
+              "confidenceReadyAt": "2026-12-04T05:30:37Z",
+              "physicalReadyAt": "2026-12-04T05:29:37Z",
+              "remainingSlackSeconds": 113
+            }
+          ],
+          "entranceWalk": null,
+          "exitWalk": {
+            "seconds": 73,
+            "distanceMeters": 78
+          }
+        },
+        "missingEntranceWalk": null
+      }
+    },
+    "renderedLegs": {
+      "route-step-row-leg-0": "도보 57m · 1분",
+      "route-step-row-leg-1": "4호선 동작 14:22 승차 계획 14:27 예상 하차",
+      "route-step-disclosure-leg-1": "4호선 경유지 보기, 2정거장 · 4분 30초",
+      "route-step-row-leg-2": "환승 도보 170m · 2분 37초, 2호선 타는 곳까지",
+      "route-step-row-leg-3": "2호선 사당 14:32 승차 계획 14:40 예상 하차",
+      "route-step-disclosure-leg-3": "2호선 경유지 보기, 4정거장 · 7분 30초",
+      "route-step-row-leg-4": "도보 78m · 1분 13초"
+    },
+    "accessSource": "Registered ODsay geometry and installed route detail. The separate timetable request returned null for its optional entranceWalk overlay."
+  },
+  "interpretation": "접근 도보에서 거리 차이가 처음 나타난다. 두 서비스에서 승차를 표시한 분은 같다. 네이버의 도착 표시는 신림역 하차 지점이며 NoLate는 신림 14:40 하차 후 도보 73초를 포함해 14:41:13을 표시한다. 네이버의 분 단위 시각에서 초 단위 운행 오차를 알 수 없다.",
+  "realPassengerOrVehicleArrivalMeasured": false,
+  "firstTimeDifference": "With identical 14:20 request inputs, the route detail clocks start at 14:22 on Naver and 14:20 on NoLate. The first displayed segment-duration difference follows the 1-minute access walks: 4 minutes for the first ride on Naver, 4 minutes 30 seconds on NoLate. Naver does not display seconds."
+}

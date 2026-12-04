@@ -1,0 +1,104 @@
+{
+  "classification": "REAL_AUTOMATIC_FAILED_ETA_AND_CAPTURED_CLOCKS_REGRESSION",
+  "runRoot": "/private/tmp/nolate-eta-real-e2e.er8h43cm",
+  "actualRunResult": "PARTIAL",
+  "targetArrivalAt": "2026-11-30T07:18:00Z",
+  "originalAlarmKeptAt": "2026-11-30T06:09:43Z",
+  "actualRailOnly": true,
+  "nativeCleanup": "PASSED",
+  "restoredOriginalAppEndpoint": true,
+  "physicalBusCalls": 0,
+  "publicProviderFailures": 0,
+  "acceptedReevaluations": 0,
+  "actualAutomaticEvaluations": [
+    {
+      "evaluation": 1,
+      "evaluatedAt": "2026-11-30T06:01:53.614388Z",
+      "visibleTrainNumbers": [
+        "4625",
+        "4627"
+      ],
+      "selected4115WasVisible": false,
+      "4627ForecastAt": "2026-11-30T06:06:20Z",
+      "4627SourceUpdatedAt": "2026-11-30T06:01:20Z",
+      "workerResult": "TRANSIT_TRAIN_NOT_YET_OBSERVED"
+    },
+    {
+      "evaluation": 2,
+      "evaluatedAt": "2026-11-30T06:02:54.888429Z",
+      "visibleTrainNumbers": [
+        "4625",
+        "4627"
+      ],
+      "selected4115WasVisible": false,
+      "4627ForecastAt": "2026-11-30T06:07:10Z",
+      "4627SourceUpdatedAt": "2026-11-30T06:02:10Z",
+      "workerResult": "TRANSIT_TRAIN_NOT_YET_OBSERVED"
+    },
+    {
+      "evaluation": 3,
+      "evaluatedAt": "2026-11-30T06:03:56.006785Z",
+      "visibleTrainNumbers": [
+        "4625",
+        "4627"
+      ],
+      "selected4115WasVisible": false,
+      "4627ForecastAt": "2026-11-30T06:07:10Z",
+      "4627SourceUpdatedAt": "2026-11-30T06:02:10Z",
+      "workerResult": "TRANSIT_TRAIN_NOT_YET_OBSERVED"
+    }
+  ],
+  "timetableConnections": {
+    "4115": {
+      "boardingAt": [
+        "2026-11-30T06:07:30Z",
+        "2026-11-30T07:02:30Z"
+      ],
+      "arrivalAt": [
+        "2026-11-30T06:55:30Z",
+        "2026-11-30T07:10:00Z"
+      ],
+      "trains": [
+        "4115",
+        "2286"
+      ],
+      "routeArrivalAt": "2026-11-30T07:11:13Z"
+    },
+    "4627": {
+      "boardingAt": [
+        "2026-11-30T06:13:00Z",
+        "2026-11-30T07:08:30Z"
+      ],
+      "arrivalAt": [
+        "2026-11-30T07:01:00Z",
+        "2026-11-30T07:16:00Z"
+      ],
+      "trains": [
+        "4627",
+        "2288"
+      ],
+      "routeArrivalAt": "2026-11-30T07:17:13Z"
+    }
+  },
+  "capturedClocksRegression": {
+    "classification": "RECORDED_CLOCK_OFFLINE_REPLAY_WITH_TEST_ADAPTERS",
+    "acceptedTrains": [
+      "4627",
+      "2288"
+    ],
+    "firstAlightingStillAtTimetable": true,
+    "arrivalBeforeDeadlineBySeconds": 47,
+    "tighterDeadlineAllowed": false,
+    "firstStationArrivalLookupCountInReplay": 1,
+    "targetedTestsPassed": 206
+  },
+  "sameConditionNaverSamplesAdded": 0,
+  "physicalPassengerAccuracyVerified": false,
+  "sha256": {
+    "report.json": "b30facc1994440ac8790cb18a0af81c31e21df039cc0fb59b6d181aefbc40da7",
+    "ui-created.json": "32ecbdf87cebbbb4dcdb4dee0b1d69f1109e12b6924ad72b9d6461697c12b158",
+    "evaluation-1.json": "b4da034a4527bc79cf45da9e15489b51402dfd410b9e82631cad73ae1b14f67d",
+    "evaluation-2.json": "538fb81e85624f756427337f802d64b97b69b5cd1b8d1fcab17041ef090f06c1",
+    "evaluation-3.json": "68be8b728527bc0053184bbef56f01c8e7b914d2125224f810d9aa8e20b4bfbb"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "simulator": "5AFBC932-F9D6-412A-8A35-2E5DCDEA2E33",
+  "scheduleId": 121701,
+  "registeredAt": "2026-12-04T16:24:15.040236+09:00",
+  "target": "2026-12-04T07:35:00Z",
+  "origin": "동작역[수도권4호선]",
+  "destination": "신림역",
+  "initialStatus": {
+    "at": "2026-12-04T16:24:16.252627+09:00",
+    "stage": "status",
+    "evaluatedAt": "2026-12-04T07:24:15.955088Z",
+    "failureReason": "SELECTED_ROUTE_SNAPSHOT: worker ETA가 없어 사용자가 선택한 경로 시간을 사용합니다.",
+    "nextCheckAt": "2026-12-04T06:24:00Z",
+    "onTimeArrivalPossible": null,
+    "predictedArrivalAt": null,
+    "recommendedDepartureAt": "2026-12-04T07:24:00Z",
+    "savedRouteEstimatedArrivalAt": "2026-12-04T07:42:00Z",
+    "savedTimetableArrivalAt": null,
+    "scheduleId": 121701,
+    "source": "SELECTED_ROUTE",
+    "stale": true,
+    "travelMinutes": 18
+  },
+  "afterAutomaticCheck": {
+    "at": "2026-12-04T16:25:04.952447+09:00",
+    "stage": "status",
+    "evaluatedAt": "2026-12-04T07:25:04.318798Z",
+    "failureReason": "TRANSIT_ARRIVAL_RATE_LIMITED: 실시간 도착정보 API 호출 한도에 도달했습니다.",
+    "nextCheckAt": "2026-12-04T07:28:04.318798Z",
+    "onTimeArrivalPossible": null,
+    "predictedArrivalAt": null,
+    "recommendedDepartureAt": "2026-12-04T07:24:00Z",
+    "savedRouteEstimatedArrivalAt": "2026-12-04T07:42:00Z",
+    "savedTimetableArrivalAt": null,
+    "scheduleId": 121701,
+    "source": "TIMETABLE_PROVIDER",
+    "stale": true,
+    "travelMinutes": 27
+  },
+  "app": {
+    "detail": {
+      "at": "2026-12-04T16:24:21.002984+09:00",
+      "stage": "detail",
+      "label": "16:24 출발 예정 / 16:42 도착 예상 · 7분 지각 예상 · 등록 시 경로 추정",
+      "file": "detail-1"
+    },
+    "openDetailAfterEvaluation": {
+      "at": "2026-12-04T16:25:30.149138+09:00",
+      "stage": "openDetailAfterEvaluation",
+      "label": "16:24 출발 예정 / 16:42 도착 예상 · 7분 지각 예상 · 등록 시 경로 추정"
+    },
+    "expanded": {
+      "at": "2026-12-04T16:25:33.974681+09:00",
+      "stage": "expanded",
+      "labels": [
+        "16:24 출발 예정",
+        "16:42 도착 예상 · 7분 지각 예상 · 등록 시 경로 추정",
+        "지금 확인할 수 있는 도착 예정이 없어요. 경로 예상 시간 기준이에요."
+      ]
+    },
+    "calendar": {
+      "at": "2026-12-04T16:25:35.828076+09:00",
+      "stage": "calendar",
+      "label": "ETA E2E 출발 임박 대중교통, 12월 4일 오후 4:35, 대중교통 이동, 신림역, 오후 4:24 출발"
+    }
+  },
+  "calendarAndNotificationsAfterAutomaticCheck": {
+    "alarms": [],
+    "delivered": [],
+    "observedAt": "2026-12-04T07:25:29.358Z",
+    "os": [],
+    "statuses": [
+      {
+        "firstEvaluationDue": "2026-12-04T07:28:04.318798Z",
+        "id": "121701",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-04T07:24:00Z",
+        "savedRouteEstimatedArrivalAt": "2026-12-04T07:42:00Z",
+        "source": "TIMETABLE_PROVIDER",
+        "stale": true,
+        "travelMinutes": 27
+      }
+    ],
+    "summaries": [
+      {
+        "recommendedDepartureAt": "2026-12-04T07:24:00Z",
+        "scheduleId": 121701,
+        "targetArrivalAt": "2026-12-04T07:35:00Z",
+        "travelMinutes": null
+      }
+    ]
+  },
+  "iOSStore": {
+    "pending": [],
+    "delivered": []
+  },
+  "providerEvaluationHistoryFirst": {
+    "schedule_id": 121701,
+    "evaluated_at": "2026-12-04T07:25:02.445394Z",
+    "eta_source": "TIMETABLE_PROVIDER",
+    "eta_stale": true,
+    "failure_reason": "TRANSIT_ARRIVAL_RATE_LIMITED: 실시간 도착정보 API 호출 한도에 도달했습니다.",
+    "travel_minutes": 27,
+    "recommended_departure_at": "2026-12-04T07:26:00Z",
+    "predicted_arrival_at": "2026-12-04T07:52:13Z"
+  },
+  "interpretation": "실시간 호출 한도 응답의 16:26→16:52:13은 평가 후보이며 확정된 편이나 도착 예측으로 채택되지 않았다. 등록 기준 시각은 16:24→16:42. 상태 API는 두 근거를 구분하며 실제 열차 관측은 없다. 이 일정은 이미 권장 출발 분이 시작된 뒤 저장했으며 서버 알림 전송은 격리 시험 대역이다."
+}

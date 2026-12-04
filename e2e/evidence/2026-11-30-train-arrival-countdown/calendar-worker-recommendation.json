@@ -1,0 +1,65 @@
+{
+  "classification": "PRIVATE_H2_SYNTHETIC_ETA_INSTALLED_CALENDAR_DETAIL_REAL_IOS_OS_DELIVERY",
+  "evidenceRoot": "/private/tmp/nolate-eta-mock-e2e._gozpg_x",
+  "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+  "providersMocked": true,
+  "physicalTransitHttpCalls": 0,
+  "workerMode": "TEST_INVOKED_WITH_ISOLATED_FIXTURE_CLOCK",
+  "scheduleInput": "PRIVATE_H2_SEED",
+  "worker": {
+    "evaluatedAt": "2026-11-30T05:51:38.489762Z",
+    "targetArrivalAt": "2026-11-30T06:45:37Z",
+    "recommendedDepartureAt": "2026-11-30T05:55:37Z",
+    "source": "LIVE_PROVIDER",
+    "processed": 1
+  },
+  "calendarStatusApi": {
+    "scheduleId": 363,
+    "targetArrivalAt": "2026-11-30T06:45:37Z",
+    "recommendedDepartureAt": "2026-11-30T05:55:37Z",
+    "travelMinutes": 41
+  },
+  "app": {
+    "calendarLabel": "ETA E2E isolated fixture, 오후 3:45, 신림역, 오후 2:55 출발 · 41분",
+    "detailClock": "14:55",
+    "detailNavigation": "EXACT_SCHEDULE_APP_LINK_AFTER_CALENDAR_ASSERTION"
+  },
+  "nativeForeground": {
+    "mode": "foreground",
+    "result": "PASSED",
+    "scheduledAt": "2026-11-30T05:55:37+00:00",
+    "observedAt": "2026-11-30T05:55:37+00:00",
+    "deliveryDelaySeconds": 0.0,
+    "audibleSoundMeasured": false
+  },
+  "restoredOriginalEndpoint": true,
+  "nativePendingAfterCleanup": 0,
+  "h2Only": true,
+  "productionDatabaseModified": false,
+  "sameResponseCalendarReplay": {
+    "actualCase": "dongjak-1300-real-departure-display.json",
+    "beforeLocalClock": "12:59",
+    "afterLocalClock": "13:00",
+    "afterTravelMinutes": null
+  },
+  "targetedRegressions": {
+    "backendPassed": 274,
+    "frontendPassed": 34,
+    "frontendTypecheck": "PASSED"
+  },
+  "scope": {
+    "realProviderAccuracyVerifiedInThisRun": false,
+    "strictNaverComparisonSamplesAdded": 0,
+    "realMixedVehicleAccuracySamplesAdded": 0,
+    "physicalIphoneSoundOrFcm": "DEFERRED"
+  },
+  "sha256": {
+    "report.json": "1ef3d077128ee0d523b93825900dd31774c937d7d22a21d1db7b2f6502317b09",
+    "success-before-foreground.json": "edea9a5ebae7cb9a1c6a055767e99ebb1082eb484240a52559b3fba7d0ce91d6",
+    "success-departure-summaries.json": "c1cd5ac5d18938607aa5143a02c45916101108c4af2edb83a89e277c430c4680",
+    "success-status.json": "e74b0d937eaaff3b8ad1393cf5bb821e802878caa1373c25659eb392c1255e94",
+    "ui-calendar-summary/run.log": "6978176962ff76aefae49191dbbe93f7fec9ca3841293bfbc4d2b4e4ef8a8951",
+    "ui-delivery-foreground/run.log": "b6581e180d269b060b2569b5c8f2ad4e3391ca7e69f6054d59040c1b0c04d507",
+    "ui-native-cleanup/run.log": "8211210e48147e452c86d7ecd08fa753716d754799ff78836a3284ac5d1430ba"
+  }
+}

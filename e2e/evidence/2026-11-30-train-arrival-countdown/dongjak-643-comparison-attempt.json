@@ -1,0 +1,47 @@
+{
+  "serviceDate": "2026-11-30",
+  "requestedDepartureAt": "2026-11-30T08:50:00+09:00",
+  "coordinates": {
+    "origin": {"lat": 37.50212, "lng": 126.98141},
+    "destination": {"lat": 37.481531, "lng": 126.93121}
+  },
+  "publicMap": {
+    "provider": "NAVER_MAP_PUBLIC_UI",
+    "source": "https://map.naver.com/p/directions/",
+    "observedAt": "2026-11-30T08:42:09.123681+09:00",
+    "suggestedDepartureAt": "2026-11-30T08:54:00+09:00",
+    "displayedArrivalAt": "2026-11-30T09:38:00+09:00",
+    "rides": [
+      {"line": "4호선", "from": "동작", "to": "사당", "boardingDisplayed": "08:56", "inVehicleMinutes": 4},
+      {"line": "643", "from": "사당역9번출구앞", "fromArs": "20253", "to": "신림사거리.신림역", "toArs": "21350", "inVehicleMinutes": 19}
+    ],
+    "walkMinutes": {"access": 2, "transfer": 5, "egress": 11},
+    "busBoardingAt": null,
+    "snapshotSha256": "a4a01c9250763cee36f21a6685baf2730e4b7126a0c827f0d77b93193eee817e",
+    "structuredSnapshotSha256": "670810c7e84252c689c066fda4313b24f2a2c199885388f6687e136d1edd2420"
+  },
+  "noLate": {
+    "provider": "odsay",
+    "result": "PARTIAL",
+    "routeSeedResult": "NO_UNAMBIGUOUS_ODSAY_ROUTE",
+    "routeSeedResultSha256": "bc5b3640ab17948681a9b59c2624d1cd7bd6ad6d10ebb1ddc5dde2fe378af3e2",
+    "actualEvaluationCount": 0,
+    "simulatorStarted": false,
+    "endpointRestoreRequired": false,
+    "productionDatabaseModified": false,
+    "runReportSha256": "5efd35dc760060131ef24f3825f6db886365802c410371815936cd67e0085819"
+  },
+  "independentBusObservation": {
+    "result": "CAPTURE_STOPPED",
+    "failureCode": "ResourceAccessException",
+    "httpCalls": 1,
+    "maxHttpCalls": 13,
+    "retryCount": 0,
+    "setupLimitation": "Temporary collector defaulted to HTTPS when the production adapter defaults to HTTP with its explicit insecure-HTTP setting. No provider response established the transport failure reason.",
+    "reportSha256": "eda76d896eec084d9113295d8d437c30f8cf2396915559528bdf4cf84d507523"
+  },
+  "scoreableStrictMapComparisons": 0,
+  "scoreableBusArrivals": 0,
+  "signedDisplayedArrivalDifferenceSeconds": null,
+  "actualPassengerTripMeasured": false
+}

@@ -209,6 +209,14 @@ class GroqScheduleAiParser(
                         You extract Korean schedule information.
                         Output exactly one JSON object matching the schema.
                         Never invent missing values. Use null and confidence 0 for unknown values.
+                        Return title as the event activity, separate from summary/notes. For every non-null extracted field, quote the exact source phrase in its Evidence field.
+                        dateEvidence and timeEvidence must contain the actual temporal expression, including correction context when present. Never fabricate an evidence quote.
+                        If a field is not mentioned, return null for both the value and its evidence. If the source is ambiguous, keep confidence below 0.65.
+                        Classify the activity/title independently from the location and time; a missing time must not prevent activity/location extraction.
+                        A multi-word phrase is not evidence of a place. Work descriptions such as 위클리 리포트 준비, 보고서 작성, and 자료 검토 belong in summary, never in destination.
+                        Return a destination only when the source contains a place mention, address, explicit place label, or locative construction. Never infer an office, home, venue, address, or clock from an activity alone.
+                        Example: "수요일 위클리 리포트 준비" has summary "위클리 리포트 준비", null time, and null destination.
+                        Example: "수요일 회사에서 위클리 리포트 준비" has summary "위클리 리포트 준비", destinationName "회사", and null time.
                         Return dates as YYYY-MM-DD and times as HH:mm in 24-hour format.
                         Resolve relative weekdays from the reference date.
                         In Korean route memo expressions, "A -> B", "A → B", "A에서 B까지", and "A 출발 B 도착" mean origin A and destination B.
@@ -319,6 +327,13 @@ class GroqScheduleAiParser(
                 "destinationConfidence" to confidence,
                 "summary" to nullableString,
                 "summaryConfidence" to confidence,
+                "title" to nullableString,
+                "titleConfidence" to confidence,
+                "titleEvidence" to nullableString,
+                "dateEvidence" to nullableString,
+                "timeEvidence" to nullableString,
+                "originEvidence" to nullableString,
+                "destinationEvidence" to nullableString,
             ),
             "required" to listOf(
                 "date",
@@ -333,6 +348,13 @@ class GroqScheduleAiParser(
                 "destinationConfidence",
                 "summary",
                 "summaryConfidence",
+                "title",
+                "titleConfidence",
+                "titleEvidence",
+                "dateEvidence",
+                "timeEvidence",
+                "originEvidence",
+                "destinationEvidence",
             ),
         )
     }

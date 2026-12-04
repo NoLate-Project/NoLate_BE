@@ -1,0 +1,257 @@
+{
+  "id": 120407,
+  "zone": "Asia/Seoul",
+  "origin": {
+    "address": null,
+    "lat": 37.65636195,
+    "lng": 127.06342739,
+    "name": "노원역"
+  },
+  "destination": {
+    "address": null,
+    "lat": 37.48426844,
+    "lng": 126.92977778,
+    "name": "신림역"
+  },
+  "naver": {
+    "selected": "2026-12-03T23:40:00+09:00",
+    "inputMode": "departure",
+    "visible": [
+      "- button \"오늘 오후 11:40 출발 펼치기\"",
+      "- button \"최적 1시간9분 다음날 오전 0:51 도착 1,950원 4호선지하철 48분 도보 2분 2호선지하철 7분 지하철 4호선 노원역 실시간 시간표 23:42사당행 창동역 방면 지하철 2호선 사당역 하차 신림역 상세보기\" [expanded] [pressed]",
+      "- button \"23:42 출발 노원역 파노라마 보기\"",
+      "- 'button \"도보 2분 사당역 하차 파노라마 보기 내리는 문: 왼쪽 도보 155m\"",
+      "- generic",
+      "- 'button \"2호선지하철 7분 2호선사당역 승차 파노라마 보기 낙성대역 방면 빠른하차: 4-2, 8-1 00:43신도림행 막 4개 역 이동 낙성대역 서울대입구역 봉천역 실시간 시간표\""
+    ],
+    "stationDestination": "00:51",
+    "summaryDurationMinutes": 69
+  },
+  "noLateSameDeparture": {
+    "http": 200,
+    "input": {
+      "endX": 126.92977778,
+      "endY": 37.48426844,
+      "nextStops": [
+        "창동",
+        "낙성대"
+      ],
+      "requestedDepartureAt": "2026-12-03T14:40:00Z",
+      "route": {
+        "provider": "odsay",
+        "transitLegs": [
+          {
+            "directionCode": "DOWN",
+            "directionName": "사당",
+            "endID": "433",
+            "endName": "사당",
+            "kind": "SUBWAY",
+            "lineName": "수도권 4호선",
+            "providerRouteId": "1000:4",
+            "serviceClass": "LOCAL",
+            "startID": "411",
+            "startName": "노원"
+          },
+          {
+            "directionCode": "DOWN",
+            "directionName": "신림",
+            "endID": "230",
+            "endName": "신림",
+            "kind": "SUBWAY",
+            "lineName": "수도권 2호선",
+            "providerRouteId": "1000:2",
+            "serviceClass": "LOCAL",
+            "startID": "226",
+            "startName": "사당"
+          }
+        ]
+      },
+      "startX": 127.06342739,
+      "startY": 37.65636195
+    },
+    "received": "2026-12-03T14:32:24.625Z",
+    "response": {
+      "data": {
+        "missingEntranceWalk": null,
+        "preview": null
+      },
+      "errorCode": null,
+      "errorMessage": null,
+      "success": true
+    },
+    "started": "2026-12-03T14:32:24.323Z",
+    "timing": {
+      "requestedDepartureAt": "2026-12-03T14:40:00Z"
+    }
+  },
+  "noLateEarlierDeparture": {
+    "received": "2026-12-03T14:30:19.884Z",
+    "response": {
+      "preview": {
+        "arrivalAt": "2026-12-03T15:52:13Z",
+        "departureAt": "2026-12-03T14:35:00Z",
+        "entranceWalk": {
+          "distanceMeters": 148,
+          "seconds": 137
+        },
+        "exitWalk": {
+          "distanceMeters": 78,
+          "seconds": 73
+        },
+        "rides": [
+          {
+            "arrivalAt": "2026-12-03T15:30:00Z",
+            "boardingAt": "2026-12-03T14:42:00Z",
+            "boardingStationArrivalAt": "2026-12-03T14:41:30Z",
+            "directionCode": "DOWN",
+            "fetchedAt": "2026-12-03T14:27:26.170130Z",
+            "fromStationCode": "0411",
+            "line": "LINE_4",
+            "provider": "seoul-timetable",
+            "realtimeTrainNumber": null,
+            "serviceClass": "LOCAL",
+            "serviceDate": "2026-12-03",
+            "terminalName": "사당",
+            "toStationCode": "0433",
+            "trainNumber": "4215"
+          },
+          {
+            "arrivalAt": "2026-12-03T15:51:00Z",
+            "boardingAt": "2026-12-03T15:43:30Z",
+            "boardingStationArrivalAt": "2026-12-03T15:42:30Z",
+            "directionCode": "UP",
+            "fetchedAt": "2026-12-03T14:27:02.885794Z",
+            "fromStationCode": "0226",
+            "line": "LINE_2",
+            "provider": "seoul-timetable",
+            "realtimeTrainNumber": null,
+            "serviceClass": "LOCAL",
+            "serviceDate": "2026-12-03",
+            "terminalName": "신도림",
+            "toStationCode": "0230",
+            "trainNumber": "2516"
+          }
+        ],
+        "transferTimings": [
+          {
+            "boardingAt": "2026-12-03T15:43:30Z",
+            "bufferSeconds": 0,
+            "confidenceMarginSeconds": 60,
+            "confidenceReadyAt": "2026-12-03T15:33:37Z",
+            "physicalReadyAt": "2026-12-03T15:32:37Z",
+            "previousArrivalAt": "2026-12-03T15:30:00Z",
+            "remainingSlackSeconds": 593,
+            "requiredMarginSeconds": 60,
+            "walkingSeconds": 157
+          }
+        ]
+      }
+    },
+    "started": "2026-12-03T14:30:19.569Z",
+    "timing": {
+      "requestedDepartureAt": "2026-12-03T14:35:00Z"
+    }
+  },
+  "noLateArrivalBy": {
+    "code": "C000",
+    "error": "서버 에러가 발생했습니다.",
+    "input": {
+      "endX": 126.92977778,
+      "endY": 37.48426844,
+      "nextStops": [
+        "창동",
+        "낙성대"
+      ],
+      "orderedStops": [
+        [
+          "노원",
+          "창동",
+          "쌍문",
+          "수유(강북구청)",
+          "미아",
+          "미아사거리",
+          "길음",
+          "성신여대입구",
+          "한성대입구",
+          "혜화",
+          "동대문",
+          "동대문역사문화공원",
+          "충무로",
+          "명동",
+          "회현",
+          "서울역",
+          "숙대입구",
+          "삼각지",
+          "신용산",
+          "이촌",
+          "동작",
+          "총신대입구(이수)",
+          "사당"
+        ],
+        [
+          "사당",
+          "낙성대",
+          "서울대입구",
+          "봉천",
+          "신림"
+        ]
+      ],
+      "route": {
+        "provider": "odsay",
+        "transitLegs": [
+          {
+            "directionCode": "DOWN",
+            "directionName": "사당",
+            "endID": "433",
+            "endName": "사당",
+            "kind": "SUBWAY",
+            "lineName": "수도권 4호선",
+            "providerRouteId": "1000:4",
+            "serviceClass": "LOCAL",
+            "startID": "411",
+            "startName": "노원"
+          },
+          {
+            "directionCode": "DOWN",
+            "directionName": "신림",
+            "endID": "230",
+            "endName": "신림",
+            "kind": "SUBWAY",
+            "lineName": "수도권 2호선",
+            "providerRouteId": "1000:2",
+            "serviceClass": "LOCAL",
+            "startID": "226",
+            "startName": "사당"
+          }
+        ]
+      },
+      "startX": 127.06342739,
+      "startY": 37.65636195,
+      "targetArrivalAt": "2026-12-03T15:56:00Z"
+    },
+    "received": "2026-12-03T14:32:24.323Z",
+    "started": "2026-12-03T14:32:23.706Z",
+    "status": 500,
+    "timing": {
+      "targetArrivalAt": "2026-12-03T15:56:00Z"
+    }
+  },
+  "arrivalByFailure": {
+    "type": "java/lang/NoSuchMethodError",
+    "frames": [
+      "com.noLate.eta.application.transit.TransitJourneyTimetableEnricher.planArrivalBy:122",
+      "com.noLate.route.application.TransitTimetablePreviewService.preview:234"
+    ]
+  },
+  "stationObservation": [
+    {
+      "receivedAt": "2026-12-03T23:38:30.063395+09:00",
+      "station": "노원",
+      "train": "4215",
+      "code": "ERROR-337",
+      "total": 0,
+      "matched": []
+    }
+  ],
+  "passengerObserved": false
+}

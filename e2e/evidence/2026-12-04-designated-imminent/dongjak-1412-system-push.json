@@ -1,0 +1,289 @@
+{
+  "scheduleId": 121201,
+  "appointment": "2026-12-04T14:12:00+09:00",
+  "device": "Supplemental iOS simulator",
+  "transport": "Normal NoLate worker and outbox in isolated H2; FirebasePushClient scoped to this new schedule and installation, using the ordinary retry policy.",
+  "beforeFirstWorker": "2026-12-04T13:22:58.786305+09:00",
+  "reservationChanges": [
+    {
+      "at": "2026-12-04T13:22:58.788890+09:00",
+      "cmd": {
+        "schedule_id": 121201,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T04:37:00Z"
+      },
+      "pending": {
+        "id": 121201,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.f1073492-cb99-5623-9655-6970e8de9464",
+        "triggerAt": "2026-12-04T13:37:00+09:00"
+      },
+      "delivered": null,
+      "recommended": null,
+      "eta": null
+    },
+    {
+      "at": "2026-12-04T13:36:08.177128+09:00",
+      "cmd": {
+        "schedule_id": 121201,
+        "generation": 1,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T04:36:59Z"
+      },
+      "pending": {
+        "id": 121201,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.f1073492-cb99-5623-9655-6970e8de9464",
+        "triggerAt": "2026-12-04T13:37:00+09:00"
+      },
+      "delivered": null,
+      "recommended": "2026-12-04T04:36:59Z",
+      "eta": "2026-12-04T05:12:00Z"
+    },
+    {
+      "at": "2026-12-04T13:37:00.286828+09:00",
+      "cmd": {
+        "schedule_id": 121201,
+        "generation": 1,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T04:36:59Z"
+      },
+      "pending": null,
+      "delivered": {
+        "id": 121201,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.f1073492-cb99-5623-9655-6970e8de9464",
+        "triggerAt": "2026-12-04T13:37:00+09:00"
+      },
+      "recommended": "2026-12-04T04:36:59Z",
+      "eta": "2026-12-04T05:12:00Z"
+    }
+  ],
+  "pushDeliveryRows": [
+    {
+      "schedule_id": 121201,
+      "payload_type": "DEPARTURE_ALARM_SYNC",
+      "status": "SUCCESS",
+      "attempt_count": 1,
+      "error_code": null,
+      "client_received_at": null,
+      "alarm_scheduled_at": null,
+      "provider_accepted": true
+    },
+    {
+      "schedule_id": 121201,
+      "payload_type": "SCHEDULE_DEPARTURE_REMINDER",
+      "status": "SUCCESS",
+      "attempt_count": 1,
+      "error_code": null,
+      "client_received_at": null,
+      "alarm_scheduled_at": null,
+      "provider_accepted": true
+    },
+    {
+      "schedule_id": 121201,
+      "payload_type": "SCHEDULE_DEPARTURE_REMINDER",
+      "status": "SUCCESS",
+      "attempt_count": 1,
+      "error_code": null,
+      "client_received_at": null,
+      "alarm_scheduled_at": null,
+      "provider_accepted": true
+    },
+    {
+      "schedule_id": 121201,
+      "payload_type": "DEPARTURE_ALARM_SYNC",
+      "status": "SUCCESS",
+      "attempt_count": 1,
+      "error_code": null,
+      "client_received_at": null,
+      "alarm_scheduled_at": null,
+      "provider_accepted": true
+    },
+    {
+      "schedule_id": 121201,
+      "payload_type": "SCHEDULE_DEPARTURE_REMINDER",
+      "status": "SUCCESS",
+      "attempt_count": 1,
+      "error_code": null,
+      "client_received_at": null,
+      "alarm_scheduled_at": null,
+      "provider_accepted": true
+    },
+    {
+      "schedule_id": 121201,
+      "payload_type": "DEPARTURE_ALARM_SYNC",
+      "status": "SUCCESS",
+      "attempt_count": 1,
+      "error_code": null,
+      "client_received_at": null,
+      "alarm_scheduled_at": null,
+      "provider_accepted": true
+    }
+  ],
+  "systemEvents": [
+    {
+      "at": "2026-12-04 13:23:56.938481+0900",
+      "event": "systemReceivedRemoteRequest",
+      "waking": "1",
+      "hasAlertContent": "1",
+      "hasContentAvailable": "1",
+      "pushType": "Alert"
+    },
+    {
+      "at": "2026-12-04 13:23:56.939135+0900",
+      "event": "backgroundDeliveryUnsupportedInSimulator",
+      "systemMessage": "Content-available push notifications are only supported on-device for iOS, watchOS, and tvOS"
+    },
+    {
+      "at": "2026-12-04 13:23:56.941647+0900",
+      "event": "systemReceivedRemoteRequest",
+      "waking": "0",
+      "hasAlertContent": "0",
+      "hasContentAvailable": "1",
+      "pushType": "Background"
+    },
+    {
+      "at": "2026-12-04 13:23:56.941898+0900",
+      "event": "backgroundDeliveryUnsupportedInSimulator",
+      "systemMessage": "Content-available push notifications are only supported on-device for iOS, watchOS, and tvOS"
+    },
+    {
+      "at": "2026-12-04 13:23:56.942945+0900",
+      "event": "systemDeliveredVisibleRemote"
+    },
+    {
+      "at": "2026-12-04 13:36:07.384028+0900",
+      "event": "systemReceivedRemoteRequest",
+      "waking": "1",
+      "hasAlertContent": "1",
+      "hasContentAvailable": "1",
+      "pushType": "Alert"
+    },
+    {
+      "at": "2026-12-04 13:36:07.384582+0900",
+      "event": "backgroundDeliveryUnsupportedInSimulator",
+      "systemMessage": "Content-available push notifications are only supported on-device for iOS, watchOS, and tvOS"
+    },
+    {
+      "at": "2026-12-04 13:36:07.401452+0900",
+      "event": "systemDeliveredVisibleRemote"
+    },
+    {
+      "at": "2026-12-04 13:37:04.668880+0900",
+      "event": "systemReceivedRemoteRequest",
+      "hasAlertContent": "0",
+      "hasContentAvailable": "1",
+      "pushType": "Background",
+      "waking": "1"
+    },
+    {
+      "at": "2026-12-04 13:37:04.669346+0900",
+      "event": "backgroundDeliveryUnsupportedInSimulator",
+      "systemMessage": "Content-available push notifications are only supported on-device for iOS, watchOS, and tvOS"
+    },
+    {
+      "at": "2026-12-04 13:37:08.007216+0900",
+      "event": "systemReceivedRemoteRequest",
+      "hasAlertContent": "1",
+      "hasContentAvailable": "1",
+      "pushType": "Alert",
+      "waking": "1"
+    },
+    {
+      "at": "2026-12-04 13:37:08.007515+0900",
+      "event": "backgroundDeliveryUnsupportedInSimulator",
+      "systemMessage": "Content-available push notifications are only supported on-device for iOS, watchOS, and tvOS"
+    },
+    {
+      "at": "2026-12-04 13:37:08.016678+0900",
+      "event": "systemDeliveredVisibleRemote"
+    },
+    {
+      "at": "2026-12-04 13:37:27.785394+0900",
+      "event": "systemReceivedRemoteRequest",
+      "hasAlertContent": "0",
+      "hasContentAvailable": "1",
+      "pushType": "Background",
+      "waking": "1"
+    },
+    {
+      "at": "2026-12-04 13:37:27.785688+0900",
+      "event": "backgroundDeliveryUnsupportedInSimulator",
+      "systemMessage": "Content-available push notifications are only supported on-device for iOS, watchOS, and tvOS"
+    }
+  ],
+  "nativeTap": [
+    {
+      "at": "2026-12-04T13:37:00.296448+09:00",
+      "event": "observedOsDelivery"
+    },
+    {
+      "at": "2026-12-04T13:37:03.778004+09:00",
+      "event": "notificationBodyTappedOnce"
+    },
+    {
+      "at": "2026-12-04T13:37:07.606143+09:00",
+      "event": "carStartedAfterOneTap"
+    }
+  ],
+  "fieldTrip": false,
+  "navigation": [
+    {
+      "at": "2026-12-04T13:37:07.606143+09:00",
+      "stage": "carStartedAfterOneTap"
+    },
+    {
+      "at": "2026-12-04T13:37:09.990713+09:00",
+      "stage": "trafficAtNavigationStart",
+      "estimatedArrivalAtLookup": "2026-12-04T05:08:00.605000+00:00"
+    },
+    {
+      "at": "2026-12-04T13:37:48.970941+09:00",
+      "stage": "trafficAfterDeviation",
+      "estimatedArrivalAtLookup": "2026-12-04T05:09:14.572000+00:00"
+    },
+    {
+      "at": "2026-12-04T13:44:05.230860+09:00",
+      "stage": "simulatedArrival",
+      "summary": "신림역, 도착"
+    }
+  ],
+  "result": "SpringBoard received a silent Background push and logged its on-device limitation. Firebase accepted normal sync dispatches. The worker advanced the due time by one second. iOS delivered the original local generation; background rebooking failed on this simulator.",
+  "finalJob": {
+    "schedule_id": 121201,
+    "schedule_at": "2026-12-04T05:12:00Z",
+    "status": "CANCELED",
+    "retry_count": 0,
+    "next_check_at": "2026-12-04T04:40:08.000422Z",
+    "last_checked_at": "2026-12-04T04:37:08.000422Z",
+    "last_eta_source": "LIVE_PROVIDER",
+    "last_recommended_departure_at": "2026-12-04T04:36:59Z",
+    "last_predicted_arrival_at": null
+  },
+  "clientDeliveryAckObserved": false,
+  "remoteRemindersStillInNotificationCenter": [
+    {
+      "type": "SCHEDULE_DEPARTURE_REMINDER",
+      "departureReminderDecision": "ADVANCE_NOTICE",
+      "departNow": "false",
+      "recommendedDepartureAt": "2026-12-04T04:36:59Z",
+      "reminderBoundaryAt": "2026-12-04T04:31:59Z",
+      "nolateNotificationTitle": "이동 시간이 늘었어요",
+      "nolateNotificationBody": "이전보다 1분 더 걸려요. 'ETA E2E 출발 임박 자차' 권장 출발 13:36."
+    },
+    {
+      "type": "SCHEDULE_DEPARTURE_REMINDER",
+      "departureReminderDecision": "ADVANCE_NOTICE",
+      "departNow": "false",
+      "recommendedDepartureAt": "2026-12-04T04:37:00Z",
+      "reminderBoundaryAt": "2026-12-04T04:22:00Z",
+      "nolateNotificationTitle": "출발 준비하세요",
+      "nolateNotificationBody": "'ETA E2E 출발 임박 자차' 권장 출발 13:37. 약 15분 남았어요."
+    }
+  ]
+}

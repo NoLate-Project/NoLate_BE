@@ -1,0 +1,40 @@
+{
+  "scheduleId": 365,
+  "observedAt": "2026-12-01T13:19:34.546895Z",
+  "source": "same saved route and same LAST_ACCEPTED_PLAN status rendered in installed development client",
+  "before": {
+    "matched": false,
+    "predictedArrivalInStatus": "2026-12-01T14:09:00Z",
+    "rail": [
+      {
+        "arrival": "2026-12-01T13:47:30Z",
+        "line": "4호선"
+      },
+      {
+        "arrival": "2026-12-01T14:02:00Z",
+        "line": "2호선"
+      }
+    ],
+    "recommendedDepartureAt": "2026-12-01T12:56:13Z",
+    "timelineArrival": "2026-12-01T14:03:13.000Z",
+    "timelineDeparture": "2026-12-01T12:56:13.000Z"
+  },
+  "after": {
+    "matched": true,
+    "predictedArrivalInStatus": "2026-12-01T14:09:00Z",
+    "rail": [
+      {
+        "arrival": "2026-12-01T13:50:40.000Z",
+        "line": "4호선"
+      },
+      {
+        "arrival": "2026-12-01T14:09:00.000Z",
+        "line": "2호선"
+      }
+    ],
+    "recommendedDepartureAt": "2026-12-01T12:56:13Z",
+    "timelineArrival": "2026-12-01T14:09:00Z",
+    "timelineDeparture": "2026-12-01T12:58:18Z"
+  },
+  "actualFieldArrival": null
+}

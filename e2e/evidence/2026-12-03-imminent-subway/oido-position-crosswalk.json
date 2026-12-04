@@ -1,0 +1,219 @@
+{
+  "scheduleId": 120434,
+  "route": "노원→사당 4호선",
+  "archiveCondition": "동일한 저장 경로, 공식 역순서, 수신시각, 서울시 열차 위치 원문 5개를 수정 전후 비교",
+  "directorySource": "https://data.seoul.go.kr/dataList/OA-121/A/1/datasetView.do",
+  "positionSource": "https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do",
+  "directory": {
+    "time": "2026-12-03T19:27:47.201638+09:00",
+    "stationRows": [
+      {
+        "STATION_CD": "1800",
+        "STATION_NM": "오이도",
+        "LINE_NUM": "수인분당선",
+        "FR_CODE": "K258"
+      },
+      {
+        "STATION_CD": "1762",
+        "STATION_NM": "오이도",
+        "LINE_NUM": "04호선",
+        "FR_CODE": "456"
+      }
+    ],
+    "total": 2,
+    "code": "INFO-000"
+  },
+  "beforeAndAfter": [
+    {
+      "receivedAt": "2026-12-03T10:18:48.732605Z",
+      "sha256": "fb6137df51aea0c9a1f785fa95831ff1028cf4a0e229b283a15747d4bbe6fefe",
+      "rows": 64,
+      "validatedRows": 20,
+      "beforeReferences": 0,
+      "afterReferences": 2,
+      "rejected": {
+        "DUPLICATE_TRAIN": 18,
+        "TIMESTAMP_STALE": 26
+      }
+    },
+    {
+      "receivedAt": "2026-12-03T10:19:08.786617Z",
+      "sha256": "cac2ba24320d77262cdb03d5ee2c4bbec9c133a164226c8fa6727d5be5e82540",
+      "rows": 63,
+      "validatedRows": 11,
+      "beforeReferences": 0,
+      "afterReferences": 1,
+      "rejected": {
+        "TIMESTAMP_STALE": 36,
+        "DUPLICATE_TRAIN": 16
+      }
+    },
+    {
+      "receivedAt": "2026-12-03T10:19:28.836517Z",
+      "sha256": "ada25c7d32dcd8a0bb9ed10376bcdcd29d1ee37906371a714715ac5997c0b9bf",
+      "rows": 63,
+      "validatedRows": 16,
+      "beforeReferences": 0,
+      "afterReferences": 4,
+      "rejected": {
+        "TIMESTAMP_STALE": 31,
+        "DUPLICATE_TRAIN": 16
+      }
+    },
+    {
+      "receivedAt": "2026-12-03T10:19:48.888828Z",
+      "sha256": "719a3389123ab73529de1aa113b8a58cd33e349af201a615ea35d2d48e96c3fc",
+      "rows": 62,
+      "validatedRows": 26,
+      "beforeReferences": 0,
+      "afterReferences": 5,
+      "rejected": {
+        "TIMESTAMP_STALE": 20,
+        "DUPLICATE_TRAIN": 16
+      }
+    },
+    {
+      "receivedAt": "2026-12-03T10:20:08.945251Z",
+      "sha256": "e1b31d2fdc3dbb859a275484c78aad1415610035555e700688ebdb37abd95c18",
+      "rows": 63,
+      "validatedRows": 23,
+      "beforeReferences": 0,
+      "afterReferences": 4,
+      "rejected": {
+        "TIMESTAMP_STALE": 24,
+        "DUPLICATE_TRAIN": 16
+      }
+    }
+  ],
+  "officialTrain4683States": [
+    {
+      "localReadAt": "2026-12-03T10:22:40.437009+00:00",
+      "source": {
+        "trainNo": "4683",
+        "subwayId": "1004",
+        "statnNm": "노원",
+        "statnId": "1004000411",
+        "statnTnm": "오이도",
+        "statnTid": "1004000456",
+        "trainSttus": "0",
+        "updnLine": "1",
+        "directAt": "0",
+        "recptnDt": "2026-12-03 19:22:14",
+        "lastRecptnDt": "20261203"
+      }
+    },
+    {
+      "localReadAt": "2026-12-03T10:22:58.703988+00:00",
+      "source": {
+        "trainNo": "4683",
+        "subwayId": "1004",
+        "statnNm": "노원",
+        "statnId": "1004000411",
+        "statnTnm": "오이도",
+        "statnTid": "1004000456",
+        "trainSttus": "1",
+        "updnLine": "1",
+        "directAt": "0",
+        "recptnDt": "2026-12-03 19:22:26",
+        "lastRecptnDt": "20261203"
+      }
+    },
+    {
+      "localReadAt": "2026-12-03T10:23:53.725130+00:00",
+      "source": {
+        "trainNo": "4683",
+        "subwayId": "1004",
+        "statnNm": "노원",
+        "statnId": "1004000411",
+        "statnTnm": "오이도",
+        "statnTid": "1004000456",
+        "trainSttus": "2",
+        "updnLine": "1",
+        "directAt": "0",
+        "recptnDt": "2026-12-03 19:23:39",
+        "lastRecptnDt": "20261203"
+      }
+    },
+    {
+      "localReadAt": "2026-12-03T10:25:10.663237+00:00",
+      "source": {
+        "trainNo": "4683",
+        "subwayId": "1004",
+        "statnNm": "창동",
+        "statnId": "1004000412",
+        "statnTnm": "오이도",
+        "statnTid": "1004000456",
+        "trainSttus": "1",
+        "updnLine": "1",
+        "directAt": "0",
+        "recptnDt": "2026-12-03 19:24:44",
+        "lastRecptnDt": "20261203"
+      }
+    },
+    {
+      "localReadAt": "2026-12-03T10:26:31.922454+00:00",
+      "source": {
+        "trainNo": "4683",
+        "subwayId": "1004",
+        "statnNm": "창동",
+        "statnId": "1004000412",
+        "statnTnm": "오이도",
+        "statnTid": "1004000456",
+        "trainSttus": "2",
+        "updnLine": "1",
+        "directAt": "0",
+        "recptnDt": "2026-12-03 19:26:09",
+        "lastRecptnDt": "20261203"
+      }
+    }
+  ],
+  "nativeBeforeFix": {
+    "stationaryPlatformThenSimulatedToNextStation": true,
+    "last": {
+      "at": "2026-12-03T10:27:44.441416+00:00",
+      "phase": "nextStation",
+      "meters": 1405.7944010789272,
+      "status": "ACTIVE",
+      "qualityReason": "STALE_OBSERVATION",
+      "subwayPhase": "UNAVAILABLE",
+      "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+      "subwayTransportState": "SUBWAY_INPUT_NO_FRESH_MATCH",
+      "departureAcknowledged": true,
+      "boardingConfirmed": false
+    },
+    "sampleCount": 391,
+    "boardingConfirmedSamples": 0,
+    "stop": "STOPPED"
+  },
+  "testsAfter": [
+    {
+      "suite": "JourneySubwayTrainStationMatcherTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "OfficialSubwaySavedLegPatternTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "LiveOfficialSubwayServicePatternCatalogTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "SeoulSubwayTrainObservationTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "scope": "수정 후 확인한 값은 열차 위치 참조 개수다. 시뮬레이터의 신규 승차 확인 및 승객의 실기기 이동은 추가 검증 대상이다. 출발·도착 예정시각을 바꾸는 수정은 아니다."
+}

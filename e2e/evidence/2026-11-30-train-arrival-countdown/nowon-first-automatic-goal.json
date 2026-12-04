@@ -1,0 +1,196 @@
+{
+  "classification": "REAL_PROVIDER_AUTOMATIC_ETA_AND_SAME_INPUT_REGRESSION",
+  "realRunResult": "PARTIAL",
+  "recordedBeforeSourceFix": true,
+  "rawEvidenceRoot": "/private/tmp/nolate-eta-real-e2e.enyzw0qq",
+  "reportSha256": "3f7a346543e18fbcb7bf09a50d6a453f8ed3094a746e1ab89d1013d05068f575",
+  "uiRecorded": {
+    "createdAt": "2026-11-30T00:40:43.505163Z",
+    "targetArrivalAt": "2026-11-30T02:08:00Z",
+    "initialDueAt": "2026-11-29T23:59:43Z",
+    "armedAt": "2026-11-30T00:40:47.323573Z",
+    "alarmAt": "2026-11-30T00:59:43Z"
+  },
+  "evaluations": [
+    {
+      "index": 1,
+      "workerThread": "nolate-scheduler-4",
+      "evaluatedAt": "2026-11-30T00:41:20.417180Z",
+      "nextCheckAt": "2026-11-30T00:42:20.417180Z",
+      "odsayCanonicalSearches": [
+        {
+          "provider": "odsay",
+          "candidateCount": 23,
+          "matchedCount": 1
+        },
+        {
+          "provider": "odsay",
+          "candidateCount": 23,
+          "matchedCount": 1
+        },
+        {
+          "provider": "odsay",
+          "candidateCount": 23,
+          "matchedCount": 1
+        }
+      ],
+      "initialOdsayDepartureInput": "2026-11-30T01:00:00Z",
+      "providerFetchedAt": "2026-11-30T00:41:20.067520Z",
+      "source": "TIMETABLE_PROVIDER",
+      "stale": true,
+      "accepted": false,
+      "failure": "TRANSIT_ARRIVAL_SOURCE_STALE: 실시간 차량의 원천 관측시각이 오래되어 보정에 사용할 수 없습니다.",
+      "timingBasis": "TIMETABLE_ONLY",
+      "timetableArrivalAt": "2026-11-30T02:01:13Z",
+      "recommendedDepartureAt": "2026-11-30T00:50:00Z",
+      "predictedArrivalAt": null,
+      "travelMinutes": 72,
+      "firstRideEvidence": null,
+      "alarm": {
+        "operation": "UPSERT",
+        "generation": 1,
+        "triggerAt": "2026-11-30T00:50:00Z"
+      },
+      "latestSubwayFeedSourceAt": "2026-11-30T00:38:55Z",
+      "latestSubwayFeedAgeSeconds": 145.417
+    },
+    {
+      "index": 2,
+      "workerThread": "nolate-scheduler-2",
+      "evaluatedAt": "2026-11-30T00:42:21.637686Z",
+      "nextCheckAt": "2026-11-30T00:43:21.637686Z",
+      "odsayCanonicalSearches": [
+        {
+          "provider": "odsay",
+          "candidateCount": 23,
+          "matchedCount": 1
+        },
+        {
+          "provider": "odsay",
+          "candidateCount": 23,
+          "matchedCount": 1
+        },
+        {
+          "provider": "odsay",
+          "candidateCount": 23,
+          "matchedCount": 1
+        }
+      ],
+      "initialOdsayDepartureInput": "2026-11-30T01:00:00Z",
+      "providerFetchedAt": "2026-11-30T00:42:21.319889Z",
+      "source": "TIMETABLE_PROVIDER",
+      "stale": true,
+      "accepted": false,
+      "failure": "TRANSIT_ARRIVAL_SOURCE_STALE: 실시간 차량의 원천 관측시각이 오래되어 보정에 사용할 수 없습니다.",
+      "timingBasis": "TIMETABLE_ONLY",
+      "timetableArrivalAt": "2026-11-30T01:47:43Z",
+      "recommendedDepartureAt": "2026-11-30T00:50:00Z",
+      "predictedArrivalAt": null,
+      "travelMinutes": 65,
+      "firstRideEvidence": null,
+      "alarm": {
+        "operation": "UPSERT",
+        "generation": 1,
+        "triggerAt": "2026-11-30T00:50:00Z"
+      },
+      "latestSubwayFeedSourceAt": "2026-11-30T00:38:55Z",
+      "latestSubwayFeedAgeSeconds": 206.638
+    },
+    {
+      "index": 3,
+      "workerThread": "nolate-scheduler-4",
+      "evaluatedAt": "2026-11-30T00:43:22.683827Z",
+      "nextCheckAt": "2026-11-30T00:44:22.683827Z",
+      "odsayCanonicalSearches": [
+        {
+          "provider": "odsay",
+          "candidateCount": 23,
+          "matchedCount": 1
+        },
+        {
+          "provider": "odsay",
+          "candidateCount": 23,
+          "matchedCount": 1
+        },
+        {
+          "provider": "odsay",
+          "candidateCount": 23,
+          "matchedCount": 1
+        }
+      ],
+      "initialOdsayDepartureInput": "2026-11-30T01:00:00Z",
+      "providerFetchedAt": "2026-11-30T00:42:50Z",
+      "source": "LIVE_PROVIDER",
+      "stale": false,
+      "accepted": true,
+      "failure": null,
+      "timingBasis": "FIRST_BOARDING_REALTIME_FUTURE_TIMETABLE",
+      "timetableArrivalAt": null,
+      "recommendedDepartureAt": "2026-11-30T00:44:33Z",
+      "predictedArrivalAt": "2026-11-30T01:52:13Z",
+      "travelMinutes": 68,
+      "firstRideEvidence": {
+        "provider": "seoul-openapi",
+        "stationName": "노원",
+        "lineName": "4호선",
+        "departureAt": "2026-11-30T00:44:33Z",
+        "readyAt": "2026-11-30T00:47:50Z",
+        "expectedBoardingAt": "2026-11-30T00:47:50Z",
+        "sourceUpdatedAt": "2026-11-30T00:42:50Z",
+        "evaluatedAt": "2026-11-30T00:43:21.679904Z",
+        "trainNumber": "4061"
+      },
+      "alarm": {
+        "operation": "UPSERT",
+        "generation": 2,
+        "triggerAt": "2026-11-30T00:44:33Z"
+      },
+      "latestSubwayFeedSourceAt": "2026-11-30T00:42:50Z",
+      "latestSubwayFeedAgeSeconds": 32.684
+    }
+  ],
+  "publicApiObservedBeforeForecastExpired": {
+    "source": "LIVE_PROVIDER",
+    "stale": false,
+    "recommendedDepartureAt": "2026-11-30T00:44:33Z",
+    "predictedArrivalAt": "2026-11-30T01:52:13Z",
+    "travelMinutes": 68,
+    "evidenceRetention": "Latest status artifact was later overwritten by the cleanup GET after the forecast expired."
+  },
+  "actualApp": {
+    "compactDepartureClock": "09:44",
+    "displayedMinutes": 67,
+    "workerMinutes": 68,
+    "expandedAndFinalArrivalAsserted": false,
+    "nativeDeliveryVerified": false
+  },
+  "correctedSameInputReplay": {
+    "server": {
+      "oldAlarmAt": "2026-11-30T00:50:00Z",
+      "newAlarmAt": "2026-11-30T00:59:43Z",
+      "timetableKeptForReference": true,
+      "result": "PASSED"
+    },
+    "compactAppModel": {
+      "oldTravelMinutes": 67,
+      "newTravelMinutes": 68,
+      "newArrivalClock": "10:52",
+      "result": "PASSED"
+    }
+  },
+  "naver": {
+    "result": "EXCLUDED_NETWORK_TIMEOUT",
+    "validComparisons": 0
+  },
+  "actualVehicle": {
+    "freshFirstBoardingForecastAccepted": 1,
+    "matchedVehicleArrivalObservationSamples": 0,
+    "mixedBusAccuracySamples": 0
+  },
+  "scope": {
+    "manualWorkerInvocations": 0,
+    "productionDatabaseModified": false,
+    "nativeCleanup": "PASSED",
+    "originalAppEndpointRestored": true
+  }
+}

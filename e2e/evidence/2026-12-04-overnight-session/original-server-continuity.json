@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-12-04T07:28:58.421494+09:00",
+  "carScheduleId": 120405,
+  "transitScheduleId": 120406,
+  "originalTestServerPort": 5542,
+  "originalServerListening": false,
+  "lastOriginalServerSample": "2026-12-03T22:26:32.783948Z",
+  "transitEvaluationsAtShutdown": [],
+  "startupError": "첫 앱 업데이트 후 장시간 실행된 Metro가 Expo CLI 모듈 ./utils/env를 찾지 못해 종료됐다. 시험 실행기가 자식 프로세스 종료를 감지하고 인메모리 서버를 정리했다.",
+  "otherOriginalPreviousDaySchedule": {
+    "id": 120404,
+    "originalUiRegisteredAt": "2026-12-03T08:27:40.340483Z",
+    "target": "2026-12-04T01:30:00Z",
+    "initialDeparture": "2026-12-04T00:20:43Z",
+    "serverPort": 5523
+  }
+}

@@ -1,0 +1,362 @@
+{
+  "scheduleId": 120902,
+  "mode": "CAR",
+  "environment": "Supplemental iOS simulator, isolated H2, real TMAP. Relay sent committed snapshot commands using FirebasePushClient to this simulator only. The fixture mocks normal push dispatch. The app stayed on Home until the M0 tap.",
+  "result": "Firebase accepted generations 1 and 2. iOS delivered generation 0. The final trigger returned to the initial clock. Background rescheduling was not demonstrated.",
+  "events": [
+    {
+      "at": "2026-12-04T12:23:45.451998+09:00",
+      "stage": "registeredBeforeRecheck",
+      "os": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "registered": "2026-12-04T03:36:53Z",
+      "target": "2026-12-04T04:09:00Z"
+    },
+    {
+      "at": "2026-12-04T12:23:47.386405+09:00",
+      "stage": "homeBeforeWorker",
+      "systemReservation": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      }
+    },
+    {
+      "at": "2026-12-04T12:23:47.388895+09:00",
+      "stage": "backgroundServerAndOs",
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:53Z"
+      },
+      "pending": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      }
+    },
+    {
+      "at": "2026-12-04T12:24:45.520679+09:00",
+      "stage": "backgroundServerAndOs",
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:53Z"
+      },
+      "pending": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "recommended": "2026-12-04T03:36:53Z",
+      "checked": "2026-12-04T03:24:43.471015Z"
+    },
+    {
+      "at": "2026-12-04T12:25:46.107087+09:00",
+      "stage": "backgroundServerAndOs",
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:53Z"
+      },
+      "pending": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "recommended": "2026-12-04T03:36:53Z",
+      "checked": "2026-12-04T03:25:44.242801Z"
+    },
+    {
+      "at": "2026-12-04T12:26:46.090226+09:00",
+      "stage": "backgroundServerAndOs",
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:53Z"
+      },
+      "pending": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "recommended": "2026-12-04T03:36:53Z",
+      "checked": "2026-12-04T03:26:44.964982Z"
+    },
+    {
+      "at": "2026-12-04T12:27:46.123513+09:00",
+      "stage": "backgroundServerAndOs",
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:53Z"
+      },
+      "pending": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "recommended": "2026-12-04T03:36:53Z",
+      "checked": "2026-12-04T03:27:45.742279Z"
+    },
+    {
+      "at": "2026-12-04T12:28:49.158475+09:00",
+      "stage": "backgroundServerAndOs",
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:53Z"
+      },
+      "pending": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "recommended": "2026-12-04T03:36:53Z",
+      "checked": "2026-12-04T03:28:46.643722Z"
+    },
+    {
+      "at": "2026-12-04T12:29:49.768316+09:00",
+      "stage": "backgroundServerAndOs",
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:53Z"
+      },
+      "pending": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "recommended": "2026-12-04T03:36:53Z",
+      "checked": "2026-12-04T03:29:47.445977Z"
+    },
+    {
+      "at": "2026-12-04T12:30:49.810538+09:00",
+      "stage": "backgroundServerAndOs",
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:53Z"
+      },
+      "pending": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "recommended": "2026-12-04T03:36:53Z",
+      "checked": "2026-12-04T03:30:48.122073Z"
+    },
+    {
+      "at": "2026-12-04T12:31:49.831842+09:00",
+      "stage": "backgroundServerAndOs",
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 1,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:52Z"
+      },
+      "pending": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "recommended": "2026-12-04T03:36:52Z",
+      "checked": "2026-12-04T03:31:49.021206Z"
+    },
+    {
+      "at": "2026-12-04T12:31:51.915092+09:00",
+      "stage": "remoteBackgroundCommand",
+      "generation": 1,
+      "triggerAt": "2026-12-04T03:36:52Z",
+      "result": "PROVIDER_ACCEPTED"
+    },
+    {
+      "at": "2026-12-04T12:32:53.162899+09:00",
+      "stage": "backgroundServerAndOs",
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 1,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:52Z"
+      },
+      "pending": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "recommended": "2026-12-04T03:36:52Z",
+      "checked": "2026-12-04T03:32:49.755901Z"
+    },
+    {
+      "at": "2026-12-04T12:33:53.334883+09:00",
+      "stage": "backgroundServerAndOs",
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 2,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:53Z"
+      },
+      "pending": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "recommended": "2026-12-04T03:36:53Z",
+      "checked": "2026-12-04T03:33:50.548721Z"
+    },
+    {
+      "at": "2026-12-04T12:33:55.192477+09:00",
+      "stage": "remoteBackgroundCommand",
+      "generation": 2,
+      "triggerAt": "2026-12-04T03:36:53Z",
+      "result": "PROVIDER_ACCEPTED"
+    },
+    {
+      "at": "2026-12-04T12:34:53.419145+09:00",
+      "stage": "backgroundServerAndOs",
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 2,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:53Z"
+      },
+      "pending": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "recommended": "2026-12-04T03:36:53Z",
+      "checked": "2026-12-04T03:34:51.377705Z"
+    },
+    {
+      "at": "2026-12-04T12:35:53.404631+09:00",
+      "stage": "backgroundServerAndOs",
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 2,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:53Z"
+      },
+      "pending": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "recommended": "2026-12-04T03:36:53Z",
+      "checked": "2026-12-04T03:35:52.148422Z"
+    },
+    {
+      "at": "2026-12-04T12:36:53.424353+09:00",
+      "stage": "backgroundServerAndOs",
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 2,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:53Z"
+      },
+      "delivered": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "recommended": "2026-12-04T03:36:53Z",
+      "checked": "2026-12-04T03:36:52.815965Z"
+    },
+    {
+      "at": "2026-12-04T12:36:53.424542+09:00",
+      "stage": "observedOsDelivery",
+      "receipt": {
+        "id": 120902,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.e09ea7df-5aeb-540d-b321-582bcde9cf8c",
+        "triggerAt": "2026-12-04T12:36:53+09:00"
+      },
+      "cmd": {
+        "schedule_id": 120902,
+        "generation": 2,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T03:36:53Z"
+      }
+    },
+    {
+      "at": "2026-12-04T12:36:55.412760+09:00",
+      "stage": "notificationBodyTappedOnce"
+    },
+    {
+      "at": "2026-12-04T12:36:59.099017+09:00",
+      "stage": "carStartedAfterOneTap"
+    },
+    {
+      "at": "2026-12-04T12:37:01.376397+09:00",
+      "stage": "trafficAtNavigationStart",
+      "option": "2",
+      "geometryHash": "9e70c538585fee133920e2f6abdb8688100803a1fe22057bd9460c0ecddee19e",
+      "totalTime": 1671,
+      "totalDistance": 13452,
+      "estimatedArrivalAtLookup": "2026-12-04T04:04:48.143000+00:00"
+    },
+    {
+      "at": "2026-12-04T12:38:08.736655+09:00",
+      "stage": "trafficAfterDeviation",
+      "option": "2",
+      "geometryHash": "acef71ebb3efa5b2131abad0116ae242dfbdafacf89a1fd6701b68ba4baf46ce",
+      "totalTime": 1611,
+      "totalDistance": 11713,
+      "estimatedArrivalAtLookup": "2026-12-04T04:04:58.672000+00:00"
+    }
+  ],
+  "simulatorArrival": {
+    "at": "2026-12-04T12:43:54.011205+09:00",
+    "instruction": "목적지에 도착했어요",
+    "summary": "신림역, 도착",
+    "remainingMeters": 0,
+    "guidanceStatus": "ARRIVED",
+    "scheduleId": "120902",
+    "fieldTrip": false
+  }
+}

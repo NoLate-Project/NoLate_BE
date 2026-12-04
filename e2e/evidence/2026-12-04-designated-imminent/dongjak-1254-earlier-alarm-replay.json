@@ -1,0 +1,72 @@
+{
+  "scheduleId": 120708,
+  "mode": "TRANSIT",
+  "registeredAlarm": "2026-12-04T03:31:30Z",
+  "deviceBeforeFix": {
+    "basis": "TIMETABLE",
+    "mapETA": "2026-12-04T03:53:13Z",
+    "mapStart": "2026-12-04T03:26:00Z",
+    "planned": "2026-12-04T03:53:13Z",
+    "postSelection": "2026-12-04T03:43:00Z",
+    "readAt": "2026-12-04T03:29:12.218Z",
+    "recommend": "2026-12-04T03:25:30Z",
+    "steps": [
+      [
+        "동작",
+        "2026-12-04T03:34:00.000Z"
+      ],
+      [
+        "사당",
+        "2026-12-04T03:44:30.000Z"
+      ]
+    ]
+  },
+  "notificationAndGuidance": [
+    {
+      "at": "2026-12-04T12:25:30.172172+09:00",
+      "stage": "observedOsDelivery"
+    },
+    {
+      "at": "2026-12-04T12:25:31.751450+09:00",
+      "stage": "notificationBodyTappedOnce"
+    },
+    {
+      "at": "2026-12-04T12:25:41.419146+09:00",
+      "stage": "armed"
+    }
+  ],
+  "sameInputReplay": {
+    "openedAt": "2026-12-04T03:25:31.000Z",
+    "recommendedBeforeAndAfter": "2026-12-04T03:25:30Z",
+    "arrivalBefore": "2026-12-04T03:43:00Z",
+    "arrivalAfter": "2026-12-04T03:53:13Z",
+    "arrivalChangeSeconds": 613,
+    "verifiedBy": "savedRouteDetailPresentation.test.ts / an alarm 30 seconds before the refreshed plan still opens the two reachable trains",
+    "postFixInstalledRunVerified": false
+  },
+  "transferBeforeFix": [
+    {
+      "observedAt": "2026-12-04T12:38:36.131920+09:00",
+      "stage": "transfer",
+      "visibleNextAction": [
+        "위치 확인 중"
+      ]
+    },
+    {
+      "observedAt": "2026-12-04T12:41:14.938526+09:00",
+      "stage": "ride2",
+      "visibleNextAction": [
+        "위치 확인 중"
+      ]
+    }
+  ],
+  "arrival": {
+    "observedBy": "2026-12-04T12:53:41.682734+09:00",
+    "lastWalkStartedAt": "2026-12-04T12:52:00.919207+09:00",
+    "terminalStatus": "STOPPED",
+    "terminalReason": "DESTINATION_ARRIVED",
+    "sameGuidanceSession": true,
+    "positionSource": "CoreSimulator",
+    "fieldTrip": false
+  }
+}

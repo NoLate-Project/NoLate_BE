@@ -1,0 +1,86 @@
+{
+  "scheduleId": 120407,
+  "scope": "Isolated API process with request clock fixed at original lookup. Live provider data queried again. The HTTP 500 occurred on the running simulator server.",
+  "frozenAt": "2026-12-03T14:32:23.706Z",
+  "classpath": {
+    "method": "Changed generated comparator bytes in the disposable build after export; read the exported copy during the change and restored the disposable file.",
+    "generatedClass": "TransitJourneyTimetableEnricher$planArrivalBy$lambda$8$$inlined$compareBy$1.class",
+    "exportedDirectories": 7,
+    "mutableProjectBuildEntries": 0,
+    "deferredMissingEntries": 0,
+    "before": "470690948f77476f70e8fc228b011dfef18acc2f06a473b3ce64475d971f46fe",
+    "replacedBuildBytes": "e5e73273c7a971ad8c83ca835473b6e1c4a9537248212f1d9663bf57c0a47618",
+    "snapshotDuringReplacement": "470690948f77476f70e8fc228b011dfef18acc2f06a473b3ce64475d971f46fe"
+  },
+  "comparedSameArrivalByBody": true,
+  "targetArrivalAt": "2026-12-03T15:56:00Z",
+  "httpBefore": 500,
+  "httpAfter": 200,
+  "confirmedPreview": {
+    "departureAt": "2026-12-03T14:38:13Z",
+    "arrivalAt": "2026-12-03T15:52:13Z",
+    "rides": [
+      {
+        "provider": "seoul-timetable",
+        "line": "LINE_4",
+        "serviceDate": "2026-12-03",
+        "trainNumber": "4215",
+        "directionCode": "DOWN",
+        "serviceClass": "LOCAL",
+        "fromStationCode": "0411",
+        "toStationCode": "0433",
+        "terminalName": "사당",
+        "boardingAt": "2026-12-03T14:42:00Z",
+        "arrivalAt": "2026-12-03T15:30:00Z",
+        "fetchedAt": "2026-12-03T14:32:23.706Z",
+        "realtimeTrainNumber": null,
+        "boardingStationArrivalAt": "2026-12-03T14:41:30Z"
+      },
+      {
+        "provider": "seoul-timetable",
+        "line": "LINE_2",
+        "serviceDate": "2026-12-03",
+        "trainNumber": "2516",
+        "directionCode": "UP",
+        "serviceClass": "LOCAL",
+        "fromStationCode": "0226",
+        "toStationCode": "0230",
+        "terminalName": "신도림",
+        "boardingAt": "2026-12-03T15:43:30Z",
+        "arrivalAt": "2026-12-03T15:51:00Z",
+        "fetchedAt": "2026-12-03T14:32:23.706Z",
+        "realtimeTrainNumber": null,
+        "boardingStationArrivalAt": "2026-12-03T15:42:30Z"
+      }
+    ],
+    "transferTimings": [
+      {
+        "previousArrivalAt": "2026-12-03T15:30:00Z",
+        "walkingSeconds": 157,
+        "bufferSeconds": 0,
+        "confidenceMarginSeconds": 60,
+        "boardingAt": "2026-12-03T15:43:30Z",
+        "requiredMarginSeconds": 60,
+        "confidenceReadyAt": "2026-12-03T15:33:37Z",
+        "physicalReadyAt": "2026-12-03T15:32:37Z",
+        "remainingSlackSeconds": 593
+      }
+    ],
+    "entranceWalk": {
+      "seconds": 137,
+      "distanceMeters": 148
+    },
+    "exitWalk": {
+      "seconds": 73,
+      "distanceMeters": 78
+    }
+  },
+  "secondCase": {
+    "requestedDepartureAt": "2026-12-03T14:40:00Z",
+    "httpBefore": 200,
+    "httpAfter": 200,
+    "beforePreview": null,
+    "afterPreview": null
+  },
+  "sameRideClocksAndWalksAsEarlierForwardLookup": true
+}

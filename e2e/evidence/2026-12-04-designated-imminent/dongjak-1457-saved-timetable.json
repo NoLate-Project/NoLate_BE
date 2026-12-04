@@ -1,0 +1,138 @@
+{
+  "scheduleId": 121403,
+  "appointment": "2026-12-04T14:57:00+09:00",
+  "originalSource": "Normal ODsay transit schedule saved by the supplemental installed app",
+  "input": "dongjak-1457-saved-timetable-input.json",
+  "replay": "Read the same saved route, appointment and provider clocks at the same fixed query time with the departure-status service before and after the saved-timetable field was introduced. The replay uses isolated repositories.",
+  "values": {
+    "before": {
+      "recommendedDepartureAt": "2026-12-04T05:33:00+00:00",
+      "evaluatedAt": "2026-12-04T05:23:26+00:00",
+      "savedTimetableArrivalAt": null,
+      "predictedArrivalAt": null,
+      "liveFetchedAt": null,
+      "source": "SELECTED_ROUTE",
+      "stale": true,
+      "travelMinutes": 21
+    },
+    "after": {
+      "recommendedDepartureAt": "2026-12-04T05:33:00+00:00",
+      "evaluatedAt": "2026-12-04T05:23:26+00:00",
+      "savedTimetableArrivalAt": "2026-12-04T05:53:13+00:00",
+      "predictedArrivalAt": null,
+      "liveFetchedAt": null,
+      "source": "SELECTED_ROUTE",
+      "stale": true,
+      "travelMinutes": 21
+    }
+  },
+  "beforeScreen": "The original installed-app detail showed 21 minutes and a 14:33 planned departure. Its overview had no estimated arrival row.",
+  "changedTime": "The selected departure and provider arrival remain 14:33:00 and 14:53:13. The newly exposed value is a timetable estimate, never a live arrival observation.",
+  "newInstalledSchedule": {
+    "id": 121501,
+    "stages": [
+      {
+        "at": "2026-12-04T14:32:01.638697+09:00",
+        "stage": "newForm",
+        "target": "2026-12-04T06:22:00Z",
+        "dep": "2026-12-04T05:59:00Z",
+        "arr": "2026-12-04T06:21:13.000Z"
+      },
+      {
+        "at": "2026-12-04T14:32:02.900604+09:00",
+        "stage": "authenticatedStatus",
+        "evaluatedAt": "2026-12-04T05:32:01.786138Z",
+        "failureReason": "SELECTED_ROUTE_SNAPSHOT: worker ETA가 없어 사용자가 선택한 경로 시간을 사용합니다.",
+        "nextCheckAt": "2026-12-04T04:59:00Z",
+        "onTimeArrivalPossible": null,
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-04T05:59:00Z",
+        "savedTimetableArrivalAt": "2026-12-04T06:21:13Z",
+        "scheduleId": 121501,
+        "source": "SELECTED_ROUTE",
+        "stale": true,
+        "travelMinutes": 23
+      },
+      {
+        "at": "2026-12-04T14:32:20.739994+09:00",
+        "stage": "screen",
+        "basis": "saved",
+        "labels": [
+          "14:59 출발 예정",
+          "15:21 도착 예상 · 저장 시간표 기준"
+        ]
+      },
+      {
+        "at": "2026-12-04T14:32:23.621563+09:00",
+        "stage": "expanded",
+        "labels": [
+          "15:21 도착 예상 · 저장 시간표 기준"
+        ]
+      },
+      {
+        "at": "2026-12-04T14:32:51.645575+09:00",
+        "stage": "authenticatedStatus",
+        "evaluatedAt": "2026-12-04T05:32:51.271370Z",
+        "failureReason": "TRANSIT_ARRIVAL_RATE_LIMITED: 실시간 도착정보 API 호출 한도에 도달했습니다.",
+        "nextCheckAt": "2026-12-04T05:34:51.271370Z",
+        "onTimeArrivalPossible": null,
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-04T05:59:00Z",
+        "savedTimetableArrivalAt": null,
+        "scheduleId": 121501,
+        "source": "TIMETABLE_PROVIDER",
+        "stale": true,
+        "travelMinutes": 28
+      },
+      {
+        "at": "2026-12-04T14:32:52.574429+09:00",
+        "stage": "screen",
+        "basis": "updated",
+        "labels": [
+          "14:59 출발 예정",
+          "15:21 도착 예상 · 시간표 기준"
+        ]
+      }
+    ],
+    "preAlarmVerifiedConfiguration": {
+      "automaticEntry": true,
+      "base": "http://127.0.0.1:5550",
+      "journeyEnabled": true,
+      "memberId": 296,
+      "notification": "authorized",
+      "sound": "enabled"
+    }
+  },
+  "fieldTripObserved": false,
+  "firstAlarmTap": {
+    "deliveredAt": "2026-12-04T14:33:00.379173+09:00",
+    "tappedAt": "2026-12-04T14:33:04.074752+09:00",
+    "routeOpened": {
+      "at": "2026-12-04T14:33:09.154722+09:00",
+      "id": "121403",
+      "arrival": "2026-12-04T05:53:13Z",
+      "basis": "TIMETABLE",
+      "clock": "2026-12-04T05:33:00Z"
+    },
+    "authenticatedAppConfiguration": {
+      "automaticEntry": false,
+      "base": "http://127.0.0.1:5549",
+      "journeyEnabled": false,
+      "memberId": 296,
+      "notification": "authorized",
+      "sound": "enabled"
+    },
+    "nativeTracking": "IDLE",
+    "deviceNotificationPreferenceRestored": {
+      "notificationPermissionRestoredToOriginal": "denied",
+      "afterOriginalExperiment": true
+    }
+  },
+  "regressionVerification": {
+    "backendTestsPassed": 313,
+    "frontendTestsPassed": 231,
+    "frontendTestSuites": 20,
+    "typescript": "no errors",
+    "providerRegressionTestsIncluded": 95
+  }
+}

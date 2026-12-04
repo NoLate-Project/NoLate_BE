@@ -1,0 +1,127 @@
+{
+  "appointmentId": 120434,
+  "request": {
+    "anchor": "2026-12-03T19:10:00+09:00",
+    "kind": "출발 기준",
+    "origin": {
+      "lat": 37.65636195,
+      "lng": 127.06342739,
+      "name": "노원역"
+    },
+    "destination": {
+      "lat": 37.48426844,
+      "lng": 126.92977778,
+      "name": "신림역"
+    },
+    "naverCoordinatesUrl": "https://map.naver.com/p/directions/14144636.03550,4530994.37432,%EB%85%B8%EC%9B%90%EC%97%AD,,/14129758.22897,4506824.24939,%EC%8B%A0%EB%A6%BC%EC%97%AD,,/-/transit?c=13.00,0,0,0,dh",
+    "noLateRequestedAt": "2026-12-03T09:59:05.859Z",
+    "noLateServerReturnAt": "2026-12-03T09:59:06.683576Z"
+  },
+  "naver": {
+    "displayedRequest": "오늘 오후 07:10 출발",
+    "itineraryStart": "19:11",
+    "firstService": "4호선 오이도행, 창동역 방면",
+    "boarding": "19:11",
+    "firstRideMinutes": 48,
+    "firstStationAccessRow": null,
+    "transferAt": "사당",
+    "transferWalkMeters": 155,
+    "transferWalkMinutes": 2,
+    "secondService": "2호선 내선순환행, 낙성대역 방면",
+    "secondBoarding": "20:03",
+    "secondRideMinutes": 7,
+    "finalStation": "신림",
+    "destinationArrival": "20:11",
+    "egressWalkRow": null,
+    "precision": "화면의 분 표시"
+  },
+  "noLate": {
+    "originToFirstBoard": {
+      "distanceMeters": 148,
+      "seconds": 137
+    },
+    "rides": [
+      {
+        "arrivalAt": "2026-12-03T11:03:00Z",
+        "boardingAt": "2026-12-03T10:15:00Z",
+        "boardingStationArrivalAt": "2026-12-03T10:14:30Z",
+        "directionCode": "DOWN",
+        "fetchedAt": "2026-12-03T09:55:58.043584Z",
+        "fromStationCode": "0411",
+        "line": "LINE_4",
+        "provider": "seoul-timetable",
+        "realtimeTrainNumber": null,
+        "serviceClass": "LOCAL",
+        "serviceDate": "2026-12-03",
+        "terminalName": "사당",
+        "toStationCode": "0433",
+        "trainNumber": "4169"
+      },
+      {
+        "arrivalAt": "2026-12-03T11:15:00Z",
+        "boardingAt": "2026-12-03T11:07:30Z",
+        "boardingStationArrivalAt": "2026-12-03T11:06:30Z",
+        "directionCode": "UP",
+        "fetchedAt": "2026-12-03T09:55:55.949899Z",
+        "fromStationCode": "0226",
+        "line": "LINE_2",
+        "provider": "seoul-timetable",
+        "realtimeTrainNumber": null,
+        "serviceClass": "LOCAL",
+        "serviceDate": "2026-12-03",
+        "terminalName": "성수",
+        "toStationCode": "0230",
+        "trainNumber": "2418"
+      }
+    ],
+    "transfer": [
+      {
+        "boardingAt": "2026-12-03T11:07:30Z",
+        "bufferSeconds": 0,
+        "confidenceMarginSeconds": 60,
+        "confidenceReadyAt": "2026-12-03T11:06:37Z",
+        "physicalReadyAt": "2026-12-03T11:05:37Z",
+        "previousArrivalAt": "2026-12-03T11:03:00Z",
+        "remainingSlackSeconds": 53,
+        "requiredMarginSeconds": 60,
+        "walkingSeconds": 157
+      }
+    ],
+    "destinationWalk": {
+      "distanceMeters": 78,
+      "seconds": 73
+    },
+    "departure": "2026-12-03T10:10:00Z",
+    "arrival": "2026-12-03T11:16:13Z",
+    "firstBoardWaitAfterAccessSeconds": 163
+  },
+  "difference": {
+    "firstBoundary": "노원역 접근 단계. 네이버 상세는 노원역에서 바로 19:11 승차를 표시했다. NoLate는 같은 출발점에서 148m·137초 접근 도보를 적용한 뒤 19:15 사당행을 선택했다.",
+    "firstBoardingVsDisplayedSeconds": 240,
+    "arrivalVsDisplayedSeconds": 313,
+    "note": "네이버 분 표시를 정각으로 읽은 차이이며 현장 오차는 미측정이다."
+  },
+  "fieldObservation": false,
+  "officialBoardingStationObservation": {
+    "service": "서울시 realtimeStationArrival",
+    "firstCapturedArrivalState": {
+      "subwayId": "1004",
+      "statnId": "1004000411",
+      "statnNm": "노원",
+      "btrainNo": "4169",
+      "bstatnNm": "사당",
+      "updnLine": "하행",
+      "trainLineNm": "사당행 - 창동방면",
+      "barvlDt": "0",
+      "arvlCd": "1",
+      "arvlMsg2": "노원 도착",
+      "arvlMsg3": "노원",
+      "recptnDt": "2026-12-03 19:20:15",
+      "btrainSttus": "일반"
+    },
+    "localReadAt": "2026-12-03T19:20:46.409398+09:00",
+    "noLatePlannedStationArrival": "2026-12-03T10:14:30Z",
+    "sourceTimestampMinusPlannedStationArrivalSeconds": 345,
+    "scope": "서울시가 4169 노원 도착 상태를 생성한 시각과 NoLate의 같은 열차 역 도착 예정시각 비교. 승객 승차와 실제 문 열림은 관측하지 않았다. 네이버 지도에 표시된 오이도행은 다른 운행편이다."
+  }
+}

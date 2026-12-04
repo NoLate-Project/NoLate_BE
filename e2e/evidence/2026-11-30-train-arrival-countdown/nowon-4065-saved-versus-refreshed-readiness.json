@@ -1,0 +1,59 @@
+{
+  "classification": "PAIRWISE_SAVED_AND_REFRESHED_MODELED_READINESS_USING_OBSERVED_TRAIN",
+  "sourceEvaluation": "/private/tmp/nolate-eta-real-e2e.jnq7ot6d/evaluation-2.json",
+  "offlineObservationAudit": "/private/tmp/nolate-nowon-departure-window-audit.I3yRX1",
+  "timeZoneForPublishedClocks": "Asia/Seoul",
+  "sourceStation": "노원",
+  "line": "LINE_4",
+  "trainNumber": "4065",
+  "stationArrivalBounds": {
+    "lower": "2026-11-30T01:08:43+00:00",
+    "upper": "2026-11-30T01:09:39+00:00"
+  },
+  "comparison": {
+    "planningDepartureAt": "2026-11-30T01:05:03Z",
+    "modeledAccessAndBoardingMarginSeconds": 197.0,
+    "trainArrivalBasedDepartureWindow": {
+      "lower": "2026-11-30T01:05:26+00:00",
+      "upper": "2026-11-30T01:06:22+00:00"
+    },
+    "windowMinusPlanningDepartureSeconds": [
+      23.0,
+      79.0
+    ],
+    "passengerDepartureVerified": false,
+    "savedVersusRefreshedReadiness": {
+      "result": "COMPARED_FOR_SAME_SELECTED_TRAIN_AND_MODELED_ACCESS",
+      "saved": {
+        "departureAt": "2026-11-30T01:15:43Z",
+        "result": "LATE_THROUGHOUT_OBSERVED_WINDOW",
+        "departureMinusWindowSeconds": [
+          617.0,
+          561.0
+        ]
+      },
+      "refreshed": {
+        "departureAt": "2026-11-30T01:04:00Z",
+        "result": "READY_THROUGHOUT_OBSERVED_WINDOW",
+        "departureMinusWindowSeconds": [
+          -86.0,
+          -142.0
+        ]
+      },
+      "actualPassengerOrAlternateTrainVerified": false
+    }
+  },
+  "pairedFirstTrainSamples": 1,
+  "lateUnderSameModeledAccessCount": {
+    "saved": 1,
+    "refreshed": 0
+  },
+  "strictNaverSamplesAdded": 0,
+  "physicalPassengerOrAlternateTrainAccuracyVerified": false,
+  "additionalProviderHttpCalls": 0,
+  "fileSha256": {
+    "evaluation-2.json": "31bc0412accc819393538cd243ceab6ee27f26aba4327e0a46c74a0a014868d9",
+    "ui-created.json": "308bb5de992a68a2e64a17bc1d9fdca9bee7b900ab6a7c948d19a5a20acec09b",
+    "nolate-nowon-departure-window-audit.I3yRX1": "3e3893d5abca86ea3e2c651d705cf4d88fd42c87c34aed827e2830d453a2d89f"
+  }
+}

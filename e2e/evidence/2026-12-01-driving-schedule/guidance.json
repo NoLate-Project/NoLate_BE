@@ -1,0 +1,100 @@
+{
+  "environment": "pinned iOS simulator, location simulation, private H2, actual ODsay/TMAP, guidance enabled",
+  "scheduleId": 363,
+  "createdAt": "2026-12-01T12:15:13.529872Z",
+  "createdThroughApp": 1,
+  "scheduledDepartureAt": "2026-12-01T12:23:00Z",
+  "targetAt": "2026-12-01T13:15:00Z",
+  "initialMinutes": 52,
+  "workerEvaluations": [
+    {
+      "evaluatedAt": "2026-12-01T12:16:10.462417Z",
+      "recommendedDepartureAt": "2026-12-01T12:23:06Z",
+      "predictedArrivalAt": "2026-12-01T13:15:00Z",
+      "source": "LIVE_PROVIDER",
+      "travelMinutes": 52,
+      "stale": false,
+      "failureReason": null,
+      "executionThread": "nolate-scheduler-5",
+      "nativeGeneration": 1,
+      "nativeTriggerAt": "2026-12-01T12:23:06Z"
+    },
+    {
+      "evaluatedAt": "2026-12-01T12:17:12.100711Z",
+      "recommendedDepartureAt": "2026-12-01T12:23:06Z",
+      "predictedArrivalAt": "2026-12-01T13:15:00Z",
+      "source": "LIVE_PROVIDER",
+      "travelMinutes": 52,
+      "stale": false,
+      "failureReason": null,
+      "executionThread": "nolate-scheduler-6",
+      "nativeGeneration": 1,
+      "nativeTriggerAt": "2026-12-01T12:23:06Z"
+    },
+    {
+      "evaluatedAt": "2026-12-01T12:18:13.319860Z",
+      "recommendedDepartureAt": "2026-12-01T12:23:05Z",
+      "predictedArrivalAt": "2026-12-01T13:15:00Z",
+      "source": "LIVE_PROVIDER",
+      "travelMinutes": 52,
+      "stale": false,
+      "failureReason": null,
+      "executionThread": "nolate-scheduler-5",
+      "nativeGeneration": 2,
+      "nativeTriggerAt": "2026-12-01T12:23:05Z"
+    }
+  ],
+  "userSessionReads": {
+    "calendar": [
+      {
+        "recommendedDepartureAt": "2026-12-01T12:23:05Z",
+        "scheduleId": 363,
+        "targetArrivalAt": "2026-12-01T13:15:00Z",
+        "travelMinutes": 52
+      }
+    ],
+    "status": {
+      "predictedArrivalAt": "2026-12-01T13:15:00Z",
+      "recommendedDepartureAt": "2026-12-01T12:23:05Z",
+      "scheduleId": 363,
+      "source": "LIVE_PROVIDER",
+      "stale": false,
+      "travelMinutes": 52
+    }
+  },
+  "calendarText": "권장 출발 오후 9:23 · 52분",
+  "detailText": "권장 출발 21:23",
+  "delivered": "background: scheduled=2026-12-01T12:23:05Z observed=2026-12-01T12:23:05Z",
+  "actualActions": [
+    "iOS 출발 알림 누르기",
+    "알람 끄기",
+    "경로 보기",
+    "동일 일정의 지금 출발"
+  ],
+  "navigationDestination": "신림역",
+  "routeAtNavigationStart": {
+    "at": "2026-12-01T12:24:27.836Z",
+    "option": "0",
+    "path": "/tmap/routes",
+    "status": 200,
+    "totalDistance": 31268,
+    "totalTime": 2521
+  },
+  "actualFieldArrival": null,
+  "rerouteAfterSimulatedDeviation": {
+    "at": "2026-12-01T12:25:29.882Z",
+    "option": "0",
+    "path": "/tmap/routes",
+    "status": 200,
+    "totalDistance": 30897,
+    "totalTime": 2452
+  },
+  "simulatedDestination": {
+    "observedAt": "2026-12-01T21:42:32.466583+09:00",
+    "locationSource": "CoreSimulator along real TMAP replacement road, replayed last approach after location retry",
+    "instruction": "목적지에 도착했어요",
+    "summary": "신림역, 도착",
+    "endpoint": "신림역",
+    "actualFieldTrip": false
+  }
+}

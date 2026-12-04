@@ -66,6 +66,7 @@ class ScheduleService(
     private val eventPublisher: ApplicationEventPublisher = ApplicationEventPublisher { _ -> },
     private val sharingAvailabilityPolicy: ScheduleSharingAvailabilityPolicy,
     transactionManager: PlatformTransactionManager? = null,
+    private val departureAlarmEstimate: DepartureAlarmEstimate? = null,
 ) {
     private val seoulZone: ZoneId = ZoneId.of("Asia/Seoul")
     private val calendarReadTransaction = transactionManager?.let { manager ->
@@ -210,12 +211,12 @@ class ScheduleService(
         val authorizedDto = withAuthorizedCategory(memberId, calendarAuthorizedDto)
         val newScheduleSafeDto = sanitizeNewSchedulePrivateRoute(memberId, authorizedDto)
         val routeNormalizedDto = normalizeRouteSetupDto(newScheduleSafeDto, existingSchedule = null)
+        validateScheduleRange(routeNormalizedDto)
         validateScheduleCoordinates(routeNormalizedDto)
         val normalizedDto = normalizeNotificationDto(
             scheduleDto = routeNormalizedDto,
             existingSchedule = null,
-        ).withGuardedDeparture()
-        validateScheduleRange(normalizedDto)
+        ).let { departureAlarmEstimate?.prepare(memberId, it) ?: it }.withGuardedDeparture()
 
         val entity = normalizedDto.toEntity(memberId).apply {
             this.externalSourceKey = externalSourceKey
@@ -309,13 +310,14 @@ class ScheduleService(
             existingSchedule = existingSchedule,
             personalBaseline = actorPersonalBaseline,
         )
+        validateScheduleRange(routeNormalizedDto)
         validateScheduleCoordinates(routeNormalizedDto)
         val normalizedDto = normalizeNotificationDto(
             scheduleDto = routeNormalizedDto,
             existingSchedule = existingSchedule,
             personalBaseline = actorPersonalBaseline,
-        ).withGuardedDeparture()
-        validateScheduleRange(normalizedDto)
+        ).let { departureAlarmEstimate?.prepare(memberId, it, actorPersonalBaseline ?: existingSchedule.toDto(objectMapper)) ?: it }
+            .withGuardedDeparture()
 
         // The schedule row is the serialization parent for direct share mutations and invitation
         // acceptance. Freeze every token before changing its category/calendar ownership scope.

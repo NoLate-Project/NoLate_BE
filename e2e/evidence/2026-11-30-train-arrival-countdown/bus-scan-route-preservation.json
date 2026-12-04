@@ -1,0 +1,56 @@
+{
+  "classification": "REAL_MIXED_ROUTE_ATTEMPTS_WITHOUT_ADOPTED_BUS",
+  "nowon1140": {
+    "selectedModes": [
+      "SUBWAY",
+      "BUS"
+    ],
+    "selectedBus": "504",
+    "workerSource": "LIVE_PROVIDER",
+    "workerRouteProvenance": "ODSAY_ALTERNATIVE_ROUTE",
+    "workerRideModes": [
+      "SUBWAY",
+      "SUBWAY"
+    ],
+    "workerPendingBus": false,
+    "workerProviderFailures": [],
+    "evaluations": 1,
+    "originalAppEndpointRestored": true,
+    "runReportSha256": "ec53c8d998b14f0738408395173a46876001ebe86b4c2d7bfbcf37ca05f16ab7",
+    "independentBusPositionCalls": 0
+  },
+  "nangok1150MapMatch": {
+    "mapRequestedDepartureAt": "2026-11-30T11:50:00+09:00",
+    "mapDoorDepartureAt": "2026-11-30T11:53:00+09:00",
+    "mapDisplayArrivalAt": "2026-11-30T12:40:00+09:00",
+    "mapSnapshotEvidence": "sha256:36dec07ea95d73c9e449173ef252874bdb1be7590a504a8ef8e7d836a70a5231",
+    "mapBus": {
+      "line": "20",
+      "fromName": "우림시장.난곡보건분소",
+      "toName": "신대방역",
+      "fromArs": "21209",
+      "toArs": "21225"
+    },
+    "mapRail": {
+      "line": "LINE_2",
+      "fromName": "신대방",
+      "toName": "홍대입구"
+    },
+    "result": "NO_UNAMBIGUOUS_ODSAY_ROUTE",
+    "candidateCounts": {
+      "odsay": 15,
+      "orderedRides": 5,
+      "completeWalkShape": 5,
+      "supportedIdentifiers": 5,
+      "matchingRail": 3,
+      "matchingRailAndBusIdentifiers": 0,
+      "matchingRailAndBusIdentifiersAndNames": 0,
+      "distinctEligibleMatches": 0
+    },
+    "evaluations": 0,
+    "simulatorEndpointChanged": false,
+    "runReportSha256": "f0befb6f1afb515e176f465ec48e317929b7df3019c685d28959eadd7843b188"
+  },
+  "validMatchedMapComparisons": 0,
+  "validBusArrivalSamples": 0
+}

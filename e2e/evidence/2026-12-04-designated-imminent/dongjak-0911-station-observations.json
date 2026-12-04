@@ -1,0 +1,160 @@
+{
+  "plannedRides": [
+    {
+      "basis": "FIRST_BOARDING_REALTIME_ADJUSTED_TIMETABLE",
+      "from": "동작",
+      "line": "수도권 4호선",
+      "plannedAlight": "2026-12-03T23:43:40Z",
+      "plannedBoard": "2026-12-03T23:38:40Z",
+      "scheduledTrain": "4033",
+      "sequence": 1,
+      "terminal": "사당",
+      "to": "사당"
+    },
+    {
+      "basis": "TIMETABLE",
+      "from": "사당",
+      "line": "수도권 2호선",
+      "plannedAlight": "2026-12-03T23:57:00Z",
+      "plannedBoard": "2026-12-03T23:49:30Z",
+      "scheduledTrain": "2110",
+      "sequence": 3,
+      "terminal": "성수",
+      "to": "신림"
+    }
+  ],
+  "stationFeeds": [
+    {
+      "station": "동작",
+      "source": "Seoul realtimeStationArrival",
+      "samples": 11,
+      "firstRequest": "2026-12-04T08:35:02.080344+09:00",
+      "lastRequest": "2026-12-04T08:41:42.485960+09:00",
+      "events": [
+        {
+          "train": "4033",
+          "terminal": "사당",
+          "providerTimestamp": "2026-12-04 08:34:30",
+          "status": "전역 도착",
+          "station": "이촌",
+          "receivedAt": "2026-12-04T08:35:02.080344+09:00"
+        },
+        {
+          "train": "4033",
+          "terminal": "사당",
+          "providerTimestamp": "2026-12-04 08:34:55",
+          "status": "전역 출발",
+          "station": "이촌",
+          "receivedAt": "2026-12-04T08:35:42.132350+09:00"
+        },
+        {
+          "train": "4033",
+          "terminal": "사당",
+          "providerTimestamp": "2026-12-04 08:35:50",
+          "status": "전역 출발",
+          "station": "이촌",
+          "receivedAt": "2026-12-04T08:36:22.173304+09:00"
+        },
+        {
+          "train": "4033",
+          "terminal": "사당",
+          "providerTimestamp": "2026-12-04 08:36:30",
+          "status": "전역 출발",
+          "station": "이촌",
+          "receivedAt": "2026-12-04T08:37:02.211065+09:00"
+        },
+        {
+          "train": "4033",
+          "terminal": "사당",
+          "providerTimestamp": "2026-12-04 08:36:50",
+          "status": "동작 진입",
+          "station": "동작",
+          "receivedAt": "2026-12-04T08:37:42.237895+09:00"
+        },
+        {
+          "train": "4033",
+          "terminal": "사당",
+          "providerTimestamp": "2026-12-04 08:37:20",
+          "status": "동작 도착",
+          "station": "동작",
+          "receivedAt": "2026-12-04T08:38:22.280070+09:00"
+        },
+        {
+          "train": "4033",
+          "terminal": "사당",
+          "providerTimestamp": "2026-12-04 08:37:28",
+          "status": "동작 도착",
+          "station": "동작",
+          "receivedAt": "2026-12-04T08:39:02.327346+09:00"
+        }
+      ]
+    },
+    {
+      "station": "사당",
+      "source": "Seoul realtimeStationArrival",
+      "samples": 16,
+      "firstRequest": "2026-12-04T08:42:37.355215+09:00",
+      "lastRequest": "2026-12-04T08:52:38.027475+09:00",
+      "events": [
+        {
+          "train": "4033",
+          "terminal": "사당",
+          "providerTimestamp": "2026-12-04 08:42:06",
+          "status": "사당 도착",
+          "station": "사당",
+          "receivedAt": "2026-12-04T08:42:37.355215+09:00"
+        },
+        {
+          "train": "4033",
+          "terminal": "사당",
+          "providerTimestamp": "2026-12-04 08:42:25",
+          "status": "사당 도착",
+          "station": "사당",
+          "receivedAt": "2026-12-04T08:43:17.406231+09:00"
+        },
+        {
+          "train": "4033",
+          "terminal": "사당",
+          "providerTimestamp": "2026-12-04 08:45:10",
+          "status": "사당 도착",
+          "station": "사당",
+          "receivedAt": "2026-12-04T08:45:57.585976+09:00"
+        },
+        {
+          "train": "4033",
+          "terminal": "사당",
+          "providerTimestamp": "2026-12-04 08:45:29",
+          "status": "사당 도착",
+          "station": "사당",
+          "receivedAt": "2026-12-04T08:46:37.629877+09:00"
+        },
+        {
+          "train": "4033",
+          "terminal": "사당",
+          "providerTimestamp": "2026-12-04 08:47:40",
+          "status": "사당 도착",
+          "station": "사당",
+          "receivedAt": "2026-12-04T08:48:37.777048+09:00"
+        },
+        {
+          "train": "4033",
+          "terminal": "사당",
+          "providerTimestamp": "2026-12-04 08:48:08",
+          "status": "사당 도착",
+          "station": "사당",
+          "receivedAt": "2026-12-04T08:49:17.833177+09:00"
+        }
+      ]
+    },
+    {
+      "station": "신림",
+      "source": "Seoul realtimeStationArrival",
+      "samples": 28,
+      "firstRequest": "2026-12-04T08:42:37.354275+09:00",
+      "lastRequest": "2026-12-04T09:00:38.546786+09:00",
+      "events": []
+    }
+  ],
+  "passengerLocationObserved": false,
+  "actualPassengerArrival": null
+}

@@ -1,0 +1,42 @@
+{
+  "classification": "SYNTHETIC_ODSAY_FASTEST_CONFIRMED_LATE_ALTERNATIVE_WORKER_API_IOS",
+  "result": "PASSED",
+  "sourceRoot": "/private/tmp/nolate-eta-mock-e2e.m734ct8x",
+  "providersMocked": true,
+  "database": "H2_MEMORY_ONLY",
+  "sameInputRegression": {
+    "targetMinutes": 35,
+    "previousDisplayedArrivalMinutes": 55,
+    "correctedDisplayedArrivalMinutes": 43,
+    "sameOrLaterAlternativePreservesSelected": true,
+    "unobservedAlternativePreservesSelected": true
+  },
+  "simulatorRun": {
+    "savedLine": "402",
+    "earlierConfirmedAlternativeLine": "500",
+    "targetArrivalAt": "2026-11-30T10:44:52Z",
+    "selectedRouteFixtureArrivalAt": "2026-11-30T10:49:52+00:00",
+    "workerApiAndPushStubArrivalAt": "2026-11-30T10:47:52Z",
+    "installedAppWarning": "정시 도착 어려움 · 가장 빠른 예상 도착 19:47",
+    "onTimeArrivalPossible": false,
+    "savedSchedulePreserved": true,
+    "existingAlarmGeneration": 0,
+    "existingAlarmTriggerAt": "2026-11-30T10:24:47Z",
+    "existingAlarmPreserved": true,
+    "nativePendingCount": 4,
+    "scopedPendingAfterCleanup": 0
+  },
+  "actualArrivalAccuracyVerified": false,
+  "nativeAlarmDeliveryVerifiedInThisRun": false,
+  "originalAppEndpointRestored": true,
+  "productionDatabaseModified": false,
+  "physicalTransitHttpCalls": 0,
+  "sha256": {
+    "report.json": "d8422f6c7823c257f5914673243b666bdbef7ec07e6b6b2d6c8178c9d2f06e63",
+    "late.json": "397ce22150de44663393f3c66097f09e06cc666fb5e648560f9081a091fa7a4e",
+    "late-status.json": "ce0eaa75f3751dd115bffece6669f3ac7cfddbe6d20b834c911cc0be13227f5a",
+    "ui-late-summary.json": "2ece297a3358f04fcd4259f2ccfff2a7b282148d9cc18cbf0e9a57eb0ae50a92",
+    "ui-late-alarm-summary.json": "f9a792c151331e02c97c459dcb890bf3791393b796f92c9929a5e99c3dee0a05",
+    "ui-risk-alarm-cleanup-summary.json": "4df92d3d6a1db761b00012a72cff57f614f103d4f8b631dcc97fc900a6463c76"
+  }
+}

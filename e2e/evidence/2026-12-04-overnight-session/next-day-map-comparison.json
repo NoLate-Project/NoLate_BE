@@ -1,0 +1,154 @@
+{
+  "userSchedules": [
+    120405,
+    120406
+  ],
+  "comparisonBasis": "등록한 추천 출발의 초를 잘라 양쪽에 같은 날짜·분·좌표로 별도 조회했다. 등록 일정 자체의 추천시각은 초 단위로 보존한다.",
+  "from": {
+    "lat": 37.65636195,
+    "lng": 127.06342739,
+    "name": "노원역"
+  },
+  "to": {
+    "lat": 37.48426844,
+    "lng": 126.92977778,
+    "name": "신림역"
+  },
+  "mapLinks": {
+    "car": "https://map.naver.com/p/directions/14144636.03550,4530994.37432,%EB%85%B8%EC%9B%90%EC%97%AD,,/14129758.22897,4506824.24939,%EC%8B%A0%EB%A6%BC%EC%97%AD,,/-/car?c=13.00,0,0,0,dh",
+    "transit": "https://map.naver.com/p/directions/14144636.03550,4530994.37432,%EB%85%B8%EC%9B%90%EC%97%AD,,/14129758.22897,4506824.24939,%EC%8B%A0%EB%A6%BC%EC%97%AD,,/-/transit?c=13.00,0,0,0,dh"
+  },
+  "driving": {
+    "scheduleId": 120405,
+    "sameRequestedDeparture": "2026-12-04T07:10:00+09:00",
+    "appOptionMatchedSavedVia": [
+      "id",
+      "distanceMeters",
+      "totalDurationSeconds"
+    ],
+    "noLate": {
+      "distanceMeters": 31274,
+      "id": "car-api-2",
+      "minutes": 80,
+      "provider": "tmap",
+      "totalDurationSeconds": 4777
+    },
+    "noLateArrivalDerived": "2026-12-04T08:29:37+09:00",
+    "naverDurationDisplayedMinutes": 87,
+    "naverArrivalDerivedFromDisplayedDuration": "2026-12-04T08:37:00+09:00",
+    "noLateMinusNaverDisplaySeconds": -443,
+    "noLateRequestAt": "2026-12-03T12:03:18.167Z",
+    "naverCapturedAt": "2026-12-03T12:03:52.210784+00:00",
+    "allNoLateOptions": [
+      {
+        "distanceMeters": 32087,
+        "id": "car-api-0",
+        "minutes": 82,
+        "provider": "tmap",
+        "totalDurationSeconds": 4888
+      },
+      {
+        "distanceMeters": 32084,
+        "id": "car-api-1",
+        "minutes": 83,
+        "provider": "tmap",
+        "totalDurationSeconds": 4960
+      },
+      {
+        "distanceMeters": 31274,
+        "id": "car-api-2",
+        "minutes": 80,
+        "provider": "tmap",
+        "totalDurationSeconds": 4777
+      }
+    ],
+    "actualDriverArrival": null
+  },
+  "transit": {
+    "scheduleId": 120406,
+    "sameRequestedDeparture": "2026-12-04T09:20:00+09:00",
+    "noLateRequestAt": "2026-12-03T12:03:18.145Z",
+    "naverCapturedAt": "2026-12-03T12:03:52.205544+00:00",
+    "noLateTimetableResult": {
+      "arrivalAt": "2026-12-04T01:24:43Z",
+      "departureAt": "2026-12-04T00:20:00Z",
+      "entranceWalk": {
+        "distanceMeters": 148,
+        "seconds": 137
+      },
+      "exitWalk": {
+        "distanceMeters": 78,
+        "seconds": 73
+      },
+      "rides": [
+        {
+          "arrivalAt": "2026-12-04T01:12:00Z",
+          "boardingAt": "2026-12-04T00:24:00Z",
+          "boardingStationArrivalAt": null,
+          "directionCode": "DOWN",
+          "fetchedAt": "2026-12-03T12:03:19.399311Z",
+          "fromStationCode": "0411",
+          "line": "LINE_4",
+          "provider": "seoul-dated-path",
+          "realtimeTrainNumber": null,
+          "serviceClass": "LOCAL",
+          "serviceDate": "2026-12-04",
+          "terminalName": "오이도",
+          "toStationCode": "0433",
+          "trainNumber": "K4563"
+        },
+        {
+          "arrivalAt": "2026-12-04T01:23:30Z",
+          "boardingAt": "2026-12-04T01:16:00Z",
+          "boardingStationArrivalAt": null,
+          "directionCode": "UP",
+          "fetchedAt": "2026-12-03T12:03:19.570692Z",
+          "fromStationCode": "0226",
+          "line": "LINE_2",
+          "provider": "seoul-dated-path",
+          "realtimeTrainNumber": null,
+          "serviceClass": "LOCAL",
+          "serviceDate": "2026-12-04",
+          "terminalName": "성수",
+          "toStationCode": "0230",
+          "trainNumber": "2160"
+        }
+      ],
+      "transferTimings": [
+        {
+          "boardingAt": "2026-12-04T01:16:00Z",
+          "bufferSeconds": 0,
+          "confidenceMarginSeconds": 60,
+          "confidenceReadyAt": "2026-12-04T01:15:37Z",
+          "physicalReadyAt": "2026-12-04T01:14:37Z",
+          "previousArrivalAt": "2026-12-04T01:12:00Z",
+          "remainingSlackSeconds": 23,
+          "requiredMarginSeconds": 60,
+          "walkingSeconds": 157
+        }
+      ]
+    },
+    "naver": {
+      "displayedStart": "09:24 노원역",
+      "accessWalkDisplayed": false,
+      "boardFirst": "09:24 오이도행",
+      "firstRideDisplayedMinutes": 48,
+      "interchange": "사당역",
+      "transferWalkDisplayed": "155m·2분",
+      "transferWaitDisplayedSeconds": null,
+      "boardSecond": "10:16 내선순환행",
+      "secondRideDisplayedMinutes": 7,
+      "finalWalkDisplayed": false,
+      "displayedArrival": "10:23 신림역",
+      "summaryDurationFromDisplayedStartMinutes": 59
+    },
+    "noLateEntranceSeconds": 137,
+    "elapsedFromRequestedDepartureToFirstBoardSeconds": 240,
+    "derivedWaitAfterEntranceSeconds": 103,
+    "derivedTransferWaitAfterWalkSeconds": 83,
+    "noLateFinalWalkSeconds": 73,
+    "noLateMinusNaverDisplayedArrivalSeconds": 103,
+    "firstDifference": "같은 09:20 출발 요청에서 네이버의 첫 상세 행은 09:24 노원역이다. NoLate는 출발 좌표에서 노원까지 접근 도보 148m·137초 뒤 첫 승차를 잡았다. 첫 승차와 환승 승차는 분 단위에서 같았다.",
+    "actualPassengerArrival": null
+  }
+}

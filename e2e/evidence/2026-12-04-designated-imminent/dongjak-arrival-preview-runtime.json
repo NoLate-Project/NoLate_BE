@@ -1,0 +1,114 @@
+{
+  "case": "지정 앱의 기존 일정 120405와 전날 일정 120404를 보존하는 기존 격리 서버",
+  "dateKst": "2026-12-04",
+  "publicCoordinates": {
+    "lat": 37.50298939,
+    "lng": 126.98063373,
+    "name": "동작역[수도권4호선]",
+    "destination": {
+      "lat": 37.48426844,
+      "lng": 126.92977778,
+      "name": "신림역"
+    }
+  },
+  "api": "POST /api/routes/transit/timetable-preview",
+  "targetArrivalKst": "08:09:00",
+  "originalServer": {
+    "status": 500,
+    "serverError": "C000",
+    "javaFlightRecorder": [
+      "message = \"com.noLate.eta.application.transit.TransitJourneyTimetableEnricher$planArrivalBy$lambda$8$$inlined$compareBy$1: method 'void <init>()' not found\"",
+      "com.noLate.eta.application.transit.TransitJourneyTimetableEnricher.planArrivalBy(TransitJourney, Instant, Instant, int, DatedTransitTimetableProvider) line: 122",
+      "com.noLate.route.application.TransitTimetablePreviewService$preview$3.invoke$planWith(Instant, TransitTimetablePreviewService, TransitJourney, Instant, Instant, DatedTransitTimetableProvider) line: 261",
+      "com.noLate.route.application.TransitTimetablePreviewService$preview$3.invoke(EtaSoftDeadline) line: 268",
+      "com.noLate.route.application.TransitTimetablePreviewService$preview$3.invoke(Object) line: 234",
+      "com.noLate.eta.resilience.EtaCalculationDeadline.within(Duration, Function1) line: 90"
+    ],
+    "classes": "프로젝트의 변경 가능한 build/classes 디렉터리를 참조한 기존 실행",
+    "sameRequestedDeparture0751": {
+      "arrivalAt": "2026-12-03T23:11:43Z",
+      "departureAt": "2026-12-03T22:51:00Z",
+      "exitWalk": {
+        "distanceMeters": 78,
+        "seconds": 73
+      },
+      "rides": [
+        {
+          "arrivalAt": "2026-12-03T22:58:00Z",
+          "boardingAt": "2026-12-03T22:53:30Z",
+          "boardingStationArrivalAt": "2026-12-03T22:53:00Z",
+          "directionCode": "DOWN",
+          "fetchedAt": "2026-12-03T22:35:39.220939Z",
+          "fromStationCode": "0431",
+          "line": "LINE_4",
+          "provider": "seoul-timetable",
+          "realtimeTrainNumber": null,
+          "serviceClass": "LOCAL",
+          "serviceDate": "2026-12-04",
+          "terminalName": "사당",
+          "toStationCode": "0433",
+          "trainNumber": "4023"
+        },
+        {
+          "arrivalAt": "2026-12-03T23:10:30Z",
+          "boardingAt": "2026-12-03T23:03:00Z",
+          "boardingStationArrivalAt": "2026-12-03T23:02:00Z",
+          "directionCode": "UP",
+          "fetchedAt": "2026-12-03T22:31:45.918972Z",
+          "fromStationCode": "0226",
+          "line": "LINE_2",
+          "provider": "seoul-timetable",
+          "realtimeTrainNumber": null,
+          "serviceClass": "LOCAL",
+          "serviceDate": "2026-12-04",
+          "terminalName": "성수",
+          "toStationCode": "0230",
+          "trainNumber": "2082"
+        }
+      ],
+      "transferTimings": [
+        {
+          "boardingAt": "2026-12-03T23:03:00Z",
+          "bufferSeconds": 0,
+          "confidenceMarginSeconds": 60,
+          "confidenceReadyAt": "2026-12-03T23:01:37Z",
+          "physicalReadyAt": "2026-12-03T23:00:37Z",
+          "previousArrivalAt": "2026-12-03T22:58:00Z",
+          "remainingSlackSeconds": 83,
+          "requiredMarginSeconds": 60,
+          "walkingSeconds": 157
+        }
+      ]
+    }
+  },
+  "frozenRuntime": {
+    "classSource": "격리 실행별 runtime-* 디렉터리",
+    "authenticatedComparison": {
+      "at": "2026-12-03T22:48:39.783Z",
+      "data": {
+        "data": {
+          "missingEntranceWalk": null,
+          "preview": null
+        },
+        "errorCode": null,
+        "errorMessage": null,
+        "success": true
+      },
+      "status": 200
+    },
+    "requestedDepartureResult": {
+      "at": "2026-12-03T22:48:54.033Z",
+      "data": {
+        "data": {
+          "missingEntranceWalk": null,
+          "preview": null
+        },
+        "errorCode": null,
+        "errorMessage": null,
+        "success": true
+      },
+      "status": 200
+    }
+  },
+  "interpretationKo": "500은 기존 JVM에서 시간표 계산 클래스와 비교기 생성자가 달라 발생했다. 고정 빌드의 별도 서버에서는 같은 입력이 200이었으나 시간표가 없었다. 별도 서버의 빈 응답은 기존 일정의 재예약이나 정시 도착을 입증하지 않는다."
+}

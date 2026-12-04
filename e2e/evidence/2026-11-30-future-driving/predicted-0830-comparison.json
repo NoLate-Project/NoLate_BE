@@ -1,0 +1,35 @@
+{
+  "queriedAt": "2026-11-30T22:41:29.476486+09:00",
+  "request": {
+    "routesInfo": {
+      "departure": {
+        "lat": "37.502650",
+        "lon": "126.980630",
+        "name": "출발지",
+        "depSearchFlag": "03"
+      },
+      "destination": {
+        "lat": "37.481531",
+        "lon": "126.931210",
+        "name": "도착지",
+        "destSearchFlag": "03"
+      },
+      "predictionType": "arrival",
+      "predictionTime": "2026-12-01T08:30:00+0900",
+      "searchOption": "00",
+      "trafficInfo": "Y"
+    }
+  },
+  "naver": {
+    "display": "내일 오전 8시 30분 출발하면 41분 소요 예상",
+    "estimatedArrivalLocal": "09:11",
+    "arrivalDerivedFromDisplayedDuration": true
+  },
+  "tmap": {
+    "arrivalTime": "2026-12-01T09:11:21+0900",
+    "departureTime": "2026-12-01T08:30:00+0900",
+    "totalTime": 2481,
+    "totalDistance": 13559
+  },
+  "actualDestinationArrival": null
+}
