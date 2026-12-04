@@ -1,0 +1,42 @@
+{
+  "savedScheduleId": 120501,
+  "route": "노원역 → 신림역의 첫 도보",
+  "scope": "보조 설치 앱이 수신한 첫 도보의 검증된 좌표 8개. 동일 도보 경로에서 137초 동안 등속으로 진행하는 모의 위치를 수정 전·후 Swift 코어에 별도로 입력했다. 실제 이용자 이동 표본은 0건이다.",
+  "sameInputSha256": "f761351582a573f6c39a17f3af2046174fa61483a28c50073c3c0ed5872a4355",
+  "input": "slow-access-walk-input.json",
+  "plannedWalkSeconds": 137,
+  "firstWalkMeters": 70.45452884823447,
+  "fixCount": 70,
+  "sameHorizontalAccuracyMeters": 8,
+  "before": {
+    "departureAtSeconds": [],
+    "evidenceCount": 0,
+    "meters": 70.45452884823447,
+    "status": "ARMED"
+  },
+  "after": {
+    "departureAtSeconds": [
+      137
+    ],
+    "evidenceCount": 8,
+    "meters": 70.45452884823447,
+    "status": "ACTIVE"
+  },
+  "regression": {
+    "before": "슬로 워크 테스트에서 출발 0회, ARMED로 실패",
+    "after": {
+      "nativePackageExecuted": 454,
+      "skipped": 3,
+      "failures": 0
+    }
+  },
+  "installedSessionBeforeFix": {
+    "sessionStart": "07:04:55 KST",
+    "walkInputStart": "07:06:18 KST",
+    "lastStop": "노원 첫 승차 대기",
+    "confirmedDeparture": false,
+    "confirmedBoarding": false,
+    "observedIssue": "07:09:29 같은 일정의 최신 응답에서 선택 열차를 확인할 수 없어 모의 탑승을 중단했다."
+  },
+  "installedAppAfterFix": "원점 대기까지 포함한 이후 수정으로 동일 일정의 실제 설치 앱 출발과 서버 기록 확인. installed-slow-access-departure.json 참조."
+}

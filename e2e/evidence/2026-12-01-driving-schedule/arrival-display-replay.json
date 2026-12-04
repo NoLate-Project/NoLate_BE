@@ -1,0 +1,11 @@
+{
+  "scope": "installed pre-fix capture and post-fix component replay of the same actual schedule and worker evaluation",
+  "before": [
+    "도착, 예상 22:14",
+    "도착, 신림역"
+  ],
+  "after": "도착, 신림역, 예상 22:15",
+  "savedDeparture": "2026-12-01T12:23:00Z",
+  "updatedDeparture": "2026-12-01T12:23:05.000Z",
+  "forecastArrival": "2026-12-01T13:15:00.000Z"
+}

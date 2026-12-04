@@ -1,0 +1,209 @@
+{
+  "localDate": "2026-12-04",
+  "timeZone": "Asia/Seoul",
+  "collectedAt": "2026-12-04T18:16:07+09:00",
+  "unit": "schedule ETA evaluation recorded in local simulator history",
+  "inputSnapshotCount": 38,
+  "inputFilePattern": "nolate-eta-real-e2e.*/overnight-observation.json",
+  "deduplicationKey": [
+    "schedule_id",
+    "evaluated_at"
+  ],
+  "earliestEvaluationAt": "2026-12-04T00:03:59.887146+09:00",
+  "latestEvaluationAt": "2026-12-04T17:46:19.561774+09:00",
+  "distinctScheduleIds": 42,
+  "evaluationCount": 896,
+  "evaluationsByReason": {
+    "TRANSIT_TRACKING_SAVED_ROUTE": 429,
+    "NO_FAILURE_RECORDED": 193,
+    "TRANSIT_ARRIVAL_RATE_LIMITED": 168,
+    "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY": 62,
+    "TRANSIT_TRAIN_NOT_YET_OBSERVED": 30,
+    "TRANSIT_ARRIVAL_API_ERROR": 10,
+    "PROVIDER_TIMEOUT": 2,
+    "TRANSIT_JOURNEY_PROVIDER_UNAVAILABLE": 1,
+    "TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE": 1
+  },
+  "evaluationsByScheduleId": {
+    "120403": 43,
+    "120404": 28,
+    "120405": 50,
+    "120407": 8,
+    "120441": 38,
+    "120442": 93,
+    "120491": 23,
+    "120501": 35,
+    "120601": 41,
+    "120602": 41,
+    "120603": 42,
+    "120703": 40,
+    "120704": 42,
+    "120705": 13,
+    "120706": 19,
+    "120707": 5,
+    "120708": 17,
+    "120709": 12,
+    "120801": 14,
+    "120802": 38,
+    "120803": 6,
+    "120901": 6,
+    "120902": 13,
+    "121001": 1,
+    "121101": 1,
+    "121201": 14,
+    "121301": 6,
+    "121401": 6,
+    "121402": 41,
+    "121403": 35,
+    "121501": 44,
+    "121502": 36,
+    "121503": 13,
+    "121504": 5,
+    "121601": 5,
+    "121701": 5,
+    "121801": 5,
+    "121901": 6,
+    "122001": 2,
+    "122101": 1,
+    "122201": 2,
+    "122301": 1
+  },
+  "suspendedIsolatedTestServers": 14,
+  "stoppedAuxiliarySimulatorApps": 3,
+  "retainedScheduleIds": [
+    120701,
+    120702
+  ],
+  "accountBilledRequestCount": null,
+  "accountChargeKrw": null,
+  "perScheduleSamples": {
+    "odsayTransit": {
+      "scope": "Four independent real-provider runs on 2026-11-20 KST with the same station pair, an initial route selection and three ETA evaluations. Final cumulative route successes and walking HTTP counts only.",
+      "observations": [
+        {
+          "appointment": "2026-11-20T08:40:00Z",
+          "routeSearches": 10,
+          "walkingHttpCalls": 3,
+          "source": "2026-11-19-ride-arrival-recalculation/planned-route-refresh/observed-service-connection/completed-1620/evaluation-3.json"
+        },
+        {
+          "appointment": "2026-11-20T12:00:00Z",
+          "routeSearches": 10,
+          "walkingHttpCalls": 3,
+          "source": "2026-11-19-ride-arrival-recalculation/planned-route-refresh/observed-service-connection/independent-future-timetable-plan/real-final-audit/evaluation-3.json"
+        },
+        {
+          "appointment": "2026-11-20T03:15:00Z",
+          "routeSearches": 8,
+          "walkingHttpCalls": 2,
+          "source": "2026-11-19-ride-arrival-recalculation/planned-route-refresh/real-20261120-delayed-boarding/evaluation-3.json"
+        },
+        {
+          "appointment": "2026-11-20T00:30:00Z",
+          "routeSearches": 10,
+          "walkingHttpCalls": 3,
+          "source": "2026-11-19-ride-arrival-recalculation/planned-route-refresh/real-20261120-morning/evaluation-3.json"
+        }
+      ],
+      "routeSearches": 38,
+      "walkingHttpCalls": 11,
+      "observedMean": 12.25
+    },
+    "tmapCar": {
+      "scope": "Six simulator schedules with a 2026-12-04 KST appointment and recorded guidance start and deviation requests. At least one backend TMAP road request per successful live car evaluation, plus the two distinct navigation requests. No estimate added for route previews, place searches, errors or additional requests within an evaluation.",
+      "observations": [
+        {
+          "scheduleId": 120405,
+          "appointment": "2026-12-03T23:30:00Z",
+          "liveEvaluationCount": 28,
+          "firstLiveEvaluationAt": "2026-12-03T21:10:58.56177Z",
+          "lastLiveEvaluationAt": "2026-12-03T22:09:58.948115Z",
+          "navigationRequestTimes": [
+            "2026-12-03T22:10:33.511Z",
+            "2026-12-03T22:11:16.214Z"
+          ],
+          "minimumCalls": 30,
+          "historySnapshot": "nolate-eta-real-e2e.wly9gl95/overnight-observation.json",
+          "navigationEvidence": "2026-12-04-overnight-session/previous-day-driving-through-arrival.json"
+        },
+        {
+          "scheduleId": 120705,
+          "appointment": "2026-12-04T02:40:00Z",
+          "liveEvaluationCount": 13,
+          "firstLiveEvaluationAt": "2026-12-04T01:52:51.916882Z",
+          "lastLiveEvaluationAt": "2026-12-04T02:05:00.290276Z",
+          "navigationRequestTimes": [
+            "2026-12-04T02:04:46.722Z",
+            "2026-12-04T02:05:29.033Z"
+          ],
+          "minimumCalls": 15,
+          "historySnapshot": "nolate-eta-real-e2e.M8JEX0db/overnight-observation.json",
+          "navigationEvidence": "2026-12-04-designated-imminent/dongjak-1140-driving.json"
+        },
+        {
+          "scheduleId": 120801,
+          "appointment": "2026-12-04T03:18:00Z",
+          "liveEvaluationCount": 14,
+          "firstLiveEvaluationAt": "2026-12-04T02:32:53.011794Z",
+          "lastLiveEvaluationAt": "2026-12-04T02:46:02.286199Z",
+          "navigationRequestTimes": [
+            "2026-12-04T02:46:30.674Z",
+            "2026-12-04T02:47:42.570Z"
+          ],
+          "minimumCalls": 16,
+          "historySnapshot": "nolate-eta-real-e2e.WggxnjKy/overnight-observation.json",
+          "navigationEvidence": "2026-12-04-designated-imminent/dongjak-1218-fixed-car.json"
+        },
+        {
+          "scheduleId": 120902,
+          "appointment": "2026-12-04T04:09:00Z",
+          "liveEvaluationCount": 13,
+          "firstLiveEvaluationAt": "2026-12-04T03:24:42.832394Z",
+          "lastLiveEvaluationAt": "2026-12-04T03:36:52.16628Z",
+          "navigationRequestTimes": [
+            "2026-12-04T03:36:57.143Z",
+            "2026-12-04T03:38:07.672Z"
+          ],
+          "minimumCalls": 15,
+          "historySnapshot": "nolate-eta-real-e2e.lb1z2_2k/overnight-observation.json",
+          "navigationEvidence": "2026-12-04-designated-imminent/dongjak-1309-background-fcm.json"
+        },
+        {
+          "scheduleId": 121001,
+          "appointment": "2026-12-04T04:43:00Z",
+          "liveEvaluationCount": 1,
+          "firstLiveEvaluationAt": "2026-12-04T03:55:51.010036Z",
+          "lastLiveEvaluationAt": "2026-12-04T03:55:51.010036Z",
+          "navigationRequestTimes": [
+            "2026-12-04T04:08:30.219Z",
+            "2026-12-04T04:09:10.801Z"
+          ],
+          "minimumCalls": 3,
+          "historySnapshot": "nolate-eta-real-e2e.9up8vw9l/overnight-observation.json",
+          "navigationEvidence": "2026-12-04-designated-imminent/dongjak-1343-normal-dispatch.json"
+        },
+        {
+          "scheduleId": 121201,
+          "appointment": "2026-12-04T05:12:00Z",
+          "liveEvaluationCount": 14,
+          "firstLiveEvaluationAt": "2026-12-04T04:23:55.530795Z",
+          "lastLiveEvaluationAt": "2026-12-04T04:37:07.391263Z",
+          "navigationRequestTimes": [
+            "2026-12-04T04:37:05.605Z",
+            "2026-12-04T04:37:46.572Z"
+          ],
+          "minimumCalls": 16,
+          "historySnapshot": "nolate-eta-real-e2e.fldye1nb/overnight-observation.json",
+          "navigationEvidence": "2026-12-04-designated-imminent/dongjak-1412-system-push.json"
+        }
+      ],
+      "liveEvaluationCount": 83,
+      "navigationRequests": 12,
+      "minimumTotalCalls": 95,
+      "minimumMeanAsFraction": [
+        95,
+        6
+      ]
+    }
+  }
+}

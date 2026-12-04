@@ -1,0 +1,48 @@
+{
+  "classification": "UPSTREAM_WARNING_AND_SAME_TRAIN_FORECAST_RECOVERY_SYNTHETIC_E2E",
+  "result": "PASSED",
+  "evidenceRoot": "/private/tmp/nolate-eta-mock-e2e.m5n0l090",
+  "simulator": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+  "sameScheduleAndRoute": true,
+  "initialArrivalAt": "2026-11-30T09:39:52Z",
+  "recommendedDeparturePreservedAt": "2026-11-30T09:13:00Z",
+  "warning": {
+    "evaluatedAt": "2026-11-30T09:29:16.898914Z",
+    "historyCount": 2,
+    "reason": "TRAIN_STILL_BEFORE_TRANSFER",
+    "provisionalArrival": null,
+    "uiPassed": true
+  },
+  "recovery": {
+    "evaluatedAt": "2026-11-30T09:30:16.898914Z",
+    "historyCount": 3,
+    "reason": null,
+    "sameIncomingTrain": "4012",
+    "freshAlightingForecastSourceAt": "2026-11-30T09:30:16.898914Z",
+    "correctedAlightingAt": "2026-11-30T09:32:16.898914Z",
+    "replacementTrain": "2014",
+    "replacementBoardingAt": "2026-11-30T09:41:20Z",
+    "provisionalArrivalAt": "2026-11-30T09:52:12Z",
+    "walkingSeconds": [
+      111,
+      243,
+      171
+    ],
+    "uiPassed": true
+  },
+  "currentProvidersMocked": true,
+  "physicalTransitHttpCalls": 0,
+  "actualAccuracySamplesAdded": 0,
+  "nativeAlarmDeliveryVerifiedInThisReplay": false,
+  "productionDatabaseModified": false,
+  "endpointRestored": true,
+  "sha256": {
+    "report.json": "4b99cb0e338824d349ed4c36adf7cbe51ebaf8a6d7512136a5371c2cc894ab83",
+    "planned-upstream-warning.json": "6bb444c15914e7684a63c304da16ccdf836f3e6dc09ac934ad69fabaae45c0cc",
+    "planned-upstream-warning-status.json": "78a23d484026dfe5665af01d41ff0c3130ef83170824e7941caa30866336a164",
+    "planned-first-alighting.json": "c168e6514cf43c7e3451979eb3f82f84de758ad4cbaf014cbf0339d4cb241713",
+    "planned-first-alighting-status.json": "4a9b0a1312ad07d048915d26e631af108d9a08cdef0fd1dd95a2bca2f4a295c3",
+    "ui-planned-upstream-warning-summary.json": "65eb27668d1d4e7fc7b3be9d36d3a5255b48b1fb6271d81b72714e132371d605",
+    "ui-upstream-recovery-summary.json": "3c1d58f1e414786fe2c1ab37bec4b21ff6d7a55eca878df084933f01c93e8c16"
+  }
+}

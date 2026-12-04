@@ -1,0 +1,27 @@
+{
+  "classification": "PUBLIC_PEDESTRIAN_GEOMETRY_DIAGNOSTIC",
+  "publicMapData": {
+    "provider": "OpenStreetMap contributors",
+    "entranceNode": "https://www.openstreetmap.org/node/3401123578",
+    "entranceFootway": "https://www.openstreetmap.org/way/1384270205",
+    "elevatedRoad": "https://www.openstreetmap.org/way/919393794",
+    "elevatedRail": "https://www.openstreetmap.org/way/1014279316",
+    "rawSha256": "e824f49d3d12ba418c61aa97ecccfb59da18e33160f7dd505fd7a9ce17465fbf"
+  },
+  "recordedJourney": {
+    "samePinsAsNaverDisplay": true,
+    "odsaySeedSha256": "a1db2f47f2501772b09e0cda26ccf82b2757ba807ce57f997e1198d5b0b9338a",
+    "naverStructuredSha256": "2c94f98aa70623942ef90f59a4bb4c37d271ab5e6e96fbac4fbce58a8711ee73"
+  },
+  "origin": {"lat": 37.50212, "lng": 126.98141},
+  "naver": {"displayedExitNumber": "1", "displayedWalkMeters": 146, "displayedWalkMinutes": 2},
+  "openStreetMapExit1": {"lat": 37.5029333, "lng": 126.9807711},
+  "odsayWalkingQueryEnd": {"lat": 37.50291307539968, "lng": 126.98034600000001},
+  "odsayWalkingQueryEndpointToMappedExit1ApproxMeters": 37.57,
+  "originToMappedExit1ApproxMeters": 106.56,
+  "odsayExitNumberKnownFromRecordedJourney": false,
+  "safeStreetToPlatformConnectorVerified": false,
+  "walkingReductionApplied": false,
+  "sameAccessBoundaryVerified": false,
+  "sameWalkingScopeComparisonSamples": 0
+}

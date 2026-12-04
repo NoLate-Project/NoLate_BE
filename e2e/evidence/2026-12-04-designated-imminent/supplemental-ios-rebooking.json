@@ -1,0 +1,280 @@
+{
+  "scheduleId": 120491,
+  "environment": "Supplementary iOS simulator 7E9AB10C-7F86-4700-8E6F-BC73E1C46341, installed app, dedicated H2; Korea Standard Time for screen labels. Dates with Z are UTC.",
+  "method": "Real app login and form submission, genuine ODsay route search. Registration intentionally had no timetable. The normal automatic worker received the historical verified Nowon/Sadang/Sillim train plan with shifted exercise clocks. Actual notifications are local iOS bookings; app stayed in foreground during the verified change.",
+  "testSetup": "First injected input had timetable lookup times in the future. Worker kept the initial alarm. Restored the test app login after a second test-account login, verified generation 0 again and corrected all recorded lookup times before the observed automatic change. No manual app refresh or new sign-in occurred between the before/after captures.",
+  "registration": {
+    "id": 120491,
+    "startAt": "2026-12-03T22:59:00Z",
+    "departAt": "2026-12-03T21:59:00Z",
+    "travelMinutes": 60,
+    "travelMode": "TRANSIT"
+  },
+  "before": {
+    "status": {
+      "id": "120491",
+      "source": "TIMETABLE_PROVIDER",
+      "stale": true,
+      "recommendedDepartureAt": "2026-12-03T21:59:00Z",
+      "predictedArrivalAt": null,
+      "futureRail": null
+    },
+    "iOS": {
+      "observedAt": "2026-12-03T21:26:18.583309Z",
+      "bookings": [
+        {
+          "generation": "0",
+          "occurrence": "M0",
+          "triggerAt": "2026-12-04T06:59:00+09:00"
+        },
+        {
+          "generation": "0",
+          "occurrence": "M10",
+          "triggerAt": "2026-12-04T06:49:00+09:00"
+        },
+        {
+          "generation": "0",
+          "occurrence": "M15",
+          "triggerAt": "2026-12-04T06:44:00+09:00"
+        },
+        {
+          "generation": "0",
+          "occurrence": "M5",
+          "triggerAt": "2026-12-04T06:54:00+09:00"
+        }
+      ]
+    },
+    "visible": {
+      "at": "2026-12-03T21:28:34.850941+00:00",
+      "detail": {
+        "route-sheet-overview-duration": "1시간",
+        "route-sheet-overview-departure": "06:59 출발 예정",
+        "route-sheet-overview-status": "도착정보 API 한도 초과 · 저장 경로 기준"
+      }
+    }
+  },
+  "after": {
+    "status": {
+      "id": "120491",
+      "source": "TIMETABLE_PROVIDER",
+      "stale": true,
+      "recommendedDepartureAt": "2026-12-03T21:41:13Z",
+      "predictedArrivalAt": null,
+      "futureRail": {
+        "arrival": "2026-12-03T22:55:13Z",
+        "departure": "2026-12-03T21:41:13Z",
+        "identity": "5efbee2d61165d6d5f6aaa7832284ed140d5a45d0e09db9da0602666f45f127b",
+        "provider": "odsay",
+        "rides": [
+          {
+            "basis": "TIMETABLE",
+            "from": "노원",
+            "line": "수도권 4호선",
+            "plannedAlight": "2026-12-03T22:33:00Z",
+            "plannedBoard": "2026-12-03T21:45:00Z",
+            "scheduledTrain": "4215",
+            "sequence": 1,
+            "terminal": "사당",
+            "to": "사당"
+          },
+          {
+            "basis": "TIMETABLE",
+            "from": "사당",
+            "line": "수도권 2호선",
+            "plannedAlight": "2026-12-03T22:54:00Z",
+            "plannedBoard": "2026-12-03T22:46:30Z",
+            "scheduledTrain": "2516",
+            "sequence": 3,
+            "terminal": "신도림",
+            "to": "신림"
+          }
+        ]
+      }
+    },
+    "serverAlarm": [
+      {
+        "generation": 1,
+        "occurrenceId": "M10",
+        "scheduleId": "120491",
+        "triggerAt": "2026-12-03T21:31:13.000Z"
+      },
+      {
+        "generation": 1,
+        "occurrenceId": "M5",
+        "scheduleId": "120491",
+        "triggerAt": "2026-12-03T21:36:13.000Z"
+      },
+      {
+        "generation": 1,
+        "occurrenceId": "M0",
+        "scheduleId": "120491",
+        "triggerAt": "2026-12-03T21:41:13.000Z"
+      }
+    ],
+    "iOS": {
+      "observedAt": "2026-12-03T21:29:16.289789Z",
+      "bookings": [
+        {
+          "generation": "1",
+          "occurrence": "M0",
+          "triggerAt": "2026-12-04T06:41:13+09:00"
+        },
+        {
+          "generation": "1",
+          "occurrence": "M10",
+          "triggerAt": "2026-12-04T06:31:13+09:00"
+        },
+        {
+          "generation": "1",
+          "occurrence": "M5",
+          "triggerAt": "2026-12-04T06:36:13+09:00"
+        }
+      ]
+    },
+    "visible": {
+      "at": "2026-12-03T21:29:18.883106+00:00",
+      "detail": {
+        "route-sheet-overview-duration": "1시간 14분",
+        "route-sheet-overview-departure": "06:41 출발 예정",
+        "route-sheet-overview-status": "07:55 도착 예상 · 시간표 기준"
+      }
+    }
+  },
+  "earlierBySeconds": 1067,
+  "passengerFieldObservation": null,
+  "notificationAndTap": {
+    "bannerObservedAt": "2026-12-03T21:41:15.711990+00:00",
+    "bannerLabel": "NOLATE, 지금, 지금 출발하세요, 'ETA E2E 출발 임박 대중교통'에 늦지 않으려면 지금 출발하세요., 긴급",
+    "systemReceipt": {
+      "id": 120491,
+      "occurrence": "M0",
+      "generation": "1",
+      "identifier": "nolate.departure.75fcb2c6-056d-5190-9158-df16aa2c8ff0",
+      "triggerAt": "2026-12-04T06:41:13+09:00"
+    },
+    "linkedAt": "2026-12-03T21:41:21.167730+00:00",
+    "lastNotification": {
+      "generation": "1",
+      "id": "120491",
+      "identifier": "nolate.departure.75fcb2c6-056d-5190-9158-df16aa2c8ff0",
+      "occurrence": "M0"
+    },
+    "openedScheduleId": "120491",
+    "openedRoute": {
+      "mode": "TRANSIT",
+      "clock": "2026-12-03T21:41:13Z",
+      "arrival": "2026-12-03T22:55:13Z",
+      "durationSeconds": 4440,
+      "steps": [
+        {
+          "title": "노원역",
+          "type": "ORIGIN"
+        },
+        {
+          "basis": true,
+          "from": "2026-12-03T21:41:13.000Z",
+          "title": "도보",
+          "to": "2026-12-03T21:43:30.000Z",
+          "type": "WALK"
+        },
+        {
+          "basis": true,
+          "from": "2026-12-03T21:45:00.000Z",
+          "title": "노원",
+          "to": "2026-12-03T22:33:00.000Z",
+          "type": "SUBWAY"
+        },
+        {
+          "basis": true,
+          "from": "2026-12-03T22:33:00.000Z",
+          "title": "도보",
+          "to": "2026-12-03T22:35:37.000Z",
+          "type": "WALK"
+        },
+        {
+          "basis": true,
+          "from": "2026-12-03T22:46:30.000Z",
+          "title": "사당",
+          "to": "2026-12-03T22:54:00.000Z",
+          "type": "SUBWAY"
+        },
+        {
+          "basis": true,
+          "from": "2026-12-03T22:54:00.000Z",
+          "title": "도보",
+          "to": "2026-12-03T22:55:13.000Z",
+          "type": "WALK"
+        },
+        {
+          "title": "신림역",
+          "type": "DESTINATION"
+        }
+      ]
+    },
+    "guidanceState": null,
+    "guidancePreparation": {
+      "state": "IDLE",
+      "message": "이 경로로 안내할 수 없어요.",
+      "sameRequestDiagnostic": {
+        "detail": {
+          "code": "C002",
+          "message": "공식 지하철 역·정차 순서와 저장 경로를 대조할 수 없어 자동 안내를 준비하지 않습니다."
+        },
+        "method": "POST",
+        "path": "/api/schedules/120491/automatic-journey/prepare-saved",
+        "status": 409
+      },
+      "footwayGeometry": [
+        {
+          "index": 0,
+          "geometryUsable": true,
+          "geometryLengthMeters": 70.45452884823447
+        },
+        {
+          "index": 2,
+          "geometryUsable": true,
+          "geometryLengthMeters": 56.256621824179106
+        },
+        {
+          "index": 4,
+          "geometryUsable": true,
+          "geometryLengthMeters": 45.92790986525478
+        }
+      ],
+      "publishedTrainRunCheck": {
+        "original": [
+          {
+            "train": "4215",
+            "provider": "seoul-timetable",
+            "boardingAt": "2026-12-03T14:42:00Z",
+            "matchedPublishedRun": true,
+            "matchedSegmentCalls": 23
+          },
+          {
+            "train": "2516",
+            "provider": "seoul-timetable",
+            "boardingAt": "2026-12-03T15:43:30Z",
+            "matchedPublishedRun": true,
+            "matchedSegmentCalls": 5
+          }
+        ],
+        "shiftedFixture": [
+          {
+            "train": "4215",
+            "provider": "seoul-timetable",
+            "boardingAt": "2026-12-03T21:45:00Z",
+            "matchedPublishedRun": false
+          },
+          {
+            "train": "2516",
+            "provider": "seoul-timetable",
+            "boardingAt": "2026-12-03T22:46:30Z",
+            "matchedPublishedRun": false
+          }
+        ],
+        "readAt": "2026-12-03T21:48:27.565967Z"
+      },
+      "scope": "Recorded night train IDs retained, exercise clock shifted to morning. The published station pattern is verified for the original nighttime trains at their actual times, and neither published train matches the shifted times. Guidance preparation rejected the schedule; no boarding, arrival, or real passenger was observed."
+    }
+  }
+}

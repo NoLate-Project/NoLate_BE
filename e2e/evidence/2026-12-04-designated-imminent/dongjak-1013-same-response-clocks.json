@@ -1,0 +1,34 @@
+{
+  "scheduleId": 120703,
+  "fixture": "captured installed app route and authenticated departure status",
+  "inputSHA256": "dbd3635c007788254b72d6326259f83cae02aba743f97d190b229b6a0390c434",
+  "statusEvaluatedAt": "2026-12-04T00:41:39.884154Z",
+  "timeZone": "Asia/Seoul",
+  "before": {
+    "clockBasis": "estimated",
+    "headerDeparture": "2026-12-04T00:45:30.000Z",
+    "railArrival": "2026-12-04T01:13:00Z",
+    "railDeparture": "2026-12-04T00:55:00Z",
+    "rideMinutes": [
+      5,
+      8
+    ],
+    "withClockPolicy": true
+  },
+  "after": {
+    "clockBasis": "estimated",
+    "headerDeparture": "2026-12-04T00:45:30.000Z",
+    "railArrival": "",
+    "railBasis": "UNVERIFIED_PLAN",
+    "railDeparture": "2026-12-04T00:45:30Z",
+    "rideMinutes": [
+      null,
+      null
+    ],
+    "withClockPolicy": true
+  },
+  "originRailCorrectionSeconds": -570,
+  "priorDisplayedArrival": "2026-12-04T10:13:00+09:00",
+  "arrivalAfter": "unconfirmed",
+  "fieldTrip": false
+}

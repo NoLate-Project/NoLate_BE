@@ -1,0 +1,31 @@
+{
+  "observedAt": "2026-12-04T07:08:37.293584+09:00",
+  "openedScheduleId": 120442,
+  "nativeAndClient": {
+    "native": {
+      "checkpoint": true,
+      "enabled": true,
+      "status": "IDLE"
+    },
+    "sync": {
+      "code": "AUTOMATIC_SERVER_REJECTED",
+      "state": "BLOCKED",
+      "stop": 0
+    }
+  },
+  "previousScheduleId": "120435",
+  "previousSessionExpiry": "2026-12-03T14:11:16.180000+00:00",
+  "authenticatedStateChecks": {
+    "current": {
+      "code": "S001",
+      "http": 404,
+      "message": "일정이 존재하지 않습니다."
+    },
+    "reconcile": {
+      "code": "S001",
+      "http": 404,
+      "message": "일정이 존재하지 않습니다."
+    }
+  },
+  "scope": "격리 서버는 새 데이터베이스로 시작했다. 보조 앱 설치 저장소에는 이전 실행의 위치 안내가 남아 있었다. 이전 일정이 이 서버에 존재하지 않아 새 안내에 진입하지 못했다. 서비스에서 정상적으로 일정을 삭제한 사례는 아직 재현하지 않았다."
+}

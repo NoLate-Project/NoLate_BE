@@ -1,0 +1,303 @@
+{
+  "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+  "modes": [
+    "CAR",
+    "TRANSIT"
+  ],
+  "privateServerSessionPolicy": {
+    "accessSeconds": 86400,
+    "refreshSeconds": 604800
+  },
+  "server": {
+    "observedAt": "2026-12-03T11:51:11.501222Z",
+    "uiCreates": 2,
+    "jobs": [
+      {
+        "schedule_id": 120405,
+        "schedule_at": "2026-12-03T23:30:00Z",
+        "next_check_at": "2026-12-03T21:10:23Z",
+        "last_checked_at": null,
+        "last_eta_source": null,
+        "last_recommended_departure_at": null,
+        "last_predicted_arrival_at": null
+      },
+      {
+        "schedule_id": 120406,
+        "schedule_at": "2026-12-04T01:30:00Z",
+        "next_check_at": "2026-12-03T23:20:43Z",
+        "last_checked_at": null,
+        "last_eta_source": null,
+        "last_recommended_departure_at": null,
+        "last_predicted_arrival_at": null
+      }
+    ],
+    "evaluations": [],
+    "alarms": [
+      {
+        "schedule_id": 120405,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-03T22:10:23Z"
+      },
+      {
+        "schedule_id": 120406,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T00:20:43Z"
+      }
+    ]
+  },
+  "installedApp": {
+    "alarms": [
+      {
+        "generation": 0,
+        "occurrenceId": "M15",
+        "scheduleId": "120405",
+        "triggerAt": "2026-12-03T21:55:23.000Z"
+      },
+      {
+        "generation": 0,
+        "occurrenceId": "M10",
+        "scheduleId": "120405",
+        "triggerAt": "2026-12-03T22:00:23.000Z"
+      },
+      {
+        "generation": 0,
+        "occurrenceId": "M5",
+        "scheduleId": "120405",
+        "triggerAt": "2026-12-03T22:05:23.000Z"
+      },
+      {
+        "generation": 0,
+        "occurrenceId": "M0",
+        "scheduleId": "120405",
+        "triggerAt": "2026-12-03T22:10:23.000Z"
+      },
+      {
+        "generation": 0,
+        "occurrenceId": "M15",
+        "scheduleId": "120406",
+        "triggerAt": "2026-12-04T00:05:43.000Z"
+      },
+      {
+        "generation": 0,
+        "occurrenceId": "M10",
+        "scheduleId": "120406",
+        "triggerAt": "2026-12-04T00:10:43.000Z"
+      },
+      {
+        "generation": 0,
+        "occurrenceId": "M5",
+        "scheduleId": "120406",
+        "triggerAt": "2026-12-04T00:15:43.000Z"
+      },
+      {
+        "generation": 0,
+        "occurrenceId": "M0",
+        "scheduleId": "120406",
+        "triggerAt": "2026-12-04T00:20:43.000Z"
+      }
+    ],
+    "delivered": [],
+    "observedAt": "2026-12-03T11:51:23.074Z",
+    "os": [
+      {
+        "generation": "0",
+        "id": "120405",
+        "identifier": "nolate.departure.3c441a09-28bd-5ba1-9a38-2b34e81c7d5f",
+        "occurrence": "M15",
+        "trigger": {
+          "class": "UNCalendarNotificationTrigger",
+          "dateComponents": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 21,
+            "isLeapMonth": false,
+            "minute": 55,
+            "month": 12,
+            "second": 23,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          },
+          "repeats": false,
+          "type": "calendar"
+        }
+      },
+      {
+        "generation": "0",
+        "id": "120405",
+        "identifier": "nolate.departure.43a9e248-2ed6-5d12-adaa-14811359aa5a",
+        "occurrence": "M10",
+        "trigger": {
+          "class": "UNCalendarNotificationTrigger",
+          "dateComponents": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 22,
+            "isLeapMonth": false,
+            "minute": 0,
+            "month": 12,
+            "second": 23,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          },
+          "repeats": false,
+          "type": "calendar"
+        }
+      },
+      {
+        "generation": "0",
+        "id": "120405",
+        "identifier": "nolate.departure.40ad0ac6-8523-5ba0-b6ba-525c36103985",
+        "occurrence": "M5",
+        "trigger": {
+          "class": "UNCalendarNotificationTrigger",
+          "dateComponents": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 22,
+            "isLeapMonth": false,
+            "minute": 5,
+            "month": 12,
+            "second": 23,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          },
+          "repeats": false,
+          "type": "calendar"
+        }
+      },
+      {
+        "generation": "0",
+        "id": "120405",
+        "identifier": "nolate.departure.4e100e08-9fc4-5a5b-be9e-321e57e77bba",
+        "occurrence": "M0",
+        "trigger": {
+          "class": "UNCalendarNotificationTrigger",
+          "dateComponents": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 22,
+            "isLeapMonth": false,
+            "minute": 10,
+            "month": 12,
+            "second": 23,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          },
+          "repeats": false,
+          "type": "calendar"
+        }
+      },
+      {
+        "generation": "0",
+        "id": "120406",
+        "identifier": "nolate.departure.94123b85-b582-5df3-978e-6b81bfa71eb9",
+        "occurrence": "M15",
+        "trigger": {
+          "class": "UNCalendarNotificationTrigger",
+          "dateComponents": {
+            "calendar": "gregorian",
+            "day": 4,
+            "hour": 0,
+            "isLeapMonth": false,
+            "minute": 5,
+            "month": 12,
+            "second": 43,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          },
+          "repeats": false,
+          "type": "calendar"
+        }
+      },
+      {
+        "generation": "0",
+        "id": "120406",
+        "identifier": "nolate.departure.9a32c511-7ccb-5a64-8cc8-857dcd8029c9",
+        "occurrence": "M10",
+        "trigger": {
+          "class": "UNCalendarNotificationTrigger",
+          "dateComponents": {
+            "calendar": "gregorian",
+            "day": 4,
+            "hour": 0,
+            "isLeapMonth": false,
+            "minute": 10,
+            "month": 12,
+            "second": 43,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          },
+          "repeats": false,
+          "type": "calendar"
+        }
+      },
+      {
+        "generation": "0",
+        "id": "120406",
+        "identifier": "nolate.departure.14cd93dd-8a9b-52c0-be34-f9b27dfcea1f",
+        "occurrence": "M5",
+        "trigger": {
+          "class": "UNCalendarNotificationTrigger",
+          "dateComponents": {
+            "calendar": "gregorian",
+            "day": 4,
+            "hour": 0,
+            "isLeapMonth": false,
+            "minute": 15,
+            "month": 12,
+            "second": 43,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          },
+          "repeats": false,
+          "type": "calendar"
+        }
+      },
+      {
+        "generation": "0",
+        "id": "120406",
+        "identifier": "nolate.departure.417a6796-0db5-5b69-8fb9-1e89621e192c",
+        "occurrence": "M0",
+        "trigger": {
+          "class": "UNCalendarNotificationTrigger",
+          "dateComponents": {
+            "calendar": "gregorian",
+            "day": 4,
+            "hour": 0,
+            "isLeapMonth": false,
+            "minute": 20,
+            "month": 12,
+            "second": 43,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          },
+          "repeats": false,
+          "type": "calendar"
+        }
+      }
+    ],
+    "statuses": [
+      {
+        "firstEvaluationDue": null,
+        "id": "120405",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-03T22:10:23Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true,
+        "travelMinutes": 80
+      },
+      {
+        "firstEvaluationDue": null,
+        "id": "120406",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-04T00:20:43Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true,
+        "travelMinutes": 64
+      }
+    ],
+    "summaries": []
+  }
+}

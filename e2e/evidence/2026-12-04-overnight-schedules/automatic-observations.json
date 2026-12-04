@@ -1,0 +1,393 @@
+{
+  "server": {
+    "observedAt": "2026-12-03T22:30:42.534958Z",
+    "uiCreates": 2,
+    "jobs": [
+      {
+        "schedule_id": 120403,
+        "schedule_at": "2026-12-03T23:30:00Z",
+        "next_check_at": "2026-12-03T22:40:37.973011Z",
+        "last_checked_at": "2026-12-03T22:30:37.973011Z",
+        "last_eta_source": "LIVE_PROVIDER",
+        "last_recommended_departure_at": "2026-12-03T22:30:37.739671Z",
+        "last_predicted_arrival_at": "2026-12-03T23:50:10.739671Z"
+      },
+      {
+        "schedule_id": 120404,
+        "schedule_at": "2026-12-04T01:30:00Z",
+        "next_check_at": "2026-12-03T23:20:43Z",
+        "last_checked_at": null,
+        "last_eta_source": null,
+        "last_recommended_departure_at": null,
+        "last_predicted_arrival_at": null
+      }
+    ],
+    "evaluations": [
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:10:23.854904Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:15:26.940437Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:20:29.787497Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:25:32.433694Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:30:35.361087Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:35:37.966202Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:40:40.349185Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:42:42.266144Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:44:44.737506Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:46:46.781339Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:48:48.821149Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:50:51.125461Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:52:53.216422Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:54:55.658173Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:55:57.853428Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:56:59.936547Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:58:02.323988Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T21:59:04.312464Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:00:06.287744Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:01:08.547475Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:02:10.760969Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:03:12.964646Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:04:14.991999Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:05:17.479343Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:06:19.382041Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:07:21.778234Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:08:23.662326Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:09:26.007504Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:10:23Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:10:27.980208Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 77,
+        "recommended_departure_at": "2026-12-03T22:13:27Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:11:28.403859Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 75,
+        "recommended_departure_at": "2026-12-03T22:15:04Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:12:30.957053Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 76,
+        "recommended_departure_at": "2026-12-03T22:14:00Z",
+        "predicted_arrival_at": "2026-12-03T23:30:00Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:13:33.075063Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 77,
+        "recommended_departure_at": "2026-12-03T22:13:33.075063Z",
+        "predicted_arrival_at": "2026-12-03T23:30:07.075063Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:16:35.347025Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 76,
+        "recommended_departure_at": "2026-12-03T22:16:35.347025Z",
+        "predicted_arrival_at": "2026-12-03T23:32:27.347025Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:20:36.084035Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 77,
+        "recommended_departure_at": "2026-12-03T22:20:36.084035Z",
+        "predicted_arrival_at": "2026-12-03T23:37:10.084035Z"
+      },
+      {
+        "schedule_id": 120403,
+        "evaluated_at": "2026-12-03T22:30:37.739671Z",
+        "eta_source": "LIVE_PROVIDER",
+        "eta_stale": false,
+        "failure_reason": null,
+        "travel_minutes": 80,
+        "recommended_departure_at": "2026-12-03T22:30:37.739671Z",
+        "predicted_arrival_at": "2026-12-03T23:50:10.739671Z"
+      }
+    ],
+    "alarms": [
+      {
+        "schedule_id": 120403,
+        "generation": 1,
+        "operation": "CANCEL",
+        "trigger_at": null
+      },
+      {
+        "schedule_id": 120404,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T00:20:43Z"
+      }
+    ]
+  },
+  "observerStages": []
+}

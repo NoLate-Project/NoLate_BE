@@ -1,0 +1,176 @@
+{
+  "scheduleId": 120433,
+  "reference": "서울시 위치 응답에서 같은 열차·날짜·노선·방향·행선지의 행을 보존했다. 환승역 예보 응답이 없는 경우의 검증을 위해 두 버전 모두 역 도착 예보 입력을 비웠다.",
+  "inputs": [
+    {
+      "receivedAt": "2026-12-03T19:29:00+09:00",
+      "vehiclePositions": [
+        {
+          "line": "LINE_4",
+          "trainNumber": "4673",
+          "stationName": "총신대입구(이수)",
+          "directionCode": "DOWN",
+          "terminalName": "오이도",
+          "serviceClass": "LOCAL",
+          "state": "ARRIVED",
+          "sourceUpdatedAt": "2026-12-03T10:28:47Z",
+          "receivedAt": "2026-12-03T10:29:00Z"
+        },
+        {
+          "line": "LINE_4",
+          "trainNumber": "4673",
+          "stationName": "총신대입구(이수)",
+          "directionCode": "DOWN",
+          "terminalName": "오이도",
+          "serviceClass": "LOCAL",
+          "state": "ARRIVED",
+          "sourceUpdatedAt": "2026-12-03T10:28:47Z",
+          "receivedAt": "2026-12-03T10:29:00Z"
+        }
+      ]
+    },
+    {
+      "receivedAt": "2026-12-03T19:31:20+09:00",
+      "vehiclePositions": [
+        {
+          "line": "LINE_4",
+          "trainNumber": "4673",
+          "stationName": "총신대입구(이수)",
+          "directionCode": "DOWN",
+          "terminalName": "오이도",
+          "serviceClass": "LOCAL",
+          "state": "DEPARTED",
+          "sourceUpdatedAt": "2026-12-03T10:30:52Z",
+          "receivedAt": "2026-12-03T10:31:20Z"
+        },
+        {
+          "line": "LINE_4",
+          "trainNumber": "4673",
+          "stationName": "사당",
+          "directionCode": "DOWN",
+          "terminalName": "오이도",
+          "serviceClass": "LOCAL",
+          "state": "ARRIVED",
+          "sourceUpdatedAt": "2026-12-03T10:31:04Z",
+          "receivedAt": "2026-12-03T10:31:20Z"
+        }
+      ]
+    }
+  ],
+  "before": {
+    "firstEvaluation": "TRAIN_STILL_BEFORE_TRANSFER",
+    "nextEvaluation": null,
+    "carriedStatus": "TRAIN_STILL_BEFORE_TRANSFER",
+    "recommendation": "2026-12-03T09:33:03Z",
+    "liveArrival": null
+  },
+  "after": {
+    "firstEvaluation": "TRAIN_STILL_BEFORE_TRANSFER",
+    "nextEvaluation": "RECONNECTED",
+    "recommendation": "2026-12-03T09:33:03Z",
+    "scheduleTarget": "2026-12-03T19:52:00+09:00",
+    "reportedAlightingAt": "2026-12-03T10:31:04Z",
+    "selectedTransfer": {
+      "provider": "seoul-timetable",
+      "line": "LINE_2",
+      "serviceDate": "2026-12-03",
+      "trainNumber": "2398",
+      "directionCode": "UP",
+      "serviceClass": "LOCAL",
+      "fromStationCode": "0226",
+      "toStationCode": "0230",
+      "terminalName": "성수",
+      "boardingAt": "2026-12-03T10:35:00Z",
+      "arrivalAt": "2026-12-03T10:42:30Z",
+      "fetchedAt": "2026-12-03T10:50:26.976771Z",
+      "realtimeTrainNumber": null,
+      "boardingStationArrivalAt": "2026-12-03T10:34:00Z"
+    },
+    "finalWalkSeconds": 73,
+    "plannedArrival": "2026-12-03T10:43:43Z",
+    "differenceFromOriginalPlanSeconds": 300,
+    "recommendationDifferenceSeconds": 0,
+    "arrivalDifferenceBetweenRevisionsSeconds": null
+  },
+  "conditionalTimetableQuery": {
+    "line": "LINE_2",
+    "fromName": "사당",
+    "toName": "신림",
+    "nextStopName": "낙성대",
+    "serviceClass": "LOCAL",
+    "notBefore": "2026-12-03T10:34:41Z",
+    "directionCode": "UP",
+    "serviceDate": "2026-12-03"
+  },
+  "officialOnwardStationSample": {
+    "readFrom": "2026-12-03T19:34:37.841121+09:00",
+    "readThrough": "2026-12-03T19:47:59.022282+09:00",
+    "sampleCount": 86,
+    "stationLevelEntryObservations": [
+      {
+        "source": {
+          "subwayId": "1002",
+          "statnNm": "사당",
+          "statnId": "1002000226",
+          "btrainNo": "2398",
+          "bstatnNm": "성수",
+          "updnLine": "내선",
+          "trainLineNm": "성수행 - 낙성대방면",
+          "barvlDt": "10",
+          "arvlCd": "0",
+          "arvlMsg2": "사당 진입",
+          "arvlMsg3": "사당",
+          "recptnDt": "2026-12-03 19:35:21",
+          "btrainSttus": "일반"
+        },
+        "localRead": "2026-12-03T19:35:54.105759+09:00",
+        "rawBodyGzipSha256": "68b484575ac9c24141d8c11351177b55891e73db0685913d85f9ad0274b82397"
+      },
+      {
+        "source": {
+          "subwayId": "1002",
+          "statnNm": "신림",
+          "statnId": "1002000230",
+          "btrainNo": "2398",
+          "bstatnNm": "성수",
+          "updnLine": "내선",
+          "trainLineNm": "성수행 - 신대방방면",
+          "barvlDt": "10",
+          "arvlCd": "0",
+          "arvlMsg2": "신림 진입",
+          "arvlMsg3": "신림",
+          "recptnDt": "2026-12-03 19:43:44",
+          "btrainSttus": "일반"
+        },
+        "localRead": "2026-12-03T19:44:09.901826+09:00",
+        "rawBodyGzipSha256": "fc7bf1b082e9ff4824a3c69002f69ca2a315d8cd771309302d4a1b503293c8bf"
+      }
+    ],
+    "note": "서울시 역 도착 예보에서 2호선 내선 일반 성수행 2398번의 사당 및 신림 진입 상태를 확보했다. 두 역의 도착 상태와 승객 실제 도착은 미관측이다. 시간표상 번호·노선·방향이 일치하며 시간표 공급자는 별도 실시간 차량 식별자를 제공하지 않았다."
+  },
+  "testSuites": [
+    {
+      "suite": "TransitTransferRealtimeGuardTest",
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "RealPlannedRouteRefreshTraceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "PlannedTransitRouteRefresherTest",
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "passengerBoardingConfirmed": false,
+  "scope": "실제 앱에 저장된 경로와 재조회 계산기를 재생했다. 해당 일정은 출발 확인 후 알림 작업이 취소됐고, 화면에서 자동 환승 변경을 관측하지 못했다."
+}

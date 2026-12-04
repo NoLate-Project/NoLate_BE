@@ -1,0 +1,26 @@
+{
+  "id": 121504,
+  "source": "Installed supplementary simulator schedule form and isolated ODsay backend",
+  "timeZone": "Asia/Seoul",
+  "target": "2026-12-04T07:11:00Z",
+  "createdAt": "2026-12-04T07:01:13.499455Z",
+  "returnedDeparture": "2026-12-04T06:53:00Z",
+  "returnedRouteArrival": "2026-12-04T07:11:00Z",
+  "routeTimeBasis": "estimated",
+  "minutes": 18,
+  "routeInfoProviderBasis": "route_estimate",
+  "registeredScreenLabels": [
+    "15:53 출발 예정"
+  ],
+  "firstWorker": {
+    "schedule_id": 121504,
+    "evaluated_at": "2026-12-04T07:01:29.133841Z",
+    "eta_source": "SELECTED_ROUTE",
+    "eta_stale": true,
+    "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+    "travel_minutes": 18,
+    "recommended_departure_at": null,
+    "predicted_arrival_at": null
+  },
+  "observedTrain": false
+}

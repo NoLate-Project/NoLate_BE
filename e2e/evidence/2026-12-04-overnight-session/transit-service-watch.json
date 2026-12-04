@@ -1,0 +1,54 @@
+{
+  "scheduleId": 120406,
+  "stationFeeds": {
+    "노원": [
+      "1004"
+    ],
+    "사당": [
+      "1004",
+      "1002"
+    ],
+    "신림": [
+      "1002"
+    ]
+  },
+  "windowStart": "2026-12-04T08:58:43+09:00",
+  "windowEnd": "2026-12-04T10:44:00+09:00",
+  "registrationTimetable": [
+    {
+      "station": "노원",
+      "line": "LINE_4",
+      "fromStationCode": "0411",
+      "toStationCode": "0433",
+      "trainNumber": "K4563",
+      "terminalName": "오이도",
+      "directionCode": "DOWN",
+      "serviceDate": "2026-12-04",
+      "serviceClass": "LOCAL",
+      "boardingAt": "2026-12-04T00:24:00Z",
+      "arrivalAt": "2026-12-04T01:12:00Z"
+    },
+    {
+      "station": "사당",
+      "line": "LINE_2",
+      "fromStationCode": "0226",
+      "toStationCode": "0230",
+      "trainNumber": "2160",
+      "terminalName": "성수",
+      "directionCode": "UP",
+      "serviceDate": "2026-12-04",
+      "serviceClass": "LOCAL",
+      "boardingAt": "2026-12-04T01:16:00Z",
+      "arrivalAt": "2026-12-04T01:23:30Z"
+    }
+  ],
+  "samples": 0,
+  "successful": 0,
+  "errors": 0,
+  "phase": "waiting",
+  "passengerObserved": false,
+  "maximumRequests": 96,
+  "intervalSeconds": 50,
+  "minutesBefore": 10,
+  "minutesAfter": 7
+}

@@ -1,0 +1,127 @@
+{
+  "classification": "REAL_TIMETABLE_DISPLAY_DIAGNOSTIC_DIFFERENT_WALK_AND_SERVICES",
+  "evidence": {
+    "actualRun": {
+      "file": "/private/tmp/nolate-eta-real-e2e.f4iwyahy/report.json",
+      "sha256": "4765204360877129727d510f9835b6454084e550d2ae03a573cc42fbcdea36be"
+    },
+    "worker": {
+      "file": "/private/tmp/nolate-eta-real-e2e.f4iwyahy/evaluation-1.json",
+      "sha256": "3ada8a968d0a508d7daf4add19c7ce371d9950a7ca3c1d2a4872d5064962e2ab"
+    },
+    "publicAppStatus": {
+      "file": "/private/tmp/nolate-eta-real-e2e.f4iwyahy/ui-status.json",
+      "sha256": "32e33582f0dc8f15f5e144c776dc21e6b9ad4c92802649b5d3071261329ad508"
+    },
+    "odsaySeed": {
+      "file": "/private/tmp/nolate-eta-real-e2e.f4iwyahy/odsay-seed-journey.json",
+      "sha256": "a1db2f47f2501772b09e0cda26ccf82b2757ba807ce57f997e1198d5b0b9338a"
+    },
+    "naverStructured": {
+      "file": "/Users/mac/IdeaProjects/NoLate/NoLate_FE/output/playwright/eta-20261128-public-points/rail-east-midnight-map.json",
+      "sha256": "2c94f98aa70623942ef90f59a4bb4c37d271ab5e6e96fbac4fbce58a8711ee73"
+    },
+    "naverPublicSnapshot": {
+      "file": "/Users/mac/IdeaProjects/NoLate/NoLate_FE/output/playwright/eta-20261128-public-points/rail-east-midnight-map.txt",
+      "sha256": "edc0c327c626012b4943d00738f67900586ab8bca80aa04e4be1b6900f3672c1"
+    },
+    "displayAudit": {
+      "file": "/Users/mac/IdeaProjects/NoLate/NoLate_FE/output/playwright/eta-20261128-public-points/rail-east-verified-display-audit.json",
+      "sha256": "cd8d5a98ca26945283919c99a414562bc6a86b49ad3f46d09495a7af6685b2e1"
+    },
+    "installedAppLog": {
+      "file": "/private/tmp/nolate-eta-real-e2e.f4iwyahy/ui-diagnostic-1/run.log",
+      "sha256": "38db019661d2baeb179ab442f17c3f26b036d77dd7abea4bddebb209ce0e9b72"
+    }
+  },
+  "workerClassification": "REAL_PROVIDER_ISOLATED_WORKER",
+  "samePublicNumericPins": true,
+  "sameRequestedDepartureAt": "2026-11-28T00:10:00+09:00",
+  "captureSkewSeconds": 129.14646,
+  "targetArrivalAt": "2026-11-27T16:10:00Z",
+  "naver": {
+    "doorDepartureAt": "2026-11-28T00:11:00+09:00",
+    "displayArrivalAt": "2026-11-28T00:47:00+09:00",
+    "visibleBoardingAt": [
+      "2026-11-28T00:14:00+09:00",
+      "2026-11-28T00:31:00+09:00"
+    ],
+    "visibleWalkingToDongjakExit": "1",
+    "visibleAccessDistanceMeters": 146,
+    "visibleComponents": {
+      "visibleTotalMinutes": 36,
+      "visibleRideMinutes": [
+        4,
+        7
+      ],
+      "visibleWalkingMinutes": {
+        "access": 2,
+        "transfers": [
+          2
+        ],
+        "egress": 8
+      },
+      "unallocatedDisplayedMinutes": 13
+    }
+  },
+  "noLate": {
+    "timetableOnly": true,
+    "selectedTripAcceptedAsRealtime": false,
+    "doorDepartureAt": "2026-11-27T15:05:00Z",
+    "arrivalAt": "2026-11-27T15:59:00Z",
+    "boardingAt": [
+      "2026-11-27T15:25:30Z",
+      "2026-11-27T15:43:30Z"
+    ],
+    "alightingAt": [
+      "2026-11-27T15:30:00Z",
+      "2026-11-27T15:51:00Z"
+    ],
+    "publicTimetableEqualsWorker": true,
+    "access": {
+      "walkingSeconds": 897,
+      "boardWaitAfterWalkSeconds": 333,
+      "boardingMarginSeconds": 60,
+      "readyAtWithMargin": "2026-11-27T15:20:57+00:00",
+      "providerPathLengthMeters": 992,
+      "polylineCalculatedMetersApprox": 998,
+      "providerPathEndpointSeparationMetersApprox": 126,
+      "firstStepMeters": 125,
+      "firstStepEndToPathEndMetersStraightLineApprox": 2.84,
+      "remainingExposedPathMeters": 867,
+      "directConnectionBetweenFirstStepEndAndPathEndVerified": false,
+      "providerWalkingTimingBasis": "ODSAY_FULL_PATH_SECONDS"
+    },
+    "transfer": {
+      "walkingSeconds": 157,
+      "boardWaitAfterWalkSeconds": 653,
+      "boardingMarginSeconds": 60,
+      "readyAtWithMargin": "2026-11-27T15:33:37+00:00"
+    },
+    "inVehicleSeconds": [
+      270,
+      450
+    ],
+    "egressSeconds": 480,
+    "firstReadyAtIfLeavingAtOriginalMapInput": "2026-11-27T15:25:57Z",
+    "firstTimetableCandidateAtOriginalInput": "2026-11-27T15:39:00Z",
+    "onwardAfterFirstCandidateAtOriginalInput": "NO_ONWARD_TIMETABLE_CANDIDATE_IN_QUERY"
+  },
+  "nominalAppMinusNaverArrivalSeconds": 720,
+  "comparisonExclusions": [
+    "DISPLAY_INPUTS_NOT_MATCHED",
+    "DISPLAYED_DOOR_DEPARTURE_DIFFERS",
+    "RIDE_BOARDING_CLOCKS_DIFFER"
+  ],
+  "strictlyComparableJourneyCount": 0,
+  "actualPassengerArrivalVerified": false,
+  "originalRunState": "PARTIAL",
+  "originalAppEndpointRestored": true,
+  "appObservedDiagnosticAtFailure": {
+    "showedDeparture": "00:05 출발 예정",
+    "showedArrival": "00:59 도착 예상 · 시간표 기준",
+    "xcuiTestCompletedSuccessfully": false,
+    "failure": "OLD_COMPACT_CONTROL_SELECTOR",
+    "positionReadsInOriginalRun": 0
+  }
+}

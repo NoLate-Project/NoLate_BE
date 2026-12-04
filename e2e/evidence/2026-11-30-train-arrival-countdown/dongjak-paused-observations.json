@@ -1,0 +1,270 @@
+{
+  "collectionStoppedAtUserPause": true,
+  "positionFrames": 4,
+  "additionalHttpCalls": 0,
+  "evaluationSha256": "3ada8a968d0a508d7daf4add19c7ce371d9950a7ca3c1d2a4872d5064962e2ab",
+  "positionFrameSha256": {
+    "train-position-1.json": "866a7b6490efee72044b8bf431463522e1bbd52864d04d8efa1d39208c4a1289",
+    "train-position-2.json": "dc4412377c725c243f6c2f9dac93d9991f8fba242842321608920ca495fa985b",
+    "train-position-3.json": "1f3af79379b596828e56c5e828890ae4aa3d8dd24bd10350b7033956c5a4ea6b",
+    "train-position-4.json": "e8a92035aca58dd580b5e6bb5ca306e936b3f74024bfcc3611c5c7d135986d1d"
+  },
+  "acceptedRealtimeEta": false,
+  "passengerWalkingOrPhysicalArrivalMeasured": false,
+  "events": [
+    {
+      "line": "LINE_4",
+      "event": "BOARDING",
+      "station": "동작",
+      "scheduledAt": "2026-11-27T15:25:30Z",
+      "predictedAt": "2026-11-27T15:25:30Z",
+      "trainNumbers": [
+        "4215"
+      ],
+      "direction": "DOWN",
+      "terminal": "사당",
+      "serviceClass": "LOCAL",
+      "serviceDate": "2026-11-27",
+      "from": "2026-11-27T15:21:30.125117+00:00",
+      "until": "2026-11-27T15:28:50.079042+00:00",
+      "result": "BOUNDED_PROVIDER_TRAIN_ARRIVAL",
+      "lower": "2026-11-27T15:23:07+00:00",
+      "upper": "2026-11-27T15:25:00+00:00",
+      "widthSeconds": 113.0,
+      "departureObservation": {
+        "result": "BOUNDED_PROVIDER_TRAIN_DEPARTURE",
+        "lower": "2026-11-27T15:25:01+00:00",
+        "upper": "2026-11-27T15:26:32+00:00",
+        "widthSeconds": 91.0
+      },
+      "predictionReferenceEvent": "DEPARTURE",
+      "observedMinusPredictionSeconds": [
+        -29.0,
+        62.0
+      ],
+      "minimumObservedMinusPredictionSeconds": null,
+      "sameEventTimetableAt": "2026-11-27T15:25:30Z",
+      "absoluteErrorChangeFromTimetableSeconds": [
+        0.0,
+        0.0
+      ],
+      "observedMinusSameEventTimetableSeconds": [
+        -29.0,
+        62.0
+      ],
+      "observedMinusTimetableSeconds": [
+        -29.0,
+        62.0
+      ],
+      "positionReadsRelativeToPrediction": {
+        "before": 2,
+        "atOrAfter": 2
+      }
+    },
+    {
+      "line": "LINE_4",
+      "event": "ALIGHTING",
+      "station": "사당",
+      "scheduledAt": "2026-11-27T15:30:00Z",
+      "predictedAt": "2026-11-27T15:30:00Z",
+      "trainNumbers": [
+        "4215"
+      ],
+      "direction": "DOWN",
+      "terminal": "사당",
+      "serviceClass": "LOCAL",
+      "serviceDate": "2026-11-27",
+      "from": "2026-11-27T15:21:30.125117+00:00",
+      "until": "2026-11-27T15:28:50.079042+00:00",
+      "result": "NO_ARRIVAL_BOUND",
+      "freshMatchingRowsInKnownOrder": 6,
+      "lastConfirmedBeforeEventAt": "2026-11-27T15:27:50+00:00",
+      "predictionReferenceEvent": "ARRIVAL",
+      "observedMinusPredictionSeconds": null,
+      "minimumObservedMinusPredictionSeconds": -130.0,
+      "sameEventTimetableAt": "2026-11-27T15:30:00Z",
+      "absoluteErrorChangeFromTimetableSeconds": null,
+      "observedMinusSameEventTimetableSeconds": null,
+      "observedMinusTimetableSeconds": null,
+      "positionReadsRelativeToPrediction": {
+        "before": 4,
+        "atOrAfter": 0
+      }
+    },
+    {
+      "line": "LINE_2",
+      "event": "BOARDING",
+      "station": "사당",
+      "scheduledAt": "2026-11-27T15:43:30Z",
+      "predictedAt": "2026-11-27T15:43:30Z",
+      "trainNumbers": [
+        "2516"
+      ],
+      "direction": "UP",
+      "terminal": "신도림",
+      "serviceClass": "LOCAL",
+      "serviceDate": "2026-11-27",
+      "from": "2026-11-27T15:41:30+00:00",
+      "until": "2026-11-27T15:43:35+00:00",
+      "result": "NO_ARRIVAL_BOUND",
+      "freshMatchingRowsInKnownOrder": 0,
+      "lastConfirmedBeforeEventAt": null,
+      "departureObservation": {
+        "result": "NO_DEPARTURE_BOUND",
+        "freshMatchingRowsInKnownOrder": 0,
+        "lastConfirmedBeforeEventAt": null
+      },
+      "predictionReferenceEvent": "DEPARTURE",
+      "observedMinusPredictionSeconds": null,
+      "minimumObservedMinusPredictionSeconds": null,
+      "sameEventTimetableAt": "2026-11-27T15:43:30Z",
+      "absoluteErrorChangeFromTimetableSeconds": null,
+      "observedMinusSameEventTimetableSeconds": null,
+      "observedMinusTimetableSeconds": null,
+      "positionReadsRelativeToPrediction": {
+        "before": 0,
+        "atOrAfter": 0
+      }
+    },
+    {
+      "line": "LINE_2",
+      "event": "ALIGHTING",
+      "station": "신림",
+      "scheduledAt": "2026-11-27T15:51:00Z",
+      "predictedAt": "2026-11-27T15:51:00Z",
+      "trainNumbers": [
+        "2516"
+      ],
+      "direction": "UP",
+      "terminal": "신도림",
+      "serviceClass": "LOCAL",
+      "serviceDate": "2026-11-27",
+      "from": "2026-11-27T15:49:00+00:00",
+      "until": "2026-11-27T15:51:05+00:00",
+      "result": "NO_ARRIVAL_BOUND",
+      "freshMatchingRowsInKnownOrder": 0,
+      "lastConfirmedBeforeEventAt": null,
+      "predictionReferenceEvent": "ARRIVAL",
+      "observedMinusPredictionSeconds": null,
+      "minimumObservedMinusPredictionSeconds": null,
+      "sameEventTimetableAt": "2026-11-27T15:51:00Z",
+      "absoluteErrorChangeFromTimetableSeconds": null,
+      "observedMinusSameEventTimetableSeconds": null,
+      "observedMinusTimetableSeconds": null,
+      "positionReadsRelativeToPrediction": {
+        "before": 0,
+        "atOrAfter": 0
+      }
+    }
+  ],
+  "boundedPredictionEvents": 1,
+  "boundedHistoricalStationStates": 0,
+  "rides": [
+    {
+      "sequence": 1,
+      "trainNumber": "4215",
+      "serviceDate": "2026-11-27",
+      "from": "동작",
+      "to": "사당",
+      "startEvent": "DEPARTURE",
+      "endEvent": "ARRIVAL",
+      "observedBoardingStationDwellBoundsSeconds": [
+        1.0,
+        205.0
+      ],
+      "timetableDepartureToAlightingSeconds": 270.0,
+      "observedDepartureToAlightingBoundsSeconds": [
+        78.0,
+        null
+      ],
+      "departureToAlightingMinusTimetableBoundsSeconds": [
+        -192.0,
+        null
+      ],
+      "predictedStationToStationSeconds": 270.0,
+      "observedStationToStationBoundsSeconds": [
+        78.0,
+        null
+      ],
+      "stationToStationMinusPredictionBoundsSeconds": [
+        -192.0,
+        null
+      ],
+      "firstBoardingWithModeledAccess": {
+        "modeledAccessEndAt": "2026-11-27T15:19:57+00:00",
+        "predictedGapSeconds": 333.0,
+        "observedGapBoundsSeconds": [
+          304.0,
+          395.0
+        ],
+        "gapMinusPredictionBoundsSeconds": [
+          -29.0,
+          62.0
+        ]
+      }
+    },
+    {
+      "sequence": 3,
+      "trainNumber": "2516",
+      "serviceDate": "2026-11-27",
+      "from": "사당",
+      "to": "신림",
+      "startEvent": "DEPARTURE",
+      "endEvent": "ARRIVAL",
+      "observedBoardingStationDwellBoundsSeconds": [
+        null,
+        null
+      ],
+      "timetableDepartureToAlightingSeconds": 450.0,
+      "observedDepartureToAlightingBoundsSeconds": [
+        null,
+        null
+      ],
+      "departureToAlightingMinusTimetableBoundsSeconds": [
+        null,
+        null
+      ],
+      "predictedStationToStationSeconds": 450.0,
+      "observedStationToStationBoundsSeconds": [
+        null,
+        null
+      ],
+      "stationToStationMinusPredictionBoundsSeconds": [
+        null,
+        null
+      ]
+    }
+  ],
+  "transfer": {
+    "predictedGapSeconds": 810.0,
+    "modeledWalkingSeconds": 157,
+    "requiredMarginSeconds": 60,
+    "predictedGapAfterModeledWalkSeconds": 653.0,
+    "predictedGapEndEvent": "DEPARTURE",
+    "observedSameEventGapSeconds": null,
+    "observedSameEventGapAfterModeledWalkBoundsSeconds": [
+      null,
+      null
+    ],
+    "observedMinusPredictedGapSeconds": null,
+    "maximumSlackAgainstScheduledDepartureSeconds": 723.0,
+    "gapAfterModeledWalkToScheduledDepartureBoundsSeconds": [
+      null,
+      783.0
+    ],
+    "observedTrainGapSeconds": null,
+    "observedGapAfterModeledWalkSeconds": null,
+    "observedSlackAfterModeledWalkAndMarginSeconds": null,
+    "modeledMarginAssessment": "OBSERVATION_BOUNDS_MISSING",
+    "stationInteriorWalkOrPassengerTransferVerified": false
+  },
+  "destination": {
+    "planningArrivalAt": "2026-11-27T15:59:00Z",
+    "modeledEgressSeconds": null,
+    "egressTimingSource": "ROUTE_MINUTES",
+    "trainArrivalPlusModeledEgressWindow": null,
+    "windowMinusPlanningArrivalSeconds": null,
+    "physicalDestinationArrivalVerified": false,
+    "result": "NO_EXACT_EGRESS_DURATION"
+  }
+}

@@ -1,0 +1,616 @@
+{
+  "classification": "LIVE_ODSAY_WORKER_API_APP_WITH_SAME_STATION_EXIT_BUT_DIFFERENT_WALK_AND_DEPARTURE",
+  "workerRoot": "/private/tmp/nolate-eta-real-e2e.xhi_er08",
+  "positionObservationRoot": "/private/tmp/nolate-accepted-train-observation.h0v2vcmm",
+  "targetArrivalAt": "2026-11-30T05:29:00Z",
+  "workerEvaluatedAt": "2026-11-30T04:46:01.996096Z",
+  "publicCaptureSkewSeconds": 216.940729,
+  "naverPublic": {
+    "requestedCoordinates": {
+      "origin": {
+        "lat": 37.5035,
+        "lng": 126.98079
+      },
+      "destination": {
+        "lat": 37.481531,
+        "lng": 126.93121
+      }
+    },
+    "requestedDepartureAt": "2026-11-30T13:50:00+09:00",
+    "observedAt": "2026-11-30T13:42:25.055367+09:00",
+    "suggestedDepartureAt": "2026-11-30T13:50:00+09:00",
+    "displayedArrivalAt": "2026-11-30T14:19:00+09:00",
+    "endpointWalkLabels": {
+      "accessExit": "1",
+      "accessMeters": 110,
+      "egressExit": "2",
+      "egressMeters": 506
+    },
+    "rides": [
+      {
+        "kind": "SUBWAY",
+        "line": "LINE_4",
+        "fromName": "동작",
+        "toName": "사당",
+        "displayedBoardingAt": "2026-11-30T13:52:00+09:00",
+        "visibleTerminal": "오이도행"
+      },
+      {
+        "kind": "SUBWAY",
+        "line": "LINE_2",
+        "fromName": "사당",
+        "toName": "신림",
+        "displayedBoardingAt": "2026-11-30T14:03:00+09:00",
+        "visibleTerminal": "내선순환행"
+      }
+    ]
+  },
+  "naverEvidence": {
+    "/Users/mac/IdeaProjects/NoLate/NoLate_FE/output/playwright/eta-1130-dongjak-south/north-1350-actual.txt": "103c78a2fb85dd3a65f54c1c0abc6b655dbf26e3a592777786a4def572090732",
+    "/Users/mac/IdeaProjects/NoLate/NoLate_FE/output/playwright/eta-1130-dongjak-south/north-1350-actual.json": "6a75847cbb4ceaee972dd2cc094f4d9387f4dbfdd38f2f687768403e30d23815",
+    "/Users/mac/IdeaProjects/NoLate/NoLate_FE/output/playwright/eta-1130-dongjak-south/north-1350-actual.png": "9a9d0be61762574ffeede075f2586caf92af162029b0904eb23e2335e5f0957d"
+  },
+  "workerResult": {
+    "recommendedDepartureAt": "2026-11-30T04:47:00Z",
+    "predictedArrivalAt": "2026-11-30T05:24:00Z",
+    "source": "LIVE_PROVIDER",
+    "stale": false,
+    "railOnlyPublicFeeds": true,
+    "etaRefreshDueAt": "2026-11-30T04:47:00Z",
+    "providerFailures": [],
+    "providerWire": [
+      {
+        "provider": "seoul_subway",
+        "operation": "arrival",
+        "outcome": "success",
+        "count": 2
+      },
+      {
+        "provider": "seoul_timetable",
+        "operation": "station_lookup",
+        "outcome": "success",
+        "count": 5
+      },
+      {
+        "provider": "seoul_timetable",
+        "operation": "timetable",
+        "outcome": "success",
+        "count": 9
+      }
+    ]
+  },
+  "firstBoardingObservation": {
+    "trainNumber": "4605",
+    "readyAt": "2026-11-30T04:56:00Z",
+    "expectedBoardingAt": "2026-11-30T04:56:55Z",
+    "sourceUpdatedAt": "2026-11-30T04:45:25Z"
+  },
+  "installedApp": {
+    "verified": true,
+    "label": "13:47 출발 예정, 14:24 도착 예상, 37분",
+    "rawRunResult": "PARTIAL",
+    "originalEndpointRestored": true,
+    "productionDatabaseModified": false,
+    "automaticAlarmStateCount": 0,
+    "osAlarmDeliveryVerified": false
+  },
+  "pedestrian": {
+    "odsayAccessMinutes": 8,
+    "odsayAccessMeters": 472,
+    "odsayAccessRailEntrance": "1",
+    "odsayAccessPathEndToDeclaredEntranceMeters": 28.0,
+    "odsayEgressMinutes": 8,
+    "odsayEgressMeters": 485,
+    "odsayEgressRailExit": "2",
+    "odsayEgressPathStartToDeclaredExitMeters": 44.3,
+    "walkingRefinement": {
+      "provider": "odsay-walking",
+      "httpCalls": 1,
+      "cacheHits": 1,
+      "unavailableCalls": 1,
+      "cacheEntries": 1,
+      "failureCounts": {
+        "BOUNDARY_ENDPOINT_GAP": 1
+      },
+      "lastFailure": {
+        "reason": "BOUNDARY_ENDPOINT_GAP",
+        "observedAt": "2026-11-30T04:46:00.386226Z",
+        "httpStatus": null,
+        "providerCode": null
+      }
+    },
+    "passengerWalkMeasured": false
+  },
+  "mapComparisonRecomputedFromSavedInputs": {
+    "classification": "DISPLAYED_DOOR_TO_DOOR_PREDICTION_DIAGNOSTIC",
+    "result": "INPUTS_NOT_MATCHED",
+    "exclusionReasons": [
+      "COMPUTED_DEPARTURE_MISMATCH"
+    ],
+    "requestedDepartureAt": "2026-11-30T13:50:00+09:00",
+    "appComputedDepartureAt": "2026-11-30T04:47:00Z",
+    "protectedAlarmDepartureAt": "2026-11-30T04:47:00Z",
+    "appArrivalAt": "2026-11-30T05:24:00Z",
+    "naverDisplayedArrivalAt": "2026-11-30T14:19:00+09:00",
+    "nominalArrivalDeltaSeconds": 300.0,
+    "nominalDisplayGapWithinTwoMinutes": null,
+    "appTrains": [
+      {
+        "number": "K4605",
+        "boardingAt": "2026-11-30T04:56:55Z",
+        "arrivalAt": "2026-11-30T05:01:55Z"
+      },
+      {
+        "number": "2246",
+        "boardingAt": "2026-11-30T05:08:30Z",
+        "arrivalAt": "2026-11-30T05:16:00Z"
+      }
+    ],
+    "appBusRides": [],
+    "visibleBusStopArsVerified": false,
+    "busStopOccurrencesVerified": false,
+    "sameBusVehicleIdentityVerified": false,
+    "naverVisibleBoardingClocks": [
+      "2026-11-30T13:52:00+09:00",
+      "2026-11-30T14:03:00+09:00"
+    ],
+    "publicMapAddressPoints": "MATCHED_PUBLIC_NUMERIC_POINTS",
+    "appWalkingSeconds": [
+      480,
+      157,
+      480
+    ],
+    "mapMinuteClockRounding": "UNKNOWN",
+    "sameTrainIdentityVerified": false,
+    "stationPlatformWalkingCoverageVerified": false,
+    "mapAccuracyWithinTwoMinutesVerified": false,
+    "actualTripAccuracyVerified": false,
+    "snapshotEvidence": "north-1350-actual.txt",
+    "naverVisibleComponents": {
+      "visibleTotalMinutes": 29,
+      "visibleRideMinutes": [
+        4,
+        7
+      ],
+      "visibleWalkingMinutes": {
+        "access": 1,
+        "transfers": [
+          2
+        ],
+        "egress": 8
+      },
+      "unallocatedDisplayedMinutes": 7
+    },
+    "publicRailTimingEvidence": {
+      "boardingClockComparisons": [
+        {
+          "appBoardingAt": "2026-11-30T04:56:55Z",
+          "naverVisibleBoardingAt": "2026-11-30T13:52:00+09:00",
+          "appClockMinusMapDisplayedSeconds": 295.0,
+          "boardingFallsInSameDisplayedMinute": false
+        },
+        {
+          "appBoardingAt": "2026-11-30T05:08:30Z",
+          "naverVisibleBoardingAt": "2026-11-30T14:03:00+09:00",
+          "appClockMinusMapDisplayedSeconds": 330.0,
+          "boardingFallsInSameDisplayedMinute": false
+        }
+      ],
+      "selectedPublicRideDetailVerified": true,
+      "allWalkingStagesDisplayed": true,
+      "sameVisibleInputsAndRideMinutes": false,
+      "exclusionReasons": [
+        "DISPLAY_INPUTS_NOT_MATCHED",
+        "DISPLAYED_DOOR_DEPARTURE_DIFFERS",
+        "RIDE_BOARDING_CLOCKS_DIFFER"
+      ],
+      "naverEndpointExits": [
+        "1",
+        "2"
+      ],
+      "odsayEndpointExits": [
+        "1",
+        "2"
+      ],
+      "appWalkingMinutesRoundedUp": [
+        8,
+        3,
+        8
+      ],
+      "sameConditionDisplaySample": false,
+      "sameConditionExclusionReasons": [
+        "DISPLAY_INPUTS_NOT_MATCHED",
+        "DISPLAYED_DOOR_DEPARTURE_DIFFERS",
+        "RIDE_BOARDING_CLOCKS_DIFFER",
+        "DISPLAYED_WALK_MINUTES_DIFFER"
+      ],
+      "sameConditionArrivalDeltaSeconds": null
+    }
+  },
+  "sameConditionDisplaySamples": 0,
+  "positionObservation": {
+    "result": "COMPLETED",
+    "plannedSnapshots": 24,
+    "maximumPublicPositionRequests": 24,
+    "windows": [
+      {
+        "event": "BOARDING",
+        "line": "LINE_4",
+        "trainNumbers": [
+          "K4605",
+          "4605"
+        ],
+        "station": "동작",
+        "predictedAt": "2026-11-30T04:56:55Z",
+        "scheduledAt": "2026-11-30T04:52:30Z"
+      },
+      {
+        "event": "ALIGHTING",
+        "line": "LINE_4",
+        "trainNumbers": [
+          "K4605",
+          "4605"
+        ],
+        "station": "사당",
+        "predictedAt": "2026-11-30T05:01:55Z",
+        "scheduledAt": "2026-11-30T04:57:00Z"
+      },
+      {
+        "event": "BOARDING",
+        "line": "LINE_2",
+        "trainNumbers": [
+          "2246"
+        ],
+        "station": "사당",
+        "predictedAt": "2026-11-30T05:08:30Z",
+        "scheduledAt": "2026-11-30T05:08:30Z"
+      },
+      {
+        "event": "ALIGHTING",
+        "line": "LINE_2",
+        "trainNumbers": [
+          "2246"
+        ],
+        "station": "신림",
+        "predictedAt": "2026-11-30T05:16:00Z",
+        "scheduledAt": "2026-11-30T05:16:00Z"
+      }
+    ],
+    "firstObservedTrainArrival": {
+      "line": "LINE_4",
+      "station": "동작",
+      "trainNumbers": [
+        "K4605",
+        "4605"
+      ],
+      "lower": "2026-11-30T04:56:49+00:00",
+      "upper": "2026-11-30T04:57:49+00:00",
+      "predictedAt": "2026-11-30T04:56:55Z",
+      "sameEventTimetableAt": "2026-11-30T04:52:00Z",
+      "observedMinusSameEventTimetableSeconds": [
+        289.0,
+        349.0
+      ],
+      "observedMinusPredictionSeconds": [
+        -6.0,
+        54.0
+      ],
+      "absoluteErrorChangeFromTimetableSeconds": [
+        -295.0,
+        -283.0
+      ],
+      "conditionalDepartureWindow": {
+        "planningDepartureAt": "2026-11-30T04:47:00Z",
+        "modeledAccessAndBoardingMarginSeconds": 540.0,
+        "trainArrivalBasedDepartureWindow": {
+          "lower": "2026-11-30T04:47:49+00:00",
+          "upper": "2026-11-30T04:48:49+00:00"
+        },
+        "windowMinusPlanningDepartureSeconds": [
+          49.0,
+          109.0
+        ],
+        "passengerDepartureVerified": false
+      },
+      "privateAuditSha256": "5c3d453d17d55efdf4fa38f195e75625c4b175e141bfc989b2168b5053d55ef5",
+      "snapshotsUsed": 4
+    },
+    "firstTrainAlighting": {
+      "line": "LINE_4",
+      "station": "사당",
+      "trainNumbers": [
+        "K4605",
+        "4605"
+      ],
+      "lower": "2026-11-30T05:01:44+00:00",
+      "upper": "2026-11-30T05:02:36+00:00",
+      "predictedAt": "2026-11-30T05:01:55Z",
+      "sameEventTimetableAt": "2026-11-30T04:57:00Z",
+      "observedMinusSameEventTimetableSeconds": [
+        284.0,
+        336.0
+      ],
+      "observedMinusPredictionSeconds": [
+        -11.0,
+        41.0
+      ],
+      "absoluteErrorChangeFromTimetableSeconds": [
+        -295.0,
+        -273.0
+      ],
+      "sameInputShiftComparison": {
+        "result": "OFFLINE_SAME_EVENT_COMPARISON",
+        "scheduledBoardingStationArrivalAt": "2026-11-30T04:52:00Z",
+        "scheduledBoardingStationDepartureAt": "2026-11-30T04:52:30Z",
+        "scheduledDwellSeconds": 30.0,
+        "sameEventShiftSeconds": 295.0,
+        "currentAlightingAt": "2026-11-30T05:01:55+00:00",
+        "legacyAlightingAt": "2026-11-30T05:01:25+00:00",
+        "sameEventAlightingAt": "2026-11-30T05:01:55+00:00",
+        "observedMinusCurrentSeconds": [
+          -11.0,
+          41.0
+        ],
+        "observedMinusLegacySeconds": [
+          19.0,
+          71.0
+        ],
+        "observedMinusSameEventSeconds": [
+          -11.0,
+          41.0
+        ],
+        "sameEventTransferStatusForOriginalTrain": "FEASIBLE",
+        "sameEventTransferConfidenceSlackSeconds": 178.0
+      },
+      "privateAuditSha256": "c448db9c2c6ca54f64880338d5dd3b7925b4c67754c908be849c8f348649d12d",
+      "snapshotsUsed": 9
+    },
+    "lastTrainAlighting": {
+      "line": "LINE_2",
+      "station": "신림",
+      "trainNumbers": [
+        "2246"
+      ],
+      "lower": "2026-11-30T05:15:34+00:00",
+      "upper": "2026-11-30T05:15:43+00:00",
+      "predictedAt": "2026-11-30T05:16:00Z",
+      "observedMinusPredictionSeconds": [
+        -26.0,
+        -17.0
+      ],
+      "conditionalDestinationArrival": {
+        "planningArrivalAt": "2026-11-30T05:24:00Z",
+        "modeledEgressSeconds": null,
+        "egressTimingSource": "ROUTE_MINUTES",
+        "trainArrivalPlusModeledEgressWindow": null,
+        "windowMinusPlanningArrivalSeconds": null,
+        "physicalDestinationArrivalVerified": false,
+        "result": "NO_EXACT_EGRESS_DURATION",
+        "roundedEgressScenario": {
+          "egressMinutesAssumed": 8,
+          "trainArrivalPlusAssumedEgressWindow": {
+            "lower": "2026-11-30T05:23:34+00:00",
+            "upper": "2026-11-30T05:23:43+00:00"
+          },
+          "windowMinusPlanningArrivalSeconds": [
+            -26.0,
+            -17.0
+          ]
+        }
+      },
+      "privateAuditSha256": "db92cc0dbcf98c9f4b1c24bb346b2bdf7199341f336cbab998fd025d2de76f1f",
+      "snapshotsUsed": 18
+    },
+    "collection": {
+      "classification": "PUBLIC_TRAIN_POSITION_OBSERVATION",
+      "completedSnapshots": 24,
+      "plannedSnapshots": 24,
+      "physicalHttpCalls": 24,
+      "maximumHttpCalls": 24,
+      "failureCode": null,
+      "actualTripAccuracyVerified": false,
+      "productionDatabaseModified": false
+    },
+    "stationOrderSource": "ODSAY_SELECTED_ROUTE",
+    "independentRailJourneys": 1,
+    "boundedStationArrivals": 3,
+    "boundedPassengerDestinationArrivals": 0,
+    "events": [
+      {
+        "line": "LINE_4",
+        "station": "동작",
+        "trainNumbers": [
+          "K4605",
+          "4605"
+        ],
+        "event": "BOARDING",
+        "result": "BOUNDED_PROVIDER_TRAIN_ARRIVAL",
+        "lower": "2026-11-30T04:56:49+00:00",
+        "upper": "2026-11-30T04:57:49+00:00",
+        "predictedAt": "2026-11-30T04:56:55Z",
+        "predictionReferenceEvent": "ARRIVAL",
+        "observedMinusPredictionSeconds": [
+          -6.0,
+          54.0
+        ],
+        "observedMinusSameEventTimetableSeconds": [
+          289.0,
+          349.0
+        ],
+        "absoluteErrorChangeFromTimetableSeconds": [
+          -295.0,
+          -283.0
+        ],
+        "departureObservation": {
+          "result": "NO_DEPARTURE_BOUND",
+          "freshMatchingRowsInKnownOrder": 4,
+          "lastConfirmedBeforeEventAt": "2026-11-30T04:57:49+00:00"
+        }
+      },
+      {
+        "line": "LINE_4",
+        "station": "사당",
+        "trainNumbers": [
+          "K4605",
+          "4605"
+        ],
+        "event": "ALIGHTING",
+        "result": "BOUNDED_PROVIDER_TRAIN_ARRIVAL",
+        "lower": "2026-11-30T05:01:44+00:00",
+        "upper": "2026-11-30T05:02:36+00:00",
+        "predictedAt": "2026-11-30T05:01:55Z",
+        "predictionReferenceEvent": "ARRIVAL",
+        "observedMinusPredictionSeconds": [
+          -11.0,
+          41.0
+        ],
+        "observedMinusSameEventTimetableSeconds": [
+          284.0,
+          336.0
+        ],
+        "absoluteErrorChangeFromTimetableSeconds": [
+          -295.0,
+          -273.0
+        ]
+      },
+      {
+        "line": "LINE_2",
+        "station": "사당",
+        "trainNumbers": [
+          "2246"
+        ],
+        "event": "BOARDING",
+        "result": "UPPER_BOUND_ONLY",
+        "upper": "2026-11-30T05:08:38+00:00",
+        "predictedAt": "2026-11-30T05:08:30Z",
+        "predictionReferenceEvent": "DEPARTURE",
+        "observedMinusPredictionSeconds": null,
+        "observedMinusSameEventTimetableSeconds": null,
+        "absoluteErrorChangeFromTimetableSeconds": null,
+        "departureObservation": {
+          "result": "UPPER_BOUND_ONLY",
+          "upper": "2026-11-30T05:08:38+00:00"
+        }
+      },
+      {
+        "line": "LINE_2",
+        "station": "신림",
+        "trainNumbers": [
+          "2246"
+        ],
+        "event": "ALIGHTING",
+        "result": "BOUNDED_PROVIDER_TRAIN_ARRIVAL",
+        "lower": "2026-11-30T05:15:34+00:00",
+        "upper": "2026-11-30T05:15:43+00:00",
+        "predictedAt": "2026-11-30T05:16:00Z",
+        "predictionReferenceEvent": "ARRIVAL",
+        "observedMinusPredictionSeconds": [
+          -26.0,
+          -17.0
+        ],
+        "observedMinusSameEventTimetableSeconds": [
+          -26.0,
+          -17.0
+        ],
+        "absoluteErrorChangeFromTimetableSeconds": [
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "initialDepartureTiming": {
+      "planningDepartureAt": "2026-11-30T04:47:00Z",
+      "modeledAccessAndBoardingMarginSeconds": 540.0,
+      "trainArrivalBasedDepartureWindow": {
+        "lower": "2026-11-30T04:47:49+00:00",
+        "upper": "2026-11-30T04:48:49+00:00"
+      },
+      "windowMinusPlanningDepartureSeconds": [
+        49.0,
+        109.0
+      ],
+      "passengerDepartureVerified": false
+    },
+    "transferTiming": {
+      "predictedGapSeconds": 395.0,
+      "modeledWalkingSeconds": 157,
+      "requiredMarginSeconds": 60,
+      "predictedGapAfterModeledWalkSeconds": 238.0,
+      "predictedGapEndEvent": "DEPARTURE",
+      "observedSameEventGapSeconds": null,
+      "observedSameEventGapAfterModeledWalkBoundsSeconds": [
+        null,
+        257.0
+      ],
+      "observedMinusPredictedGapSeconds": null,
+      "maximumSlackAgainstScheduledDepartureSeconds": 189.0,
+      "gapAfterModeledWalkToScheduledDepartureBoundsSeconds": [
+        197.0,
+        249.0
+      ],
+      "observedTrainGapSeconds": null,
+      "observedGapAfterModeledWalkSeconds": null,
+      "observedSlackAfterModeledWalkAndMarginSeconds": null,
+      "modeledMarginAssessment": "OBSERVATION_BOUNDS_MISSING",
+      "stationInteriorWalkOrPassengerTransferVerified": false
+    },
+    "destinationArrivalTiming": {
+      "planningArrivalAt": "2026-11-30T05:24:00Z",
+      "modeledEgressSeconds": null,
+      "egressTimingSource": "ROUTE_MINUTES",
+      "trainArrivalPlusModeledEgressWindow": null,
+      "windowMinusPlanningArrivalSeconds": null,
+      "physicalDestinationArrivalVerified": false,
+      "result": "NO_EXACT_EGRESS_DURATION",
+      "roundedEgressScenario": {
+        "egressMinutesAssumed": 8,
+        "trainArrivalPlusAssumedEgressWindow": {
+          "lower": "2026-11-30T05:23:34+00:00",
+          "upper": "2026-11-30T05:23:43+00:00"
+        },
+        "windowMinusPlanningArrivalSeconds": [
+          -26.0,
+          -17.0
+        ]
+      }
+    },
+    "firstRideShiftComparison": {
+      "result": "OFFLINE_SAME_EVENT_COMPARISON",
+      "scheduledBoardingStationArrivalAt": "2026-11-30T04:52:00Z",
+      "scheduledBoardingStationDepartureAt": "2026-11-30T04:52:30Z",
+      "scheduledDwellSeconds": 30.0,
+      "sameEventShiftSeconds": 295.0,
+      "currentAlightingAt": "2026-11-30T05:01:55+00:00",
+      "legacyAlightingAt": "2026-11-30T05:01:25+00:00",
+      "sameEventAlightingAt": "2026-11-30T05:01:55+00:00",
+      "observedMinusCurrentSeconds": [
+        -11.0,
+        41.0
+      ],
+      "observedMinusLegacySeconds": [
+        19.0,
+        71.0
+      ],
+      "observedMinusSameEventSeconds": [
+        -11.0,
+        41.0
+      ],
+      "sameEventTransferStatusForOriginalTrain": "FEASIBLE",
+      "sameEventTransferConfidenceSlackSeconds": 178.0
+    },
+    "sourceHashes": {
+      "plan.json": "902d899efef9ac1db03a52749d937f0af4a07bf1b45391b1a301c60ee81b64d4",
+      "positions.jsonl": "bc9f257e82d90dfe2c5aaa74b0d91f00fefd93eef0c9c3c89fcd9f210fe37d5e",
+      "collection-report.json": "54d0155b141d68d9a15efe8056cab1e921f6aca597c86ed5965c41172b91c654",
+      "audit-after-collection.json": "b966062abe3349a7d28838f5e55577e5c62a8bd81b55f5a2b849bc72bfa927c6"
+    }
+  },
+  "workerEvidenceSha256": {
+    "report.json": "f116b5154ade3ac1f03bde5d17a0b70cfb529683339c329866442a3960d5f28a",
+    "evaluation-1.json": "0f6d8cb34d13d471af28f685c15cd12e34664b0e54a8615ca67c85c17eaa8e1e",
+    "ui-status-1.json": "bdef6c6d07e309f814c500cf252edb85f06bc82f1d724b7c591169de1bd78c7c",
+    "odsay-seed-journey.json": "062df6d3459c1601310b604372d90907f66e47f9a8b6472811ee84a973330770",
+    "ui-evaluation-1/run.log": "5df4951ffadc63ea2cf7084d2bdd38aa738c9bdb988ad3b30f042b034f14873e"
+  },
+  "busProviderCalls": 0
+}

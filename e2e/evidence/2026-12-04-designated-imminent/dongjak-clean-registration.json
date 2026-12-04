@@ -1,0 +1,115 @@
+{
+  "id": 121502,
+  "mode": "TRANSIT",
+  "target": "2026-12-04T06:48:00Z",
+  "departureAtRegistration": "2026-12-04T06:27:30Z",
+  "origin": {
+    "name": "동작역[수도권4호선]",
+    "address": "서울 동작구 현충로 257",
+    "lat": 37.50298939,
+    "lng": 126.98063373
+  },
+  "destination": {
+    "name": "신림역",
+    "address": null,
+    "lat": 37.48426844,
+    "lng": 126.92977778
+  },
+  "registeredVisibleLabels": [
+    "15:27 출발 예정",
+    "15:47 도착 예상 · 저장 시간표 기준"
+  ],
+  "authenticatedNotificationAndLocationTestSetup": {
+    "capabilities": {
+      "automaticEntry": true,
+      "base": "http://127.0.0.1:5550",
+      "journeyEnabled": true,
+      "memberId": 296,
+      "notification": "authorized",
+      "sound": "enabled"
+    },
+    "sync": {
+      "checkpointState": "NONE",
+      "errorCode": null,
+      "pendingStopCount": 0,
+      "status": "IDLE"
+    },
+    "savedOutboxBindings": []
+  },
+  "iosLocationAuthorization": "location-always granted for the dedicated simulator test app",
+  "fieldTravelMeasured": false,
+  "afterAutomaticRecheck": {
+    "statusApiDeparture": "2026-12-04T06:17:30Z",
+    "timetableArrival": "2026-12-04T06:42:13Z",
+    "source": "TIMETABLE_PROVIDER",
+    "screenLabels": [
+      "15:17 출발 예정",
+      "15:47 도착 예상 · 시간표 기준"
+    ]
+  },
+  "alarmVerification": {
+    "appNotificationCapabilities": {
+      "alarmKitAuthorization": "notSupported",
+      "deliveryMode": "timeSensitive",
+      "exactAlarmAuthorized": false,
+      "fullScreenAuthorized": false,
+      "notificationAuthorization": "authorized",
+      "notificationAuthorized": true,
+      "platform": "ios",
+      "soundAuthorization": "enabled",
+      "supported": true,
+      "timeSensitiveAuthorization": "enabled"
+    },
+    "serverCommand": {
+      "generation": 1,
+      "operation": "UPSERT",
+      "triggerAt": "2026-12-04T15:17:30+09:00"
+    },
+    "beforeReturnToForeground": {
+      "at": "2026-12-04T15:14:42.408980+09:00",
+      "actualOs": {
+        "pendingUnavailable": "fileMissing",
+        "delivered": []
+      }
+    },
+    "afterDeadline": {
+      "checkedAt": "2026-12-04T15:18:12.872394+09:00",
+      "ios": {
+        "pendingUnavailable": "fileMissing",
+        "delivered": []
+      }
+    },
+    "appReceipt": [
+      {
+        "occurrence": "M0",
+        "outcome": "FAILED",
+        "reason": "NOTIFICATION_SCHEDULE_FAILED",
+        "scheduled": false,
+        "generation": 1
+      }
+    ],
+    "systemLog": [
+      {
+        "timeKst": "15:17:16.531",
+        "source": "SpringBoard / UserNotifications.LocalNotifications",
+        "bundle": "com.anonymous.nolatefe",
+        "message": "Dropping records because local client does not exist"
+      },
+      {
+        "timeKst": "15:17:16.531",
+        "source": "NoLateFE / UserNotifications.Connections",
+        "message": "Added notification request: [ hasError: 1 hasCompletionHandler: 1 ]"
+      }
+    ],
+    "outcome": "No final departure notification at the expected time; navigation by one notification tap could not be verified."
+  },
+  "afterDedicatedSimulatorReboot": {
+    "appAndDataPreserved": true,
+    "isolatedSilentReservationProbe": {
+      "authorized": true,
+      "probeRemoved": true,
+      "visible": true
+    },
+    "countsAsScheduledEvent": false
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "scheduleId": 120434,
+  "mode": "실제 설치 앱에서 선택한 저장 경로를 서버 계산기에 입력하고 서울시 실시간 데이터를 조회했다. 별도 실행이며 일정 상태 API나 앱의 자동 갱신을 검증한 결과가 아니다.",
+  "evidenceThroughKst": "2026-12-03T20:30:00+09:00",
+  "baseline": {
+    "departure": "2026-12-03T19:14:00+09:00",
+    "destination": "2026-12-03T20:20:13+09:00",
+    "appointment": "2026-12-03T20:31:00+09:00",
+    "scheduledServices": [
+      {
+        "number": "4683",
+        "boarding": "2026-12-03T19:19:00+09:00",
+        "alighting": "2026-12-03T20:07:00+09:00"
+      },
+      {
+        "number": "2420",
+        "boarding": "2026-12-03T20:11:30+09:00",
+        "alighting": "2026-12-03T20:19:00+09:00"
+      }
+    ]
+  },
+  "routeEvaluationCount": 63,
+  "stationRequests": 135,
+  "evaluationErrors": 0,
+  "updates": [
+    {
+      "evaluatedAt": "2026-12-03T20:08:55+09:00",
+      "failure": "TRAIN_STILL_BEFORE_TRANSFER",
+      "predictedDoorArrival": null,
+      "trainNumbers": []
+    },
+    {
+      "evaluatedAt": "2026-12-03T20:09:25+09:00",
+      "failure": null,
+      "predictedDoorArrival": "2026-12-03T20:26:13+09:00",
+      "trainNumbers": [
+        "4683",
+        "2424"
+      ]
+    },
+    {
+      "evaluatedAt": "2026-12-03T20:09:56+09:00",
+      "failure": null,
+      "predictedDoorArrival": "2026-12-03T20:29:13+09:00",
+      "trainNumbers": [
+        "4683",
+        "2426"
+      ]
+    }
+  ],
+  "independentLocationReads": {
+    "4": {
+      "total": 49,
+      "complete": 49
+    },
+    "2": {
+      "total": 55,
+      "complete": 55
+    }
+  },
+  "trainLocationReports": [
+    {
+      "line": 4,
+      "number": "4683",
+      "station": "사당",
+      "terminal": "오이도",
+      "providerStatusCode": "0",
+      "reportedLocal": "2026-12-03 20:12:20",
+      "received": "2026-12-03T20:12:25+09:00"
+    },
+    {
+      "line": 4,
+      "number": "4683",
+      "station": "사당",
+      "terminal": "오이도",
+      "providerStatusCode": "0",
+      "reportedLocal": "2026-12-03 20:12:24",
+      "received": "2026-12-03T20:12:50+09:00"
+    },
+    {
+      "line": 4,
+      "number": "4683",
+      "station": "사당",
+      "terminal": "오이도",
+      "providerStatusCode": "1",
+      "reportedLocal": "2026-12-03 20:12:35",
+      "received": "2026-12-03T20:12:50+09:00"
+    },
+    {
+      "line": 4,
+      "number": "4683",
+      "station": "사당",
+      "terminal": "오이도",
+      "providerStatusCode": "1",
+      "reportedLocal": "2026-12-03 20:12:55",
+      "received": "2026-12-03T20:13:15+09:00"
+    },
+    {
+      "line": 4,
+      "number": "4683",
+      "station": "사당",
+      "terminal": "오이도",
+      "providerStatusCode": "1",
+      "reportedLocal": "2026-12-03 20:12:56",
+      "received": "2026-12-03T20:13:15+09:00"
+    },
+    {
+      "line": 4,
+      "number": "4683",
+      "station": "사당",
+      "terminal": "오이도",
+      "providerStatusCode": "2",
+      "reportedLocal": "2026-12-03 20:14:12",
+      "received": "2026-12-03T20:14:30+09:00"
+    },
+    {
+      "line": 4,
+      "number": "4683",
+      "station": "사당",
+      "terminal": "오이도",
+      "providerStatusCode": "2",
+      "reportedLocal": "2026-12-03 20:14:36",
+      "received": "2026-12-03T20:14:55+09:00"
+    }
+  ],
+  "passengerObserved": false,
+  "successorStationReadback": {
+    "reads": 112,
+    "first": "2026-12-03T20:18:27.783695+09:00",
+    "last": "2026-12-03T20:35:56.569840+09:00",
+    "codeOk": 112,
+    "stations": [
+      "사당",
+      "신림"
+    ],
+    "target": {
+      "line": "2호선",
+      "number": "2426",
+      "direction": "내선",
+      "destination": "성수"
+    },
+    "matchingRows": []
+  },
+  "sameTrainFirstAlighting": {
+    "train": "4683",
+    "station": "사당",
+    "predictedAtKst": "20:07:00",
+    "firstCapturedArrivedSourceTimeKst": "20:12:35",
+    "differenceSeconds": 335,
+    "source": "서울시 열차 위치 상태가 게시된 시각. 첫 승객 하차·환승 시간은 관측하지 않았다."
+  }
+}

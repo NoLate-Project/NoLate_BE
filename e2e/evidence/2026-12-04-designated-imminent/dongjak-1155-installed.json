@@ -1,0 +1,38 @@
+{
+  "schedule": 120706,
+  "mode": "TRANSIT",
+  "target": "2026-12-04T02:55:00Z",
+  "registrationObserved": "2026-12-04T11:14:31.740031+09:00",
+  "registeredRecommendation": "2026-12-04T02:32:00Z",
+  "matchedReservations": [
+    {
+      "observedAt": "2026-12-04T11:14:32.101247+09:00",
+      "server": "2026-12-04T02:32:00Z",
+      "iOS": "2026-12-04T11:32:00+09:00",
+      "generation": 0
+    },
+    {
+      "observedAt": "2026-12-04T11:15:03.313026+09:00",
+      "server": "2026-12-04T02:32:00Z",
+      "iOS": "2026-12-04T11:32:00+09:00",
+      "generation": 0
+    }
+  ],
+  "observedDelivery": "2026-12-04T11:32:00+09:00",
+  "bodyTappedOnce": "2026-12-04T11:32:01.687588+09:00",
+  "sameRouteSeen": "2026-12-04T11:32:07.122659+09:00",
+  "serverRecordedDeparture": "2026-12-04T02:34:43.610221Z",
+  "guidanceEnd": {
+    "at": "2026-12-04T11:34:54.186789+09:00",
+    "stage": "transitFollowingUnverified",
+    "scheduleId": "120706",
+    "reason": "native guidance ended during ride1",
+    "stageName": "ride1"
+  },
+  "nativeRejection": "SAVED_SESSION_VALIDATION_REJECTED",
+  "rejectedAtKst": "11:34:43.836",
+  "http409AtKst": "11:34:43.806",
+  "incidentResponseBody": null,
+  "concurrentRegression": "MixedWalkingAdmissionTest.validation racing departure",
+  "physicalTrip": false
+}

@@ -1,0 +1,70 @@
+{
+  "classification": "LIVE_ODSAY_WALK_V2_DIAGNOSTIC_FOR_RECORDED_MAASRP_POINTS",
+  "provider": "odsay-walking",
+  "physicalHttpCalls": 1,
+  "budget": 1,
+  "outcomes": [
+    {
+      "scope": "ACCESS",
+      "hasPathResult": true,
+      "maasRpMinutes": 5,
+      "maasRpMeters": 265,
+      "maasRpLinks": 9,
+      "walkV2Seconds": 239,
+      "walkV2Meters": 261,
+      "walkV2Links": 10,
+      "walkV2LinkSeconds": 239,
+      "walkV2LinkMeters": 261,
+      "sameOrderedLinkDistances": false,
+      "sameOrderedLinkCoordinates": false,
+      "v2FirstLinkToQueryOriginMeters": 27.56,
+      "v2LastLinkToQueryEndMeters": 0.57
+    },
+    {
+      "scope": "TRANSFER",
+      "hasPathResult": true,
+      "maasRpMinutes": 3,
+      "maasRpMeters": 170,
+      "maasRpLinks": 8,
+      "walkV2Seconds": 157,
+      "walkV2Meters": 170,
+      "walkV2Links": 8,
+      "walkV2LinkSeconds": 157,
+      "walkV2LinkMeters": 170,
+      "sameOrderedLinkDistances": true,
+      "sameOrderedLinkCoordinates": true,
+      "v2FirstLinkToQueryOriginMeters": 0.33,
+      "v2LastLinkToQueryEndMeters": 2.08
+    }
+  ],
+  "sourceSeedSha256": "780eda8e4149b50cf02956bd29fcab446e0d9904752d89093e6455045a8182ce",
+  "observedAt": "2026-11-30T02:16:08.727383+00:00",
+  "httpStatus": 200,
+  "responseSha256": "d8981491410dda2fd63928b600d889dcbdbb2c29ff764b3d385b91a0ba56168f",
+  "failure": null,
+  "originalSource": "nowon-naver-public-1120.json",
+  "originalSourceAppliedWalkingSeconds": [
+    300,
+    157,
+    300
+  ],
+  "stationExitNumbers": {
+    "odsayExplicitBoarding": "3",
+    "naverVisibleBoarding": "2",
+    "odsayExplicitAlighting": "4",
+    "naverVisibleAlighting": "3"
+  },
+  "observedEarliestTimetableTrainAtBoardingStation": "2026-11-30T11:25:00+09:00",
+  "scheduledOriginalReadiness": "2026-11-30T11:26:00+09:00",
+  "unsafeCounterfactualWithoutConnector": {
+    "unadoptedSeconds": 239,
+    "sameBoardingMarginSeconds": 60,
+    "apparentReadiness": "2026-11-30T11:24:59+09:00",
+    "apparentSlackSeconds": 1,
+    "adopted": false
+  },
+  "sameAccessPathProved": false,
+  "sameTransferLinkPathProved": true,
+  "physicalWalkingTimeMeasured": false,
+  "productionDatabaseModified": false
+}

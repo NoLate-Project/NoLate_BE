@@ -1,0 +1,202 @@
+{
+  "classification": "ACTUAL_ODSAY_UNADOPTED_TIMING_AND_INSTALLED_APP_DEPARTURE_DISPLAY_DEFECT",
+  "realRunResult": "PARTIAL",
+  "sourceRoot": "/private/tmp/nolate-eta-real-e2e.c8ut3t3o",
+  "noLateTargetAt": "2026-11-30T04:38:00Z",
+  "naverPublicUi": {
+    "provider": "NAVER_MAP_PUBLIC_UI",
+    "mocked": false,
+    "queryMode": "DEPART_AT",
+    "requestedCoordinates": {
+      "origin": {
+        "lat": 37.50212,
+        "lng": 126.98141
+      },
+      "destination": {
+        "lat": 37.481531,
+        "lng": 126.93121
+      }
+    },
+    "requestedDepartureAt": "2026-11-30T13:00:00+09:00",
+    "observedAt": "2026-11-30T12:54:35.018553+09:00",
+    "suggestedDepartureAt": "2026-11-30T13:00:00+09:00",
+    "displayedArrivalAt": "2026-11-30T13:30:00+09:00",
+    "arrivalClockRounding": "UNKNOWN",
+    "routeEvidenceLabel": "최적 30분 오후 1:30 도착 1,550원 도보 2분 4호선지하철 4분 도보 2분 2호선지하철 7분 도보 8분 지하철 4호선 동작역 실시간 시간표 13:03사당행 총신대입구(이수)역 방면 지하철 2호선 사당역 하차 신림역 상세보기",
+    "rides": [
+      {
+        "kind": "SUBWAY",
+        "line": "LINE_4",
+        "fromName": "동작",
+        "toName": "사당",
+        "displayedBoardingAt": "2026-11-30T13:03:00+09:00",
+        "visibleTerminal": "사당행"
+      },
+      {
+        "kind": "SUBWAY",
+        "line": "LINE_2",
+        "fromName": "사당",
+        "toName": "신림",
+        "displayedBoardingAt": "2026-11-30T13:14:00+09:00",
+        "visibleTerminal": "내선순환행"
+      }
+    ],
+    "visibleEvidenceLabels": [
+      "오늘 오후 01:00 출발 접기",
+      "도착 13:30 Sillim pin 상세정보 파노라마 보기",
+      "13:03사당행",
+      "13:14내선순환행"
+    ],
+    "snapshotPath": "/Users/mac/IdeaProjects/NoLate/NoLate_FE/output/playwright/eta-1130-short/naver-1300-actual.txt",
+    "walkingDisplayed": {
+      "accessMinutes": 2,
+      "accessMeters": 146,
+      "accessExitNumber": "1",
+      "transferMinutes": 2,
+      "transferMeters": 155,
+      "egressMinutes": 8,
+      "egressMeters": 506,
+      "egressExitNumber": "2"
+    }
+  },
+  "odsayRouteSeed": {
+    "requestedDepartureAt": "2026-11-30T04:00:00Z",
+    "arrivalAt": "2026-11-30T04:39:00Z",
+    "travelMinutes": 39,
+    "entranceWalk": {
+      "routeWalkMeters": 992,
+      "routeWalkMinutes": 15,
+      "rideExitNumber": "3",
+      "walkGeometryEndpointToRideExitMeters": 140.8,
+      "otherGeometryEndpointToRequestedPinMeters": 17.8
+    },
+    "egressWalk": {
+      "routeWalkMeters": 485,
+      "routeWalkMinutes": 8,
+      "rideExitNumber": "2",
+      "walkGeometryEndpointToRideExitMeters": 44.3,
+      "otherGeometryEndpointToRequestedPinMeters": 2.3
+    }
+  },
+  "liveWorker": {
+    "evaluatedAt": "2026-11-30T03:57:02.381619Z",
+    "accepted": false,
+    "source": "TIMETABLE_PROVIDER",
+    "failureReason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+    "alarmStateRowsAfterWorker": 0,
+    "railOnlyPublicFeeds": true,
+    "providerWire": [
+      {
+        "provider": "seoul_subway",
+        "operation": "arrival",
+        "outcome": "success",
+        "count": 1
+      },
+      {
+        "provider": "seoul_timetable",
+        "operation": "station_lookup",
+        "outcome": "success",
+        "count": 5
+      },
+      {
+        "provider": "seoul_timetable",
+        "operation": "timetable",
+        "outcome": "success",
+        "count": 9
+      }
+    ],
+    "providerFailures": [],
+    "unadoptedCandidate": {
+      "departureAt": "2026-11-30T03:58:00Z",
+      "arrivalAt": "2026-11-30T04:42:00Z",
+      "rideTimings": [
+        {
+          "boardingAt": "2026-11-30T04:14:30Z",
+          "alightingAt": "2026-11-30T04:19:00Z"
+        },
+        {
+          "boardingAt": "2026-11-30T04:26:30Z",
+          "alightingAt": "2026-11-30T04:34:00Z"
+        }
+      ]
+    }
+  },
+  "departureStatus": {
+    "recommendedDepartureAt": "2026-11-30T04:00:00Z",
+    "savedRouteEstimatedDepartureAt": "2026-11-30T03:59:00Z",
+    "etaRefreshDueAt": "2026-11-30T03:58:02.381619Z",
+    "predictedArrivalAt": null,
+    "futureTimetablePrediction": null,
+    "_isolationReadWindow": {
+      "startedAt": "2026-11-30T03:57:42.648970Z",
+      "finishedAt": "2026-11-30T03:57:42.721140Z"
+    }
+  },
+  "installedAppBeforeFix": {
+    "publishedLabel": "12:59 출발 예정",
+    "expected": "13:00 출발 예정",
+    "xcresult": "ui-diagnostic-1/result.xcresult",
+    "result": "FAILED"
+  },
+  "capturedStatusReplayAfterFix": {
+    "classification": "IDENTICAL_CAPTURED_API_RESPONSE_IN_INSTALLED_APP",
+    "result": "PASSED",
+    "sourceRoot": "/private/tmp/nolate-eta-mock-e2e.protected-dongjak.YtUrsn",
+    "replayedStatusEqualsCaptured": true,
+    "responseSha256": "74bbb545d2aadf3613b6503f4568f7e95c452509433dfdf67bbbe52494780ea4",
+    "publishedLabel": "13:00 출발 예정",
+    "savedRouteDurationMinutes": 39,
+    "warning": "열차의 실시간 도착 정보가 없어요",
+    "ineligibleTimetableHiddenWhenCollapsedAndExpanded": true,
+    "xcresult": "ui-summary/result.xcresult",
+    "originalEndpointRestored": true,
+    "ownedPortsReleased": true,
+    "physicalTransitHttpCalls": 0,
+    "alarmDeliveryTested": false,
+    "earlierHarnessFailures": [
+      "Synthetic token superseded by the app's login before API assertion; no provider calls",
+      "Stale synthetic credential file prevented fixture startup; no provider calls"
+    ],
+    "reportSha256": "639de1beb70a93b2016e52a3d12d72595ec0224fd5347b7460be59ac0af51215"
+  },
+  "expiredJobReplayAfterFix": {
+    "classification": "CAPTURED_JOB_STATE_READ_BY_DEPARTURE_STATUS_SERVICE_IN_H2",
+    "result": "PASSED",
+    "sourceRoot": "/private/tmp/nolate-eta-mock-e2e.expired-dongjak.c5ylpir1",
+    "beforeFixStatusRecommendedDepartureAt": "2026-11-30T03:59:00Z",
+    "afterFixStatusRecommendedDepartureAt": "2026-11-30T04:00:00Z",
+    "savedRouteEstimatedDepartureAt": "2026-11-30T03:59:00Z",
+    "evaluatedAt": "2026-11-30T03:57:02.381619Z",
+    "etaRefreshDueAt": "2026-11-30T03:58:02.381619Z",
+    "failureCode": "ETA_SNAPSHOT_EXPIRED",
+    "predictedArrivalAt": null,
+    "publishedLabel": "13:00 출발 예정",
+    "savedRouteDurationMinutes": 39,
+    "warning": "최신 교통 정보를 확인하지 못했어요",
+    "xcresult": "ui-summary/result.xcresult",
+    "originalEndpointRestored": true,
+    "ownedPortsReleased": true,
+    "physicalTransitHttpCalls": 0,
+    "alarmDeliveryTested": false,
+    "earlierHarnessFailure": "The isolated runner initially resolved the previous build directory; API assertions passed before simulator launch.",
+    "reportSha256": "4b5872c6a1ea901c7aaccbd5f30fb716118fe017f3c5d9715201839b75891eb6",
+    "publicStatusSha256": "f14cf91d0cf080e95f0ab6a48ee607d772e872cc8eb73cb5c309b03ab218ee38"
+  },
+  "originalEndpointRestored": true,
+  "comparableDisplaySampleCount": 0,
+  "sameConditionExclusions": [
+    "DIFFERENT_ACCESS_PATH_AND_ENTRANCE",
+    "DIFFERENT_BOARDING_CLOCKS",
+    "NO_ACCEPTED_REALTIME_ETA"
+  ],
+  "observedPassengerTrips": 0,
+  "busHttpCalls": 0,
+  "fileHashes": {
+    "report.json": "63323fb9687835c9115a7c60b0da8d3a31f56dc6a73b693602e32f0553514e2e",
+    "evaluation-1.json": "47c9be9bbca6feeb116990768f7f792114e1114c96bc3047186e125407402bfb",
+    "ui-status.json": "74bbb545d2aadf3613b6503f4568f7e95c452509433dfdf67bbbe52494780ea4",
+    "odsay-seed-journey.json": "61f794f2a3d24c23697b8bcb1708c86950a68bfd843dcf86f91a3ef9b0f07e5e",
+    "ui-diagnostic-1/run.log": "ff21a647c523a455523ce104fb135322b8ce8c760db852ea55e82af47d7cc61f"
+  },
+  "naverSnapshotSha256": "a45bc252568afec6729124fbbc6cb3dae399935e41546362967c5d107f834061"
+}

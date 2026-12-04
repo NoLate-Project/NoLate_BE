@@ -1,0 +1,29 @@
+{
+  "scheduleIds": [
+    120403,
+    120404
+  ],
+  "timeZone": "Asia/Seoul",
+  "originalDevicePendingCount": 8,
+  "lastEightObservedLocalMinute": "2026-12-03T20:01+09:00",
+  "notificationStoreChangeAt": "2026-12-03T20:22:42+09:00",
+  "signedOutDeviceRead": {
+    "observedAt": "2026-12-03T11:34:56.601720+00:00",
+    "member": null,
+    "pending": 0,
+    "nativeCount": 0
+  },
+  "isolatedServerJwtSeconds": {
+    "access": 10800,
+    "refresh": 7200
+  },
+  "recovery": {
+    "method": "testLoginDedicatedEtaAccount",
+    "xcTestExitCode": 0,
+    "completedLocalMinute": "2026-12-03T20:37+09:00",
+    "nativeBookings": 8,
+    "osPendingBookings": 8,
+    "memberId": 296
+  },
+  "interpretation": "재로그인 뒤 기존 두 일정의 알림이 복구됐다. 사용자 조작 없이 밤을 넘긴 사례로 집계하지 않는다."
+}

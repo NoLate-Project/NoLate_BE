@@ -1,0 +1,86 @@
+{
+  "classification": "ISOLATED_LIVE_ODSAY_BUS_RAIL_CANDIDATE_WITHOUT_ADOPTED_TIMING",
+  "provider": "odsay",
+  "coordinates": {
+    "origin": {
+      "lat": 37.468482904488425,
+      "lng": 126.91652557266006
+    },
+    "destination": {
+      "lat": 37.55559129392541,
+      "lng": 126.92362495835047
+    }
+  },
+  "odsayRequestedDepartureAt": "2026-11-30T02:50:00Z",
+  "workerExecutedAt": "2026-11-30T02:46:01.474233Z",
+  "cachedBus": {
+    "line": "5524",
+    "routeId": "100100260",
+    "boarding": {
+      "name": "우림시장.난곡보건분소",
+      "localStopId": "120000107",
+      "arsId": "21209"
+    },
+    "alighting": {
+      "name": "신대방역",
+      "localStopId": "120000123",
+      "arsId": "21225"
+    }
+  },
+  "rail": {
+    "line": "수도권 2호선",
+    "boarding": "신대방",
+    "alighting": "홍대입구"
+  },
+  "worker": {
+    "result": "PARTIAL",
+    "evaluations": 1,
+    "wire": [
+      {
+        "provider": "seoul_bus",
+        "operation": "arrival",
+        "outcome": "empty",
+        "count": 1
+      },
+      {
+        "provider": "seoul_bus",
+        "operation": "station_lookup",
+        "outcome": "success",
+        "count": 1
+      },
+      {
+        "provider": "seoul_bus",
+        "operation": "arrival",
+        "outcome": "success",
+        "count": 3
+      }
+    ],
+    "failureReason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+    "providerTransportFailures": [],
+    "protectedDepartureRecommendationAt": "2026-11-30T02:50:00Z",
+    "firstBusAdopted": false,
+    "busPositionCalls": 0,
+    "originalAppEndpointRestored": true,
+    "productionDatabaseModified": false
+  },
+  "standalonePairingDiagnosis": {
+    "provider": "seoul-bus",
+    "routeId": "100100260",
+    "observedAt": "2026-11-30T02:47:30.906837+00:00",
+    "physicalHttpCalls": 1,
+    "budget": 1,
+    "failure": "HTTP_ERROR",
+    "httpStatus": 401,
+    "retries": 0,
+    "previousWorkerOutcomeUnchanged": true,
+    "pairingReasonVerified": false
+  },
+  "unmatchedMapReference": "bus-scan-route-preservation.json",
+  "mapComparisons": 0,
+  "busArrivalSamples": 0,
+  "sourceHashes": {
+    "odsay-seed-journey.json": "1fccf080ab6ed59c6a5302fdb7de6fc550ca74ca53c83465d31eb73530ed4d55",
+    "evaluation-1.json": "f400ac3b52f6c316367201ecf4a4af35003dce4bf2263ed6836017116615e6c1",
+    "report.json": "b33d7e731fb16fee44219f450e80adf787c4b7873de3f9ea0a1d55c1e836671c"
+  }
+}

@@ -157,6 +157,11 @@ class SecurityConfig(
 
                     // CORS preflight remains public for application APIs, but the endpoint-aware
                     // actuator and exact health-path denies above win for reserved surfaces.
+                    // Older apps may still link directly to interactive search and in-trip tracking.
+                    .requestMatchers(HttpMethod.POST, "/api/schedules/*/automatic-journey/*/stop").authenticated()
+                    .requestMatchers("/api/routes/transit", "/api/routes/transit/**", "/api/routes/quick-share/options",
+                        "/api/transit-arrivals/**", "/api/schedules/*/automatic-journey", "/api/schedules/*/automatic-journey/**",
+                        "/api/schedules/*/journey", "/api/schedules/*/journey/**", "/api/schedules/*/walking-snapshot/**").denyAll()
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                     // The store-facing deletion flow is public by design, but only its exact

@@ -4,7 +4,6 @@ import com.noLate.global.common.ApiResponse
 import com.noLate.global.error.BusinessException
 import com.noLate.global.error.ErrorCode
 import com.noLate.global.security.MemberPrincipal
-import com.noLate.schedule.application.service.DepartedTransitJourneyRefresh
 import com.noLate.schedule.application.service.ScheduleDepartureEtaService
 import com.noLate.schedule.domain.ScheduleDepartureEtaStatusDto
 import com.noLate.schedule.domain.ScheduleDepartureSummaryDto
@@ -22,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController
 @Tag(name = "Schedule departure status", description = "현재 회원의 출발 ETA 상태 API")
 class ScheduleDepartureEtaController(
     private val departureEtaService: ScheduleDepartureEtaService,
-    private val departedTransit: DepartedTransitJourneyRefresh,
 ) {
     @Operation(summary = "현재 회원의 출발 ETA 상태 조회")
     @GetMapping("/{scheduleId}/departure-status")
@@ -31,7 +29,7 @@ class ScheduleDepartureEtaController(
         @PathVariable scheduleId: Long,
     ): ApiResponse<ScheduleDepartureEtaStatusDto> =
         ApiResponse.success(
-            departedTransit.getDepartureStatus(
+            departureEtaService.getAlarmStatus(
                 memberId = principal?.id ?: throw BusinessException(ErrorCode.UNAUTHORIZED),
                 scheduleId = scheduleId,
             )

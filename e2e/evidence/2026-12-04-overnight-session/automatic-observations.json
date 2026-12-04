@@ -1,0 +1,42 @@
+{
+  "server": {
+    "observedAt": "2026-12-03T11:51:11.501222Z",
+    "uiCreates": 2,
+    "jobs": [
+      {
+        "schedule_id": 120405,
+        "schedule_at": "2026-12-03T23:30:00Z",
+        "next_check_at": "2026-12-03T21:10:23Z",
+        "last_checked_at": null,
+        "last_eta_source": null,
+        "last_recommended_departure_at": null,
+        "last_predicted_arrival_at": null
+      },
+      {
+        "schedule_id": 120406,
+        "schedule_at": "2026-12-04T01:30:00Z",
+        "next_check_at": "2026-12-03T23:20:43Z",
+        "last_checked_at": null,
+        "last_eta_source": null,
+        "last_recommended_departure_at": null,
+        "last_predicted_arrival_at": null
+      }
+    ],
+    "evaluations": [],
+    "alarms": [
+      {
+        "schedule_id": 120405,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-03T22:10:23Z"
+      },
+      {
+        "schedule_id": 120406,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T00:20:43Z"
+      }
+    ]
+  },
+  "observerStages": []
+}

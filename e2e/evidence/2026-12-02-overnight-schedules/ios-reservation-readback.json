@@ -1,0 +1,68 @@
+{
+  "scope": "iOS 27 simulator installed app. Independent H2 accounts and schedules, system wall clock.",
+  "auxiliaryAppointment": {
+    "id": 364,
+    "mode": "CAR",
+    "appointmentAt": "2026-12-02T02:30:00Z",
+    "registeredInApp": true
+  },
+  "before": {
+    "observedAt": "2026-12-01T14:00:48.717Z",
+    "nativeInventoryCount": 1,
+    "osPendingCount": 0,
+    "osOccurrences": []
+  },
+  "beforeApply": {
+    "applied": false,
+    "deliveryMode": "timeSensitive",
+    "reason": "NOTIFICATION_SCHEDULE_FAILED",
+    "scheduled": false
+  },
+  "after": {
+    "observedAt": "2026-12-01T14:01:12.756Z",
+    "nativeInventoryCount": 0,
+    "osPendingCount": 0,
+    "osOccurrences": []
+  },
+  "afterApply": {
+    "applied": false,
+    "deliveryMode": "timeSensitive",
+    "reason": "NOTIFICATION_SCHEDULE_FAILED",
+    "scheduled": false
+  },
+  "afterRestartingAuxiliarySimulator": {
+    "observedAt": "2026-12-01T14:03:05.042Z",
+    "nativeInventoryCount": 4,
+    "osPendingCount": 4,
+    "osOccurrences": [
+      "M0",
+      "M10",
+      "M15",
+      "M5"
+    ]
+  },
+  "sameCommandAfterRestart": {
+    "applied": false,
+    "deliveryMode": "timeSensitive",
+    "reason": "ALREADY_APPLIED",
+    "scheduled": true
+  },
+  "primaryReservations": {
+    "before": 8,
+    "after": 8,
+    "identifiersGenerationsAndTriggersIdentical": true,
+    "calendar": [
+      "ETA E2E real isolated fixture, 12월 2일 오전 8:30, 자차 이동, 신림역, 권장 출발 오전 7:05 · 85분",
+      "ETA E2E real isolated fixture, 12월 2일 오전 10:30, 대중교통 이동, 노원역 → 신림역, 권장 출발 오전 9:31 · 59분"
+    ]
+  },
+  "deliveryOfNextDayReservations": null,
+  "fieldObservation": false,
+  "auxiliaryReceiptTransport": {
+    "operation": "UPSERT",
+    "outcome": "FAILED",
+    "httpStatus": 400,
+    "errorCode": "N001",
+    "receiptAccepted": false
+  }
+}

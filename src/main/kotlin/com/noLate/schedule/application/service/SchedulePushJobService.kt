@@ -346,7 +346,8 @@ class SchedulePushJobService private constructor(
             scheduleId = scheduleId,
             notificationEnabled = true,
             alertMode = alertMode,
-            triggerAt = departureAt,
+            triggerAt = if (selectedRoute?.path("departureAlarmOnly")?.asBoolean() == true)
+                saved.lastRecommendedDepartureAt ?: departureAt else departureAt,
             scheduleTitle = scheduleTitle,
         )
         return SchedulePushJobDto.fromEntity(saved)

@@ -1,0 +1,195 @@
+{
+  "scheduleId": 120431,
+  "environment": "보조 iOS 시뮬레이터 · H2 · 실공급자 · 원래 격리 설정",
+  "createdAt": "2026-12-03T09:07:06.201586Z",
+  "appointmentAt": "2026-12-03T10:19:00Z",
+  "savedDepartureAt": "2026-12-03T09:19:00Z",
+  "legs": [
+    {
+      "index": 0,
+      "kind": "WALK",
+      "geometryLengthMeters": 70.45452884823447,
+      "reasonCodes": []
+    },
+    {
+      "index": 1,
+      "kind": "SUBWAY",
+      "geometryLengthMeters": 27398.855028582875,
+      "reasonCodes": [
+        "GEOMETRY_DUPLICATE_COORDINATE",
+        "STOP_GEOMETRY_UNUSABLE",
+        "STATION_COUNT_MISMATCH_OR_MISSING"
+      ]
+    },
+    {
+      "index": 2,
+      "kind": "WALK",
+      "geometryLengthMeters": 56.256621824179106,
+      "reasonCodes": []
+    },
+    {
+      "index": 3,
+      "kind": "SUBWAY",
+      "geometryLengthMeters": 4808.526143826114,
+      "reasonCodes": [
+        "GEOMETRY_DUPLICATE_COORDINATE",
+        "STOP_GEOMETRY_UNUSABLE",
+        "STATION_COUNT_MISMATCH_OR_MISSING"
+      ]
+    },
+    {
+      "index": 4,
+      "kind": "WALK",
+      "geometryLengthMeters": 45.92790986525478,
+      "reasonCodes": []
+    }
+  ],
+  "observedWorkerHistory": [
+    {
+      "schedule_id": 120431,
+      "evaluated_at": "2026-12-03T09:07:48.961554Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 70,
+      "recommended_departure_at": "2026-12-03T09:08:00Z",
+      "predicted_arrival_at": "2026-12-03T10:17:13Z"
+    },
+    {
+      "schedule_id": 120431,
+      "evaluated_at": "2026-12-03T09:08:54.869824Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 60,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120431,
+      "evaluated_at": "2026-12-03T09:09:54.937137Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 60,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120431,
+      "evaluated_at": "2026-12-03T09:10:55.00234Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 60,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120431,
+      "evaluated_at": "2026-12-03T09:11:55.104657Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 60,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120431,
+      "evaluated_at": "2026-12-03T09:12:55.175196Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 60,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120431,
+      "evaluated_at": "2026-12-03T09:13:55.256088Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 60,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120431,
+      "evaluated_at": "2026-12-03T09:14:55.309323Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 60,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120431,
+      "evaluated_at": "2026-12-03T09:15:55.382425Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 60,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120431,
+      "evaluated_at": "2026-12-03T09:16:55.436148Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 60,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    }
+  ],
+  "serverAlarm": [
+    {
+      "schedule_id": 120431,
+      "generation": 1,
+      "operation": "UPSERT",
+      "trigger_at": "2026-12-03T09:08:00Z"
+    }
+  ],
+  "osPermission": {
+    "fixtureDelivered": 0,
+    "fixturePending": 0,
+    "nativeCount": 0,
+    "pendingCount": 0,
+    "permission": {
+      "canAskAgain": true,
+      "expires": "never",
+      "granted": true,
+      "ios": {
+        "alertStyle": 1,
+        "allowsAlert": true,
+        "allowsAnnouncements": false,
+        "allowsBadge": true,
+        "allowsCriticalAlerts": null,
+        "allowsDisplayInCarPlay": null,
+        "allowsDisplayInNotificationCenter": true,
+        "allowsDisplayOnLockScreen": true,
+        "allowsPreviews": 1,
+        "allowsSound": true,
+        "providesAppNotificationSettings": false,
+        "status": 2
+      },
+      "status": "granted"
+    }
+  },
+  "observedUiStatus": "이 경로로 안내할 수 없어요.",
+  "preparationResponse": {
+    "detail": {
+      "code": "C006",
+      "message": "현재 사용할 수 없는 기능입니다."
+    },
+    "method": "POST",
+    "path": "/api/schedules/120431/automatic-journey/prepare-saved",
+    "status": 403
+  },
+  "outcome": "업데이트된 알림 시각의 배너는 관측되지 않았다. 앱을 다시 열어 달력에서 해당 일정의 길안내 시작을 눌렀고, 실제 도보 경로를 읽은 뒤 시뮬레이터 길안내 준비가 거절됐다.",
+  "fieldValidated": false
+}

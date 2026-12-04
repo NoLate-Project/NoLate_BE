@@ -1,0 +1,317 @@
+{
+  "scheduledAppointmentKst": "2026-12-04 08:09:00",
+  "replayedClock": "2026-12-03T22:35:24.659Z",
+  "fetchedAt": "2026-12-03T23:13:38.215455Z",
+  "clockSource": "실제 등록의 초 단위 시각으로 고정한 격리 시계",
+  "frozenFile": "dongjak-0809-frozen-inputs.json.gz",
+  "sha256Uncompressed": "82921ced7e3e714a971b23b1aeab1156209cc5ee9a62d776de2cfebeea3e4d15",
+  "frozenTableQueries": 6,
+  "normalPreviewServiceOutput": [
+    {
+      "name": "arrive0809",
+      "result": {
+        "preview": {
+          "departureAt": "2026-12-03T22:48:00Z",
+          "arrivalAt": "2026-12-03T23:07:43Z",
+          "rides": [
+            {
+              "provider": "seoul-timetable",
+              "line": "LINE_4",
+              "serviceDate": "2026-12-04",
+              "trainNumber": "K4531",
+              "directionCode": "DOWN",
+              "serviceClass": "LOCAL",
+              "fromStationCode": "0431",
+              "toStationCode": "0433",
+              "terminalName": "오이도",
+              "boardingAt": "2026-12-03T22:50:30Z",
+              "arrivalAt": "2026-12-03T22:55:00Z",
+              "fetchedAt": "2026-12-03T23:13:37.130649Z",
+              "realtimeTrainNumber": "4531",
+              "boardingStationArrivalAt": "2026-12-03T22:50:00Z"
+            },
+            {
+              "provider": "seoul-timetable",
+              "line": "LINE_2",
+              "serviceDate": "2026-12-04",
+              "trainNumber": "2080",
+              "directionCode": "UP",
+              "serviceClass": "LOCAL",
+              "fromStationCode": "0226",
+              "toStationCode": "0230",
+              "terminalName": "성수",
+              "boardingAt": "2026-12-03T22:59:00Z",
+              "arrivalAt": "2026-12-03T23:06:30Z",
+              "fetchedAt": "2026-12-03T23:13:36.381271Z",
+              "realtimeTrainNumber": null,
+              "boardingStationArrivalAt": "2026-12-03T22:58:00Z"
+            }
+          ],
+          "transferTimings": [
+            {
+              "previousArrivalAt": "2026-12-03T22:55:00Z",
+              "walkingSeconds": 157,
+              "bufferSeconds": 0,
+              "confidenceMarginSeconds": 60,
+              "boardingAt": "2026-12-03T22:59:00Z",
+              "requiredMarginSeconds": 60,
+              "confidenceReadyAt": "2026-12-03T22:58:37Z",
+              "physicalReadyAt": "2026-12-03T22:57:37Z",
+              "remainingSlackSeconds": 23
+            }
+          ],
+          "entranceWalk": null,
+          "exitWalk": {
+            "seconds": 73,
+            "distanceMeters": 78
+          }
+        },
+        "missingEntranceWalk": null
+      }
+    },
+    {
+      "name": "depart0751",
+      "result": {
+        "preview": {
+          "departureAt": "2026-12-03T22:51:00Z",
+          "arrivalAt": "2026-12-03T23:11:43Z",
+          "rides": [
+            {
+              "provider": "seoul-timetable",
+              "line": "LINE_4",
+              "serviceDate": "2026-12-04",
+              "trainNumber": "4023",
+              "directionCode": "DOWN",
+              "serviceClass": "LOCAL",
+              "fromStationCode": "0431",
+              "toStationCode": "0433",
+              "terminalName": "사당",
+              "boardingAt": "2026-12-03T22:53:30Z",
+              "arrivalAt": "2026-12-03T22:58:00Z",
+              "fetchedAt": "2026-12-03T23:13:37.130649Z",
+              "realtimeTrainNumber": null,
+              "boardingStationArrivalAt": "2026-12-03T22:53:00Z"
+            },
+            {
+              "provider": "seoul-timetable",
+              "line": "LINE_2",
+              "serviceDate": "2026-12-04",
+              "trainNumber": "2082",
+              "directionCode": "UP",
+              "serviceClass": "LOCAL",
+              "fromStationCode": "0226",
+              "toStationCode": "0230",
+              "terminalName": "성수",
+              "boardingAt": "2026-12-03T23:03:00Z",
+              "arrivalAt": "2026-12-03T23:10:30Z",
+              "fetchedAt": "2026-12-03T23:13:36.381271Z",
+              "realtimeTrainNumber": null,
+              "boardingStationArrivalAt": "2026-12-03T23:02:00Z"
+            }
+          ],
+          "transferTimings": [
+            {
+              "previousArrivalAt": "2026-12-03T22:58:00Z",
+              "walkingSeconds": 157,
+              "bufferSeconds": 0,
+              "confidenceMarginSeconds": 60,
+              "boardingAt": "2026-12-03T23:03:00Z",
+              "requiredMarginSeconds": 60,
+              "confidenceReadyAt": "2026-12-03T23:01:37Z",
+              "physicalReadyAt": "2026-12-03T23:00:37Z",
+              "remainingSlackSeconds": 83
+            }
+          ],
+          "entranceWalk": null,
+          "exitWalk": {
+            "seconds": 73,
+            "distanceMeters": 78
+          }
+        },
+        "missingEntranceWalk": null
+      }
+    },
+    {
+      "name": "depart0750",
+      "result": {
+        "preview": {
+          "departureAt": "2026-12-03T22:50:00Z",
+          "arrivalAt": "2026-12-03T23:11:43Z",
+          "rides": [
+            {
+              "provider": "seoul-timetable",
+              "line": "LINE_4",
+              "serviceDate": "2026-12-04",
+              "trainNumber": "4023",
+              "directionCode": "DOWN",
+              "serviceClass": "LOCAL",
+              "fromStationCode": "0431",
+              "toStationCode": "0433",
+              "terminalName": "사당",
+              "boardingAt": "2026-12-03T22:53:30Z",
+              "arrivalAt": "2026-12-03T22:58:00Z",
+              "fetchedAt": "2026-12-03T23:13:37.130649Z",
+              "realtimeTrainNumber": null,
+              "boardingStationArrivalAt": "2026-12-03T22:53:00Z"
+            },
+            {
+              "provider": "seoul-timetable",
+              "line": "LINE_2",
+              "serviceDate": "2026-12-04",
+              "trainNumber": "2082",
+              "directionCode": "UP",
+              "serviceClass": "LOCAL",
+              "fromStationCode": "0226",
+              "toStationCode": "0230",
+              "terminalName": "성수",
+              "boardingAt": "2026-12-03T23:03:00Z",
+              "arrivalAt": "2026-12-03T23:10:30Z",
+              "fetchedAt": "2026-12-03T23:13:36.381271Z",
+              "realtimeTrainNumber": null,
+              "boardingStationArrivalAt": "2026-12-03T23:02:00Z"
+            }
+          ],
+          "transferTimings": [
+            {
+              "previousArrivalAt": "2026-12-03T22:58:00Z",
+              "walkingSeconds": 157,
+              "bufferSeconds": 0,
+              "confidenceMarginSeconds": 60,
+              "boardingAt": "2026-12-03T23:03:00Z",
+              "requiredMarginSeconds": 60,
+              "confidenceReadyAt": "2026-12-03T23:01:37Z",
+              "physicalReadyAt": "2026-12-03T23:00:37Z",
+              "remainingSlackSeconds": 83
+            }
+          ],
+          "entranceWalk": null,
+          "exitWalk": {
+            "seconds": 73,
+            "distanceMeters": 78
+          }
+        },
+        "missingEntranceWalk": null
+      }
+    }
+  ],
+  "sameProviderResponseVerified": true,
+  "result": {
+    "estimatedRouteMinutes": 18,
+    "originalRecommendation": "2026-12-03T22:51:00Z",
+    "timetableAtOriginalRecommendation": {
+      "departureAt": "2026-12-03T22:51:00Z",
+      "arrivalAt": "2026-12-03T23:11:43Z",
+      "rides": [
+        {
+          "provider": "seoul-timetable",
+          "line": "LINE_4",
+          "serviceDate": "2026-12-04",
+          "trainNumber": "4023",
+          "directionCode": "DOWN",
+          "serviceClass": "LOCAL",
+          "fromStationCode": "0431",
+          "toStationCode": "0433",
+          "terminalName": "사당",
+          "boardingAt": "2026-12-03T22:53:30Z",
+          "arrivalAt": "2026-12-03T22:58:00Z",
+          "fetchedAt": "2026-12-03T23:13:37.130649Z",
+          "realtimeTrainNumber": null,
+          "boardingStationArrivalAt": "2026-12-03T22:53:00Z"
+        },
+        {
+          "provider": "seoul-timetable",
+          "line": "LINE_2",
+          "serviceDate": "2026-12-04",
+          "trainNumber": "2082",
+          "directionCode": "UP",
+          "serviceClass": "LOCAL",
+          "fromStationCode": "0226",
+          "toStationCode": "0230",
+          "terminalName": "성수",
+          "boardingAt": "2026-12-03T23:03:00Z",
+          "arrivalAt": "2026-12-03T23:10:30Z",
+          "fetchedAt": "2026-12-03T23:13:36.381271Z",
+          "realtimeTrainNumber": null,
+          "boardingStationArrivalAt": "2026-12-03T23:02:00Z"
+        }
+      ],
+      "exitWalk": {
+        "seconds": 73,
+        "distanceMeters": 78
+      },
+      "transferTimings": [
+        {
+          "previousArrivalAt": "2026-12-03T22:58:00Z",
+          "walkingSeconds": 157,
+          "bufferSeconds": 0,
+          "confidenceMarginSeconds": 60,
+          "boardingAt": "2026-12-03T23:03:00Z",
+          "requiredMarginSeconds": 60,
+          "confidenceReadyAt": "2026-12-03T23:01:37Z",
+          "physicalReadyAt": "2026-12-03T23:00:37Z",
+          "remainingSlackSeconds": 83
+        }
+      ]
+    },
+    "timetableAtLatestOnTimeRecommendation": {
+      "departureAt": "2026-12-03T22:48:00Z",
+      "arrivalAt": "2026-12-03T23:07:43Z",
+      "rides": [
+        {
+          "provider": "seoul-timetable",
+          "line": "LINE_4",
+          "serviceDate": "2026-12-04",
+          "trainNumber": "K4531",
+          "directionCode": "DOWN",
+          "serviceClass": "LOCAL",
+          "fromStationCode": "0431",
+          "toStationCode": "0433",
+          "terminalName": "오이도",
+          "boardingAt": "2026-12-03T22:50:30Z",
+          "arrivalAt": "2026-12-03T22:55:00Z",
+          "fetchedAt": "2026-12-03T23:13:37.130649Z",
+          "realtimeTrainNumber": "4531",
+          "boardingStationArrivalAt": "2026-12-03T22:50:00Z"
+        },
+        {
+          "provider": "seoul-timetable",
+          "line": "LINE_2",
+          "serviceDate": "2026-12-04",
+          "trainNumber": "2080",
+          "directionCode": "UP",
+          "serviceClass": "LOCAL",
+          "fromStationCode": "0226",
+          "toStationCode": "0230",
+          "terminalName": "성수",
+          "boardingAt": "2026-12-03T22:59:00Z",
+          "arrivalAt": "2026-12-03T23:06:30Z",
+          "fetchedAt": "2026-12-03T23:13:36.381271Z",
+          "realtimeTrainNumber": null,
+          "boardingStationArrivalAt": "2026-12-03T22:58:00Z"
+        }
+      ],
+      "exitWalk": {
+        "seconds": 73,
+        "distanceMeters": 78
+      },
+      "transferTimings": [
+        {
+          "previousArrivalAt": "2026-12-03T22:55:00Z",
+          "walkingSeconds": 157,
+          "bufferSeconds": 0,
+          "confidenceMarginSeconds": 60,
+          "boardingAt": "2026-12-03T22:59:00Z",
+          "requiredMarginSeconds": 60,
+          "confidenceReadyAt": "2026-12-03T22:58:37Z",
+          "physicalReadyAt": "2026-12-03T22:57:37Z",
+          "remainingSlackSeconds": 23
+        }
+      ]
+    },
+    "recommendationDifferenceSeconds": -180,
+    "expectedArrivalDifferenceSeconds": -240,
+    "appointmentLatenessBeforeSeconds": 163,
+    "appointmentLatenessAfterSeconds": -77
+  },
+  "scope": "고정한 결과를 다시 읽어 계산한 값이다. 지정 앱에 있던 일정의 실제 알림은 07:51에 전달됐다."
+}

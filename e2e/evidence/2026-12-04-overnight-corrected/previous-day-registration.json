@@ -1,0 +1,256 @@
+{
+  "member": 296,
+  "ids": [
+    120441,
+    120442
+  ],
+  "simulator": "ED518BDC-874C-48C0-90AF-D77FF3665946",
+  "comparison": "isolated supplementary simulator with corrected backend",
+  "localZone": "Asia/Seoul",
+  "registeredInInstalledApp": true,
+  "appBackgroundedAt": "2026-12-03T22:19:46.983752+09:00",
+  "systemForeground": [
+    "Home screen icons"
+  ],
+  "schedules": [
+    {
+      "id": 120441,
+      "mode": "CAR",
+      "registeredAt": "2026-12-03T13:13:37.382047Z",
+      "appointment": "2026-12-03T21:30:00Z",
+      "origin": {
+        "name": "노원역",
+        "address": null,
+        "lat": 37.65636195,
+        "lng": 127.06342739
+      },
+      "destination": {
+        "name": "신림역",
+        "address": null,
+        "lat": 37.48426844,
+        "lng": 126.92977778
+      },
+      "savedDeparture": "2026-12-03T20:38:58Z",
+      "provider": "tmap",
+      "durationSeconds": 3062,
+      "savedDoorArrival": "2026-12-03T21:30:00.000Z",
+      "providerArrivalAt": null,
+      "status": {
+        "firstEvaluationDue": null,
+        "id": "120441",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-03T20:38:58Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true,
+        "travelMinutes": 52
+      },
+      "appCalendar": "ETA E2E real isolated fixture, 12월 4일 오전 6:30, 자차 이동, 신림역, 권장 출발 오전 5:38 · 52분",
+      "detail": "05:38",
+      "nextAutomaticCheck": "2026-12-03T19:38:58Z",
+      "native": [
+        {
+          "generation": 0,
+          "occurrenceId": "M15",
+          "scheduleId": "120441",
+          "triggerAt": "2026-12-03T20:23:58.000Z"
+        },
+        {
+          "generation": 0,
+          "occurrenceId": "M10",
+          "scheduleId": "120441",
+          "triggerAt": "2026-12-03T20:28:58.000Z"
+        },
+        {
+          "generation": 0,
+          "occurrenceId": "M5",
+          "scheduleId": "120441",
+          "triggerAt": "2026-12-03T20:33:58.000Z"
+        },
+        {
+          "generation": 0,
+          "occurrenceId": "M0",
+          "scheduleId": "120441",
+          "triggerAt": "2026-12-03T20:38:58.000Z"
+        }
+      ],
+      "systemPending": [
+        {
+          "id": 120441,
+          "occurrence": "M0",
+          "generation": "0",
+          "identifier": "nolate.departure.c755171e-7286-5d18-ab03-9cfd5364211e",
+          "triggerAt": "2026-12-04T05:38:58+09:00"
+        },
+        {
+          "id": 120441,
+          "occurrence": "M10",
+          "generation": "0",
+          "identifier": "nolate.departure.16cb05a8-384e-5036-b5cc-5eedb24999c4",
+          "triggerAt": "2026-12-04T05:28:58+09:00"
+        },
+        {
+          "id": 120441,
+          "occurrence": "M15",
+          "generation": "0",
+          "identifier": "nolate.departure.fd409590-334a-5f07-8dc4-c0c8d2b7212d",
+          "triggerAt": "2026-12-04T05:23:58+09:00"
+        },
+        {
+          "id": 120441,
+          "occurrence": "M5",
+          "generation": "0",
+          "identifier": "nolate.departure.74de292b-ba36-5055-b977-6be0245b2fec",
+          "triggerAt": "2026-12-04T05:33:58+09:00"
+        }
+      ]
+    },
+    {
+      "id": 120442,
+      "mode": "TRANSIT",
+      "registeredAt": "2026-12-03T13:16:06.737134Z",
+      "appointment": "2026-12-03T23:00:00Z",
+      "origin": {
+        "name": "노원역",
+        "address": null,
+        "lat": 37.65636195,
+        "lng": 127.06342739
+      },
+      "destination": {
+        "name": "신림역",
+        "address": null,
+        "lat": 37.48426844,
+        "lng": 126.92977778
+      },
+      "savedDeparture": "2026-12-03T21:52:43Z",
+      "provider": "odsay",
+      "durationSeconds": 3900,
+      "savedDoorArrival": "2026-12-03T22:57:43.000Z",
+      "providerArrivalAt": "2026-12-03T23:00:00.000Z",
+      "status": {
+        "firstEvaluationDue": null,
+        "id": "120442",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-03T21:52:43Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true,
+        "travelMinutes": 65
+      },
+      "appCalendar": "ETA E2E real isolated fixture, 12월 4일 오전 8:00, 대중교통 이동, 신림역, 권장 출발 오전 6:52 · 65분",
+      "detail": "06:52 출발 예정",
+      "nextAutomaticCheck": "2026-12-03T20:52:43Z",
+      "native": [
+        {
+          "generation": 0,
+          "occurrenceId": "M15",
+          "scheduleId": "120442",
+          "triggerAt": "2026-12-03T21:37:43.000Z"
+        },
+        {
+          "generation": 0,
+          "occurrenceId": "M10",
+          "scheduleId": "120442",
+          "triggerAt": "2026-12-03T21:42:43.000Z"
+        },
+        {
+          "generation": 0,
+          "occurrenceId": "M5",
+          "scheduleId": "120442",
+          "triggerAt": "2026-12-03T21:47:43.000Z"
+        },
+        {
+          "generation": 0,
+          "occurrenceId": "M0",
+          "scheduleId": "120442",
+          "triggerAt": "2026-12-03T21:52:43.000Z"
+        }
+      ],
+      "systemPending": [
+        {
+          "id": 120442,
+          "occurrence": "M0",
+          "generation": "0",
+          "identifier": "nolate.departure.64b77729-4684-597d-a790-d332cd3bf5cf",
+          "triggerAt": "2026-12-04T06:52:43+09:00"
+        },
+        {
+          "id": 120442,
+          "occurrence": "M10",
+          "generation": "0",
+          "identifier": "nolate.departure.fc7f0cac-774e-554e-929d-709838b5c33a",
+          "triggerAt": "2026-12-04T06:42:43+09:00"
+        },
+        {
+          "id": 120442,
+          "occurrence": "M15",
+          "generation": "0",
+          "identifier": "nolate.departure.74d7d457-8272-558e-ae40-3cb72a02ee11",
+          "triggerAt": "2026-12-04T06:37:43+09:00"
+        },
+        {
+          "id": 120442,
+          "occurrence": "M5",
+          "generation": "0",
+          "identifier": "nolate.departure.e92065f9-10a8-56c4-952a-31ae4de4618a",
+          "triggerAt": "2026-12-04T06:47:43+09:00"
+        }
+      ]
+    }
+  ],
+  "sessionValidity": {
+    "access": {
+      "expiresAt": "2026-12-04T13:12:04.000Z",
+      "issuedAt": "2026-12-03T13:12:04.000Z",
+      "seconds": 86400
+    },
+    "member": 296,
+    "observedAt": "2026-12-03T13:19:21.962Z",
+    "refresh": {
+      "expiresAt": "2026-12-10T13:12:04.000Z",
+      "issuedAt": "2026-12-03T13:12:04.000Z",
+      "seconds": 604800
+    }
+  },
+  "serverBeforeFirstCheck": {
+    "observedAt": "2026-12-03T13:19:11.543914Z",
+    "uiCreates": 2,
+    "jobs": [
+      {
+        "schedule_id": 120441,
+        "schedule_at": "2026-12-03T21:30:00Z",
+        "next_check_at": "2026-12-03T19:38:58Z",
+        "last_checked_at": null,
+        "last_eta_source": null,
+        "last_recommended_departure_at": null,
+        "last_predicted_arrival_at": null
+      },
+      {
+        "schedule_id": 120442,
+        "schedule_at": "2026-12-03T23:00:00Z",
+        "next_check_at": "2026-12-03T20:52:43Z",
+        "last_checked_at": null,
+        "last_eta_source": null,
+        "last_recommended_departure_at": null,
+        "last_predicted_arrival_at": null
+      }
+    ],
+    "evaluations": [],
+    "alarms": [
+      {
+        "schedule_id": 120441,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-03T20:38:58Z"
+      },
+      {
+        "schedule_id": 120442,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-03T21:52:43Z"
+      }
+    ],
+    "departures": []
+  },
+  "systemPendingCountAfterBackground": 8,
+  "firebaseEnabled": false,
+  "physicalTripObserved": false
+}

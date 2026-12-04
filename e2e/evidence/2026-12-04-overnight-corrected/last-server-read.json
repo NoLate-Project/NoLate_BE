@@ -1,0 +1,701 @@
+{
+  "observedAt": "2026-12-03T21:44:33.430Z",
+  "uiCreates": 2,
+  "jobs": [
+    {
+      "schedule_id": 120441,
+      "schedule_at": "2026-12-03T21:30:00Z",
+      "next_check_at": "2026-12-03T21:30:00Z",
+      "last_checked_at": "2026-12-03T21:30:40.269157Z",
+      "last_eta_source": "LIVE_PROVIDER",
+      "last_recommended_departure_at": "2026-12-03T20:38:59Z",
+      "last_predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120442,
+      "schedule_at": "2026-12-03T23:00:00Z",
+      "next_check_at": "2026-12-03T21:44:47.356974Z",
+      "last_checked_at": "2026-12-03T21:43:47.356974Z",
+      "last_eta_source": "SELECTED_ROUTE",
+      "last_recommended_departure_at": "2026-12-03T21:33:53Z",
+      "last_predicted_arrival_at": null
+    }
+  ],
+  "evaluations": [
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T19:39:15.871426Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T19:44:18.067946Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 51,
+      "recommended_departure_at": "2026-12-03T20:39:02Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T19:49:19.973997Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:58Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T19:54:22.162699Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:58Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T19:59:23.879618Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:58Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:04:25.820988Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:58Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:09:27.616325Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:58Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:11:28.899296Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:58Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:13:30.562506Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:15:31.933042Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:17:33.492546Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:19:35.121722Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:21:36.720744Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:23:38.035748Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:24:39.243116Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:25:40.590854Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:26:41.820957Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:27:43.267346Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:58Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:28:44.571314Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:29:45.705468Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:30:47.178438Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:31:48.407644Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:32:49.826867Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:33:51.309557Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:58Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:34:52.612107Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:35:53.935439Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:36:55.214539Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:37:56.501676Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:38:57.879279Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 52,
+      "recommended_departure_at": "2026-12-03T20:38:59Z",
+      "predicted_arrival_at": "2026-12-03T21:30:00Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:41:59.494663Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 51,
+      "recommended_departure_at": "2026-12-03T20:41:59.494663Z",
+      "predicted_arrival_at": "2026-12-03T21:32:06.494663Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:46:00.278527Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 50,
+      "recommended_departure_at": "2026-12-03T20:46:00.278527Z",
+      "predicted_arrival_at": "2026-12-03T21:35:50.278527Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T20:53:01.4462Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 67,
+      "recommended_departure_at": "2026-12-03T21:43:00Z",
+      "predicted_arrival_at": "2026-12-03T22:49:43Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T20:56:06.825558Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 56,
+      "recommended_departure_at": "2026-12-03T20:56:06.825558Z",
+      "predicted_arrival_at": "2026-12-03T21:51:39.825558Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T20:58:07.375882Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-03T21:33:00Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:03:09.259875Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-03T21:33:00Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T21:06:10.672201Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 56,
+      "recommended_departure_at": "2026-12-03T21:06:10.672201Z",
+      "predicted_arrival_at": "2026-12-03T22:01:34.672201Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:08:11.21925Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-03T21:33:00Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:13:14.732931Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-03T21:33:00Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:15:16.195072Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-03T21:33:00Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T21:16:17.241634Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 65,
+      "recommended_departure_at": "2026-12-03T21:16:17.241634Z",
+      "predicted_arrival_at": "2026-12-03T22:20:30.241634Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:17:17.627938Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-03T21:33:00Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:19:19.051184Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-03T21:33:00Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:21:20.292742Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "PROVIDER_TIMEOUT: 실시간 ETA 공급자 응답 시간이 초과되었습니다.",
+      "travel_minutes": 65,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:23:31.365787Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-03T21:33:00Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:25:34.219322Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-03T21:33:00Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T21:26:35.425029Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 71,
+      "recommended_departure_at": "2026-12-03T21:26:35.425029Z",
+      "predicted_arrival_at": "2026-12-03T22:37:04.425029Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T21:27:35.855077Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 70,
+      "recommended_departure_at": "2026-12-03T21:27:35.855077Z",
+      "predicted_arrival_at": "2026-12-03T22:37:00.855077Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:27:36.098366Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-03T21:33:00Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:28:37.250998Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-03T21:33:00Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T21:29:38.477656Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 71,
+      "recommended_departure_at": "2026-12-03T21:29:38.477656Z",
+      "predicted_arrival_at": "2026-12-03T22:40:08.477656Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:29:38.701821Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-03T21:33:00Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120441,
+      "evaluated_at": "2026-12-03T21:30:40.043013Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 71,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:30:40.297742Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-03T21:33:00Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:31:41.356934Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 66,
+      "recommended_departure_at": "2026-12-03T21:33:00Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:32:42.59849Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 65,
+      "recommended_departure_at": "2026-12-03T21:33:53Z",
+      "predicted_arrival_at": "2026-12-03T22:38:43Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:33:44.105133Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 68,
+      "recommended_departure_at": "2026-12-03T21:34:53Z",
+      "predicted_arrival_at": "2026-12-03T22:42:43Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:34:44.711607Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 67,
+      "recommended_departure_at": "2026-12-03T21:35:43Z",
+      "predicted_arrival_at": "2026-12-03T22:42:43Z"
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:35:45.300974Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 65,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:36:45.522446Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 65,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:37:45.747097Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 65,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:38:46.011232Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 65,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:39:46.246223Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 65,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:40:46.514373Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 65,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:41:46.772446Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 65,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:42:47.006441Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 65,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120442,
+      "evaluated_at": "2026-12-03T21:43:47.246149Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRACKING_SAVED_ROUTE: 출발한 계획의 차량과 환승을 갱신하는 회차입니다.",
+      "travel_minutes": 65,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    }
+  ],
+  "alarms": [
+    {
+      "schedule_id": 120441,
+      "generation": 9,
+      "operation": "CANCEL",
+      "trigger_at": null
+    },
+    {
+      "schedule_id": 120442,
+      "generation": 3,
+      "operation": "CANCEL",
+      "trigger_at": null
+    }
+  ],
+  "departures": []
+}

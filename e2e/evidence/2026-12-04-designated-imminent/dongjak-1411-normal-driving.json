@@ -1,0 +1,87 @@
+{
+  "scheduleId": 121301,
+  "scope": "New future schedule created through the installed app in dark mode. Normal backend and app, real TMAP traffic. No replay injections. Supplemental simulator with normal notification workers.",
+  "appointment": "2026-12-04T05:11:00Z",
+  "stages": [
+    {
+      "at": "2026-12-04T13:54:29.163278+09:00",
+      "stage": "registration",
+      "target": "2026-12-04T05:11:00Z",
+      "departAt": "2026-12-04T04:54:15.810Z",
+      "originalArrival": "2026-12-04T05:29:03.810Z"
+    },
+    {
+      "at": "2026-12-04T13:54:31.621606+09:00",
+      "stage": "status",
+      "evaluatedAt": "2026-12-04T04:54:29.318947Z",
+      "failureReason": "SELECTED_ROUTE_SNAPSHOT: worker ETA가 없어 사용자가 선택한 경로 시간을 사용합니다.",
+      "onTimeArrivalPossible": false,
+      "predictedArrivalAt": "2026-12-04T05:29:03.810Z",
+      "recommendedDepartureAt": "2026-12-04T04:54:15.810Z",
+      "scheduleId": 121301,
+      "source": "SELECTED_ROUTE",
+      "stale": true,
+      "travelMinutes": 35
+    },
+    {
+      "at": "2026-12-04T13:54:36.924844+09:00",
+      "stage": "screen",
+      "basis": "selected",
+      "label": "일정 상세 시트 펼치기, 권장 출발 13:54, 14:29 도착 예상 · 18분 지각 예상 · 저장 경로 기준"
+    },
+    {
+      "at": "2026-12-04T13:55:15.220611+09:00",
+      "stage": "status",
+      "evaluatedAt": "2026-12-04T04:55:13.780518Z",
+      "failureReason": null,
+      "onTimeArrivalPossible": false,
+      "predictedArrivalAt": "2026-12-04T05:28:43.582836Z",
+      "recommendedDepartureAt": "2026-12-04T04:55:12.582836Z",
+      "scheduleId": 121301,
+      "source": "LIVE_PROVIDER",
+      "stale": false,
+      "travelMinutes": 34
+    },
+    {
+      "at": "2026-12-04T13:56:37.639732+09:00",
+      "stage": "screen",
+      "basis": "live",
+      "label": "일정 상세 시트 펼치기, 권장 출발 13:55, 14:28 도착 예상 · 18분 지각 예상"
+    },
+    {
+      "at": "2026-12-04T13:56:40.821902+09:00",
+      "stage": "expanded",
+      "labels": [
+        "14:28 도착 예상 · 18분 지각 예상"
+      ]
+    }
+  ],
+  "calendar": {
+    "at": "2026-12-04T13:56:59.681925+09:00",
+    "label": "ETA E2E 출발 임박 자차, 12월 4일 오후 2:11, 자차 이동, 신림역, 오후 1:55 출발 · 34분",
+    "id": "selected-day-agenda-card"
+  },
+  "statusAfterLiveEvaluation": {
+    "observedAt": "2026-12-04T04:56:55.524Z",
+    "status": {
+      "id": "121301",
+      "source": "LIVE_PROVIDER",
+      "stale": false,
+      "recommendedDepartureAt": "2026-12-04T04:55:12.582836Z",
+      "predictedArrivalAt": "2026-12-04T05:28:43.582836Z",
+      "travelMinutes": 34,
+      "evaluatedAt": null,
+      "failureReason": null
+    },
+    "summaries": [
+      {
+        "recommendedDepartureAt": "2026-12-04T04:55:12.582836Z",
+        "scheduleId": 121301,
+        "targetArrivalAt": "2026-12-04T05:11:00Z",
+        "travelMinutes": 34
+      }
+    ],
+    "pending": []
+  },
+  "fieldTrip": false
+}

@@ -1,0 +1,60 @@
+{
+  "classification": "REAL_SAME_TRAIN_FIRST_BOARDING_COMPARISON",
+  "serviceDate": "2026-11-30",
+  "sampleCount": 1,
+  "initialObservationSnapshots": 4,
+  "line": "LINE_4",
+  "trainNumber": "4129",
+  "station": "노원",
+  "predictedStationArrivalAt": "2026-11-30T07:49:00Z",
+  "sameEventTimetableArrivalAt": "2026-11-30T07:47:00Z",
+  "observedStationArrival": {
+    "lower": "2026-11-30T07:48:39+00:00",
+    "upper": "2026-11-30T07:49:34+00:00"
+  },
+  "observedMinusForecastSeconds": [
+    -21.0,
+    34.0
+  ],
+  "forecastAbsoluteErrorChangeVersusSameEventTimetableSeconds": [
+    -120.0,
+    -78.0
+  ],
+  "observedTrainDeparture": {
+    "lower": "2026-11-30T07:49:34+00:00",
+    "upper": "2026-11-30T07:50:53+00:00"
+  },
+  "modeledAccessAndBoardingMarginSeconds": 197.0,
+  "requeryComparison": {
+    "isolatedScheduledInputDepartureAt": "2026-11-30T07:50:00Z",
+    "refreshedDoorDepartureAt": "2026-11-30T07:45:43Z",
+    "newRecommendationEarlierSeconds": 257.0,
+    "modeledReadinessSlackAgainstDepartureSeconds": {
+      "isolatedInput": [
+        -223.0,
+        -144.0
+      ],
+      "refreshed": [
+        34.0,
+        113.0
+      ]
+    },
+    "comparisonMeaning": "FIXTURE_SEEDED_DEPARTURE_COMPARISON_SAME_TRAIN_NO_ALARM_OR_PASSENGER_PROOF"
+  },
+  "physicalPassengerTripVerified": false,
+  "actualAlarmRescheduleVerified": false,
+  "sameConditionNaverSamples": 0,
+  "onwardTransferOrFinalArrivalScored": false,
+  "additionalProviderCalls": 0,
+  "sources": {
+    "/private/tmp/nolate-eta-real-e2e.bqjub4k1/prepared.json": "b78cebeff0621fef4b1f110e53348090bd12da7b199aeb0e81986a08f11fb00c",
+    "/private/tmp/nolate-eta-real-e2e.bqjub4k1/evaluation-1.json": "7dd9ccf744cd69fd2986379c4893680327776007af2acbdd9fba2711006a75e5",
+    "/private/tmp/nolate-eta-real-e2e.bqjub4k1/report.json": "dc8befaead958b748f1cd847c19779311fb3376804f9650bb7f8c16576417bee",
+    "/private/tmp/nolate-4129-first-station.2lqDas": "d253d9af0d6ae5f562edc096103ccf6ccaa8741a0a870e02d38bf7c0809cda94"
+  },
+  "publicPositionPrefix": {
+    "source": "/private/tmp/nolate-accepted-train-observation.vDRTYI/positions.jsonl",
+    "snapshotCount": 4,
+    "sha256": "f2e7022d8a1b6972beb62f407e6d716c9b21e1ae997e0fd00101ef883b67e281"
+  }
+}

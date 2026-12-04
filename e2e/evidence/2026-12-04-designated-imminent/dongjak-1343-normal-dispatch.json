@@ -1,0 +1,442 @@
+{
+  "scheduleId": 121001,
+  "environment": "Supplemental installed iOS app, ordinary schedule and notification workers in an isolated H2. Real Firebase client restricted to the explicitly bound installation. No out-of-process message relay.",
+  "initialApp": [
+    {
+      "at": "2026-12-04T12:55:11.885528+09:00",
+      "stage": "registeredBeforeRecheck",
+      "registered": "2026-12-04T04:08:26Z",
+      "target": "2026-12-04T04:43:00Z",
+      "os": {
+        "id": 121001,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.fe33a4fe-0085-5869-8af1-12ddb899a754",
+        "triggerAt": "2026-12-04T13:08:26+09:00"
+      }
+    },
+    {
+      "at": "2026-12-04T12:55:13.894450+09:00",
+      "stage": "homeBeforeWorker",
+      "systemReservation": {
+        "id": 121001,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.fe33a4fe-0085-5869-8af1-12ddb899a754",
+        "triggerAt": "2026-12-04T13:08:26+09:00"
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "schedule_id": 121001,
+      "schedule_at": "2026-12-04T04:43:00Z",
+      "next_check_at": "2026-12-04T03:08:26Z",
+      "last_checked_at": "2026-12-04T03:55:51.871512Z",
+      "last_eta_source": "LIVE_PROVIDER",
+      "last_recommended_departure_at": "2026-12-04T04:08:26Z",
+      "last_predicted_arrival_at": null
+    }
+  ],
+  "alarmCommands": [
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "operation": "CANCEL",
+      "trigger_at": null
+    }
+  ],
+  "pushDeliveryRows": [
+    {
+      "schedule_id": 121001,
+      "status": "PENDING",
+      "attempt_count": 0,
+      "client_received_at": null,
+      "alarm_scheduled_at": null,
+      "provider_accepted": false
+    },
+    {
+      "schedule_id": 121001,
+      "status": "FAILED",
+      "attempt_count": 1,
+      "client_received_at": null,
+      "alarm_scheduled_at": null,
+      "provider_accepted": false
+    },
+    {
+      "schedule_id": 121001,
+      "status": "PENDING",
+      "attempt_count": 0,
+      "client_received_at": null,
+      "alarm_scheduled_at": null,
+      "provider_accepted": false
+    }
+  ],
+  "deviceReceipts": [
+    {
+      "schedule_id": 121001,
+      "generation": 0,
+      "occurrence_id": "M0",
+      "source": "SNAPSHOT",
+      "outcome": "SCHEDULED",
+      "scheduled": true,
+      "trigger_at": "2026-12-04T04:08:26Z",
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T03:55:11.757824Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 0,
+      "occurrence_id": "M10",
+      "source": "SNAPSHOT",
+      "outcome": "SCHEDULED",
+      "scheduled": true,
+      "trigger_at": "2026-12-04T03:58:26Z",
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T03:55:11.757824Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 0,
+      "occurrence_id": "M5",
+      "source": "SNAPSHOT",
+      "outcome": "SCHEDULED",
+      "scheduled": true,
+      "trigger_at": "2026-12-04T04:03:26Z",
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T03:55:11.757824Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:08:45.084872Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:08:45.144Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:09:00.194411Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:09:15.26892Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:09:30.350643Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:09:45.42935Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:10:00.496457Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:10:15.560403Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:10:30.626187Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:10:45.691398Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:11:00.761754Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:11:15.828735Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:11:30.930927Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:11:46.059211Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:12:01.25538Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:12:16.35891Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:12:31.463515Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:12:46.648334Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:13:01.72733Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:13:16.818609Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:13:31.900409Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:13:46.98391Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:14:02.064994Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:14:17.138162Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:14:32.223356Z"
+    },
+    {
+      "schedule_id": 121001,
+      "generation": 1,
+      "occurrence_id": null,
+      "source": "SNAPSHOT",
+      "outcome": "CANCELED",
+      "scheduled": false,
+      "trigger_at": null,
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:14:47.335331Z"
+    }
+  ],
+  "observedAt": "2026-12-04T04:21:42.686330Z",
+  "fieldTrip": false,
+  "registrationAfterLogin": {
+    "checkedAt": "2026-12-04T13:14:04.644186+09:00",
+    "sameInstallation": true,
+    "project": "nolate-cbdf2",
+    "matchesPreLoginRecipient": false,
+    "credentialsRecorded": false
+  },
+  "result": "The installation changed its FCM registration at fresh login. The transport bound beforehand could not confirm delivery. This run cannot judge the production remote update.",
+  "navigation": [
+    {
+      "at": "2026-12-04T13:08:26.447353+09:00",
+      "stage": "observedOsDelivery",
+      "receipt": {
+        "id": 121001,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.fe33a4fe-0085-5869-8af1-12ddb899a754",
+        "triggerAt": "2026-12-04T13:08:26+09:00"
+      }
+    },
+    {
+      "at": "2026-12-04T13:08:28.456923+09:00",
+      "stage": "notificationBodyTappedOnce"
+    },
+    {
+      "at": "2026-12-04T13:08:32.228138+09:00",
+      "stage": "carStartedAfterOneTap"
+    },
+    {
+      "at": "2026-12-04T13:08:34.189156+09:00",
+      "stage": "trafficAtNavigationStart",
+      "estimatedArrivalAtLookup": "2026-12-04T04:38:30.219000+00:00"
+    },
+    {
+      "at": "2026-12-04T13:09:11.432888+09:00",
+      "stage": "trafficAfterDeviation",
+      "estimatedArrivalAtLookup": "2026-12-04T04:42:42.801000+00:00"
+    },
+    {
+      "at": "2026-12-04T13:14:28.369614+09:00",
+      "stage": "simulatedArrival",
+      "summary": "신림역, 도착"
+    }
+  ]
+}

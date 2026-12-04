@@ -3,6 +3,7 @@ package com.noLate.schedule.application.service
 import com.noLate.schedule.application.ScheduleAiParseResult
 import com.noLate.schedule.application.ScheduleAiParser
 import com.noLate.schedule.domain.ScheduleParseDto
+import com.noLate.schedule.domain.ScheduleFieldStatus
 import com.noLate.schedule.domain.ScheduleFieldConfidenceDto
 import com.noLate.schedule.domain.ScheduleParseConfidenceDto
 import com.noLate.schedule.domain.ScheduleParseConfidenceLevel
@@ -19,14 +20,15 @@ import java.time.ZoneId
 /**
  * 빠르고 예측 가능한 규칙 파싱을 중심으로 처리하고, 필요한 경우에만 AI를 호출한다.
  *
- * 음성 인식 후보가 있으면 AI는 전달된 후보 하나만 선택할 수 있고, 그 밖의 입력은 규칙
- * 파싱을 먼저 실행한 뒤 필수 값이 부족할 때만 AI가 보완한다.
+ * 모든 입력과 음성 후보를 규칙으로 먼저 분석한다. 실제로 해석하지 못한 원문 항목만
+ * AI 보완 대상으로 삼으며, 정보 부재·명시적 정정·사용자 확인을 모델 호출과 구분한다.
  */
 @Service
 class ScheduleHybridParserService(
     private val ruleParser: ScheduleTextParserService,
     private val aiParser: ScheduleAiParser,
 ) {
+    private val evidenceService = ScheduleParseEvidenceService(ruleParser)
     private val seoulZone = ZoneId.of("Asia/Seoul")
     private val aiConfidenceThreshold = 0.65
     private val mediaRecognitionReviewThreshold = 0.78
@@ -58,15 +60,20 @@ class ScheduleHybridParserService(
     ): ScheduleParseDto {
         val normalizedReferenceDate = referenceDate?.takeIf { it.isNotBlank() }
             ?: LocalDate.now(seoulZone).toString()
+        // Validate and parse the primary text before any model call, including STT selection.
+        val primaryRuleResult = ruleParser.parse(text, inputType, referenceDate, defaultDurationMinutes)
         val transcriptResolution = resolveVoiceTranscript(
             text = text,
             inputType = inputType,
             recognitionConfidence = recognitionConfidence,
             recognitionAlternatives = recognitionAlternatives,
             referenceDate = normalizedReferenceDate,
+            primaryRuleResult = primaryRuleResult,
+            defaultDurationMinutes = defaultDurationMinutes,
         )
         val effectiveText = transcriptResolution.text
-        val ruleResult = ruleParser.parse(effectiveText, inputType, referenceDate, defaultDurationMinutes)
+        val ruleResult = if (effectiveText == text) primaryRuleResult else
+            ruleParser.parse(effectiveText, inputType, referenceDate, defaultDurationMinutes)
         val normalizedRecognitionConfidence = transcriptResolution.recognitionConfidence
         val mediaRecognitionNeedsReview = inputType in setOf(
             ScheduleParseInputType.IMAGE_OCR,
@@ -79,10 +86,11 @@ class ScheduleHybridParserService(
             null
         }
 
-        if (isRuleResultConfident(ruleResult) && !mediaRecognitionNeedsReview) {
+        val fallbackFields = aiFallbackFields(ruleResult, effectiveText.orEmpty(), inputType)
+        if (fallbackFields.isEmpty()) {
             val warnings = (
                 ruleResult.warnings +
-                    listOfNotNull(transcriptResolution.warning)
+                    listOfNotNull(transcriptResolution.warning, mediaRecognitionWarning)
                 ).distinct()
             return ruleResult.copy(
                 parseSource = if (transcriptResolution.applied) {
@@ -92,22 +100,12 @@ class ScheduleHybridParserService(
                 },
                 aiAttempted = transcriptResolution.attempted,
                 // 필수 필드가 모두 있어도 복수 후보나 정정 표현이 있다면 자동 확정하지 않는다.
-                needsReview = hasBlockingReviewWarning(warnings) ||
+                needsReview = ruleResult.date == null || ruleResult.time == null ||
+                    mediaRecognitionNeedsReview || hasBlockingReviewWarning(warnings) ||
                     hasInferredMeridiemWarning(warnings) ||
                     transcriptResolution.applied,
                 warnings = warnings,
-            ).withConfidence(
-                rule = ruleResult,
-                inputType = inputType,
-                recognitionConfidence = normalizedRecognitionConfidence,
-            )
-        }
-
-        if (
-            inputType == ScheduleParseInputType.VOICE_TRANSCRIPT &&
-            "time" in ruleResult.missingFields
-        ) {
-            return ruleOnlyReviewResult(ruleResult, transcriptResolution).withConfidence(
+            ).withFieldEvidence(ruleResult, effectiveText.orEmpty(), inputType).withConfidence(
                 rule = ruleResult,
                 inputType = inputType,
                 recognitionConfidence = normalizedRecognitionConfidence,
@@ -118,11 +116,15 @@ class ScheduleHybridParserService(
         val normalizedText = effectiveText?.trim().orEmpty()
         val outcome = aiParser.parse(maskPersonalInformation(normalizedText), normalizedReferenceDate)
         val merged = outcome.result?.let {
-            val contextualAiResult = normalizeAiTimeForContext(
-                normalizeAiLocationRoles(it, normalizedText),
+            var contextualAiResult = normalizeAiTimeForContext(
+                normalizeAiLocationRoles(it, normalizedText).onlyFields(fallbackFields),
                 normalizedText,
             )
-            merge(ruleResult, contextualAiResult, normalizedText, inputType, defaultDurationMinutes ?: 60)
+            // 시각이 없더라도 제목·장소는 보완한다. 모델이 없는 시각을 만들지는 못한다.
+            if (inputType == ScheduleParseInputType.VOICE_TRANSCRIPT && !ruleParser.hasWrittenClock(normalizedText)) {
+                contextualAiResult = contextualAiResult.copy(time = null, timeConfidence = 0.0)
+            }
+            merge(ruleResult, contextualAiResult, normalizedText, inputType, normalizedReferenceDate, defaultDurationMinutes ?: 60)
         } ?: ruleResult
         val aiFieldApplied = outcome.result != null && hasAiContribution(ruleResult, merged)
         val aiApplied = transcriptResolution.applied || aiFieldApplied
@@ -132,11 +134,11 @@ class ScheduleHybridParserService(
         } else {
             null
         }
-        val ambiguousAiMeridiemWarning = buildAmbiguousAiMeridiemWarning(
+        val ambiguousAiMeridiemWarning = if (ruleResult.time == null || merged.time != ruleResult.time) buildAmbiguousAiMeridiemWarning(
             sourceText = normalizedText,
             parsedTime = merged.time,
             existingWarnings = merged.warnings,
-        )
+        ) else null
         val warnings = (
             merged.warnings +
                 listOfNotNull(
@@ -148,7 +150,7 @@ class ScheduleHybridParserService(
                 )
             ).distinct()
 
-        // 날짜, 시간, 목적지 중 하나라도 없거나 OCR 후보가 충돌하면 저장 전 사용자 확인을 요구한다.
+        // 날짜·시간 누락과 후보 충돌은 검토 대상이다. 언급되지 않은 선택 장소는 오류가 아니다.
         return merged.copy(
             parseSource = if (aiApplied) {
                 ScheduleParseSource.AI_ASSISTED
@@ -156,14 +158,14 @@ class ScheduleHybridParserService(
                 ScheduleParseSource.RULE_FALLBACK
             },
             aiAttempted = transcriptResolution.attempted || outcome.attempted,
-            needsReview = missingFields.any { it in setOf("date", "time", "destination") } ||
+            needsReview = missingFields.any { it in setOf("date", "time") } ||
                 hasBlockingReviewWarning(warnings) ||
                 hasInferredMeridiemWarning(warnings) ||
                 mediaRecognitionNeedsReview ||
                 transcriptResolution.applied,
             warnings = warnings,
             missingFields = missingFields,
-        ).withConfidence(
+        ).withFieldEvidence(ruleResult, normalizedText, inputType).withConfidence(
             rule = ruleResult,
             ai = outcome.result,
             inputType = inputType,
@@ -215,18 +217,17 @@ class ScheduleHybridParserService(
         val datePenalty = when {
             warnings.any { "요일이 실제 날짜와 다릅니다" in it || "날짜 후보" in it } -> 0.55
             warnings.any { "연도가 없어" in it } -> 0.85
-            warnings.any { "정정 표현" in it } -> 0.72
+            fieldEvidence?.date?.reasonCodes?.contains("SELF_CORRECTION") == true -> 0.72
             else -> 1.0
         }
         val timePenalty = when {
             warnings.any { "오전·오후가 없어" in it || "오전/오후" in it } -> 0.60
             warnings.any { "시간 후보" in it } -> 0.55
-            warnings.any { "정정 표현" in it } -> 0.72
+            fieldEvidence?.time?.reasonCodes?.contains("SELF_CORRECTION") == true -> 0.72
             else -> 1.0
         }
         val destinationPenalty = when {
             warnings.any { "목적지" in it || "장소" in it } -> 0.65
-            warnings.any { "정정 표현" in it } -> 0.75
             else -> 1.0
         }
         val fields = ScheduleFieldConfidenceDto(
@@ -243,9 +244,11 @@ class ScheduleHybridParserService(
         val confidenceRequiresReview = needsReview || (
             inputType == ScheduleParseInputType.IMAGE_OCR && normalizedRecognition == null
         )
+        val optionalPlaceAbsent = fieldEvidence?.destination?.status == ScheduleFieldStatus.ABSENT
         var overall = fields.date * DATE_CONFIDENCE_WEIGHT +
             fields.time * TIME_CONFIDENCE_WEIGHT +
             fields.destination * DESTINATION_CONFIDENCE_WEIGHT
+        if (optionalPlaceAbsent) overall /= DATE_CONFIDENCE_WEIGHT + TIME_CONFIDENCE_WEIGHT
         if (confidenceRequiresReview) overall = minOf(overall, REVIEW_CONFIDENCE_CEILING)
         if (parseSource == ScheduleParseSource.AI_ASSISTED) {
             overall = minOf(overall, MAX_UNCALIBRATED_AI_CONFIDENCE)
@@ -254,7 +257,7 @@ class ScheduleHybridParserService(
 
         val everyCriticalFieldIsHigh = fields.date >= HIGH_CONFIDENCE_THRESHOLD &&
             fields.time >= HIGH_CONFIDENCE_THRESHOLD &&
-            fields.destination >= HIGH_CONFIDENCE_THRESHOLD
+            (optionalPlaceAbsent || fields.destination >= HIGH_CONFIDENCE_THRESHOLD)
         val level = when {
             confidenceRequiresReview || overall < MEDIUM_CONFIDENCE_THRESHOLD ->
                 ScheduleParseConfidenceLevel.REVIEW
@@ -303,36 +306,7 @@ class ScheduleHybridParserService(
         kotlin.math.round(value.coerceIn(0.0, 1.0) * 100.0) / 100.0
 
     /**
-     * 음성 입력은 FE 네이티브 STT가 만든 전사 텍스트를 한 번 분석하고 곧바로 폼에 채운다.
-     *
-     * 사용자가 음성으로 말한 내용은 개인 일정과 위치가 한 문장에 담기는 경우가 많다.
-     * 현재 제품 방향은 "원샷 입력 후 폼에서 수정"이므로, 후보 선택 후에도 시간이 누락된
-     * 음성 경로에서는 LLM이 시간을 새로 추론하지 않는다. 규칙 결과와 missingFields를
-     * 반환해 부족한 값은 프론트의 확인/수정 화면에서 처리한다.
-     */
-    private fun ruleOnlyReviewResult(
-        result: ScheduleParseDto,
-        transcriptResolution: VoiceTranscriptResolution,
-    ): ScheduleParseDto {
-        val missingFields = calculateMissingFields(result)
-        return result.copy(
-            parseSource = if (transcriptResolution.applied) {
-                ScheduleParseSource.AI_ASSISTED
-            } else {
-                ScheduleParseSource.RULE_FALLBACK
-            },
-            aiAttempted = transcriptResolution.attempted,
-            needsReview = missingFields.any { it in setOf("date", "time", "destination") },
-            warnings = (
-                result.warnings +
-                    listOfNotNull(transcriptResolution.warning)
-                ).distinct(),
-            missingFields = missingFields,
-        )
-    }
-
-    /**
-     * 음성 인식 후보가 있을 때만 AI가 후보 하나를 고르게 한다.
+     * 규칙 분석 이후 개선 가능한 음성 후보가 있거나 인식 신뢰도가 낮을 때만 AI가 선택한다.
      *
      * 모델에는 개인정보를 마스킹한 후보를 전달하고, 응답은 후보 인덱스로만 받는다. 선택된
      * 인덱스는 서버가 보관한 원본 후보에 다시 매핑하므로 AI가 후보에 없던 날짜·시간·장소를
@@ -344,6 +318,8 @@ class ScheduleHybridParserService(
         recognitionConfidence: Double?,
         recognitionAlternatives: List<ScheduleRecognitionAlternative>,
         referenceDate: String,
+        primaryRuleResult: ScheduleParseDto,
+        defaultDurationMinutes: Int?,
     ): VoiceTranscriptResolution {
         if (
             inputType != ScheduleParseInputType.VOICE_TRANSCRIPT ||
@@ -381,6 +357,20 @@ class ScheduleHybridParserService(
                 text = text,
                 recognitionConfidence = candidates.firstOrNull()?.confidence,
             )
+        }
+
+        val lowRecognition = normalizeRecognitionConfidence(recognitionConfidence)?.let { it < mediaRecognitionReviewThreshold } == true
+        val mayRepairMissingField = candidates.drop(1).any { candidate ->
+            val parsed = runCatching { ruleParser.parse(candidate.text, inputType, referenceDate, defaultDurationMinutes) }.getOrNull()
+            parsed != null && (
+                primaryRuleResult.date == null && parsed.date != null ||
+                primaryRuleResult.time == null && parsed.time != null ||
+                primaryRuleResult.destination == null && parsed.destination != null ||
+                primaryRuleResult.titleDerivedFromTimeOrPlace && !parsed.titleDerivedFromTimeOrPlace
+            )
+        }
+        if (!lowRecognition && !mayRepairMissingField && aiFallbackFields(primaryRuleResult, originalText, inputType).isEmpty()) {
+            return VoiceTranscriptResolution(text = text, recognitionConfidence = candidates.first().confidence)
         }
 
         val maskedCandidates = candidates.map { candidate ->
@@ -449,11 +439,47 @@ class ScheduleHybridParserService(
         val warning: String? = null,
     )
 
-    private fun isRuleResultConfident(result: ScheduleParseDto): Boolean =
-        result.date != null &&
-            result.time != null &&
-            result.destination != null &&
-            !isSuspiciousRuleDestination(result.destination)
+    private enum class AiFallbackField { TITLE, DATE, TIME, ORIGIN, DESTINATION }
+
+    /** Missing information is a user-input problem; only an unparsed source mention needs AI. */
+    private fun aiFallbackFields(result: ScheduleParseDto, text: String, type: ScheduleParseInputType): Set<AiFallbackField> {
+        val fields = evidenceService.analyze(result, result, text, type)
+        val writtenPlaceToken = text.split(Regex("""\s+""")).any { ruleParser.hasNaturalPlaceEvidence(it.trim(':', '：', ',', '.')) }
+        val vaguePlace = Regex("""(?:^|\s)(?:그|저|이)\s+(?:카페|식당|곳)|거기|어딘가""").containsMatchIn(text)
+        return buildSet {
+            if ((result.title == null || result.titleDerivedFromTimeOrPlace) && ruleParser.hasUnparsedActivity(text, type, result)) add(AiFallbackField.TITLE)
+            if (result.date == null && fields.date.evidence.isNotEmpty()) add(AiFallbackField.DATE)
+            if (result.time == null && fields.time.evidence.isNotEmpty()) add(AiFallbackField.TIME)
+            if (!vaguePlace && (result.destination == null && (fields.destination.status == ScheduleFieldStatus.NEEDS_REVIEW || writtenPlaceToken) ||
+                    result.destination != null && isSuspiciousRuleDestination(result.destination))) add(AiFallbackField.DESTINATION)
+            if (result.origin == null && hasExplicitRouteOrOrigin(text)) add(AiFallbackField.ORIGIN)
+        }
+    }
+
+    private fun ScheduleAiParseResult.onlyFields(fields: Set<AiFallbackField>): ScheduleAiParseResult = copy(
+        title = title.takeIf { AiFallbackField.TITLE in fields },
+        titleEvidence = titleEvidence.takeIf { AiFallbackField.TITLE in fields },
+        summary = summary.takeIf { AiFallbackField.TITLE in fields },
+        date = date.takeIf { AiFallbackField.DATE in fields },
+        dateEvidence = dateEvidence.takeIf { AiFallbackField.DATE in fields },
+        time = time.takeIf { AiFallbackField.TIME in fields },
+        timeEvidence = timeEvidence.takeIf { AiFallbackField.TIME in fields },
+        originName = originName.takeIf { AiFallbackField.ORIGIN in fields },
+        originAddress = originAddress.takeIf { AiFallbackField.ORIGIN in fields },
+        originEvidence = originEvidence.takeIf { AiFallbackField.ORIGIN in fields },
+        destinationName = destinationName.takeIf { AiFallbackField.DESTINATION in fields },
+        destinationAddress = destinationAddress.takeIf { AiFallbackField.DESTINATION in fields },
+        destinationEvidence = destinationEvidence.takeIf { AiFallbackField.DESTINATION in fields },
+    )
+
+    private fun ScheduleParseDto.withFieldEvidence(rule: ScheduleParseDto, text: String, type: ScheduleParseInputType): ScheduleParseDto {
+        val fields = evidenceService.analyze(this, rule, text, type)
+        return copy(
+            fieldEvidence = fields,
+            missingFields = missingFields.filterNot { it == "destination" && fields.destination.status == ScheduleFieldStatus.ABSENT },
+            needsReview = needsReview || listOf(fields.date, fields.time, fields.destination).any { it.status == ScheduleFieldStatus.NEEDS_REVIEW },
+        )
+    }
 
     /**
      * 일반적인 추정 경고와 달리 OCR 충돌은 잘못된 날짜를 조용히 저장할 수 있는 차단 사유다.
@@ -471,7 +497,7 @@ class ScheduleHybridParserService(
             rule.time != merged.time ||
             rule.origin != merged.origin ||
             rule.destination != merged.destination ||
-            rule.notes != merged.notes
+            rule.notes != merged.notes || rule.title != merged.title
 
     /**
      * 한국어의 `장소에서 약속`은 이동 출발지가 아니라 행사가 열리는 장소를 뜻하는 경우가 많다.
@@ -494,6 +520,8 @@ class ScheduleHybridParserService(
             destinationName = ai.originName,
             destinationAddress = ai.originAddress,
             destinationConfidence = ai.originConfidence,
+            destinationEvidence = ai.originEvidence,
+            originEvidence = null,
         )
     }
 
@@ -542,39 +570,45 @@ class ScheduleHybridParserService(
         ai: ScheduleAiParseResult,
         sourceText: String,
         inputType: ScheduleParseInputType,
+        referenceDate: String,
         durationMinutes: Int,
     ): ScheduleParseDto {
-        val confidentAiDate = ai.date.takeConfident(ai.dateConfidence)?.takeIf(::isValidDate)
-        val confidentAiTime = ai.time.takeConfident(ai.timeConfidence)?.takeIf(::isValidTime)
-        val canOverrideCorrectedFields = rule.warnings.any { "정정 표현을 감지" in it }
-        // 일반 입력은 사용자가 명시한 규칙 값을 보존한다. 다만 `금요일 아니 토요일`처럼
-        // 앞의 값을 명시적으로 취소한 문장은, 높은 신뢰도의 AI 결과가 첫 후보를 교정할 수 있다.
-        // 정정 표지가 없는 단순 충돌에는 이 예외를 적용하지 않아 AI의 임의 선택을 막는다.
-        val date = if (canOverrideCorrectedFields && confidentAiDate != null) {
-            confidentAiDate
-        } else {
-            rule.date ?: confidentAiDate
+        fun groundedTemporal(value: String?, confidence: Double, excerpt: String?, field: String): String? {
+            val candidate = value.takeConfident(confidence) ?: return null
+            if (excerpt.isNullOrBlank() || evidenceService.excerpt(sourceText, excerpt).isEmpty()) return null
+            val interpreted = runCatching { ruleParser.parse(excerpt, inputType, referenceDate, durationMinutes) }.getOrNull() ?: return null
+            val expected = if (field == "date") interpreted.date else interpreted.time
+            return candidate.takeIf { it == expected }
         }
-        val time = if (canOverrideCorrectedFields && confidentAiTime != null) {
-            confidentAiTime
-        } else {
-            rule.time ?: confidentAiTime
+        // Self-correction is resolved by typed rules. An AI value cannot resurrect a canceled
+        // candidate, change a different field, or invent a date/time merely because it is valid.
+        val date = rule.date ?: groundedTemporal(ai.date, ai.dateConfidence, ai.dateEvidence, "date")?.takeIf(::isValidDate)
+        val time = rule.time ?: groundedTemporal(ai.time, ai.timeConfidence, ai.timeEvidence, "time")?.takeIf(::isValidTime)
+        fun groundedPlace(name: String?, address: String?, excerpt: String?): SchedulePlaceDto? {
+            if (excerpt != null && evidenceService.excerpt(sourceText, excerpt).isEmpty()) return null
+            val writtenName = name?.takeIf { evidenceService.excerpt(sourceText, it).isNotEmpty() }
+            val writtenAddress = address?.takeIf { evidenceService.excerpt(sourceText, it).isNotEmpty() }
+            val place = toPlace(writtenName, writtenAddress) ?: return null
+            if (excerpt != null && listOfNotNull(writtenName, writtenAddress).none { evidenceService.excerpt(excerpt, it).isNotEmpty() }) return null
+            return place.takeIf { hasSourcePlaceEvidence(it, sourceText) }
         }
         // 규칙 파서가 "A -> B" 같은 이동 표현을 놓친 경우 AI가 보완한 출발지를 반영한다.
         // 단, 사용자가 명시한 규칙 결과를 AI가 덮어쓰지 않도록 rule.origin이 비어 있을 때만 채운다.
         val origin = rule.origin ?: ai.originConfidence
             .takeIf { it >= aiConfidenceThreshold }
             ?.let {
-                toPlace(ai.originName, ai.originAddress)
+                groundedPlace(ai.originName, ai.originAddress, ai.originEvidence)
             }
+            ?.takeIf { hasSourcePlaceEvidence(it, sourceText) }
         val explicitRuleTitle = rule.title
             ?.trim()
             ?.takeIf { it.isNotBlank() && !rule.titleDerivedFromTimeOrPlace }
         val aiDestination = ai.destinationConfidence
             .takeIf { it >= aiConfidenceThreshold }
             ?.let {
-                toPlace(ai.destinationName, ai.destinationAddress)
+                groundedPlace(ai.destinationName, ai.destinationAddress, ai.destinationEvidence)
             }
+            ?.takeIf { hasSourcePlaceEvidence(it, sourceText) }
             ?.takeUnless { place ->
                 rule.destination == null && explicitRuleTitle != null &&
                     (explicitRuleTitle.equals(place.name, ignoreCase = true) || explicitRuleTitle.equals(place.address, ignoreCase = true))
@@ -589,7 +623,11 @@ class ScheduleHybridParserService(
             rule.notes?.takeIf { it.isNotBlank() },
             summary?.let { "일정 내용: $it" },
         ).distinct().joinToString("\n").takeIf { it.isNotBlank() }
-        val title = explicitRuleTitle ?: buildTitle(destination, time)
+        val groundedAiTitle = ai.title.takeConfident(ai.titleConfidence)?.takeIf {
+            !ai.titleEvidence.isNullOrBlank() && evidenceService.excerpt(sourceText, ai.titleEvidence).isNotEmpty() &&
+                evidenceService.excerpt(ai.titleEvidence, it).isNotEmpty()
+        }
+        val title = explicitRuleTitle ?: groundedAiTitle ?: buildTitle(destination, time)
         val dateTime = toDateTime(date, time)
         val resolvedEnd = ruleParser.resolveScheduleEnd(
             sourceText = sourceText,
@@ -597,17 +635,10 @@ class ScheduleHybridParserService(
             startDateTime = dateTime,
             defaultDurationMinutes = durationMinutes,
         )
-        val mergedWarnings = if (canOverrideCorrectedFields && time != rule.time) {
-            // 첫 시각에 대한 기존 추정 문구가 남으면 최종 정정 시각과 모순되므로 새 AI 경고가
-            // 최종 값 기준으로 만들어질 수 있게 제거한다.
-            rule.warnings.filterNot { "오전·오후가 없어" in it }
-        } else {
-            rule.warnings
-        }
 
         return rule.copy(
             title = title,
-            titleDerivedFromTimeOrPlace = title != null && explicitRuleTitle == null,
+            titleDerivedFromTimeOrPlace = title != null && explicitRuleTitle == null && groundedAiTitle == null,
             notes = notes,
             date = date,
             time = time,
@@ -619,8 +650,21 @@ class ScheduleHybridParserService(
             hasExplicitEndTime = resolvedEnd.hasExplicitEndTime,
             origin = origin,
             destination = destination,
-            warnings = mergedWarnings,
+            warnings = rule.warnings,
         )
+    }
+
+    /** AI 신뢰도만으로 장소를 채우지 않는다. 원문에 실제로 언급된 장소 근거가 필요하다. */
+    private fun hasSourcePlaceEvidence(place: SchedulePlaceDto, sourceText: String): Boolean {
+        val compactSource = sourceText.replace(Regex("""\s+"""), "").lowercase()
+        return listOfNotNull(place.name, place.address).any { value ->
+            val compactValue = value.replace(Regex("""\s+"""), "").lowercase()
+            if (compactValue.isBlank() || compactValue !in compactSource) return@any false
+            ruleParser.hasNaturalPlaceEvidence(value) ||
+                Regex("""${Regex.escape(compactValue)}(?:에서|으로|로|까지|도착|출발)""").containsMatchIn(compactSource) ||
+                Regex("""(?:장소|도착지|출발지|위치|주소)[:：]?${Regex.escape(compactValue)}""").containsMatchIn(compactSource) ||
+                Regex("""(?:->|=>|→|➜|➡)${Regex.escape(compactValue)}(?:까지|도착|$)|${Regex.escape(compactValue)}(?:->|=>|→|➜|➡)""").containsMatchIn(compactSource)
+        }
     }
 
     /**
@@ -693,7 +737,7 @@ class ScheduleHybridParserService(
     }
 
     private fun String?.takeConfident(confidence: Double): String? =
-        this?.trim()?.takeIf { it.isNotBlank() && confidence >= aiConfidenceThreshold }
+        this?.trim()?.takeIf { it.isNotBlank() && confidence.isFinite() && confidence >= aiConfidenceThreshold }
 
     private fun toPlace(name: String?, address: String?): SchedulePlaceDto? {
         val normalizedName = name?.trim()?.takeIf { it.isNotBlank() }

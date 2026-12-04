@@ -75,6 +75,10 @@ class ScheduleDepartureEtaService(
     fun getDepartureStatus(memberId: Long, scheduleId: Long): ScheduleDepartureEtaStatusDto =
         readDepartureDetail(memberId, scheduleId).status
 
+    @Transactional(readOnly = true)
+    fun getAlarmStatus(memberId: Long, scheduleId: Long): ScheduleDepartureEtaStatusDto =
+        readDepartureDetail(memberId, scheduleId, activeAlarmOnly = true).status
+
     internal fun selectedTimetableArrivalAtDeparture(schedule: Schedule, job: SchedulePushJob): Instant? {
         if (job.lastPredictedArrivalAt != null || job.lastEtaTravelMode != ScheduleTravelMode.TRANSIT ||
             job.lastEtaStale != true || job.lastEffectiveTransitRouteJson == null) return null
@@ -98,7 +102,7 @@ class ScheduleDepartureEtaService(
         EffectiveTransitRouteSnapshot.parse(objectMapper, json)?.withTimetableAlarm(alarm, boardingBufferSeconds)
 
     @Transactional(readOnly = true)
-    internal fun readDepartureDetail(memberId: Long, scheduleId: Long): DepartureDetailRead {
+    internal fun readDepartureDetail(memberId: Long, scheduleId: Long, activeAlarmOnly: Boolean = false): DepartureDetailRead {
         // ETA 계산 계약은 그대로 두고, sharing-off에서만 dormant grant를 포함하는 native
         // detail query를 선택하지 않아 타 회원 일정의 존재 자체를 노출하지 않는다.
         val schedule = if (scheduleAccessPolicy.isSharingDisabled()) {
@@ -119,6 +123,10 @@ class ScheduleDepartureEtaService(
             travelPlanRepository.findByScheduleIdAndMemberIdAndDeletedFalse(scheduleId, memberId)
         }
         val route = resolveRoute(schedule, memberId, personal)
+        if (activeAlarmOnly && (route?.notificationEnabled != true ||
+                route.travelMode !in setOf(ScheduleTravelMode.CAR, ScheduleTravelMode.TRANSIT) || schedule.allDay)) {
+            return DepartureDetailRead(statusFromSavedRoute(schedule, scheduleId, null), null)
+        }
         val job = pushJobRepository.findByScheduleIdAndMemberId(scheduleId, memberId)
         var departed: DepartedTransitSnapshotKey? = null
         val frozenCar = job != null && scheduleId in legacyDrivingDepartures(memberId, listOf(job)) &&
@@ -159,7 +167,7 @@ class ScheduleDepartureEtaService(
         return visibleSchedules.mapNotNull { schedule ->
             val scheduleId = requireNotNull(schedule.id)
             val route = resolveRoute(schedule, memberId, plans[scheduleId])
-            if (route?.travelMode !in setOf(ScheduleTravelMode.CAR, ScheduleTravelMode.TRANSIT)) return@mapNotNull null
+            if (route?.notificationEnabled != true || schedule.allDay || route.travelMode !in setOf(ScheduleTravelMode.CAR, ScheduleTravelMode.TRANSIT)) return@mapNotNull null
             val job = jobs[scheduleId] ?: return@mapNotNull null
             val frozenCar = scheduleId in frozenCars && matchesOriginalDrivingInput(schedule, plans[scheduleId], job)
             val status = departureStatusFromJob(schedule, scheduleId, route, job, frozenCar)

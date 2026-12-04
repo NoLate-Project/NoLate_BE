@@ -1,0 +1,66 @@
+{
+  "scheduleId": 120405,
+  "simulator": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+  "registeredInInstalledAppAt": "2026-12-03T11:49:30.516789Z",
+  "appointment": "2026-12-03T23:30:00Z",
+  "recommendedDeparture": "2026-12-03T22:10:23Z",
+  "firstMorningWorker": "first-morning-drive.json",
+  "lastEvaluationBeforeAlarm": {
+    "schedule_id": 120405,
+    "evaluated_at": "2026-12-03T22:08:57.026529Z",
+    "eta_source": "LIVE_PROVIDER",
+    "eta_stale": false,
+    "failure_reason": null,
+    "travel_minutes": 80,
+    "recommended_departure_at": "2026-12-03T22:10:23Z",
+    "predicted_arrival_at": "2026-12-03T23:30:00Z"
+  },
+  "nativeBanner": {
+    "stage": "banner",
+    "at": "2026-12-03T22:10:24.511686+00:00",
+    "scheduleId": "120405",
+    "due": "2026-12-03T22:10:23+00:00",
+    "label": "NOLATE, 지금, 지금 출발하세요, 'ETA E2E real isolated fixture'에 늦지 않으려면 지금 출발하세요., 긴급"
+  },
+  "scheduleOpenedAt": "2026-12-03T22:10:30.221897+00:00",
+  "lastNotification": {
+    "generation": "0",
+    "id": "120405",
+    "identifier": "nolate.departure.4e100e08-9fc4-5a5b-be9e-321e57e77bba",
+    "occurrence": "M0"
+  },
+  "nativeDrivingScreen": {
+    "observedAt": "2026-12-03T22:10:36.500994+00:00",
+    "label": "신림역, 08:27 도착 예정, 77분 · 31.3km 남음"
+  },
+  "simulatedMovementAt": "2026-12-03T22:10:48.548681Z",
+  "initialTraffic": {
+    "providerRequestAt": "2026-12-03T22:10:33.511Z",
+    "option": "2",
+    "totalTime": 4593,
+    "totalDistance": 31274,
+    "geometryHash": "8c56bcb5f8cf9252dcf72fa47149e291c95d461b61d97b1be0325b1d90bfe301",
+    "estimatedArrivalAtLookup": "2026-12-03T23:27:06.511000+00:00"
+  },
+  "afterDeviation": {
+    "providerRequestAt": "2026-12-03T22:11:16.214Z",
+    "option": "2",
+    "totalTime": 4499,
+    "totalDistance": 31112,
+    "geometryHash": "c0083ef11961fb3467e68104232f06c9082d20d5c8857148517c3f1e691288ea",
+    "estimatedArrivalAtLookup": "2026-12-03T23:26:15.214000+00:00"
+  },
+  "atDestination": {
+    "observedAt": "2026-12-03T22:26:02.946209+00:00",
+    "appInstruction": "목적지에 도착했어요",
+    "appSummary": "신림역, 도착",
+    "state": {
+      "acceptedFix": 1796336759965,
+      "remaining": 0,
+      "seconds": 0,
+      "status": "ARRIVED"
+    }
+  },
+  "fieldTrip": false,
+  "limits": "실제 TMAP 도로를 따라 시뮬레이터 GPS를 최대 36m/s로 이동시켰다. 07:26은 시뮬레이터 안내 종료 시각이다. 야간 내내 앱을 백그라운드에 둔 원격 푸시나 운전자 도착 오차는 검증하지 않았다."
+}

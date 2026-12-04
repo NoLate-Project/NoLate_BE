@@ -1,0 +1,18 @@
+{
+  "observedAt": "2026-12-01T18:09:58.902506Z",
+  "serverStorage": "isolated in-memory H2",
+  "lastSavedWorkerSnapshot": [
+    {
+      "scheduleId": 363,
+      "nextCheckAt": "2026-12-01T21:05:00Z",
+      "lastCheckedAt": null
+    },
+    {
+      "scheduleId": 364,
+      "nextCheckAt": "2026-12-01T23:31:00Z",
+      "lastCheckedAt": null
+    }
+  ],
+  "morningWorkerAndTapConfirmed": false,
+  "assessment": "마지막 보존 기록은 03:09 KST다. 두 일정의 첫 재조회는 06:05와 08:31로 예정돼 있었다. 다음 날 조사 시 당시 메모리 DB 프로세스와 관측기는 종료돼 있었고, 보존된 지정 시뮬레이터 로그에서 해당 출발 알림의 전달이나 탭을 특정할 수 없었다."
+}

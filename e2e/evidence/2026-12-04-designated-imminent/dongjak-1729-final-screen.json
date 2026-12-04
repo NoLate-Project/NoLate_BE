@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-04T17:42:05.674504+09:00",
+  "scheduleId": 122201,
+  "endStage": "passengerSimulationEnded",
+  "displayedDestinationArrival": true,
+  "visibleLabels": [
+    {
+      "id": "schedule-navigation-route-chip",
+      "text": "대중교통 길안내, 4호선 → 2호선, 환승 1회"
+    },
+    {
+      "id": "",
+      "text": "목적지에 도착했어요"
+    },
+    {
+      "id": null,
+      "text": "목적지에 도착했어요"
+    }
+  ],
+  "fieldTrip": false
+}

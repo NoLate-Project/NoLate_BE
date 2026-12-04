@@ -1,0 +1,52 @@
+{
+  "backend": {
+    "TransitEtaCalculationServiceTest": {
+      "tests": 88,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "TransitJourneyTimetableEnricherTest": {
+      "tests": 29,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "TimetableDeparturePlanPolicyTest": {
+      "tests": 4,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "ScheduleDepartureEtaServiceTest": {
+      "tests": 159,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "SchedulePushJobWorkerTest": {
+      "tests": 114,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    }
+  },
+  "backendTotal": 394,
+  "frontend": {
+    "effectiveTransitRoutePresentation and transitEtaTrustPresentation": {
+      "tests": 69,
+      "suites": 2,
+      "failed": 0
+    }
+  },
+  "redBeforeRouteIdentityFix": [
+    "QUOTA_WITH_PLAN_OTHER_ROUTE",
+    "QUOTA_WITH_PLAN_ALTERNATIVE"
+  ],
+  "alarmBoundaryCoverageSeconds": [
+    -1,
+    0,
+    25
+  ],
+  "scope": "Local Kotlin schedule/traffic tests and Jest presentation tests. No passenger measurement."
+}

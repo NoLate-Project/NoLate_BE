@@ -1,0 +1,103 @@
+{
+  "scheduleId": 120709,
+  "environment": "Designated simulator, app-created transit schedule, normal wall clock, navigation driven by simulated locations.",
+  "appointment": "2026-12-04T04:35:00Z",
+  "registeredAlarm": {
+    "id": 120709,
+    "occurrence": "M0",
+    "generation": "0",
+    "identifier": "nolate.departure.6a43860a-65b6-52a3-a42d-a7d0bf133c9e",
+    "triggerAt": "2026-12-04T13:06:00+09:00"
+  },
+  "events": [
+    {
+      "at": "2026-12-04T12:57:17.515806+09:00",
+      "stage": "homeBeforeWorker"
+    },
+    {
+      "at": "2026-12-04T13:06:00.195692+09:00",
+      "stage": "observedOsDelivery",
+      "generation": "0"
+    },
+    {
+      "at": "2026-12-04T13:06:02.371403+09:00",
+      "stage": "notificationBodyTappedOnce"
+    },
+    {
+      "at": "2026-12-04T13:06:08.338171+09:00",
+      "stage": "sameScheduleAfterOneTap"
+    },
+    {
+      "at": "2026-12-04T13:06:10.200105+09:00",
+      "stage": "armed"
+    }
+  ],
+  "openRoute": {
+    "basis": "TIMETABLE",
+    "arrival": "2026-12-04T04:29:43Z",
+    "displayedArrival": "13:29 도착 예상 · 시간표 기준 · 탑승 미확인"
+  },
+  "timetable": {
+    "arrival": "2026-12-04T04:29:43Z",
+    "departure": "2026-12-04T04:06:00Z",
+    "identity": "bda096829f1873f08ce742bd6aabe380f883162fe540db96fb76f7ed5080e82e",
+    "provider": "odsay",
+    "rides": [
+      {
+        "basis": "TIMETABLE",
+        "from": "동작",
+        "line": "수도권 4호선",
+        "plannedAlight": "2026-12-04T04:13:00Z",
+        "plannedBoard": "2026-12-04T04:08:30Z",
+        "scheduledTrain": "4597",
+        "sequence": 1,
+        "terminal": "오이도",
+        "to": "사당"
+      },
+      {
+        "basis": "TIMETABLE",
+        "from": "사당",
+        "line": "수도권 2호선",
+        "plannedAlight": "2026-12-04T04:28:30Z",
+        "plannedBoard": "2026-12-04T04:21:00Z",
+        "scheduledTrain": "2230",
+        "sequence": 3,
+        "terminal": "성수",
+        "to": "신림"
+      }
+    ]
+  },
+  "firstAlightAction": {
+    "at": "2026-12-04T13:12:13.930740+09:00",
+    "label": "시간표 기준 · 13:13 사당 하차"
+  },
+  "transferAction": {
+    "at": "2026-12-04T13:13:07.275918+09:00",
+    "action": "시간표 기준 · 13:21 사당 환승"
+  },
+  "publicSource": {
+    "at": "2026-12-04T13:10:12.424056+09:00",
+    "station": "사당",
+    "provider": "Seoul realtimeStationArrival",
+    "status": 500,
+    "code": "ERROR-337",
+    "message": "데이터요청은 일일 호출건수 최대 1000건을 넘을 수 없습니다. "
+  },
+  "fieldTrip": false,
+  "secondAlightAction": {
+    "at": "2026-12-04T13:21:01.580552+09:00",
+    "action": "시간표 기준 · 13:28 신림 하차"
+  },
+  "finalWalkAction": {
+    "at": "2026-12-04T13:29:17.733842+09:00",
+    "label": "시간표 기준 · 13:29 도착 예정"
+  },
+  "finalWalkStartedAt": "2026-12-04T13:28:32.344536+09:00",
+  "simulatorDestination": {
+    "observedAt": "2026-12-04T13:30:11.638083+09:00",
+    "displayedArrival": true,
+    "terminalStatus": "STOPPED",
+    "terminalReason": "DESTINATION_ARRIVED",
+    "sameSession": true
+  }
+}

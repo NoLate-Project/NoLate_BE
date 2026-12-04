@@ -1,0 +1,64 @@
+{
+  "provider": "ODSAY_WALK_V2",
+  "sourceSeedSha256": "062df6d3459c1601310b604372d90907f66e47f9a8b6472811ee84a973330770",
+  "physicalHttpCalls": 1,
+  "retries": 0,
+  "budget": 1,
+  "requestedVariants": [
+    "reco",
+    "short"
+  ],
+  "observedAt": "2026-11-30T05:26:04.521553+00:00",
+  "httpStatus": 200,
+  "responseSha256": "ead34d8df9034c388ec3dc909ae69b43aad2859930cf84a128a2b82bae994760",
+  "responses": [
+    {
+      "scope": "PIN_TO_DECLARED_ENTRANCE",
+      "hasPathResult": true,
+      "variantKeys": [
+        "recommend"
+      ],
+      "recommend": {
+        "distance": 423,
+        "duration": 385,
+        "linkCount": 9,
+        "actualStartGapMeters": 11.5,
+        "actualEndGapMeters": 4.85
+      }
+    },
+    {
+      "scope": "EXISTING_ROUTE_BOUNDARY",
+      "hasPathResult": true,
+      "variantKeys": [
+        "recommend"
+      ],
+      "recommend": {
+        "distance": 472,
+        "duration": 431,
+        "linkCount": 11,
+        "actualStartGapMeters": 11.5,
+        "actualEndGapMeters": 0.57
+      }
+    },
+    {
+      "scope": "EXISTING_END_TO_DECLARED_ENTRANCE",
+      "hasPathResult": true,
+      "variantKeys": [
+        "recommend"
+      ],
+      "recommend": {
+        "distance": 59,
+        "duration": 56,
+        "linkCount": 6,
+        "actualStartGapMeters": 0.57,
+        "actualEndGapMeters": 4.85
+      }
+    }
+  ],
+  "pathCount": 3,
+  "classification": "PUBLIC_ODsay_WALKING_GEOMETRY_CONNECTOR_AUDIT",
+  "linkedEvidence": "dongjak-north-1350-live-comparison.json",
+  "sameAccessWalkVerified": false,
+  "originalApproachKept": true,
+  "conclusion": "The walking path begins 11.5 m from the supplied origin. The original endpoint and the declared entrance are not interchangeable. No complete replacement for the saved approach walk was verified."
+}

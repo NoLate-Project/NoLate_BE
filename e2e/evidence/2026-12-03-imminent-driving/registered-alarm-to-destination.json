@@ -1,0 +1,685 @@
+{
+  "environment": "iOS 보조 시뮬레이터, 로컬 H2, 실제 TMAP·iOS 알림·설치 앱, 모의 GPS. 현장 운전자 없음.",
+  "scheduleId": 120437,
+  "createdAt": "2026-12-03T12:37:23.601803Z",
+  "registeredTravelMode": "CAR",
+  "appointment": "2026-12-03T13:36:00Z",
+  "initialDeparture": "2026-12-03T12:45:25Z",
+  "savedForecastArrival": "2026-12-03T13:36:00.000Z",
+  "origin": {
+    "name": "노원역",
+    "address": null,
+    "lat": 37.65636195,
+    "lng": 127.06342739
+  },
+  "destination": {
+    "name": "신림역",
+    "address": null,
+    "lat": 37.48426844,
+    "lng": 126.92977778
+  },
+  "savedSearchOption": "2",
+  "savedTrafficSeconds": 3035,
+  "workerEvaluations": [
+    {
+      "schedule_id": 120437,
+      "evaluated_at": "2026-12-03T12:38:22.28569Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 51,
+      "recommended_departure_at": "2026-12-03T12:45:25Z",
+      "predicted_arrival_at": "2026-12-03T13:36:00Z"
+    },
+    {
+      "schedule_id": 120437,
+      "evaluated_at": "2026-12-03T12:39:23.462412Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 51,
+      "recommended_departure_at": "2026-12-03T12:45:25Z",
+      "predicted_arrival_at": "2026-12-03T13:36:00Z"
+    },
+    {
+      "schedule_id": 120437,
+      "evaluated_at": "2026-12-03T12:40:24.608124Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 51,
+      "recommended_departure_at": "2026-12-03T12:45:25Z",
+      "predicted_arrival_at": "2026-12-03T13:36:00Z"
+    },
+    {
+      "schedule_id": 120437,
+      "evaluated_at": "2026-12-03T12:41:25.924737Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 51,
+      "recommended_departure_at": "2026-12-03T12:45:25Z",
+      "predicted_arrival_at": "2026-12-03T13:36:00Z"
+    },
+    {
+      "schedule_id": 120437,
+      "evaluated_at": "2026-12-03T12:42:27.5607Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 51,
+      "recommended_departure_at": "2026-12-03T12:45:25Z",
+      "predicted_arrival_at": "2026-12-03T13:36:00Z"
+    },
+    {
+      "schedule_id": 120437,
+      "evaluated_at": "2026-12-03T12:43:28.719226Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 51,
+      "recommended_departure_at": "2026-12-03T12:45:25Z",
+      "predicted_arrival_at": "2026-12-03T13:36:00Z"
+    },
+    {
+      "schedule_id": 120437,
+      "evaluated_at": "2026-12-03T12:44:29.991049Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 51,
+      "recommended_departure_at": "2026-12-03T12:45:25Z",
+      "predicted_arrival_at": "2026-12-03T13:36:00Z"
+    },
+    {
+      "schedule_id": 120437,
+      "evaluated_at": "2026-12-03T12:45:31.319238Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 47,
+      "recommended_departure_at": "2026-12-03T12:49:02Z",
+      "predicted_arrival_at": "2026-12-03T13:36:00Z"
+    },
+    {
+      "schedule_id": 120437,
+      "evaluated_at": "2026-12-03T12:46:31.524006Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 48,
+      "recommended_departure_at": "2026-12-03T12:48:51Z",
+      "predicted_arrival_at": "2026-12-03T13:36:00Z"
+    }
+  ],
+  "ios": [
+    {
+      "at": "2026-12-03T21:44:27.451424+09:00",
+      "pending": [
+        {
+          "id": 120437,
+          "occurrence": "M0",
+          "generation": "0",
+          "identifier": "nolate.departure.db98d1c9-4796-5474-ad5b-f9713aa028cf",
+          "triggerAt": "2026-12-03T21:45:25+09:00"
+        }
+      ],
+      "delivered": []
+    },
+    {
+      "at": "2026-12-03T21:45:25.252544+09:00",
+      "pending": [],
+      "delivered": [
+        {
+          "id": 120437,
+          "occurrence": "M0",
+          "generation": "0",
+          "identifier": "nolate.departure.db98d1c9-4796-5474-ad5b-f9713aa028cf",
+          "triggerAt": "2026-12-03T21:45:25+09:00"
+        }
+      ]
+    }
+  ],
+  "tappedNotification": {
+    "generation": "0",
+    "id": "120437",
+    "identifier": "nolate.departure.db98d1c9-4796-5474-ad5b-f9713aa028cf",
+    "occurrence": "M0"
+  },
+  "linkedScreen": [
+    {
+      "arrival": "2026-12-03T13:36:00.000Z",
+      "clock": "2026-12-03T12:45:25.000Z",
+      "departure": "권장 출발",
+      "id": "120437",
+      "mode": "CAR",
+      "steps": [
+        {
+          "title": "노원역",
+          "type": "ORIGIN"
+        },
+        {
+          "title": "상계로를 따라 546m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "교차로에서 노원구청 방면으로 좌회전 후 노해로75길을 따라 176m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "교차로에서 우회전 후 노해로를 따라 385m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "교차로에서 동부간선도로(성수) 방면으로 좌회전 후 마들로를 따라 1448m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "분기점에서 성수대교 방면으로 왼쪽 도시고속도로 입구 후 동부간선도로를 따라 13601m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "강변북로, 690m",
+          "type": "DRIVE"
+        },
+        {
+          "title": "성수대교JC에서 한강대교 방면으로 오른쪽 방향 후 강변북로를 따라 6855m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "한강대교북단에서 신용산역 방면으로 오른쪽 방향 후 강변북로를 따라 172m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "한강대교북단에서 한강대교 방면으로 오른쪽 도시고속도로 출구 후 강변북로를 따라 176m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "이촌로46길, 281m",
+          "type": "DRIVE"
+        },
+        {
+          "title": "한강대교북단에서 한강대교 방면으로 좌회전 후 이촌로를 따라 285m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "한강대교북단에서 한강대교 방면으로 좌회전 후 일반도로를 따라 33m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "양녕로, 1204m",
+          "type": "DRIVE"
+        },
+        {
+          "title": "분기점에서 상도터널 방면으로 왼쪽 방향 후 양녕로를 따라 292m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "상도터널에서 터널 후 양녕로를 따라 1126m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "상도 지하차도에서 지하차도 후 양녕로를 따라 143m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "신상도 지하차도에서 지하차도 후 양녕로를 따라 902m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "국사봉터널에서 터널 후 양녕로를 따라 1416m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "교차로에서 우회전 후 남부순환로를 따라 1538m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "신림역에서 서원역 방면으로 좌회전 후 신림로를 따라 5m 이동",
+          "type": "DRIVE"
+        },
+        {
+          "title": "도착",
+          "type": "DRIVE"
+        },
+        {
+          "title": "신림역",
+          "type": "DESTINATION"
+        }
+      ],
+      "type": "scheduleRoute"
+    }
+  ],
+  "entry": {
+    "stage": "tappedDeparture",
+    "at": "2026-12-03T12:45:33.624971+00:00",
+    "id": 120437
+  },
+  "observedRoad": {
+    "stage": "trafficAtNavigationStart",
+    "at": "2026-12-03T12:46:49.976249+00:00",
+    "scheduleId": "120437",
+    "option": "2",
+    "status": null,
+    "path": null,
+    "totalDistance": 31270,
+    "totalTime": 2818,
+    "providerRequestAt": null,
+    "source": "acceptedRouteInInstalledApp",
+    "capturedAt": "2026-12-03T12:46:47.138Z",
+    "geometryHash": "89520f5314ebfdcfe38e138a37d4f22ef38cc9ee762ea73463d8d19d2537b04e",
+    "origin": [
+      127.06339406133604,
+      37.65637353715885
+    ],
+    "destination": [
+      126.92975278443092,
+      37.48426614975921
+    ],
+    "timeSource": "앱이 채택한 TMAP 응답을 주행 화면에서 읽었다. 경로 시작·응답 수신의 정확한 초는 보존되지 않았다."
+  },
+  "departure": {
+    "stage": "movementDeparture",
+    "at": "2026-12-03T12:47:03.545493+00:00",
+    "scheduleId": "120437",
+    "schedule": {
+      "actualDeparture": "2026-12-03T12:46:59.830740Z",
+      "id": 120437,
+      "observedStatus": {
+        "arrival": null,
+        "evaluated": "2026-12-03T12:47:02.454217Z",
+        "recommended": "2026-12-03T12:45:25Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true
+      },
+      "originalDeparture": "2026-12-03T12:45:25Z",
+      "readAt": "2026-12-03T12:47:02.483Z",
+      "target": "2026-12-03T13:36:00Z"
+    },
+    "labels": {
+      "driving-navigation-instruction": "200m, 노원역에서 태릉,강릉 방면으로 좌회전 후 동일로를 따라 159m 이동",
+      "driving-navigation-arrival-summary": "신림역, 22:33 도착 예정, 47분 · 31.2km 남음"
+    },
+    "state": {
+      "acceptedFix": 1796302021629,
+      "remaining": 31196,
+      "seconds": 2806,
+      "status": "GUIDING"
+    }
+  },
+  "deviation": {
+    "stage": "offRoad",
+    "at": "2026-12-03T12:47:19.596282+00:00",
+    "scheduleId": "120437",
+    "screen": {
+      "acceptedFix": 1796302037920,
+      "remaining": null,
+      "seconds": null,
+      "status": "OFF_ROUTE"
+    },
+    "labels": {
+      "driving-navigation-instruction": "경로를 벗어났어요",
+      "driving-navigation-arrival-summary": "신림역, 자차 길안내"
+    }
+  },
+  "replacementHttp": {
+    "stage": "trafficAfterDeviation",
+    "at": "2026-12-03T12:47:27.437720+00:00",
+    "scheduleId": "120437",
+    "option": "2",
+    "status": 200,
+    "path": "/tmap/routes",
+    "totalDistance": 31113,
+    "totalTime": 2828,
+    "providerRequestAt": "2026-12-03T12:47:26.588Z",
+    "source": "capturedHttpResponse",
+    "capturedAt": null,
+    "geometryHash": "4e53b82614a49e3d0b4490446c393668abf04d6647618942075b2cf533e88ebf",
+    "origin": [
+      127.06243862889903,
+      37.65511255554498
+    ],
+    "destination": [
+      126.92975278443092,
+      37.48426614975921
+    ],
+    "estimatedArrivalAtLookup": "2026-12-03T13:34:34.588000+00:00"
+  },
+  "replacementInApp": {
+    "stage": "followingReplacement",
+    "at": "2026-12-03T12:47:29.630874+00:00",
+    "scheduleId": "120437",
+    "roadMeters": 31131,
+    "positionSource": "CoreSimulator",
+    "labels": {
+      "driving-navigation-instruction": "19m, 교차로에서 우회전 후 노해로81길을 따라 41m 이동",
+      "driving-navigation-arrival-summary": "신림역, 22:34 도착 예정, 48분 · 31.1km 남음"
+    }
+  },
+  "observationInterruptions": [
+    {
+      "stage": "resumedObservationInSameNavigation",
+      "at": "2026-12-03T12:46:09.823964+00:00",
+      "providerOption": "2",
+      "acceptedMeters": 31270,
+      "acceptedSeconds": 2818,
+      "initialHttpRowArchived": false
+    },
+    {
+      "stage": "carFollowingUnverified",
+      "at": "2026-12-03T12:46:15.627373+00:00",
+      "labels": {
+        "driving-navigation-instruction": "269m, 노원역에서 태릉,강릉 방면으로 좌회전 후 동일로를 따라 159m 이동",
+        "driving-navigation-arrival-summary": "신림역, 22:33 도착 예정, 47분 · 31.3km 남음"
+      },
+      "reason": "Command '['node', '/private/tmp/nolate-eta-real-e2e.q4x56uvp/opened-route.cjs']' returned non-zero exit status 1.",
+      "stoppedAt": "afterDeparture"
+    },
+    {
+      "stage": "resumedObservationInSameNavigation",
+      "at": "2026-12-03T12:46:47.897073+00:00",
+      "providerOption": "2",
+      "acceptedMeters": 31270,
+      "acceptedSeconds": 2818,
+      "initialHttpRowArchived": false
+    }
+  ],
+  "samplingNote": "초기 관측기의 시각 필드 충돌과 개발 도구 연결 충돌로 관측을 다시 연결했다. 같은 열린 주행에서 GPS를 다시 공급했다. 정상 주행 경로가 바뀐 뒤의 위치 입력은 연속으로 수집했다.",
+  "realDriverArrival": null,
+  "replacementSamples": [
+    {
+      "at": "2026-12-03T12:47:30.178522+00:00",
+      "acceptedFix": 1796302049452,
+      "remaining": 31068,
+      "seconds": 2814,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:47:57.082506+00:00",
+      "acceptedFix": 1796302076203,
+      "remaining": 30102,
+      "seconds": 2618,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:48:23.610452+00:00",
+      "acceptedFix": 1796302103014,
+      "remaining": 29137,
+      "seconds": 2500,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:48:49.983668+00:00",
+      "acceptedFix": 1796302128886,
+      "remaining": 28205,
+      "seconds": 2424,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:49:16.564045+00:00",
+      "acceptedFix": 1796302155714,
+      "remaining": 27239,
+      "seconds": 2376,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:49:43.071155+00:00",
+      "acceptedFix": 1796302182502,
+      "remaining": 26275,
+      "seconds": 2329,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:50:09.593386+00:00",
+      "acceptedFix": 1796302208396,
+      "remaining": 25343,
+      "seconds": 2283,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:50:35.876488+00:00",
+      "acceptedFix": 1796302235241,
+      "remaining": 24377,
+      "seconds": 2236,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:51:02.298661+00:00",
+      "acceptedFix": 1796302261088,
+      "remaining": 23446,
+      "seconds": 2190,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:51:28.586142+00:00",
+      "acceptedFix": 1796302287900,
+      "remaining": 22481,
+      "seconds": 2143,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:51:54.904853+00:00",
+      "acceptedFix": 1796302313741,
+      "remaining": 21551,
+      "seconds": 2098,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:52:21.511055+00:00",
+      "acceptedFix": 1796302340561,
+      "remaining": 20585,
+      "seconds": 2050,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:52:47.744317+00:00",
+      "acceptedFix": 1796302367372,
+      "remaining": 19620,
+      "seconds": 2003,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:53:13.935486+00:00",
+      "acceptedFix": 1796302393239,
+      "remaining": 18689,
+      "seconds": 1957,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:53:40.604711+00:00",
+      "acceptedFix": 1796302420060,
+      "remaining": 17723,
+      "seconds": 1910,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:54:07.172427+00:00",
+      "acceptedFix": 1796302446842,
+      "remaining": 16759,
+      "seconds": 1863,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:54:33.397343+00:00",
+      "acceptedFix": 1796302472738,
+      "remaining": 15827,
+      "seconds": 1817,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:54:59.436128+00:00",
+      "acceptedFix": 1796302498622,
+      "remaining": 14896,
+      "seconds": 1770,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:55:25.511902+00:00",
+      "acceptedFix": 1796302524446,
+      "remaining": 13965,
+      "seconds": 1711,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:55:52.291057+00:00",
+      "acceptedFix": 1796302551262,
+      "remaining": 13000,
+      "seconds": 1641,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:56:18.850658+00:00",
+      "acceptedFix": 1796302578107,
+      "remaining": 12034,
+      "seconds": 1570,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:56:45.382782+00:00",
+      "acceptedFix": 1796302604925,
+      "remaining": 11068,
+      "seconds": 1499,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:57:11.931489+00:00",
+      "acceptedFix": 1796302630755,
+      "remaining": 10138,
+      "seconds": 1431,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:57:38.219800+00:00",
+      "acceptedFix": 1796302657562,
+      "remaining": 9173,
+      "seconds": 1360,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:58:04.882279+00:00",
+      "acceptedFix": 1796302684356,
+      "remaining": 8208,
+      "seconds": 1289,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:58:31.542984+00:00",
+      "acceptedFix": 1796302710252,
+      "remaining": 7277,
+      "seconds": 1210,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:58:58.110229+00:00",
+      "acceptedFix": 1796302737072,
+      "remaining": 6311,
+      "seconds": 994,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:59:24.509202+00:00",
+      "acceptedFix": 1796302763884,
+      "remaining": 5346,
+      "seconds": 888,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T12:59:51.803687+00:00",
+      "acceptedFix": 1796302790698,
+      "remaining": 4381,
+      "seconds": 751,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T13:00:18.419867+00:00",
+      "acceptedFix": 1796302817516,
+      "remaining": 3415,
+      "seconds": 596,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T13:00:45.482504+00:00",
+      "acceptedFix": 1796302844398,
+      "remaining": 2448,
+      "seconds": 417,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T13:01:12.730719+00:00",
+      "acceptedFix": 1796302872128,
+      "remaining": 1449,
+      "seconds": 231,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T13:01:40.002921+00:00",
+      "acceptedFix": 1796302898935,
+      "remaining": 484,
+      "seconds": 77,
+      "status": "GUIDING"
+    },
+    {
+      "at": "2026-12-03T13:02:06.874750+00:00",
+      "acceptedFix": 1796302925792,
+      "remaining": 8,
+      "seconds": 1,
+      "status": "GUIDING"
+    }
+  ],
+  "simulatedArrival": {
+    "stage": "simulatedArrival",
+    "at": "2026-12-03T13:02:13.359884+00:00",
+    "scheduleId": "120437",
+    "instruction": "목적지에 도착했어요",
+    "summary": "신림역, 도착",
+    "screen": {
+      "activeRoad": {
+        "first": {
+          "latitude": 37.65511255554498,
+          "longitude": 127.06243862889903
+        },
+        "last": {
+          "latitude": 37.48426614975921,
+          "longitude": 126.92975278443092
+        },
+        "meters": 31115.930684827483,
+        "seconds": 2828,
+        "source": "refreshed"
+      },
+      "current": {
+        "acceptedFix": 1796302930610,
+        "remaining": 0,
+        "seconds": 0,
+        "status": "ARRIVED"
+      },
+      "destination": "신림역",
+      "id": "120437",
+      "origin": "노원역",
+      "recorded": true,
+      "type": "drivingNavigation"
+    },
+    "schedule": {
+      "actualDeparture": "2026-12-03T12:46:59.830740Z",
+      "id": 120437,
+      "observedStatus": {
+        "arrival": null,
+        "evaluated": "2026-12-03T13:02:13.116244Z",
+        "recommended": "2026-12-03T12:45:25Z",
+        "source": "SELECTED_ROUTE",
+        "stale": true
+      },
+      "originalDeparture": "2026-12-03T12:45:25Z",
+      "readAt": "2026-12-03T13:02:13.161Z",
+      "target": "2026-12-03T13:36:00Z"
+    },
+    "fieldTrip": false
+  },
+  "simulatedTripTiming": {
+    "acceptedArrivalFixAt": "2026-12-03T13:02:10.610000+00:00",
+    "displayedAtDeparture": "신림역, 22:33 도착 예정, 47분 · 31.2km 남음",
+    "observedDepartureMinusRegisteredRecommendationSeconds": 94.83074,
+    "arrivalMinusDisplayedMinuteSeconds": -1849.39,
+    "arrivalMinusAppointmentSeconds": -2029.39,
+    "sampleDefinition": "시뮬레이터에서 교체 도로를 초속 36m로 따라간 뒤 목적지에서 감속했다. 도착은 앱이 수락한 마지막 위치의 시각이며 예상 도착의 초는 화면에 표시한 분의 시작으로 두었다. 실도로 정확도 표본 수 0."
+  }
+}

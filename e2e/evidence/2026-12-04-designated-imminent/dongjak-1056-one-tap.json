@@ -1,0 +1,1025 @@
+{
+  "scheduleId": 120704,
+  "appointment": "2026-12-04T01:56:00Z",
+  "places": [
+    {
+      "name": "동작역[수도권4호선]",
+      "address": "서울 동작구 현충로 257",
+      "lat": 37.50298939,
+      "lng": 126.98063373
+    },
+    {
+      "name": "신림역",
+      "address": null,
+      "lat": 37.48426844,
+      "lng": 126.92977778
+    }
+  ],
+  "travelMode": "TRANSIT",
+  "savedDeparture": "2026-12-04T01:28:00Z",
+  "beforeAlarm": {
+    "alarms": [
+      {
+        "generation": 0,
+        "occurrenceId": "M10",
+        "scheduleId": "120704",
+        "triggerAt": "2026-12-04T01:18:00.000Z"
+      },
+      {
+        "generation": 0,
+        "occurrenceId": "M5",
+        "scheduleId": "120704",
+        "triggerAt": "2026-12-04T01:23:00.000Z"
+      },
+      {
+        "generation": 0,
+        "occurrenceId": "M0",
+        "scheduleId": "120704",
+        "triggerAt": "2026-12-04T01:28:00.000Z"
+      }
+    ],
+    "delivered": [],
+    "observedAt": "2026-12-04T01:15:45.218Z",
+    "os": [
+      {
+        "generation": "0",
+        "id": "120704",
+        "identifier": "nolate.departure.97d46653-7b48-59e5-8086-904cc8a1ebdc",
+        "occurrence": "M10",
+        "trigger": {
+          "class": "UNCalendarNotificationTrigger",
+          "dateComponents": {
+            "calendar": "gregorian",
+            "day": 4,
+            "hour": 1,
+            "isLeapMonth": false,
+            "minute": 18,
+            "month": 12,
+            "second": 0,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          },
+          "repeats": false,
+          "type": "calendar"
+        }
+      },
+      {
+        "generation": "0",
+        "id": "120704",
+        "identifier": "nolate.departure.2ebb5268-6db0-53c1-ab01-b075435b8ff8",
+        "occurrence": "M5",
+        "trigger": {
+          "class": "UNCalendarNotificationTrigger",
+          "dateComponents": {
+            "calendar": "gregorian",
+            "day": 4,
+            "hour": 1,
+            "isLeapMonth": false,
+            "minute": 23,
+            "month": 12,
+            "second": 0,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          },
+          "repeats": false,
+          "type": "calendar"
+        }
+      },
+      {
+        "generation": "0",
+        "id": "120704",
+        "identifier": "nolate.departure.dd09c9c8-7013-56e8-a88d-03f01978fde4",
+        "occurrence": "M0",
+        "trigger": {
+          "class": "UNCalendarNotificationTrigger",
+          "dateComponents": {
+            "calendar": "gregorian",
+            "day": 4,
+            "hour": 1,
+            "isLeapMonth": false,
+            "minute": 28,
+            "month": 12,
+            "second": 0,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          },
+          "repeats": false,
+          "type": "calendar"
+        }
+      }
+    ],
+    "statuses": [
+      {
+        "firstEvaluationDue": "2026-12-04T01:16:43.909140Z",
+        "futureRail": {
+          "arrival": "2026-12-04T01:47:43Z",
+          "departure": "2026-12-04T01:28:00Z",
+          "identity": "bda096829f1873f08ce742bd6aabe380f883162fe540db96fb76f7ed5080e82e",
+          "provider": "odsay",
+          "rides": [
+            {
+              "basis": "TIMETABLE",
+              "from": "동작",
+              "line": "수도권 4호선",
+              "plannedAlight": "2026-12-04T01:35:00Z",
+              "plannedBoard": "2026-12-04T01:30:30Z",
+              "scheduledTrain": "K4567",
+              "sequence": 1,
+              "terminal": "오이도",
+              "to": "사당"
+            },
+            {
+              "basis": "TIMETABLE",
+              "from": "사당",
+              "line": "수도권 2호선",
+              "plannedAlight": "2026-12-04T01:46:30Z",
+              "plannedBoard": "2026-12-04T01:39:00Z",
+              "scheduledTrain": "2170",
+              "sequence": 3,
+              "terminal": "성수",
+              "to": "신림"
+            }
+          ]
+        },
+        "id": "120704",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-04T01:28:00Z",
+        "source": "TIMETABLE_PROVIDER",
+        "stale": true,
+        "travelMinutes": 25
+      }
+    ],
+    "summaries": [
+      {
+        "recommendedDepartureAt": "2026-12-04T01:28:00Z",
+        "scheduleId": 120704,
+        "targetArrivalAt": "2026-12-04T01:56:00Z",
+        "travelMinutes": null
+      }
+    ]
+  },
+  "installedUpdate": {
+    "at": "2026-12-04T10:26:00.631612+09:00",
+    "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+    "sha256": "c675cececaee796bec8b6a922640b363a8c2354a25f3b5cfa2ff0218f2d17f12",
+    "unchangedNative": true,
+    "beforeAlarm": "2026-12-04T01:28:00.000Z",
+    "status": {
+      "firstEvaluationDue": "2026-12-04T01:26:50.011713Z",
+      "futureRail": {
+        "arrival": "2026-12-04T01:47:43Z",
+        "departure": "2026-12-04T01:28:00Z",
+        "identity": "bda096829f1873f08ce742bd6aabe380f883162fe540db96fb76f7ed5080e82e",
+        "provider": "odsay",
+        "rides": [
+          {
+            "basis": "TIMETABLE",
+            "from": "동작",
+            "line": "수도권 4호선",
+            "plannedAlight": "2026-12-04T01:35:00Z",
+            "plannedBoard": "2026-12-04T01:30:30Z",
+            "scheduledTrain": "K4567",
+            "sequence": 1,
+            "terminal": "오이도",
+            "to": "사당"
+          },
+          {
+            "basis": "TIMETABLE",
+            "from": "사당",
+            "line": "수도권 2호선",
+            "plannedAlight": "2026-12-04T01:46:30Z",
+            "plannedBoard": "2026-12-04T01:39:00Z",
+            "scheduledTrain": "2170",
+            "sequence": 3,
+            "terminal": "성수",
+            "to": "신림"
+          }
+        ]
+      },
+      "id": "120704",
+      "predictedArrivalAt": null,
+      "recommendedDepartureAt": "2026-12-04T01:28:00Z",
+      "source": "TIMETABLE_PROVIDER",
+      "stale": true,
+      "travelMinutes": 20
+    }
+  },
+  "registration": {
+    "at": "2026-12-04T10:15:45.429973+09:00",
+    "stage": "savedInVisibleForm",
+    "schedule": "120704",
+    "uiExit": 0
+  },
+  "events": [
+    {
+      "at": "2026-12-04T10:15:46.047276+09:00",
+      "stage": "savedInInstalledApp",
+      "scheduleId": "120704",
+      "depart": "2026-12-04T01:28:00Z",
+      "target": "2026-12-04T01:56:00Z",
+      "origin": {
+        "name": "동작역[수도권4호선]",
+        "address": "서울 동작구 현충로 257",
+        "lat": 37.50298939,
+        "lng": 126.98063373
+      },
+      "destination": {
+        "name": "신림역",
+        "address": null,
+        "lat": 37.48426844,
+        "lng": 126.92977778
+      }
+    },
+    {
+      "at": "2026-12-04T10:15:46.432873+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120704,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T01:28:00Z"
+      },
+      "os": {
+        "id": 120704,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.dd09c9c8-7013-56e8-a88d-03f01978fde4",
+        "triggerAt": "2026-12-04T10:28:00+09:00"
+      },
+      "delivered": null,
+      "status": {
+        "firstEvaluationDue": "2026-12-04T01:16:43.909140Z",
+        "futureRail": {
+          "arrival": "2026-12-04T01:47:43Z",
+          "departure": "2026-12-04T01:28:00Z",
+          "identity": "bda096829f1873f08ce742bd6aabe380f883162fe540db96fb76f7ed5080e82e",
+          "provider": "odsay",
+          "rides": [
+            {
+              "basis": "TIMETABLE",
+              "from": "동작",
+              "line": "수도권 4호선",
+              "plannedAlight": "2026-12-04T01:35:00Z",
+              "plannedBoard": "2026-12-04T01:30:30Z",
+              "scheduledTrain": "K4567",
+              "sequence": 1,
+              "terminal": "오이도",
+              "to": "사당"
+            },
+            {
+              "basis": "TIMETABLE",
+              "from": "사당",
+              "line": "수도권 2호선",
+              "plannedAlight": "2026-12-04T01:46:30Z",
+              "plannedBoard": "2026-12-04T01:39:00Z",
+              "scheduledTrain": "2170",
+              "sequence": 3,
+              "terminal": "성수",
+              "to": "신림"
+            }
+          ]
+        },
+        "id": "120704",
+        "predictedArrivalAt": null,
+        "recommendedDepartureAt": "2026-12-04T01:28:00Z",
+        "source": "TIMETABLE_PROVIDER",
+        "stale": true,
+        "travelMinutes": 25
+      },
+      "worker": [
+        {
+          "schedule_id": 120704,
+          "evaluated_at": "2026-12-04T01:15:43.291162Z",
+          "eta_source": "TIMETABLE_PROVIDER",
+          "eta_stale": true,
+          "failure_reason": "TRANSIT_ARRIVAL_RATE_LIMITED: 실시간 도착정보 API 호출 한도에 도달했습니다.",
+          "travel_minutes": 25,
+          "recommended_departure_at": "2026-12-04T01:18:00Z",
+          "predicted_arrival_at": "2026-12-04T01:42:13Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T10:18:07.097488+09:00",
+      "stage": "dismissedEarlyReminder"
+    },
+    {
+      "at": "2026-12-04T10:18:12.117874+09:00",
+      "stage": "routeSheet",
+      "sheet": {
+        "arrival": "2026-12-04T01:47:43Z",
+        "basis": "TIMETABLE",
+        "clock": "2026-12-04T01:28:00Z",
+        "departure": "예상 출발",
+        "durationSeconds": 1183,
+        "id": "120704",
+        "mode": "TRANSIT",
+        "overviewArrival": "10:47 도착 예상 · 시간표 기준",
+        "routeArrival": "10:47 도착 예상 · 시간표 기준",
+        "steps": [
+          {
+            "title": "동작역[수도권4호선]",
+            "type": "ORIGIN"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T01:28:00.000Z",
+            "title": "도보",
+            "to": "2026-12-04T01:29:00.000Z",
+            "type": "WALK"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T01:30:30.000Z",
+            "scheduledAlight": "2026-12-04T01:35:00Z",
+            "scheduledBoard": "2026-12-04T01:30:30Z",
+            "scheduledTrain": "K4567",
+            "title": "동작",
+            "to": "2026-12-04T01:35:00.000Z",
+            "type": "SUBWAY"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T01:35:00.000Z",
+            "title": "도보",
+            "to": "2026-12-04T01:37:37.000Z",
+            "type": "WALK"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T01:39:00.000Z",
+            "scheduledAlight": "2026-12-04T01:51:00Z",
+            "scheduledBoard": "2026-12-04T01:43:30Z",
+            "scheduledTrain": "2172",
+            "title": "사당",
+            "to": "2026-12-04T01:46:30.000Z",
+            "type": "SUBWAY"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T01:46:30.000Z",
+            "title": "도보",
+            "to": "2026-12-04T01:47:43.000Z",
+            "type": "WALK"
+          },
+          {
+            "title": "신림역",
+            "type": "DESTINATION"
+          }
+        ],
+        "type": "scheduleRoute"
+      }
+    },
+    {
+      "at": "2026-12-04T10:23:03.110846+09:00",
+      "stage": "dismissedEarlyReminder"
+    },
+    {
+      "at": "2026-12-04T10:27:57.093368+09:00",
+      "stage": "homeBeforeActualOsTrigger",
+      "os": {
+        "id": 120704,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.dd09c9c8-7013-56e8-a88d-03f01978fde4",
+        "triggerAt": "2026-12-04T10:28:00+09:00"
+      },
+      "cmd": {
+        "schedule_id": 120704,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T01:28:00Z"
+      }
+    },
+    {
+      "at": "2026-12-04T10:28:00.313628+09:00",
+      "stage": "serverAndIosChanged",
+      "cmd": {
+        "schedule_id": 120704,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T01:28:00Z"
+      },
+      "os": null,
+      "delivered": {
+        "id": 120704,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.dd09c9c8-7013-56e8-a88d-03f01978fde4",
+        "triggerAt": "2026-12-04T10:28:00+09:00"
+      },
+      "status": null,
+      "worker": [
+        {
+          "schedule_id": 120704,
+          "evaluated_at": "2026-12-04T01:27:50.625068Z",
+          "eta_source": "TIMETABLE_PROVIDER",
+          "eta_stale": true,
+          "failure_reason": "TRANSIT_ARRIVAL_RATE_LIMITED: 실시간 도착정보 API 호출 한도에 도달했습니다.",
+          "travel_minutes": 20,
+          "recommended_departure_at": "2026-12-04T01:28:00Z",
+          "predicted_arrival_at": "2026-12-04T01:47:43Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-04T10:28:00.313831+09:00",
+      "stage": "observedOsDelivery",
+      "receipt": {
+        "id": 120704,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.dd09c9c8-7013-56e8-a88d-03f01978fde4",
+        "triggerAt": "2026-12-04T10:28:00+09:00"
+      },
+      "cmd": {
+        "schedule_id": 120704,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T01:28:00Z"
+      }
+    },
+    {
+      "at": "2026-12-04T10:28:01.601436+09:00",
+      "stage": "banner",
+      "label": "NOLATE, 지금, 지금 출발하세요, 'ETA E2E 출발 임박 대중교통'에 늦지 않으려면 지금 출발하세요., 긴급",
+      "store": {
+        "pending": [],
+        "delivered": [
+          {
+            "id": 120704,
+            "occurrence": "M0",
+            "generation": "0",
+            "identifier": "nolate.departure.dd09c9c8-7013-56e8-a88d-03f01978fde4",
+            "triggerAt": "2026-12-04T10:28:00+09:00"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-04T10:28:01.748143+09:00",
+      "stage": "notificationBodyTappedOnce"
+    },
+    {
+      "at": "2026-12-04T10:28:07.217831+09:00",
+      "stage": "sameScheduleAfterOneTap",
+      "sheet": {
+        "arrival": "2026-12-04T01:47:43Z",
+        "basis": "PLANNED",
+        "clock": "2026-12-04T01:28:00Z",
+        "departure": "기존 출발 안내",
+        "durationSeconds": 1183,
+        "id": "120704",
+        "mode": "TRANSIT",
+        "overviewArrival": "10:47 도착 예상 · 계획 기준 · 탑승 미확인",
+        "routeArrival": "계획 경로의 잠정 도착 · 실제 탑승 미확인",
+        "steps": [
+          {
+            "title": "동작역[수도권4호선]",
+            "type": "ORIGIN"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T01:28:00.000Z",
+            "title": "도보",
+            "to": "2026-12-04T01:29:00.000Z",
+            "type": "WALK"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T01:30:30.000Z",
+            "scheduledAlight": "2026-12-04T01:35:00Z",
+            "scheduledBoard": "2026-12-04T01:30:30Z",
+            "scheduledTrain": "K4567",
+            "title": "동작",
+            "to": "2026-12-04T01:35:00.000Z",
+            "type": "SUBWAY"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T01:35:00.000Z",
+            "title": "도보",
+            "to": "2026-12-04T01:37:37.000Z",
+            "type": "WALK"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T01:39:00.000Z",
+            "scheduledAlight": "2026-12-04T01:51:00Z",
+            "scheduledBoard": "2026-12-04T01:43:30Z",
+            "scheduledTrain": "2172",
+            "title": "사당",
+            "to": "2026-12-04T01:46:30.000Z",
+            "type": "SUBWAY"
+          },
+          {
+            "basis": true,
+            "from": "2026-12-04T01:46:30.000Z",
+            "title": "도보",
+            "to": "2026-12-04T01:47:43.000Z",
+            "type": "WALK"
+          },
+          {
+            "title": "신림역",
+            "type": "DESTINATION"
+          }
+        ],
+        "summary": "10:47 도착 예상 · 총 20분",
+        "type": "scheduleRoute"
+      },
+      "notification": {
+        "generation": "0",
+        "id": "120704",
+        "identifier": "nolate.departure.dd09c9c8-7013-56e8-a88d-03f01978fde4",
+        "occurrence": "M0"
+      }
+    },
+    {
+      "at": "2026-12-04T10:28:08.933350+09:00",
+      "stage": "armed",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "session": "65c7ec61-114f-4967-a123-08d17098fffe",
+        "status": "ARMED",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "transferWalkPhase": "UNAVAILABLE"
+      },
+      "walks": [
+        {
+          "coordinates": [
+            {
+              "lat": 37.50299266204275,
+              "lng": 126.98062817940583
+            },
+            {
+              "lat": 37.502995439696846,
+              "lng": 126.98063928942688
+            }
+          ],
+          "index": 0
+        },
+        {
+          "coordinates": [
+            {
+              "lat": 37.47678739182778,
+              "lng": 126.9816704904526
+            },
+            {
+              "lat": 37.47680127472694,
+              "lng": 126.98142606786506
+            },
+            {
+              "lat": 37.47682349312479,
+              "lng": 126.98135662911481
+            },
+            {
+              "lat": 37.476748502183895,
+              "lng": 126.98137607390352
+            },
+            {
+              "lat": 37.476573522211055,
+              "lng": 126.98135941368646
+            }
+          ],
+          "index": 2
+        },
+        {
+          "coordinates": [
+            {
+              "lat": 37.48392174786244,
+              "lng": 126.92989444788847
+            },
+            {
+              "lat": 37.48400784971392,
+              "lng": 126.92993610833834
+            },
+            {
+              "lat": 37.484052289540905,
+              "lng": 126.92996665986114
+            },
+            {
+              "lat": 37.48410228209422,
+              "lng": 126.92987500013474
+            },
+            {
+              "lat": 37.484121723832985,
+              "lng": 126.92985000186414
+            },
+            {
+              "lat": 37.484157830947346,
+              "lng": 126.92986111094751
+            },
+            {
+              "lat": 37.4842744838615,
+              "lng": 126.92984999756577
+            }
+          ],
+          "index": 4
+        }
+      ],
+      "screens": [
+        {
+          "arrival": "2026-12-04T01:46:00.000Z",
+          "clock": "2026-12-04T01:28:00.000Z",
+          "departure": "기존 출발 안내",
+          "id": "120704",
+          "mode": "TRANSIT",
+          "overviewArrival": "10:47 도착 예상 · 계획 기준 · 탑승 미확인",
+          "routeArrival": "10:28 출발 기준 · 10:46 도착 예상",
+          "steps": [
+            {
+              "title": "동작역[수도권4호선]",
+              "type": "ORIGIN"
+            },
+            {
+              "title": "도보",
+              "type": "WALK"
+            },
+            {
+              "title": "동작",
+              "type": "SUBWAY"
+            },
+            {
+              "title": "도보",
+              "type": "WALK"
+            },
+            {
+              "title": "사당",
+              "type": "SUBWAY"
+            },
+            {
+              "title": "도보",
+              "type": "WALK"
+            },
+            {
+              "title": "신림역",
+              "type": "DESTINATION"
+            }
+          ],
+          "summary": "10:47 도착 예상 · 총 20분",
+          "type": "scheduleRoute"
+        }
+      ]
+    }
+  ],
+  "nativeFireAndTap": [
+    {
+      "stage": "nativeFire",
+      "at": "2026-12-04T01:28:01.856Z",
+      "notificationAt": 1796347680000,
+      "recorded": true
+    },
+    {
+      "stage": "alarmNavigation",
+      "at": "2026-12-04T01:28:01.870Z",
+      "occurrence": "M0",
+      "direct": true
+    }
+  ],
+  "httpResults": [
+    {
+      "at": "2026-12-04T01:28:05.296Z",
+      "path": "/api/schedules/120704/walking-snapshot/context",
+      "status": 200
+    },
+    {
+      "at": "2026-12-04T01:28:05.502Z",
+      "path": "/api/schedules/120704/walking-snapshot",
+      "status": 404
+    },
+    {
+      "at": "2026-12-04T01:28:06.082Z",
+      "path": "/api/schedules/120704/walking-snapshot",
+      "status": 200,
+      "reason": "TRANSIT_ADMISSION_PENDING"
+    }
+  ],
+  "simulatedPassenger": [
+    {
+      "at": "2026-12-04T10:28:15.963053+09:00",
+      "stage": "startedAtConfirmedWalkOrigin",
+      "scheduleId": "120704",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "ORIGIN_ANCHORED",
+        "session": "65c7ec61-114f-4967-a123-08d17098fffe",
+        "status": "ARMED",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "transferWalkPhase": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-04T10:28:16.331935+09:00",
+      "stage": "passengerSimulationStarted",
+      "scheduleId": "120704",
+      "positionSource": "CoreSimulator",
+      "basis": "앱에 표시된 승하차 시각·경로에 맞춰 위치를 모의 입력한다. 역 사이의 주행과 중간 정차 20초는 모의값이며 실제 열차·승객 관측은 별도다.",
+      "fieldTrip": false
+    },
+    {
+      "at": "2026-12-04T10:28:16.333041+09:00",
+      "stage": "transitFollowingUnverified",
+      "scheduleId": "120704",
+      "reason": "",
+      "stageName": null
+    },
+    {
+      "at": "2026-12-04T10:29:02.485583+09:00",
+      "stage": "continuedOriginalOneTapSession",
+      "scheduleId": "120704",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "session": "65c7ec61-114f-4967-a123-08d17098fffe",
+        "status": "ARMED",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "transferWalkPhase": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-04T10:29:04.040336+09:00",
+      "stage": "passengerSimulationStarted",
+      "scheduleId": "120704",
+      "positionSource": "CoreSimulator",
+      "basis": "앱에 표시된 승하차 시각·경로에 맞춰 위치를 모의 입력한다. 역 사이의 주행과 중간 정차 20초는 모의값이며 실제 열차·승객 관측은 별도다.",
+      "fieldTrip": false
+    },
+    {
+      "at": "2026-12-04T10:29:04.040866+09:00",
+      "stage": "simulatedWalkStarted",
+      "scheduleId": "120704",
+      "stageName": "access",
+      "pathMeters": 1,
+      "plannedSeconds": 60.0
+    },
+    {
+      "at": "2026-12-04T10:29:04.515360+09:00",
+      "stage": "simulatedPassengerState",
+      "scheduleId": "120704",
+      "stageName": "access",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "ORIGIN_ANCHORED",
+        "session": "65c7ec61-114f-4967-a123-08d17098fffe",
+        "status": "ARMED",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "transferWalkPhase": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-04T10:30:05.695750+09:00",
+      "stage": "simulatedPassengerState",
+      "scheduleId": "120704",
+      "stageName": "ride1Platform",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "STATIONARY",
+        "session": "65c7ec61-114f-4967-a123-08d17098fffe",
+        "status": "ARMED",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "transferWalkPhase": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-04T10:30:25.229810+09:00",
+      "stage": "waitingForDisplayedTrain",
+      "scheduleId": "120704",
+      "stageName": "ride1",
+      "station": "동작",
+      "board": "2026-12-04T01:30:30.000Z",
+      "alight": "2026-12-04T01:35:00.000Z",
+      "stationCount": 3
+    },
+    {
+      "at": "2026-12-04T10:30:30.567862+09:00",
+      "stage": "simulatedPassengerState",
+      "scheduleId": "120704",
+      "stageName": "ride1",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "STATIONARY",
+        "session": "65c7ec61-114f-4967-a123-08d17098fffe",
+        "status": "ARMED",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "transferWalkPhase": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-04T10:35:01.993987+09:00",
+      "stage": "simulatedAlightingArea",
+      "scheduleId": "120704",
+      "station": "사당",
+      "displayed": "2026-12-04T01:30:30.000Z",
+      "alighting": "2026-12-04T01:35:00.000Z",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "session": "65c7ec61-114f-4967-a123-08d17098fffe",
+        "status": "ARMED",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "transferWalkPhase": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-04T10:35:01.994842+09:00",
+      "stage": "simulatedWalkStarted",
+      "scheduleId": "120704",
+      "stageName": "transfer",
+      "pathMeters": 57,
+      "plannedSeconds": 157.0
+    },
+    {
+      "at": "2026-12-04T10:35:02.479103+09:00",
+      "stage": "simulatedPassengerState",
+      "scheduleId": "120704",
+      "stageName": "transfer",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "session": "65c7ec61-114f-4967-a123-08d17098fffe",
+        "status": "ARMED",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "transferWalkPhase": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-04T10:37:41.459118+09:00",
+      "stage": "simulatedPassengerState",
+      "scheduleId": "120704",
+      "stageName": "ride2Platform",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "session": "65c7ec61-114f-4967-a123-08d17098fffe",
+        "status": "ARMED",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "transferWalkPhase": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-04T10:37:41.460151+09:00",
+      "stage": "waitingForDisplayedTrain",
+      "scheduleId": "120704",
+      "stageName": "ride2",
+      "station": "사당",
+      "board": "2026-12-04T01:39:00.000Z",
+      "alight": "2026-12-04T01:46:30.000Z",
+      "stationCount": 5
+    },
+    {
+      "at": "2026-12-04T10:39:00.617372+09:00",
+      "stage": "simulatedPassengerState",
+      "scheduleId": "120704",
+      "stageName": "ride2",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "session": "65c7ec61-114f-4967-a123-08d17098fffe",
+        "status": "ARMED",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "transferWalkPhase": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-04T10:46:32.660939+09:00",
+      "stage": "simulatedAlightingArea",
+      "scheduleId": "120704",
+      "station": "신림",
+      "displayed": "2026-12-04T01:39:00.000Z",
+      "alighting": "2026-12-04T01:46:30.000Z",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "session": "65c7ec61-114f-4967-a123-08d17098fffe",
+        "status": "ARMED",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "transferWalkPhase": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-04T10:46:32.662168+09:00",
+      "stage": "simulatedWalkStarted",
+      "scheduleId": "120704",
+      "stageName": "egress",
+      "pathMeters": 84,
+      "plannedSeconds": 73.0
+    },
+    {
+      "at": "2026-12-04T10:46:33.057754+09:00",
+      "stage": "simulatedPassengerState",
+      "scheduleId": "120704",
+      "stageName": "egress",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "session": "65c7ec61-114f-4967-a123-08d17098fffe",
+        "status": "ARMED",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "transferWalkPhase": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-04T10:47:48.038065+09:00",
+      "stage": "simulatedPassengerState",
+      "scheduleId": "120704",
+      "stageName": "destination",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "session": "65c7ec61-114f-4967-a123-08d17098fffe",
+        "status": "ARMED",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "transferWalkPhase": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-04T10:48:28.811678+09:00",
+      "stage": "passengerSimulationEnded",
+      "scheduleId": "120704",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "session": "65c7ec61-114f-4967-a123-08d17098fffe",
+        "status": "ARMED",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "transferWalkPhase": "UNAVAILABLE"
+      },
+      "displayedDestinationArrival": false,
+      "fieldTrip": false
+    }
+  ],
+  "physicalTrip": false,
+  "remotePushTransport": "disabled on private fixture; real iOS local notification",
+  "observerNote": "First simulated movement reader expected a separate route-opening tap. It resumed against the same original native session and its captured timetable."
+}

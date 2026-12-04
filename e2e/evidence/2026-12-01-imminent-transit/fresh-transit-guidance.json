@@ -1,0 +1,83 @@
+{
+  "environment": "Separate iOS 27 simulator, authenticated application, independent H2 with real routing providers",
+  "mode": "TRANSIT",
+  "scheduleIdInIsolatedServer": 363,
+  "appointment": "2026-12-01T14:59:00Z",
+  "registeredDeparture": "2026-12-01T13:50:43Z",
+  "status": {
+    "id": "363",
+    "predictedArrivalAt": "2026-12-01T14:55:13Z",
+    "recommendedDepartureAt": "2026-12-01T13:48:38Z",
+    "source": "LIVE_PROVIDER",
+    "stale": false,
+    "travelMinutes": 67
+  },
+  "calendarDepartureKST": "22:48",
+  "localDesiredAlarm": {
+    "generation": 1,
+    "occurrenceId": "M0",
+    "scheduleId": "363",
+    "triggerAt": "2026-12-01T13:48:38.000Z"
+  },
+  "matchingOSPendingBeforeDue": [],
+  "osLogKST": "2026-12-01 22:47:58.168",
+  "osResult": "Dropping records because local client does not exist",
+  "systemTriggerUTC": "2026-12-01T13:48:38Z",
+  "osNotificationPermission": "granted",
+  "osSoundEnabled": true,
+  "deliveredIdentifiersAfterDue": [],
+  "entry": "calendar → appointment → start guidance",
+  "walkingAPI": [
+    {
+      "method": "GET",
+      "path": "/api/schedules/363/walking-snapshot/context",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/schedules/363/walking-snapshot",
+      "status": 200
+    }
+  ],
+  "walks": [
+    {
+      "leg": 0,
+      "shapePoints": 8,
+      "shapeLengthMeters": 70.45,
+      "geometryUsable": true
+    },
+    {
+      "leg": 2,
+      "shapePoints": 5,
+      "shapeLengthMeters": 56.26,
+      "geometryUsable": true
+    },
+    {
+      "leg": 4,
+      "shapePoints": 7,
+      "shapeLengthMeters": 45.93,
+      "geometryUsable": true
+    }
+  ],
+  "railAssessmentBeforeOfficialProof": [
+    {
+      "leg": 1,
+      "codes": [
+        "GEOMETRY_DUPLICATE_COORDINATE",
+        "STOP_GEOMETRY_UNUSABLE",
+        "STATION_COUNT_MISMATCH_OR_MISSING"
+      ]
+    },
+    {
+      "leg": 3,
+      "codes": [
+        "GEOMETRY_DUPLICATE_COORDINATE",
+        "STOP_GEOMETRY_UNUSABLE",
+        "STATION_COUNT_MISMATCH_OR_MISSING"
+      ]
+    }
+  ],
+  "visibleGuidanceResult": "이 경로로 안내할 수 없어요.",
+  "activeNavigationConfirmed": false,
+  "actualArrival": null
+}

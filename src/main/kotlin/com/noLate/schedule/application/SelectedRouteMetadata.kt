@@ -32,6 +32,7 @@ data class SelectedRouteMetadata(
     val drivingEstimate: SavedDrivingEstimate? = null,
     val lateTransitEstimate: SavedLateTransitEstimate? = null,
     val arrivalLeadMinutes: Int = 0,
+    val alarmOnly: Boolean = false,
     val providerCheckedAt: Instant? = null,
 ) {
     fun arrivalTarget(appointment: Instant): Instant = appointment.minusSeconds(arrivalLeadMinutes * 60L)
@@ -57,6 +58,7 @@ data class SelectedRouteMetadata(
                 val timetable = extractOdsayTimetable(root).takeIf { travelMode == ScheduleTravelMode.TRANSIT }
                 SelectedRouteMetadata(
                     arrivalLeadMinutes = leadMinutes(root),
+                    alarmOnly = root.path("departureAlarmOnly").asBoolean(false),
                     providerCheckedAt = runCatching { Instant.parse(root.path("providerCheckedAt").asText()) }.getOrNull(),
                     travelMinutes = timetable?.travelMinutes?.takeIf {
                         EtaTravelTimePolicy.isValid(it, maxTravelMinutes)
@@ -107,7 +109,7 @@ data class SelectedRouteMetadata(
             route: JsonNode?,
         ): Instant? {
             val deadline = target.minusSeconds(leadMinutes(route) * 60L)
-            if (travelMode != ScheduleTravelMode.TRANSIT) return saved
+            if (travelMode != ScheduleTravelMode.TRANSIT || route?.path("departureAlarmOnly")?.asBoolean() == true) return saved
             if (saved != null && saved < deadline && route?.let(::extractAnchoredDeparture) == saved) return saved
             route?.let(::extractOdsayTimetable)?.departureIfCompatible(deadline, saved, travelMinutes)?.let { return it }
             route?.let(::extractOdsayBusPreview)?.takeIf { it.matches(deadline, saved, travelMinutes) }

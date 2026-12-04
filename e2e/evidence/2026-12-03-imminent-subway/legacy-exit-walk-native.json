@@ -1,0 +1,123 @@
+{
+  "case": "12월 1일 365번 앱 일정에 저장된 경로를 격리 저장소에 복제하고 각 버전의 도보 경로를 실제 앱의 네이티브 검사로 평가했다.",
+  "observedAt": "2026-12-03T10:19:35.856072+00:00",
+  "sourceScheduleId": 365,
+  "isolatedScheduleId": 563,
+  "route": "노원역→사당역→신림역",
+  "providerMatch": {
+    "candidateCount": 23,
+    "matchedEntireRoute": 1,
+    "access": {
+      "station": "노원",
+      "exit": "10",
+      "lat": 37.656590053614906,
+      "lng": 127.06400007271506
+    },
+    "egress": {
+      "station": "신림",
+      "exit": "2",
+      "lat": 37.48392182495826,
+      "lng": 126.92989416822
+    }
+  },
+  "before": [
+    {
+      "geometryLengthMeters": 127.03275279719995,
+      "geometryUsable": true,
+      "index": 0,
+      "kind": "WALK",
+      "reasonCodes": [],
+      "shapePointCount": 4
+    },
+    {
+      "geometryLengthMeters": 56.256621824179106,
+      "geometryUsable": true,
+      "index": 2,
+      "kind": "WALK",
+      "reasonCodes": [],
+      "shapePointCount": 18
+    },
+    {
+      "geometryLengthMeters": 120.51948672701602,
+      "geometryUsable": false,
+      "index": 4,
+      "kind": "WALK",
+      "reasonCodes": [
+        "GEOMETRY_BACKTRACKING"
+      ],
+      "shapePointCount": 0
+    }
+  ],
+  "after": [
+    {
+      "geometryLengthMeters": 70.45452884823447,
+      "geometryUsable": true,
+      "index": 0,
+      "kind": "WALK",
+      "reasonCodes": [],
+      "shapePointCount": 4
+    },
+    {
+      "geometryLengthMeters": 56.256621824179106,
+      "geometryUsable": true,
+      "index": 2,
+      "kind": "WALK",
+      "reasonCodes": [],
+      "shapePointCount": 18
+    },
+    {
+      "geometryLengthMeters": 45.92790986525478,
+      "geometryUsable": true,
+      "index": 4,
+      "kind": "WALK",
+      "reasonCodes": [],
+      "shapePointCount": 0
+    }
+  ],
+  "authenticatedCalls": [
+    {
+      "path": "/api/member/auth/login",
+      "method": "POST",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "path": "/api/schedules/563/walking-snapshot/context",
+      "method": "GET",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "path": "/api/schedules/563/walking-snapshot",
+      "method": "POST",
+      "status": 200,
+      "errorCode": null
+    },
+    {
+      "path": "/api/schedules/563/walking-snapshot",
+      "method": "GET",
+      "status": 200,
+      "errorCode": null
+    }
+  ],
+  "persistedWalkingSnapshotMatched": true,
+  "scope": "같은 저장 경로를 사용했다. 수정 후 ODsay가 확인한 출구 좌표로 TMAP에 새 도보 경로를 요청했다. 도보 검사 결과이며 원 일정의 열차 승차·전체 길안내·시각 변화 또는 승객 이동을 검증한 자료가 아니다.",
+  "installedAppNavigationAttempt": {
+    "sourceScheduleId": 365,
+    "isolatedCopyId": 563,
+    "originalRailServiceDate": "2026-12-01",
+    "copyAppointmentDate": "2026-12-03",
+    "entry": "보조 시뮬레이터 설치 앱 로그인 → 저장 일정 상세 → 길안내 시작",
+    "walkingSegmentsPassed": 3,
+    "nativeGuidance": "IDLE",
+    "preparation": {
+      "errorCode": "C002",
+      "execution": "SIMULATOR",
+      "httpStatus": 409,
+      "originalCode": "AUTOMATIC_SERVER_REJECTED",
+      "phase": "same-session-readback",
+      "reason": "공식 지하철 역·정차 순서와 저장 경로를 대조할 수 없어 자동 안내를 준비하지 않습니다."
+    },
+    "observation": "서버가 공식 역순서와 저장 경로의 대조에 실패했다. 12월 1일자 열차를 사용한 복사본에서 발생했으며 구체적인 실패 원인은 확정하지 않았다."
+  }
+}

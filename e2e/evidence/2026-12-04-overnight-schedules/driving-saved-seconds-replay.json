@@ -1,0 +1,29 @@
+{
+  "scheduleId": 120403,
+  "input": {
+    "provider": "tmap",
+    "seconds": 4777,
+    "minutes": 80,
+    "appointmentAt": "2026-12-03T23:30:00Z",
+    "departureAt": "2026-12-03T22:10:23Z",
+    "routeSha256": "eee378b34711b6942c0e60d989e068f0f3f81ecae76bca57155d11ecc3ac6009"
+  },
+  "before": {
+    "source": "SELECTED_ROUTE",
+    "recommendedDepartureAt": "2026-12-03T22:10:00Z",
+    "predictedArrivalAt": null,
+    "savedRouteArrivalAt": "2026-12-03T23:30:00.000Z"
+  },
+  "after": {
+    "recommendedDepartureAt": "2026-12-03T22:10:23Z",
+    "predictedArrivalAt": null,
+    "savedRouteArrivalAt": "2026-12-03T23:30:00.000Z",
+    "travelMinutes": 80,
+    "source": "SELECTED_ROUTE"
+  },
+  "changeSeconds": {
+    "recommendedDeparture": 23,
+    "savedRouteArrival": 0
+  },
+  "environment": "수정 전은 설치 앱이 호출한 상태 API, 수정 후는 같은 저장 응답의 전체 경로 JSON을 상태 서비스에 재생했다. 첫 교통 재조회 전이라 두 응답 모두 실시간 도착 예측은 비어 있다."
+}

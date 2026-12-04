@@ -1,0 +1,39 @@
+{
+  "classification": "SYNTHETIC_PROVIDER_WORKER_REAL_IOS_RESERVATION",
+  "result": "PASSED",
+  "simulatorUdid": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+  "database": "H2_MEMORY_ONLY",
+  "physicalTransitHttpCalls": 0,
+  "sameResponseRegression": {
+    "beforeAccepted": false,
+    "beforeFailureCode": "TRANSIT_TRAIN_NOT_YET_OBSERVED",
+    "afterAccepted": true,
+    "afterDepartureOffsetSeconds": 55,
+    "afterArrivalOffsetSeconds": 1140,
+    "targetOffsetSeconds": 1150,
+    "rejectedCases": ["train before boarding readiness", "stale forecast at evaluation", "boarding window elapsed during calculation", "forecast expired during calculation", "arrival one second after target"],
+    "serverTestsPassed": 457,
+    "iosRunnerTestsPassed": 355
+  },
+  "iosScenario": {
+    "workerEvaluatedAt": "2026-11-30T19:49:20.250+09:00",
+    "odsayRouteSearches": 1,
+    "odsaySearchDepartureAt": "2026-11-30T19:50:00+09:00",
+    "recommendedDepartureAt": "2026-11-30T19:49:25+09:00",
+    "predictedArrivalAt": "2026-11-30T20:08:00+09:00",
+    "targetArrivalAt": "2026-11-30T20:08:10+09:00",
+    "trainNumbers": ["4012", "2012"],
+    "workerHistoryAndPublicStatusAgree": true,
+    "appMessage": "19:49 출발 예정 · 20:08 도착 예상",
+    "alarmBefore": {"generation": 0, "triggerAt": "2026-11-30T19:50:00+09:00"},
+    "alarmAfter": {"generation": 1, "triggerAt": "2026-11-30T19:49:25+09:00"},
+    "alarmAdvancedBySeconds": 35,
+    "pendingIosOccurrences": ["M0", "M5"],
+    "pendingIosOccurrencesAfterCleanup": 0,
+    "originalAppEndpointRestored": true
+  },
+  "actualTripAccuracyVerified": false,
+  "sameConditionsNaverComparisonVerified": false,
+  "nativeAudibleDeliveryVerified": false,
+  "privateEvidenceRoot": "/private/tmp/nolate-eta-mock-e2e.v5pz7pyg"
+}

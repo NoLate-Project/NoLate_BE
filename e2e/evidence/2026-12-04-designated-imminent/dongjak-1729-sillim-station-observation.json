@@ -1,0 +1,16 @@
+{
+  "station": "신림",
+  "line": "2호선",
+  "source": "서울시 실시간 역 도착정보",
+  "requestedAt": "2026-12-04T17:40:39.008721+09:00",
+  "fieldTrip": false,
+  "connectionToSimulatedPassenger": "확인하지 않음",
+  "http": 200,
+  "receivedAt": "2026-12-04T17:40:39.060585+09:00",
+  "providerStatus": {
+    "code": "ERROR-337",
+    "status": 500,
+    "message": "데이터요청은 일일 호출건수 최대 1000건을 넘을 수 없습니다. "
+  },
+  "observations": []
+}

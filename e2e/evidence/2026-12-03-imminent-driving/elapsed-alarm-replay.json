@@ -1,0 +1,169 @@
+{
+  "sourceSchedule": 120437,
+  "replaySchedule": 563,
+  "scope": "수정 전에는 설치 앱과 실제 교통 공급자를 사용한 격리 Worker에서 관측했다. 같은 좌표·옵션·조회 시각과 해당 응답에서 계산에 사용하는 totalTime 2818초를 수정 후 로컬 공급자 응답으로 재생했다. 지도 도형을 포함한 최초 HTTP 원문은 보존되지 않았다.",
+  "input": {
+    "path": "/tmap/routes?version=1&format=json",
+    "body": {
+      "startX": [
+        "127.06342739"
+      ],
+      "startY": [
+        "37.65636195"
+      ],
+      "endX": [
+        "126.92977778"
+      ],
+      "endY": [
+        "37.48426844"
+      ],
+      "reqCoordType": [
+        "WGS84GEO"
+      ],
+      "resCoordType": [
+        "WGS84GEO"
+      ],
+      "startName": [
+        "출발지"
+      ],
+      "endName": [
+        "도착지"
+      ],
+      "trafficInfo": [
+        "Y"
+      ],
+      "searchOption": [
+        "2"
+      ]
+    },
+    "response": {
+      "features": [
+        {
+          "properties": {
+            "totalTime": 2818
+          }
+        }
+      ]
+    }
+  },
+  "evaluatedAt": "2026-12-03T12:45:31.319238Z",
+  "appointment": "2026-12-03T13:36:00Z",
+  "before": {
+    "worker": {
+      "schedule_id": 120437,
+      "evaluated_at": "2026-12-03T12:45:31.319238Z",
+      "eta_source": "LIVE_PROVIDER",
+      "eta_stale": false,
+      "failure_reason": null,
+      "travel_minutes": 47,
+      "recommended_departure_at": "2026-12-03T12:49:02Z",
+      "predicted_arrival_at": "2026-12-03T13:36:00Z"
+    },
+    "authenticatedStatus": {
+      "arrival": "2026-12-03T13:36:00Z",
+      "evaluated": "2026-12-03T12:45:31.506267Z",
+      "recommended": "2026-12-03T12:49:02Z",
+      "source": "LIVE_PROVIDER",
+      "stale": false
+    },
+    "operatingSystem": {
+      "at": "2026-12-03T21:45:25.252544+09:00",
+      "pending": [],
+      "delivered": [
+        {
+          "id": 120437,
+          "occurrence": "M0",
+          "generation": "0",
+          "identifier": "nolate.departure.db98d1c9-4796-5474-ad5b-f9713aa028cf",
+          "triggerAt": "2026-12-03T21:45:25+09:00"
+        }
+      ]
+    }
+  },
+  "after": {
+    "workerAndDesiredAlarm": {
+      "job": [
+        {
+          "last_checked_at": "2026-12-03T12:45:31.319238Z",
+          "last_recommended_departure_at": "2026-12-03T12:45:25Z",
+          "last_predicted_arrival_at": "2026-12-03T13:32:29.319238Z",
+          "last_eta_source": "LIVE_PROVIDER"
+        }
+      ],
+      "alarm": [
+        {
+          "generation": 0,
+          "operation": "UPSERT",
+          "trigger_at": "2026-12-03T12:45:25Z"
+        }
+      ]
+    },
+    "authenticatedStatus": {
+      "scheduleId": 563,
+      "travelMinutes": 47,
+      "recommendedDepartureAt": "2026-12-03T12:45:25Z",
+      "evaluatedAt": "2026-12-03T12:45:31.319238Z",
+      "liveFetchedAt": "2026-12-03T12:45:31.319238Z",
+      "source": "LIVE_PROVIDER",
+      "stale": false,
+      "confidence": "HIGH",
+      "failureReason": null,
+      "lastTrafficChangeMinutes": -4,
+      "lastChangedAt": "2026-12-03T12:45:31.319238Z",
+      "nextCheckAt": "2026-12-03T12:48:31.319238Z",
+      "preparationMinutes": null,
+      "preparationStartAt": null,
+      "safetyBufferMinutes": null,
+      "timeZone": "Asia/Seoul",
+      "predictedArrivalAt": "2026-12-03T13:32:29.319238Z",
+      "onTimeArrivalPossible": true,
+      "transitRouteProvenance": null,
+      "transitTimingBasis": null,
+      "firstBoardingWaitMinutes": null,
+      "routeChanged": false,
+      "effectiveTransitRoute": null,
+      "etaRefreshDueAt": "2026-12-03T12:48:31.319238Z",
+      "firstBoardingObservation": null,
+      "futureTimetablePrediction": null,
+      "plannedJourneyArrivalPrediction": null,
+      "plannedJourneyTimingFailureReason": null,
+      "originReplanDiagnostic": null,
+      "savedRouteEstimatedDepartureAt": null,
+      "futureTimetableRouteProvenance": null
+    }
+  },
+  "recommendedDepartureChangeSeconds": -217.0,
+  "predictedArrivalChangeSeconds": -210.680762,
+  "tests": {
+    "ScheduleDepartureEtaServiceTest": {
+      "tests": 151,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "ScheduleEtaAccuracyServiceTest": {
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "SchedulePushJobWorkerTest": {
+      "tests": 114,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TmapTrafficClientTest": {
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "DepartureAlarmSyncServiceTest": {
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}

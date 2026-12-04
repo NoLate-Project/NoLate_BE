@@ -1,0 +1,315 @@
+{
+  "scheduleId": 120435,
+  "scope": "별도 iOS 시뮬레이터에서 등록한 미래 일정. 수정 전에는 자동 Worker와 인증된 상태 API를 실행했다. 수정 후 같은 저장 경로와 후보 시간표를 H2에 복원해 일반 인증 API와 앱 표시 함수를 재생했다.",
+  "registered": {
+    "at": "2026-12-03T12:09:30.363225Z",
+    "appointment": "2026-12-03T13:33:00Z",
+    "departure": "2026-12-03T12:23:43Z",
+    "savedEstimatedArrival": "2026-12-03T13:31:13.000Z",
+    "rides": [
+      {
+        "provider": "seoul-timetable",
+        "line": "LINE_4",
+        "serviceDate": "2026-12-03",
+        "trainNumber": "4197",
+        "directionCode": "DOWN",
+        "serviceClass": "LOCAL",
+        "fromStationCode": "0411",
+        "toStationCode": "0433",
+        "terminalName": "사당",
+        "boardingAt": "2026-12-03T12:27:00Z",
+        "arrivalAt": "2026-12-03T13:15:00Z",
+        "fetchedAt": "2026-12-03T12:09:09.192753Z",
+        "realtimeTrainNumber": null,
+        "boardingStationArrivalAt": "2026-12-03T12:26:30Z"
+      },
+      {
+        "provider": "seoul-timetable",
+        "line": "LINE_2",
+        "serviceDate": "2026-12-03",
+        "trainNumber": "2474",
+        "directionCode": "UP",
+        "serviceClass": "LOCAL",
+        "fromStationCode": "0226",
+        "toStationCode": "0230",
+        "terminalName": "성수",
+        "boardingAt": "2026-12-03T13:22:30Z",
+        "arrivalAt": "2026-12-03T13:30:00Z",
+        "fetchedAt": "2026-12-03T12:09:08.039654Z",
+        "realtimeTrainNumber": null,
+        "boardingStationArrivalAt": "2026-12-03T13:21:30Z"
+      }
+    ]
+  },
+  "before": {
+    "statusFile": "120435-before-status.json.gz",
+    "observedWorkerEvaluations": [
+      {
+        "schedule_id": 120435,
+        "evaluated_at": "2026-12-03T12:10:10.345066Z",
+        "eta_source": "TIMETABLE_PROVIDER",
+        "eta_stale": true,
+        "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+        "travel_minutes": 67,
+        "recommended_departure_at": "2026-12-03T12:14:00Z",
+        "predicted_arrival_at": "2026-12-03T13:20:13Z"
+      },
+      {
+        "schedule_id": 120435,
+        "evaluated_at": "2026-12-03T12:11:11.602484Z",
+        "eta_source": "TIMETABLE_PROVIDER",
+        "eta_stale": true,
+        "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+        "travel_minutes": 67,
+        "recommended_departure_at": "2026-12-03T12:14:00Z",
+        "predicted_arrival_at": "2026-12-03T13:20:13Z"
+      }
+    ],
+    "returnedProtectedDeparture": "2026-12-03T12:23:43Z",
+    "candidateDoorDeparture": "2026-12-03T12:14:00Z",
+    "candidateDestinationArrival": "2026-12-03T13:20:13Z",
+    "timedAccessSeconds": 137,
+    "firstBoardingMarginSeconds": 60,
+    "platformArrival": "2026-12-03T12:17:00Z",
+    "trainDeparture": "2026-12-03T12:17:30Z"
+  },
+  "sameTwoServices": {
+    "trains": [
+      "4195",
+      "2470"
+    ],
+    "latestOriginDepartureBefore": "2026-12-03T12:14:13Z",
+    "latestOriginDepartureAfter": "2026-12-03T12:13:43Z",
+    "changeSeconds": -30,
+    "destinationArrivalBefore": "2026-12-03T13:20:13Z",
+    "destinationArrivalAfter": "2026-12-03T13:20:13Z",
+    "arrivalChangeSeconds": 0,
+    "originDeparture211400WasAcceptedBefore": true,
+    "originDeparture211400AcceptedAfter": false
+  },
+  "after": {
+    "normalAuthenticatedEndpoint": "GET /api/schedules/563/departure-status",
+    "sourceScheduleId": 120435,
+    "isolatedReplayScheduleId": 563,
+    "statusFile": "120435-after-replay-status.json.gz",
+    "beforeAfterPresentation": [
+      {
+        "statusFile": "latest-worker.json",
+        "displayedForecast": "22:20 도착 예상 · 시간표 기준",
+        "protectedDeparture": "2026-12-03T12:23:43Z",
+        "matchedBasis": "TIMETABLE",
+        "rides": [
+          {
+            "station": "노원",
+            "boarding": "2026-12-03T12:17:30.000Z",
+            "alighting": "2026-12-03T13:05:30.000Z"
+          },
+          {
+            "station": "사당",
+            "boarding": "2026-12-03T13:11:30.000Z",
+            "alighting": "2026-12-03T13:19:00.000Z"
+          }
+        ],
+        "savedForecast": "2026-12-03T13:31:13.000Z"
+      },
+      {
+        "statusFile": "after-recorded-api.json",
+        "displayedForecast": null,
+        "protectedDeparture": "2026-12-03T12:23:43Z",
+        "matchedBasis": null,
+        "rides": [
+          {
+            "station": "노원",
+            "boarding": "2026-12-03T12:27:00Z",
+            "alighting": "2026-12-03T13:15:00Z"
+          },
+          {
+            "station": "사당",
+            "boarding": "2026-12-03T13:22:30Z",
+            "alighting": "2026-12-03T13:30:00Z"
+          }
+        ],
+        "savedForecast": "2026-12-03T13:31:13.000Z"
+      }
+    ],
+    "presentationEnvironment": "같은 등록 경로, 같은 평가 시각으로 NoLate_FE의 실제 구간 표시 함수와 도착 요약 함수를 실행했다. 설치 앱의 화면 캡처와는 별도다.",
+    "registeredDepartureChangeSeconds": 0,
+    "previousCandidateDoorVsSavedDoorSeconds": 660,
+    "realArrivalMeasured": false
+  },
+  "officialVehicleObservations": {
+    "periodStart": "2026-12-03T21:09:32.482321+09:00",
+    "periodEnd": "2026-12-03T21:22:22.313083+09:00",
+    "responsesByLine": {
+      "4": {
+        "INFO-000": 16,
+        "ERROR-337": 36
+      },
+      "2": {
+        "INFO-000": 16,
+        "ERROR-337": 36
+      }
+    },
+    "firstDailyLimit": "2026-12-03T21:13:35.035922+09:00",
+    "matchingServiceRows": [
+      {
+        "receivedAt": "2026-12-03T21:11:33.849087+09:00",
+        "sourceTrain": "4195",
+        "line": 4,
+        "station": "불암산",
+        "sourceUpdatedAt": "20261203",
+        "boundFor": "사당",
+        "direction": "1",
+        "status": "0"
+      },
+      {
+        "receivedAt": "2026-12-03T21:11:48.944223+09:00",
+        "sourceTrain": "4195",
+        "line": 4,
+        "station": "불암산",
+        "sourceUpdatedAt": "20261203",
+        "boundFor": "사당",
+        "direction": "1",
+        "status": "0"
+      },
+      {
+        "receivedAt": "2026-12-03T21:12:04.056689+09:00",
+        "sourceTrain": "4195",
+        "line": 4,
+        "station": "불암산",
+        "sourceUpdatedAt": "20261203",
+        "boundFor": "사당",
+        "direction": "1",
+        "status": "1"
+      },
+      {
+        "receivedAt": "2026-12-03T21:12:19.212219+09:00",
+        "sourceTrain": "4195",
+        "line": 4,
+        "station": "불암산",
+        "sourceUpdatedAt": "20261203",
+        "boundFor": "사당",
+        "direction": "1",
+        "status": "1"
+      },
+      {
+        "receivedAt": "2026-12-03T21:12:34.315861+09:00",
+        "sourceTrain": "4195",
+        "line": 4,
+        "station": "불암산",
+        "sourceUpdatedAt": "20261203",
+        "boundFor": "사당",
+        "direction": "1",
+        "status": "1"
+      },
+      {
+        "receivedAt": "2026-12-03T21:12:49.439553+09:00",
+        "sourceTrain": "4195",
+        "line": 4,
+        "station": "불암산",
+        "sourceUpdatedAt": "20261203",
+        "boundFor": "사당",
+        "direction": "1",
+        "status": "1"
+      },
+      {
+        "receivedAt": "2026-12-03T21:13:04.550343+09:00",
+        "sourceTrain": "4195",
+        "line": 4,
+        "station": "불암산",
+        "sourceUpdatedAt": "20261203",
+        "boundFor": "사당",
+        "direction": "1",
+        "status": "1"
+      },
+      {
+        "receivedAt": "2026-12-03T21:13:19.973906+09:00",
+        "sourceTrain": "4195",
+        "line": 4,
+        "station": "불암산",
+        "sourceUpdatedAt": "20261203",
+        "boundFor": "사당",
+        "direction": "1",
+        "status": "1"
+      }
+    ],
+    "selection": "저장 노원 4197·사당 2474 및 후보 노원 4195·사당 2470과 번호가 일치한 행. 수신 시각과 공급자 관측 시각을 따로 기록했다."
+  },
+  "simulator": {
+    "nativeFirst": "2026-12-03T21:12:38.611564+09:00",
+    "nativeLast": "2026-12-03T21:22:31.371374+09:00",
+    "samples": 186,
+    "subwayPhases": {
+      "UNAVAILABLE": 186
+    },
+    "boardingConfirmedCount": 0,
+    "maxRailDistanceMeters": 0,
+    "departureAcknowledged": true,
+    "realPassengerSamples": 0,
+    "realDriverSamples": 0
+  },
+  "regressions": {
+    "TimetableDeparturePlanPolicyTest": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TransitTimetablePreviewServiceTest": {
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "ScheduleDepartureEtaServiceTest": {
+      "tests": 151,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "RecordedPlatformDwellTest": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "FirstBoardingRealtimeOverlayTest": {
+      "tests": 71,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "PlannedTransitRouteRefresherTest": {
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TransitJourneyTimetableEnricherTest": {
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "TransitEtaCalculationServiceTest": {
+      "tests": 87,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "RecordedNowonBoardingTimelineTest": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "SchedulePushJobWorkerTest": {
+      "tests": 112,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "regressionCount": 513,
+  "overnightScope": "12월 4일 전날 등록 검증 서버는 이번 정차시간 수정을 적용하기 전에 시작했다."
+}

@@ -1,0 +1,55 @@
+{
+  "classification": "OFFLINE_REAL_WORKER_SNAPSHOT_REPLAY",
+  "archive": "2026-11-19-ride-arrival-recalculation/planned-route-refresh/observed-service-connection/automatic-postdeparture-cadence/initial-plan-unavailable-75-minutes/evaluation-1.json",
+  "archiveSha256": "82f0318338d2f0b3a4baac38768c0c282c8d6f62134be1629d0b92488d41083d",
+  "source": "LIVE_PROVIDER",
+  "targetArrivalAt": "2026-11-20T14:16:00Z",
+  "protectedDepartureAt": "2026-11-20T13:04:58.195033Z",
+  "sourceTiming": {
+    "provider": "seoul-openapi",
+    "stationName": "노원",
+    "lineName": "4호선",
+    "departureAt": "2026-11-20T13:05:00Z",
+    "readyAt": "2026-11-20T13:08:17Z",
+    "expectedBoardingAt": "2026-11-20T13:09:20Z",
+    "sourceUpdatedAt": "2026-11-20T13:04:20Z",
+    "evaluatedAt": "2026-11-20T13:04:58.195033Z",
+    "trainNumber": "4205"
+  },
+  "reads": [
+    {
+      "at": "2026-11-20T13:06:03Z",
+      "state": "BOARDABLE",
+      "beforePredictedArrivalAt": "2026-11-20T14:16:13Z",
+      "afterPredictedArrivalAt": "2026-11-20T14:16:13Z",
+      "afterStatusCode": "TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE"
+    },
+    {
+      "at": "2026-11-20T13:06:04Z",
+      "state": "BOARDING_WINDOW_MISSED",
+      "beforePredictedArrivalAt": "2026-11-20T14:16:13Z",
+      "afterPredictedArrivalAt": null,
+      "afterStatusCode": "TRANSIT_ARRIVAL_UNAVAILABLE"
+    },
+    {
+      "at": "2026-11-20T13:06:21Z",
+      "state": "SOURCE_EXPIRED",
+      "beforePredictedArrivalAt": "2026-11-20T14:16:13Z",
+      "afterPredictedArrivalAt": null,
+      "afterStatusCode": "TRANSIT_ARRIVAL_SOURCE_STALE"
+    }
+  ],
+  "currentApiProtectedDepartureUnchangedAcrossReads": true,
+  "storedWorkerSnapshotUnchangedAcrossReads": true,
+  "liveActivityProjectionRegression": {
+    "fixtureType": "CONTROLLED_TEST",
+    "protectedDepartureAt": "2026-06-12T02:08:00Z",
+    "priorRouteDepartureAt": "2026-06-12T02:10:00Z",
+    "beforeRecommendedDepartureAt": "2026-06-12T02:10:00Z",
+    "afterRecommendedDepartureAt": "2026-06-12T02:08:00Z"
+  },
+  "additionalProviderCalls": 0,
+  "physicalArrivalSamples": 0,
+  "relatedBackendRegressionTestsPassed": 276,
+  "relatedAppPresentationTestsPassed": 55
+}

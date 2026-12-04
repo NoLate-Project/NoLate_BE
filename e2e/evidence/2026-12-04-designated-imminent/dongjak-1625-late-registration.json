@@ -1,0 +1,79 @@
+{
+  "scheduleId": 121601,
+  "appointment": "2026-12-04T07:25:00Z",
+  "origin": "동작역[수도권4호선]",
+  "destination": "신림역",
+  "routeProvider": "ODsay",
+  "simulator": "5AFBC932-F9D6-412A-8A35-2E5DCDEA2E33",
+  "registrationObserved": {
+    "at": "2026-12-04T16:14:22.634032+09:00",
+    "stage": "registration",
+    "target": "2026-12-04T07:25:00Z",
+    "departure": "2026-12-04T07:14:00Z"
+  },
+  "sameNormalizedRegistrationInput": "dongjak-1625-same-estimate-input.json",
+  "compiledServerComparison": {
+    "before": {
+      "departure": "2026-12-04T07:07:00Z",
+      "estimatedRouteArrival": "2026-12-04T07:25:00Z",
+      "timeBasis": "estimated"
+    },
+    "after": {
+      "departure": "2026-12-04T07:14:00Z",
+      "estimatedRouteArrival": "2026-12-04T07:32:00.000Z",
+      "timeBasis": "estimated"
+    },
+    "basis": "Identical ODsay route, departure and appointment returned by the installed app registration. Both compiled server versions ran guardSavedDeparture and alignOdsayRouteTiming over this same input.",
+    "inputSha256": "7ec43b2cae4a28c6a940e19f80471681e659be52e3df5508c873a7d44b0b7e98",
+    "target": "2026-12-04T07:25:00Z"
+  },
+  "initialStatus": {
+    "at": "2026-12-04T16:14:23.841562+09:00",
+    "stage": "status",
+    "evaluatedAt": "2026-12-04T07:14:23.527968Z",
+    "failureReason": "SELECTED_ROUTE_SNAPSHOT: worker ETA가 없어 사용자가 선택한 경로 시간을 사용합니다.",
+    "nextCheckAt": "2026-12-04T06:14:00Z",
+    "onTimeArrivalPossible": null,
+    "predictedArrivalAt": null,
+    "recommendedDepartureAt": "2026-12-04T07:14:00Z",
+    "savedRouteEstimatedArrivalAt": "2026-12-04T07:32:00Z",
+    "savedTimetableArrivalAt": null,
+    "scheduleId": 121601,
+    "source": "SELECTED_ROUTE",
+    "stale": true,
+    "travelMinutes": 18
+  },
+  "initialDetail": "16:14 출발 예정 / 16:32 도착 예상 · 7분 지각 예상 · 등록 시 경로 추정",
+  "afterFirstAutomaticEvaluationBeforeRateLimitFix": {
+    "evaluatedAt": "2026-12-04T07:15:06.628864Z",
+    "failureReason": "TRANSIT_ARRIVAL_RATE_LIMITED: 실시간 도착정보 API 호출 한도에 도달했습니다.",
+    "nextCheckAt": "2026-12-04T07:18:06.628864Z",
+    "onTimeArrivalPossible": null,
+    "predictedArrivalAt": null,
+    "recommendedDepartureAt": "2026-12-04T07:14:00Z",
+    "savedRouteEstimatedArrivalAt": null,
+    "savedTimetableArrivalAt": null,
+    "scheduleId": 121601,
+    "source": "TIMETABLE_PROVIDER",
+    "stale": true,
+    "travelMinutes": 26
+  },
+  "afterEvaluationDetail": "16:14 출발 예정",
+  "afterEvaluationCalendar": "ETA E2E 출발 임박 대중교통, 12월 4일 오후 4:25, 대중교통 이동, 신림역, 오후 4:14 출발",
+  "alarmEvidence": {
+    "observedAt": "2026-12-04T07:15:40.704Z",
+    "alarms": [],
+    "os": [],
+    "delivered": []
+  },
+  "iOSStoreSampleAtCapture": {
+    "pending": [],
+    "delivered": []
+  },
+  "observation": "설치 앱에서 등록한 경로의 추정과 자동 재조회 결과. 실제 차량 승하차 관측 없음.",
+  "compiledFinalServerSameInput": {
+    "departure": "2026-12-04T07:14:00Z",
+    "estimatedRouteArrival": "2026-12-04T07:32:00Z",
+    "timeBasis": "estimated"
+  }
+}

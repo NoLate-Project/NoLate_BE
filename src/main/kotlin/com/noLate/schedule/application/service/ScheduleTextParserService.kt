@@ -378,7 +378,12 @@ class ScheduleTextParserService(
         } else {
             null
         }
-        val sourceTitle = explicitTitle ?: standaloneTitle ?: reservationTitle ?: if (prefersVoiceCompanionTitle) {
+        val naturalTitle = if (inputType in naturalLanguageInputTypes && structuredDestination == null) {
+            chooseNaturalEventTitle(lines, destination, inputType)
+        } else {
+            null
+        }
+        val sourceTitle = explicitTitle ?: standaloneTitle ?: reservationTitle ?: naturalTitle ?: if (prefersVoiceCompanionTitle) {
             chooseVoiceTitle(lines, destination, inputType)
         } else {
             null
@@ -443,6 +448,50 @@ class ScheduleTextParserService(
 
     internal fun preservesSourceNotes(inputType: ScheduleParseInputType): Boolean =
         inputType == ScheduleParseInputType.SHARE_TEXT || inputType == ScheduleParseInputType.CONVERSATION
+
+    internal fun hasWrittenClock(text: String): Boolean {
+        val normalized = normalizeInputText(text, ScheduleParseInputType.VOICE_TRANSCRIPT)
+        return koreanTimePattern.containsMatchIn(normalized) || colonTimePattern.containsMatchIn(normalized) ||
+            relativeOffsetPattern.containsMatchIn(normalized) || "정오" in normalized || "자정" in normalized
+    }
+
+    /** Residual activity text can need semantic assistance; an omitted clock cannot. */
+    internal fun hasUnparsedActivity(text: String, inputType: ScheduleParseInputType, result: ScheduleParseDto): Boolean {
+        val placeNames = listOfNotNull(result.origin?.name, result.origin?.address, result.destination?.name, result.destination?.address)
+        return normalizeInputText(text, inputType).lineSequence().any { line ->
+            if (Regex("""^(?:예약자|배우자|전화|연락처|이메일|현금영수증|사업자)""").containsMatchIn(line.trim())) return@any false
+            val label = line.substringBefore(':').substringBefore('：')
+            if ((":" in line || "：" in line) && label.length < 36 &&
+                Regex("""날짜|년도|요일|일시|시간|지역|장소|주소|출발지|도착지|목적지|결혼식장""").containsMatchIn(label)) return@any false
+            var residual = removeMediaScheduleContext(line)
+            placeNames.forEach { residual = residual.replace(it, "") }
+            residual = residual.replace(Regex("""(?:날짜|시간|일시|장소|출발지|도착지|목적지|주소)\s*[:：]?"""), "")
+                .replace(Regex("""(?:^|\s)(?:에서|까지|으로|에|로)(?=\s|$)"""), "")
+                .replace(Regex("""[\s\d\p{Punct}·]+"""), "")
+            residual.length >= 2 && residual.any(Char::isLetter)
+        }
+    }
+
+    /** 제목과 장소는 독립된 필드다. 장소를 뺀 작업 문구를 버리지 않는다. */
+    private fun chooseNaturalEventTitle(lines: List<String>, destination: SchedulePlaceDto?, inputType: ScheduleParseInputType): String? {
+        return lines.asSequence().filterNot {
+            Regex("""^\s*\d*\s*[.)]?\s*[^:：]{1,40}[:：]""").containsMatchIn(it) &&
+                !colonTimePattern.containsMatchIn(it)
+        }.mapNotNull { line ->
+            var remaining = stripNaturalSpeechFillers(removeMediaScheduleContext(line))
+            val place = destination?.name ?: destination?.address
+            val hasPlaceParticle = place != null && Regex("""${Regex.escape(place)}\s*(?:에서|으로|로|근처에서)(?:\s|$)""").containsMatchIn(remaining)
+            // 기존의 짧은 '강남역 회의' 제목은 유지하되, 명시적인 장소 조사는 분리한다.
+            if (place != null && !hasPlaceParticle && extractBoundaryNaturalPurpose(remaining) != null) return@mapNotNull null
+            if (place != null && extractBoundaryNaturalPurpose(remaining) != null &&
+                (chooseNaturalCompanion(listOf(line), inputType) != null ||
+                    Regex("""^(?:$naturalPurposePatternFragment)(?:은|는)\s""").containsMatchIn(remaining))) return@mapNotNull null
+            if (place != null) remaining = remaining.replace(Regex("""${Regex.escape(place)}\s*(?:근처에서|에서|으로|로)?"""), " ")
+            if (place == null && extractBoundaryNaturalPurpose(remaining) == null && hasNaturalPlaceEvidence(remaining)) return@mapNotNull null
+            cleanNaturalTitle(remaining.replace(Regex("""\s+"""), " ").trim()
+                .replace(Regex("""(준비|작성|검토|정리)(?:를|을|은|는)$"""), "$1"))
+        }.firstOrNull()
+    }
 
     /**
      * 종료 시각은 `endAt`의 존재만으로 판단할 수 없다. 기본 지속 시간도 `endAt`을 만들기
@@ -582,7 +631,7 @@ class ScheduleTextParserService(
             else -> common
         }
 
-        return if (inputType in naturalLanguageInputTypes) {
+        return if (inputType in naturalLanguageInputTypes || inputType == ScheduleParseInputType.TEXT) {
             normalizeNaturalLanguage(deviceNormalized)
         } else {
             deviceNormalized
@@ -594,6 +643,8 @@ class ScheduleTextParserService(
         val clock = """\d{1,2}(?:\s*:\s*[0-5]\d|\s*시(?:\s*\d{1,2}\s*분)?)"""
         val suffixNormalized = Regex("""(?i)(?<!\d)($clock)[ \t]*(?:\([ \t]*)?(오전|오후|AM|PM)(?:[ \t]*\))?(?![A-Za-z])""")
             .replace(value) { match ->
+                // In `오후 3시 오후 4시`, the second 오후 belongs to the next clock.
+                if (Regex("""^[ \t]*$clock""").containsMatchIn(value.substring(match.range.last + 1))) return@replace match.value
                 val period = if (match.groupValues[2].uppercase() in setOf("PM", "오후")) "오후" else "오전"
                 "$period ${match.groupValues[1]}"
             }
@@ -609,7 +660,7 @@ class ScheduleTextParserService(
      * 변하지 않는 표현만 정규화한다. `아니/말고` 정정은 같은 종류의 값끼리 명시된 경우에만
      * 뒤의 후보를 남겨, 자유 문장의 다른 내용을 과도하게 삭제하지 않도록 범위를 제한한다.
      */
-    private fun normalizeNaturalLanguage(value: String): String {
+    private fun normalizeNaturalLanguage(value: String, applyCorrections: Boolean = true): String {
         // Speech의 formattedString은 같은 발화도 `8월 17일` 또는 `팔월 십칠일`로 돌려줄 수
         // 있다. 날짜·분 단위의 한자어 수사를 먼저 숫자로 바꿔 아래 정규식이 한 경로로 처리한다.
         var normalized = normalizeSpokenKoreanNumbers(value)
@@ -668,24 +719,77 @@ class ScheduleTextParserService(
                 "$1 ",
             )
 
-        val weekdayExpression = """(?:(?:이번|다음)\s*주?\s*)?[일월화수목금토]요일"""
-        val timeExpression =
-            """(?:오전|오후|저녁|밤|낮|새벽|아침)?\s*\d{1,2}\s*시(?:\s*\d{1,2}\s*분)?"""
-        repeat(3) {
-            val corrected = normalized
-                .replace(
-                    Regex("""($weekdayExpression)\s*(?:아니(?:고)?|말고)\s*($weekdayExpression)"""),
-                    "$2",
-                )
-                .replace(
-                    Regex("""($timeExpression)\s*(?:아니(?:고)?|말고)\s*($timeExpression)"""),
-                    "$2",
-                )
-            if (corrected == normalized) return@repeat
-            normalized = corrected
-        }
-        return normalized.replace(Regex("""[ \t]+"""), " ").trim()
+        return (if (applyCorrections) resolveTemporalCorrections(normalized) else normalized)
+            .replace(Regex("""[ \t]+"""), " ").trim()
     }
+
+    private val correctionConnector = """\s*[,，]?\s*(?:아니고|아니라|아니|말고|[이가]\s*아니라)\s*[,，]?\s*"""
+    private val correctionDateExpression =
+        """(?:(?:이번|다음)\s*주?\s*)?[일월화수목금토]요일|(?:(?:이번|다음)\s*주\s*)?(?:오늘|내일|모레)|(?:(?:19|20)\d{2}\s*년\s*)?(?:\d{1,2}\s*월\s*)?\d{1,2}\s*일|(?:19|20)\d{2}[./-]\d{1,2}[./-]\d{1,2}|(?:\d{2}[./-])?\d{1,2}[./-]\d{1,2}"""
+    private val correctionTimeExpression =
+        """(?:오전|오후|저녁|밤|낮|새벽|아침)?\s*\d{1,2}\s*(?:시(?:\s*\d{1,2}\s*분)?|:\s*[0-5]\d)"""
+    private val dateCorrectionPattern = Regex("""(?<![\d./-])($correctionDateExpression)$correctionConnector($correctionDateExpression)(?![\d./-])""")
+    private val dateTimeCorrectionPattern = Regex("""(?<![\d./-])($correctionDateExpression)\s*($correctionTimeExpression)$correctionConnector($correctionDateExpression)\s*($correctionTimeExpression)""")
+    private val timeCorrectionPattern = Regex("""($correctionTimeExpression)$correctionConnector($correctionTimeExpression)""")
+
+    /** Only replace a typed value with another value of the same kind. Other fields survive. */
+    private fun resolveTemporalCorrections(value: String): String {
+        var result = value
+        repeat(16) {
+            val previous = result
+            // A complete rescheduled date+clock clause may replace another complete clause.
+            // Reorder only the typed values so the same field-specific inheritance applies.
+            result = dateTimeCorrectionPattern.replace(result) { match ->
+                "${match.groupValues[1]} 말고 ${match.groupValues[3]} ${match.groupValues[2]} 말고 ${match.groupValues[4]}"
+            }
+            result = dateCorrectionPattern.replace(result) { match ->
+                val before = match.groupValues[1].trim()
+                val after = match.groupValues[2].trim()
+                val beforeDate = collectDateCandidates(listOf(before)).maxByOrNull { it.score }
+                val year = Regex("""(?:19|20)\d{2}\s*년""").find(before)?.value ?: beforeDate?.year?.let { "${it}년" }
+                val week = Regex("""^(?:이번|다음)\s*주?\s*""").find(before)?.value
+                val month = Regex("""\d{1,2}\s*월""").find(before)?.value ?: beforeDate?.month?.let { "${it}월" }
+                when {
+                    week != null && after.matches(Regex("""[일월화수목금토]요일""")) -> "$week $after"
+                    after.matches(Regex("""\d{1,2}\s*일""")) && month != null ->
+                        listOfNotNull(year, month, after).joinToString(" ")
+                    Regex("""^\d{1,2}\s*월""").containsMatchIn(after) && year != null -> "$year $after"
+                    else -> after
+                }
+            }
+            result = timeCorrectionPattern.replace(result) { match ->
+                val before = match.groupValues[1].trim()
+                val after = match.groupValues[2].trim()
+                val period = Regex("""^(오전|오후|저녁|밤|낮|새벽|아침)""").find(before)?.value
+                val afterHour = Regex("""^\d{1,2}""").find(after)?.value?.toIntOrNull()
+                if (period != null && afterHour != null && afterHour in 1..12) "$period $after" else after
+            }
+            if (previous == result) return result
+        }
+        return result
+    }
+
+    internal fun correctedFields(text: String): Set<String> {
+        val normalized = normalizeNaturalLanguage(normalizeWrittenMeridiem(text), applyCorrections = false)
+        return buildSet {
+            if (dateTimeCorrectionPattern.containsMatchIn(normalized)) addAll(listOf("date", "time"))
+            if (dateCorrectionPattern.containsMatchIn(normalized)) add("date")
+            if (timeCorrectionPattern.containsMatchIn(normalized)) add("time")
+        }
+    }
+
+    /** Source excerpts are kept separate from the normalized interpretation and shared memo. */
+    internal fun sourceEvidence(text: String, inputType: ScheduleParseInputType, field: String): List<String> =
+        text.lineSequence().map(String::trim).filter(String::isNotBlank).filter { line ->
+            val normalized = normalizeInputText(line, inputType)
+            when (field) {
+                "date" -> collectDateCandidates(listOf(normalized)).isNotEmpty() ||
+                    weekdayTokenPattern.containsMatchIn(normalized) ||
+                    Regex("""오늘|내일|모레|낼|\d+\s*일|\d+\s*(?:시간|분)\s*(?:후|뒤)""").containsMatchIn(normalized)
+                "time" -> hasWrittenClock(line) || chooseDotAssignmentFields(listOf(normalized))?.time != null
+                else -> false
+            }
+        }.toList()
 
     /**
      * 음성 인식이 숫자로 서식화하지 않은 한국어 날짜와 분 표현을 숫자로 정규화한다.
@@ -1209,7 +1313,7 @@ class ScheduleTextParserService(
         if (selected?.inferredEvening == true) {
             val displayHour = selected.time.hour.let { if (it > 12) it - 12 else it }
             warnings += "오전·오후가 없어 일정 내용에 맞춰 오후 ${displayHour}시로 추정했습니다."
-        } else if (selected?.ambiguousMeridiem == true && inputType in naturalLanguageInputTypes) {
+        } else if (selected?.ambiguousMeridiem == true && (inputType in naturalLanguageInputTypes || inputType == ScheduleParseInputType.TEXT)) {
             warnings += "오전·오후가 없어 ${selected.time.hour}시로 임시 해석했습니다. 확인이 필요합니다."
         }
         return selected
@@ -1581,6 +1685,10 @@ class ScheduleTextParserService(
                 .find(placePhrase)
                 ?.groupValues
                 ?.get(1)
+                ?.let { value ->
+                    Regex("""(?:준비|작성|검토|정리|회의|미팅|작업)(?:(?:를|을|은|는)\s*|\s+)(.+)$""")
+                        .find(value)?.groupValues?.get(1) ?: value
+                }
                 ?.let(::cleanNaturalDestination)
                 ?.takeIf(::isSafeNaturalDestinationPhrase)
             if (particleCandidate != null) {
@@ -1589,14 +1697,8 @@ class ScheduleTextParserService(
 
             val plainCandidate = cleanNaturalDestination(placePhrase)
                 ?.takeIf { candidate ->
-                    // `치과 검진`, `집 청소`, `Zoom 프로젝트 회의`처럼 목적 표현의 경계가
-                    // 확인되면 그 앞의 한 단어도 장소로 볼 근거가 충분하다. 목적 표현이 없는
-                    // 자유 문장은 기존의 보수적인 장소 접미사 검사를 그대로 사용한다.
-                    if (purpose != null) {
-                        isSafeNaturalDestinationPhrase(candidate)
-                    } else {
-                        isLikelyPlainNaturalDestination(candidate)
-                    }
+                    // 목적 표현을 뺀 뒤에도 장소 근거가 필요하다. 단어 수는 근거가 아니다.
+                    isLikelyPlainNaturalDestination(candidate)
                 }
             if (plainCandidate != null) {
                 return SchedulePlaceDto(name = plainCandidate)
@@ -1834,14 +1936,24 @@ class ScheduleTextParserService(
         if (!isSafeNaturalDestinationPhrase(value)) return false
         val tokens = value.split(Regex("""\s+""")).filter { it.isNotBlank() }
         if (tokens.size !in 1..5) return false
-        if (tokens.size >= 2) return true
+        return hasNaturalPlaceEvidence(value)
+    }
 
-        return hasNaturalDestinationSuffix(value)
+    internal fun hasNaturalPlaceEvidence(value: String): Boolean {
+        val phrase = value.trim()
+        if (Regex("""(?:준비|작성|검토|정리|번역|제작|개발|마감|복습|읽기|보내기)$""").containsMatchIn(phrase)) return false
+        return hasNaturalDestinationSuffix(phrase) ||
+            Regex("""(?:^|\s)(?:카페|호텔|식당|학교|병원|도서관|공원|회의실|사무실)\s+\S+""").containsMatchIn(phrase) ||
+            Regex("""(?:로|길)\s*\d+(?:번길|[-\d])?(?:\s|$)""").containsMatchIn(phrase) ||
+            Regex("""(?i)(?:^|\s)(?:Zoom|Teams|Google\s*Meet|줌|온라인)(?:\s|$)""").containsMatchIn(phrase) ||
+            Regex("""(?:코엑스|킨텍스|벡스코|시네마|스타필드|채플|교자|김밥천국)""").containsMatchIn(phrase) ||
+            Regex("""(?i)(?:^|\s)(?:center|centre|office|station|hall|hotel|cafe|restaurant|park|clinic|school|church|airport|studio|library)$""").containsMatchIn(phrase) ||
+            phrase in setOf("강남", "신촌", "판교", "서울", "부산", "인천", "대구", "대전", "광주", "울산", "제주")
     }
 
     private fun hasNaturalDestinationSuffix(value: String): Boolean =
         value.matches(
-            Regex(""".*(?:역|점|관|원|센터|카페|식당|학교|회사|병원|치과|의원|미용실|공원|호수|호텔|웨딩홀|스튜디오|교회|성당|공항|터미널|마트|백화점|선생)$"""),
+            Regex(""".*(?:역|점|관|학원|유치원|센터|카페|식당|학교|회사|병원|치과|의원|미용실|공원|호수|호텔|웨딩홀|예식장|장례식장|스튜디오|교회|성당|공항|터미널|마트|백화점|선생|오피스|사무실|회의실|야구장|경기장|헬스장|어린이집|구청|시청|은행|세무서|검사소|산|집|네)$"""),
         )
 
     private fun isSafeNaturalDestinationPhrase(value: String): Boolean {

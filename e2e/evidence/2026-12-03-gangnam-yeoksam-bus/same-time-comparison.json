@@ -1,0 +1,61 @@
+{
+  "origin": {
+    "lat": 37.497952,
+    "lng": 127.027619,
+    "name": "강남역"
+  },
+  "destination": {
+    "lat": 37.500622,
+    "lng": 127.036456,
+    "name": "역삼역"
+  },
+  "requestedDepartureAt": "2026-12-03T08:52:00.000Z",
+  "timeZone": "Asia/Seoul",
+  "naver": {
+    "publicUrl": "https://map.naver.com/p/directions/14140649.86376,4508744.03160,%EA%B0%95%EB%82%A8%EC%97%AD,,/14141633.59410,4509118.66946,%EC%97%AD%EC%82%BC%EC%97%AD,,/-/transit",
+    "requested": "17:52",
+    "displayedDeparture": "17:53",
+    "displayedArrival": "18:06",
+    "accessWalkMeters": 174,
+    "accessWalkMinutes": 5,
+    "rideDisplayMinutes": 1,
+    "egressWalkMeters": 279,
+    "egressWalkMinutes": 5,
+    "vehicleScope": "341·360·146·740·040번을 묶어 표시. 개별 차량은 특정되지 않음."
+  },
+  "noLate": {
+    "queryObservedAt": "2026-12-03T08:49:22.199Z",
+    "provider": "ODsay + 서울시 360번 예측",
+    "routeId": "100100057",
+    "preview": {
+      "accessSeconds": 157,
+      "alightingAt": "2026-12-03T08:58:22Z",
+      "arrivalAt": "2026-12-03T09:04:22Z",
+      "boardingAt": "2026-12-03T08:56:37Z",
+      "departureAt": "2026-12-03T08:52:00Z",
+      "egressSeconds": 360,
+      "providerRouteId": "1440",
+      "sourceUpdatedAt": "2026-12-03T08:49:16Z",
+      "transfer": null
+    },
+    "accessWalkMeters": 173,
+    "egressWalkMeters": 372
+  },
+  "officialForecastMatch": {
+    "sourceUpdatedAt": "2026-12-03T08:49:16Z",
+    "routeId": "100100057",
+    "boarding": {
+      "order": 71,
+      "stationId": "122000184",
+      "countdownSeconds": 441
+    },
+    "alighting": {
+      "order": 72,
+      "stationId": "122000185",
+      "countdownSeconds": 546
+    },
+    "sameVehicleAtBothStops": true
+  },
+  "firstDifference": "입력한 출발 시각은 양쪽 모두 17:52다. 네이버 상세가 표시하는 출발은 17:53이고, 접근 도보가 네이버 174m·5분, NoLate 173m·157초다. 네이버의 도착은 분 단위이고 여러 노선을 포함한다.",
+  "actualPassengerArrivalAt": null
+}

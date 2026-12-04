@@ -54,6 +54,10 @@ class QuickScheduleReliabilityBenchmarkTest {
         val highConfidencePrecision = accepted.count { it.exact }.toDouble() / accepted.size
         val highConfidenceLowerBound = wilsonLowerBound(accepted.count { it.exact }, accepted.size)
         val unsafeAcceptances = accepted.filterNot { it.exact }
+        val inventedPlaces = outcomes.count { it.fixture.destination == null && it.actualDestination != null }
+        val inventedClocks = outcomes.count { it.fixture.time == null && it.actualTime != null }
+        assertEquals(0, inventedPlaces, "Unmentioned optional places must remain absent")
+        assertEquals(0, inventedClocks, "Unmentioned clocks must remain absent")
         val channelAccuracy = outcomes.groupBy { it.fixture.channel }.mapValues { (_, channelOutcomes) ->
             channelOutcomes.count { it.exact }.toDouble() / channelOutcomes.size
         }
@@ -64,6 +68,7 @@ class QuickScheduleReliabilityBenchmarkTest {
                 channelAccuracy.entries.joinToString { (channel, score) ->
                     "$channel=${"%.1f".format(score * 100)}%"
                 } +
+                ", samples=${outcomes.size}, high-accepted=${accepted.size}, unsafe-high=${unsafeAcceptances.size}, invented-place=$inventedPlaces, invented-clock=$inventedClocks" +
                 ", high-precision=${"%.1f".format(highConfidencePrecision * 100)}%" +
                 ", high-95%-lower=${"%.1f".format(highConfidenceLowerBound * 100)}%",
         )
@@ -182,8 +187,8 @@ class QuickScheduleReliabilityBenchmarkTest {
         val text: String,
         val referenceDate: String,
         val date: String,
-        val time: String,
-        val destination: String,
+        val time: String?,
+        val destination: String?,
         val recognitionConfidence: Double? = null,
     )
 
@@ -200,6 +205,22 @@ class QuickScheduleReliabilityBenchmarkTest {
         const val TARGET_RELIABILITY = 0.90
 
         val fixtures = listOf(
+            // New field policy: absent optional places are correct, corrections preserve scope.
+            Fixture("text", ScheduleParseInputType.CONVERSATION, "수요일 오후 3시 위클리 리포트 준비", "2026-12-05", "2026-12-09", "15:00", null),
+            Fixture("text", ScheduleParseInputType.CONVERSATION, "내일 오전 10시 보고서 작성", "2026-12-05", "2026-12-06", "10:00", null),
+            Fixture("text", ScheduleParseInputType.CONVERSATION, "다음주 화요일 14:30 자료 번역", "2026-12-05", "2026-12-08", "14:30", null),
+            Fixture("text", ScheduleParseInputType.CONVERSATION, "목요일 오후 2시 회사에서 보고서 작성", "2026-12-05", "2026-12-10", "14:00", "회사"),
+            Fixture("voice", ScheduleParseInputType.VOICE_TRANSCRIPT, "수요일 오후 세 시 위클리 리포트 준비", "2026-12-05", "2026-12-09", "15:00", null, 0.95),
+            Fixture("voice", ScheduleParseInputType.VOICE_TRANSCRIPT, "내일 오전 아홉 시 자료 검토", "2026-12-05", "2026-12-06", "09:00", null, 0.95),
+            Fixture("voice", ScheduleParseInputType.VOICE_TRANSCRIPT, "금요일 오후 4시 회사에서 보고서 작성", "2026-12-05", "2026-12-11", "16:00", "회사", 0.95),
+            Fixture("text", ScheduleParseInputType.CONVERSATION, "수요일 위클리 리포트 준비", "2026-12-05", "2026-12-09", null, null),
+            Fixture("voice", ScheduleParseInputType.VOICE_TRANSCRIPT, "수요일 회사에서 위클리 리포트 준비", "2026-12-05", "2026-12-09", null, "회사", 0.95),
+            Fixture("text", ScheduleParseInputType.CONVERSATION, "수요일 아니 목요일 오후 3시 보고서 작성", "2026-12-05", "2026-12-10", "15:00", null),
+            Fixture("text", ScheduleParseInputType.CONVERSATION, "2026년 12월 9일 말고 10일 오후 3시 보고서 작성", "2026-12-05", "2026-12-10", "15:00", null),
+            Fixture("text", ScheduleParseInputType.CONVERSATION, "수요일 오후 7시 말고 8시 회사에서 보고서 작성", "2026-12-05", "2026-12-09", "20:00", "회사"),
+            Fixture("text", ScheduleParseInputType.CONVERSATION, "수요일 15:00 말고 16:30 보고서 작성", "2026-12-05", "2026-12-09", "16:30", null),
+            Fixture("voice", ScheduleParseInputType.VOICE_TRANSCRIPT, "수요일 아니 목요일 오후 일곱 시 말고 여덟 시 보고서 작성", "2026-12-05", "2026-12-10", "20:00", null, 0.95),
+
             // 텍스트 입력: 앱이 실제로 보내는 CONVERSATION 타입이다.
             Fixture("text", ScheduleParseInputType.CONVERSATION, "금요일 오후 3시 강남역 회의", "2026-07-16", "2026-07-17", "15:00", "강남역"),
             Fixture("text", ScheduleParseInputType.CONVERSATION, "오늘 오후 3시 서울대병원 진료", "2026-07-18", "2026-07-18", "15:00", "서울대병원"),

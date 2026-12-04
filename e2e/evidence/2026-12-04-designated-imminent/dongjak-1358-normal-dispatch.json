@@ -1,0 +1,129 @@
+{
+  "scheduleId": 121101,
+  "environment": "Supplemental installed iOS app, ordinary schedule and notification workers in an isolated H2. Real Firebase client restricted to the explicitly bound installation. No out-of-process message relay.",
+  "initialApp": [
+    {
+      "at": "2026-12-04T13:16:45.382583+09:00",
+      "stage": "registeredBeforeRecheck",
+      "registered": "2026-12-04T04:28:00Z",
+      "target": "2026-12-04T04:58:00Z",
+      "os": {
+        "id": 121101,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.b7b8c533-9862-585e-bf52-2a224ca9aa5d",
+        "triggerAt": "2026-12-04T13:28:00+09:00"
+      }
+    },
+    {
+      "at": "2026-12-04T13:16:47.134622+09:00",
+      "stage": "homeBeforeWorker",
+      "systemReservation": {
+        "id": 121101,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.b7b8c533-9862-585e-bf52-2a224ca9aa5d",
+        "triggerAt": "2026-12-04T13:28:00+09:00"
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "schedule_id": 121101,
+      "schedule_at": "2026-12-04T04:58:00Z",
+      "next_check_at": "2026-12-04T03:28:00Z",
+      "last_checked_at": "2026-12-04T04:16:49.53251Z",
+      "last_eta_source": "TIMETABLE_PROVIDER",
+      "last_recommended_departure_at": "2026-12-04T04:28:00Z",
+      "last_predicted_arrival_at": null
+    }
+  ],
+  "alarmCommands": [
+    {
+      "schedule_id": 121101,
+      "generation": 0,
+      "operation": "UPSERT",
+      "trigger_at": "2026-12-04T04:28:00Z"
+    }
+  ],
+  "pushDeliveryRows": [
+    {
+      "schedule_id": 121101,
+      "payload_type": "DEPARTURE_ALARM_SYNC",
+      "status": "SUCCESS",
+      "attempt_count": 1,
+      "error_code": null,
+      "client_received_at": null,
+      "alarm_scheduled_at": null,
+      "provider_accepted": true
+    },
+    {
+      "schedule_id": 121101,
+      "payload_type": "SCHEDULE_DEPARTURE_REMINDER",
+      "status": "FAILED",
+      "attempt_count": 1,
+      "error_code": "TOKEN_DISPATCH_LEASE_BUSY",
+      "client_received_at": null,
+      "alarm_scheduled_at": null,
+      "provider_accepted": false
+    }
+  ],
+  "deviceReceipts": [
+    {
+      "schedule_id": 121101,
+      "generation": 0,
+      "occurrence_id": "M0",
+      "source": "SNAPSHOT",
+      "outcome": "SCHEDULED",
+      "scheduled": true,
+      "trigger_at": "2026-12-04T04:28:00Z",
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:16:45.353711Z"
+    },
+    {
+      "schedule_id": 121101,
+      "generation": 0,
+      "occurrence_id": "M5",
+      "source": "SNAPSHOT",
+      "outcome": "SCHEDULED",
+      "scheduled": true,
+      "trigger_at": "2026-12-04T04:23:00Z",
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:16:45.353722Z"
+    },
+    {
+      "schedule_id": 121101,
+      "generation": 0,
+      "occurrence_id": "M10",
+      "source": "SNAPSHOT",
+      "outcome": "SCHEDULED",
+      "scheduled": true,
+      "trigger_at": "2026-12-04T04:18:00Z",
+      "failure_reason": null,
+      "server_recorded_at": "2026-12-04T04:16:45.353709Z"
+    }
+  ],
+  "observedAt": "2026-12-04T04:21:44.625687Z",
+  "fieldTrip": false,
+  "result": "The normal control dispatch received a Firebase message ID for generation 0. Native receipts at this point were from SNAPSHOT. An overlapping reminder was marked TOKEN_DISPATCH_LEASE_BUSY. This run inherited the test profile limit of one delivery attempt.",
+  "navigation": [
+    {
+      "at": "2026-12-04T13:28:00.312974+09:00",
+      "stage": "observedOsDelivery"
+    },
+    {
+      "at": "2026-12-04T13:28:03.942763+09:00",
+      "stage": "notificationBodyTappedOnce"
+    },
+    {
+      "at": "2026-12-04T13:28:09.044971+09:00",
+      "stage": "sameScheduleAfterOneTap",
+      "arrivalLabel": "13:28 출발 기준 · 13:46 도착 예상"
+    },
+    {
+      "at": "2026-12-04T13:28:12.740161+09:00",
+      "stage": "armed"
+    }
+  ],
+  "destinationVerified": false
+}

@@ -1,0 +1,30 @@
+{
+  "scheduleId": 363,
+  "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+  "environment": "iOS Simulator",
+  "source": "UNUserNotificationCenter pending + SpringBoard NotificationsPipeline completion",
+  "audibleSoundObserved": false,
+  "alarmToRouteTapObserved": false,
+  "occurrences": [
+    {
+      "occurrence": "M15",
+      "scheduledUtc": "2026-11-30T14:07:00.000Z",
+      "iosAcceptedKst": "2026-11-30 23:07:00.278"
+    },
+    {
+      "occurrence": "M10",
+      "scheduledUtc": "2026-11-30T14:12:00.000Z",
+      "iosAcceptedKst": "2026-11-30 23:12:00.050"
+    },
+    {
+      "occurrence": "M5",
+      "scheduledUtc": "2026-11-30T14:17:00.000Z",
+      "iosAcceptedKst": "2026-11-30 23:17:00.024"
+    },
+    {
+      "occurrence": "M0",
+      "scheduledUtc": "2026-11-30T14:22:00.000Z",
+      "iosAcceptedKst": "2026-11-30 23:22:00.060"
+    }
+  ]
+}

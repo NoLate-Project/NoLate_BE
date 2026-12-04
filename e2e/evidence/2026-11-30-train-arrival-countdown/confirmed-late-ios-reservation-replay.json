@@ -1,0 +1,49 @@
+{
+  "classification": "SYNTHETIC_WORKER_API_INSTALLED_IOS_LATE_ARRIVAL_AND_OS_RESERVATION",
+  "result": "PASSED",
+  "sourceRoot": "/private/tmp/nolate-eta-mock-e2e.tcyrvuc2",
+  "providerMocked": true,
+  "database": "H2_MEMORY_ONLY",
+  "physicalTransitHttpCalls": 0,
+  "targetArrivalAt": "2026-11-30T09:16:52Z",
+  "workerEvaluatedAt": "2026-11-30T08:26:16.441564Z",
+  "predictedArrivalAt": "2026-11-30T09:21:52Z",
+  "onTimeArrivalPossible": false,
+  "confirmedLateBySeconds": 300,
+  "installedAppStatus": "정시 도착 어려움 · 가장 빠른 예상 도착 18:21",
+  "notificationPayloadVerifiedAgainstTestStub": {
+    "title": "정시 도착이 어려워요",
+    "recommendedDepartureAt": "2026-11-30T08:26:16.441564Z",
+    "predictedArrivalAt": "2026-11-30T09:21:52Z",
+    "etaTimingBasis": "FIRST_BOARDING_REALTIME_FUTURE_TIMETABLE",
+    "onTimeArrivalPossible": "false"
+  },
+  "osReservation": {
+    "workerReservationPreserved": true,
+    "generation": 0,
+    "triggerAt": "2026-11-30T08:56:16Z",
+    "pendingOccurrenceIds": [
+      "M0",
+      "M10",
+      "M15",
+      "M5"
+    ],
+    "pendingUnchangedOnRepeatedSync": true,
+    "scopedPendingAfterCleanup": 0
+  },
+  "originalAppEndpointRestored": true,
+  "productionDatabaseModified": false,
+  "deliveryVerifiedInThisRun": false,
+  "actualPassengerAccuracyVerified": false,
+  "sourceSha256": {
+    "report.json": "d57bbd628ed7fc43ae6f9dc1a628bfdc49334a8877959b5d4b4d0a9fbe6f86f2",
+    "late.json": "643ceca70bba6a45c1f6d7c6e1694460f801dbcd7c1f0cbc602b65e61c788729",
+    "late-status.json": "84acea1caff4db7416607436c053794218a1525d40b958a73f75acfaf3e016df",
+    "ui-late/run.log": "2c2890f0acde6a0fd9413df9a649506c38cf4c03eed183e8177c176ce8bdedcf",
+    "ui-late-alarm/run.log": "b51408fbe82e0f3f561d2699377b5bc645b170ecaa5e8b2ce98bcb3ed805aabb",
+    "ui-risk-alarm-cleanup/run.log": "c5a7d4ac3c8a396b44d4e0ef3022dd30f0a15f46f0b2fb19f2bdfd3cb516ec88",
+    "ui-late-summary.json": "88018762416ed016d7020369e8eb4256715214e03e6fb4c0bdfc1e9bf26af65a",
+    "ui-late-alarm-summary.json": "8855b2db793ccea4c7af5878a1a701a03596904ed6b47519f97ead80449721e8",
+    "ui-risk-alarm-cleanup-summary.json": "077860a81265d64c6b8c408a8e86cc87eda610787d005ffc41a42b7c5cc55aea"
+  }
+}

@@ -31,7 +31,8 @@ enum class ScheduleParseSource {
 /**
  * 빠른 일정 결과를 사용자가 어느 정도 신뢰해도 되는지 나타내는 보수적인 등급이다.
  *
- * HIGH는 핵심 필드(날짜·시간·목적지)의 합산 점수가 90% 이상일 때만 사용한다.
+ * HIGH는 적용 가능한 핵심 필드의 보수적인 점수가 90% 이상일 때만 사용한다.
+ * 원문에 언급되지 않은 선택 장소는 합산에서 제외한다. 점수는 실측 정확도와 다르다.
  * REVIEW는 누락, 충돌, 낮은 미디어 인식 신뢰도처럼 저장 전 확인이 필요한 결과다.
  */
 enum class ScheduleParseConfidenceLevel {
@@ -57,6 +58,25 @@ data class ScheduleParseConfidenceDto(
 
     /** 점수를 낮추거나 사용자 확인을 요구한 이유다. */
     val reasons: List<String> = emptyList(),
+)
+
+/** ABSENT is a normal result for optional fields, not an extraction failure. */
+enum class ScheduleFieldStatus { CONFIRMED, ABSENT, NEEDS_REVIEW }
+enum class ScheduleFieldSource { RULE, AI, DERIVED, NONE }
+
+data class ScheduleFieldEvidenceDto(
+    val status: ScheduleFieldStatus,
+    val source: ScheduleFieldSource = ScheduleFieldSource.NONE,
+    /** Exact source excerpts, returned only to the caller; never added to telemetry. */
+    val evidence: List<String> = emptyList(),
+    val reasonCodes: List<String> = emptyList(),
+)
+
+data class ScheduleParseFieldEvidenceDto(
+    val title: ScheduleFieldEvidenceDto,
+    val date: ScheduleFieldEvidenceDto,
+    val time: ScheduleFieldEvidenceDto,
+    val destination: ScheduleFieldEvidenceDto,
 )
 
 /**
@@ -114,6 +134,9 @@ data class ScheduleParseDto(
 
     /** 별도의 제목이나 일정 목적이 없어 시각·장소만 조합한 제목인지 나타낸다. */
     val titleDerivedFromTimeOrPlace: Boolean = false,
+
+    /** Additive contract; older clients can keep using warnings/missingFields. */
+    val fieldEvidence: ScheduleParseFieldEvidenceDto? = null,
 )
 
 enum class QuickScheduleClientPlatform {

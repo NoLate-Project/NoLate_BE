@@ -1,0 +1,429 @@
+{
+  "environment": "보조 iOS 시뮬레이터, 격리 H2, 대상 등록 기기에 보낸 실제 FCM 원격 푸시",
+  "fieldTrip": false,
+  "scheduleId": 122201,
+  "target": "2026-12-04T08:29:00Z",
+  "registeredDeparture": "2026-12-04T08:18:00Z",
+  "registeredArrival": "2026-12-04T08:36:00.000Z",
+  "stages": [
+    {
+      "at": "2026-12-04T17:19:06.948275+09:00",
+      "stage": "registered",
+      "id": 122201,
+      "appointment": "2026-12-04T08:29:00Z",
+      "departure": "2026-12-04T08:18:00Z",
+      "ios": {
+        "pending": 0,
+        "delivered": 0
+      }
+    },
+    {
+      "at": "2026-12-04T17:19:09.809834+09:00",
+      "stage": "home",
+      "ios": {
+        "pending": 0,
+        "delivered": 0
+      }
+    },
+    {
+      "at": "2026-12-04T17:22:00.781390+09:00",
+      "stage": "reminderUnconfirmed",
+      "iosSystemObservation": "17:19:11 SpringBoard received the remote notification with no active alert destinations, no sound, and no banner destination. No notification body was tapped."
+    }
+  ],
+  "passenger": [
+    {
+      "at": "2026-12-04T17:22:42.867145+09:00",
+      "stage": "manualGuidanceStartedFromSchedule",
+      "native": {
+        "status": "ARMED",
+        "departureAcknowledged": false,
+        "boardingConfirmed": false,
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_ROUTE_UNSUPPORTED",
+        "qualityReason": "STALE_OBSERVATION",
+        "transferWalkPhase": "UNAVAILABLE",
+        "finalWalkPhase": "UNAVAILABLE",
+        "destinationEvidenceCount": 0
+      }
+    },
+    {
+      "at": "2026-12-04T17:22:44.351010+09:00",
+      "stage": "passengerSimulationStarted",
+      "basis": "등록한 ODsay 경로·구간 소요로 GPS를 모의 입력한다. 실제 열차 승하차를 관측하지 않았다.",
+      "fieldTrip": false
+    },
+    {
+      "at": "2026-12-04T17:22:44.351269+09:00",
+      "stage": "simulatedWalkTimingSource",
+      "stageName": "access",
+      "basis": "saved ODsay walking duration for simulated GPS; displayed walk has no clock"
+    },
+    {
+      "at": "2026-12-04T17:22:44.351681+09:00",
+      "stage": "simulatedWalkStarted",
+      "stageName": "access",
+      "plannedSeconds": 60,
+      "pathMeters": 1
+    },
+    {
+      "at": "2026-12-04T17:22:44.715913+09:00",
+      "stage": "simulatedPassengerState",
+      "stageName": "access",
+      "native": {
+        "status": "ARMED",
+        "departureAcknowledged": false,
+        "boardingConfirmed": false,
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_ROUTE_UNSUPPORTED",
+        "qualityReason": "ORIGIN_ANCHORED",
+        "transferWalkPhase": "UNAVAILABLE",
+        "finalWalkPhase": "UNAVAILABLE",
+        "destinationEvidenceCount": 0
+      }
+    },
+    {
+      "at": "2026-12-04T17:23:46.391570+09:00",
+      "stage": "simulatedPassengerState",
+      "stageName": "ride1Platform",
+      "native": {
+        "status": "ARMED",
+        "departureAcknowledged": false,
+        "boardingConfirmed": false,
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_ROUTE_UNSUPPORTED",
+        "qualityReason": "STATIONARY",
+        "transferWalkPhase": "UNAVAILABLE",
+        "finalWalkPhase": "UNAVAILABLE",
+        "destinationEvidenceCount": 0
+      }
+    },
+    {
+      "at": "2026-12-04T17:23:46.391968+09:00",
+      "stage": "syntheticTrainMovementWindow",
+      "stageName": "ride1",
+      "basis": "ODsay segment duration and simulated station positions; no actual train observed",
+      "board": "2026-12-04T08:24:19.690556+00:00",
+      "alight": "2026-12-04T08:29:19.690556+00:00"
+    },
+    {
+      "at": "2026-12-04T17:24:04.855921+09:00",
+      "stage": "waitingForSimulatedTrain",
+      "stageName": "ride1",
+      "board": "2026-12-04T08:24:19.690556+00:00",
+      "alight": "2026-12-04T08:29:19.690556+00:00",
+      "station": "동작"
+    },
+    {
+      "at": "2026-12-04T17:24:21.414777+09:00",
+      "stage": "simulatedPassengerState",
+      "stageName": "ride1",
+      "native": {
+        "status": "ARMED",
+        "departureAcknowledged": false,
+        "boardingConfirmed": false,
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_ROUTE_UNSUPPORTED",
+        "qualityReason": "STATIONARY",
+        "transferWalkPhase": "UNAVAILABLE",
+        "finalWalkPhase": "UNAVAILABLE",
+        "destinationEvidenceCount": 0
+      }
+    },
+    {
+      "at": "2026-12-04T17:24:33.626195+09:00",
+      "stage": "transitDepartureScreen",
+      "labels": []
+    },
+    {
+      "at": "2026-12-04T17:24:34.001963+09:00",
+      "stage": "transitDepartureRecorded",
+      "booking": {
+        "recordedDeparture": "2026-12-04T08:24:30.671588Z",
+        "target": "2026-12-04T08:29:00Z"
+      }
+    },
+    {
+      "at": "2026-12-04T17:24:34.002430+09:00",
+      "stage": "simulatedPassengerState",
+      "stageName": "ride1",
+      "native": {
+        "status": "ACTIVE",
+        "departureAcknowledged": true,
+        "boardingConfirmed": false,
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_ROUTE_UNSUPPORTED",
+        "qualityReason": "DEPARTURE_DETECTED",
+        "transferWalkPhase": "UNAVAILABLE",
+        "finalWalkPhase": "UNAVAILABLE",
+        "destinationEvidenceCount": 0
+      }
+    },
+    {
+      "at": "2026-12-04T17:25:19.170464+09:00",
+      "stage": "simulatedPassengerState",
+      "stageName": "ride1",
+      "native": {
+        "status": "ACTIVE",
+        "departureAcknowledged": true,
+        "boardingConfirmed": false,
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "transferWalkPhase": "UNAVAILABLE",
+        "finalWalkPhase": "UNAVAILABLE",
+        "destinationEvidenceCount": 0
+      }
+    },
+    {
+      "at": "2026-12-04T17:29:21.029561+09:00",
+      "stage": "simulatedAlightingArea",
+      "station": "사당",
+      "native": {
+        "status": "ACTIVE",
+        "departureAcknowledged": true,
+        "boardingConfirmed": false,
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "transferWalkPhase": "UNAVAILABLE",
+        "finalWalkPhase": "UNAVAILABLE",
+        "destinationEvidenceCount": 0
+      }
+    },
+    {
+      "at": "2026-12-04T17:29:21.030126+09:00",
+      "stage": "simulatedWalkTimingSource",
+      "stageName": "transfer",
+      "basis": "saved ODsay walking duration for simulated GPS; displayed walk has no clock"
+    },
+    {
+      "at": "2026-12-04T17:29:21.030221+09:00",
+      "stage": "simulatedWalkStarted",
+      "stageName": "transfer",
+      "plannedSeconds": 180,
+      "pathMeters": 57
+    },
+    {
+      "at": "2026-12-04T17:29:21.733849+09:00",
+      "stage": "simulatedPassengerState",
+      "stageName": "transfer",
+      "native": {
+        "status": "ACTIVE",
+        "departureAcknowledged": true,
+        "boardingConfirmed": false,
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "transferWalkPhase": "UNAVAILABLE",
+        "finalWalkPhase": "UNAVAILABLE",
+        "destinationEvidenceCount": 0
+      }
+    },
+    {
+      "at": "2026-12-04T17:32:23.917909+09:00",
+      "stage": "simulatedPassengerState",
+      "stageName": "ride2Platform",
+      "native": {
+        "status": "ACTIVE",
+        "departureAcknowledged": true,
+        "boardingConfirmed": false,
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "transferWalkPhase": "UNAVAILABLE",
+        "finalWalkPhase": "UNAVAILABLE",
+        "destinationEvidenceCount": 0
+      }
+    },
+    {
+      "at": "2026-12-04T17:32:23.918270+09:00",
+      "stage": "syntheticTrainMovementWindow",
+      "stageName": "ride2",
+      "basis": "ODsay segment duration and simulated station positions; no actual train observed",
+      "board": "2026-12-04T08:32:39.030381+00:00",
+      "alight": "2026-12-04T08:40:39.030381+00:00"
+    },
+    {
+      "at": "2026-12-04T17:32:23.918392+09:00",
+      "stage": "waitingForSimulatedTrain",
+      "stageName": "ride2",
+      "board": "2026-12-04T08:32:39.030381+00:00",
+      "alight": "2026-12-04T08:40:39.030381+00:00",
+      "station": "사당"
+    },
+    {
+      "at": "2026-12-04T17:32:39.929061+09:00",
+      "stage": "simulatedPassengerState",
+      "stageName": "ride2",
+      "native": {
+        "status": "ACTIVE",
+        "departureAcknowledged": true,
+        "boardingConfirmed": false,
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "transferWalkPhase": "UNAVAILABLE",
+        "finalWalkPhase": "UNAVAILABLE",
+        "destinationEvidenceCount": 0
+      }
+    },
+    {
+      "at": "2026-12-04T17:40:39.665023+09:00",
+      "stage": "simulatedAlightingArea",
+      "station": "신림",
+      "native": {
+        "status": "ACTIVE",
+        "departureAcknowledged": true,
+        "boardingConfirmed": false,
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "transferWalkPhase": "UNAVAILABLE",
+        "finalWalkPhase": "UNAVAILABLE",
+        "destinationEvidenceCount": 0
+      }
+    },
+    {
+      "at": "2026-12-04T17:40:39.665297+09:00",
+      "stage": "simulatedWalkTimingSource",
+      "stageName": "egress",
+      "basis": "saved ODsay walking duration for simulated GPS; displayed walk has no clock"
+    },
+    {
+      "at": "2026-12-04T17:40:39.665370+09:00",
+      "stage": "simulatedWalkStarted",
+      "stageName": "egress",
+      "plannedSeconds": 60,
+      "pathMeters": 84
+    },
+    {
+      "at": "2026-12-04T17:40:40.293956+09:00",
+      "stage": "simulatedPassengerState",
+      "stageName": "egress",
+      "native": {
+        "status": "ACTIVE",
+        "departureAcknowledged": true,
+        "boardingConfirmed": false,
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "SUBWAY_INPUT_UNAVAILABLE",
+        "qualityReason": "STALE_OBSERVATION",
+        "transferWalkPhase": "UNAVAILABLE",
+        "finalWalkPhase": "UNAVAILABLE",
+        "destinationEvidenceCount": 0
+      }
+    },
+    {
+      "at": "2026-12-04T17:41:41.855367+09:00",
+      "stage": "simulatedPassengerState",
+      "stageName": "destination",
+      "native": {
+        "status": "ACTIVE",
+        "departureAcknowledged": true,
+        "boardingConfirmed": false,
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "NOT_REQUESTED",
+        "qualityReason": "STALE_OBSERVATION",
+        "transferWalkPhase": "UNAVAILABLE",
+        "finalWalkPhase": "FINAL_WALK",
+        "destinationEvidenceCount": 2
+      }
+    },
+    {
+      "at": "2026-12-04T17:42:04.545154+09:00",
+      "stage": "passengerSimulationEnded",
+      "displayedDestinationArrival": true,
+      "fieldTrip": false,
+      "native": {
+        "status": "ACTIVE",
+        "departureAcknowledged": true,
+        "boardingConfirmed": false,
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "NOT_REQUESTED",
+        "qualityReason": "STALE_OBSERVATION",
+        "transferWalkPhase": "UNAVAILABLE",
+        "finalWalkPhase": "FINAL_WALK",
+        "destinationEvidenceCount": 6
+      }
+    }
+  ],
+  "push": [
+    {
+      "payload_type": "SCHEDULE_DEPARTURE_REMINDER",
+      "status": "SUCCESS",
+      "attempt_count": 1,
+      "error_code": null,
+      "provider_accepted": true,
+      "client_received_at": null,
+      "alarm_scheduled_at": null
+    },
+    {
+      "payload_type": "SCHEDULE_DEPARTURE_REMINDER",
+      "status": "SUCCESS",
+      "attempt_count": 1,
+      "error_code": null,
+      "provider_accepted": true,
+      "client_received_at": null,
+      "alarm_scheduled_at": null
+    }
+  ],
+  "worker": [
+    {
+      "schedule_id": 122201,
+      "schedule_at": "2026-12-04T08:29:00Z",
+      "status": "CANCELED",
+      "retry_count": 0,
+      "next_check_at": "2026-12-04T08:18:00Z",
+      "last_checked_at": "2026-12-04T08:22:10.250971Z",
+      "last_eta_source": "TIMETABLE_PROVIDER",
+      "last_recommended_departure_at": "2026-12-04T08:18:00Z",
+      "last_predicted_arrival_at": null,
+      "departure_notice_sent_at": "2026-12-04T08:19:06.679316Z",
+      "last_departure_reminder_stage": "AFTER_DEPARTURE_3",
+      "last_handled_departure_reminder_stage": "AFTER_DEPARTURE_3"
+    }
+  ],
+  "screenshots": [
+    "dongjak-1729-home-banner-manual-armed.png",
+    "dongjak-1729-home-banner-tracking-quality.png",
+    "dongjak-1729-home-banner-destination-observation.png",
+    "dongjak-1729-home-banner-destination.png"
+  ],
+  "iosPermissionAfterOpening": {
+    "alert": true,
+    "alertStyle": 1,
+    "granted": true,
+    "lockScreen": true,
+    "notificationCenter": true,
+    "sound": true,
+    "status": "granted"
+  },
+  "firstEvaluation": {
+    "schedule_id": 122201,
+    "schedule_at": "2026-12-04T08:29:00Z",
+    "status": "ACTIVE",
+    "retry_count": 0,
+    "next_check_at": "2026-12-04T08:22:09.015627Z",
+    "last_checked_at": "2026-12-04T08:19:09.015627Z",
+    "last_eta_source": "TIMETABLE_PROVIDER",
+    "last_recommended_departure_at": "2026-12-04T08:18:00Z",
+    "last_predicted_arrival_at": null,
+    "departure_notice_sent_at": "2026-12-04T08:19:06.679316Z",
+    "last_departure_reminder_stage": "DEPART_NOW",
+    "last_handled_departure_reminder_stage": "DEPART_NOW"
+  }
+}

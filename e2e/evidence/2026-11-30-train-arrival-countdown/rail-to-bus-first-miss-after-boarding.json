@@ -1,0 +1,74 @@
+{
+  "classification": "CONTROLLED_RAIL_TO_BUS_FIRST_MISS_AFTER_PLANNED_BOARDING",
+  "beforeAfterSameInputRegression": {
+    "oldBusBoardingSecondsFromDeparture": 380,
+    "firstEvaluationSecondsFromDeparture": 385,
+    "updatedTrainAlightingSecondsFromDeparture": 435,
+    "walkingSeconds": 30,
+    "minimumTransferMarginSeconds": 60,
+    "boardableBusSecondsFromDeparture": 530,
+    "predictedArrivalSecondsFromDeparture": 810,
+    "beforeBothNewCases": "NO_RAIL_RECHECK_OR_UPDATE",
+    "afterWithConnection": "SELECTED_NEXT_BOARDABLE_BUS",
+    "afterWithoutConnection": "TRANSFER_RECONNECTION_UNAVAILABLE_WITH_NO_DESTINATION_ETA",
+    "testsPassed": 306,
+    "testsFailed": 0
+  },
+  "isolatedWorkerAndAppReplay": {
+    "artifactRoot": "/private/tmp/nolate-eta-mock-e2e.late-rail-bus.UMoycW",
+    "database": "H2_MEMORY_ONLY",
+    "workerInvocations": "EXPLICIT_FIXTURE_TICKS",
+    "providerCalls": 0,
+    "physicalBusArrivalSamples": 0,
+    "result": "PASSED",
+    "firstObservedMiss": {
+      "busBoardingAt": "2026-11-30T03:25:54Z",
+      "evaluatedAt": "2026-11-30T03:25:59Z",
+      "failure": "TRANSFER_RECONNECTION_UNAVAILABLE",
+      "publishedArrival": null
+    },
+    "secondWorkerEvaluation": {
+      "recommendedDepartureAt": "2026-11-30T03:19:34Z",
+      "predictedArrivalAt": "2026-11-30T03:33:04Z",
+      "totalMinutes": 14,
+      "historyCount": 2,
+      "physicalTransitHttpCalls": 0,
+      "basis": "MATCHED_TRAIN_AND_BUS_REALTIME",
+      "missFailure": "TRANSFER_RECONNECTION_UNAVAILABLE",
+      "missedBusBoardingAt": "2026-11-30T03:25:54Z",
+      "recheckedAt": "2026-11-30T03:27:34Z",
+      "railAlightingAt": "2026-11-30T03:24:54Z",
+      "railAlightingCapturedAt": "2026-11-30T03:25:59Z",
+      "selectedBusBoardingAt": "2026-11-30T03:27:44Z",
+      "busForecastSourceAt": "2026-11-30T03:27:31Z"
+    },
+    "stateApi": {
+      "recommendedDepartureAt": "2026-11-30T03:19:34Z",
+      "predictedArrivalAt": "2026-11-30T03:33:04Z",
+      "basis": "MATCHED_TRAIN_AND_BUS_REALTIME"
+    },
+    "installedApp": {
+      "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+      "xcresult": "ui-summary/result.xcresult",
+      "passedTests": 1,
+      "failedTests": 0,
+      "arrivalTimeKstDisplayed": "12:33",
+      "transferWalkSecondsDisplayed": 30,
+      "transferWaitSecondsDisplayed": 140,
+      "passengerTransferUnconfirmedWasDisplayed": true
+    },
+    "originalAppEndpointRestored": true,
+    "ownedPortsReleased": true
+  },
+  "filesSha256": {
+    "report.json": "b1ac69378dce3aaa3523993430e01cf3bd6f6f6a69864cef62797a1840b7d71c",
+    "mixed-miss-observed.json": "238f9e0caf164f00508a01b2ca993719bb8d013fcdd82f9b3de4033d6816901e",
+    "mixed-route-checked.json": "37f0935b83ac37ef3ab011e7596ef47ae78bbf2cdb18dcbed12d7551e57bd37f",
+    "mixed-route-replay-status.json": "230e429b47068c143942c7df456ece02bbd6496725be10c923e1a9d0b7273a17",
+    "ui-summary/run.log": "0bac39f833008cf7d69862c18440776e2dba5c512d6f75ba09237bc2b3242ef9"
+  },
+  "currentProductionRefresherSha256": "e6a4f80aafed2a81abdc14c6516f87eb222b446a7cde1ab5c2de988574606da3",
+  "sameConditionsNaverComparisonPerformed": false,
+  "physicalPassengerArrivalVerified": false,
+  "nativeAlarmDeliveryRetested": false
+}

@@ -1,0 +1,63 @@
+{
+  "scheduleId": 120803,
+  "environment": "Supplemental iOS simulator. Future schedule entered in the installed app. Real TMAP travel evaluation. Before-first-worker status replay used the original selected road with both server revisions and a fixed read time. The installed app loaded each returned status for this schedule.",
+  "input": "dongjak-1346-saved-driving-input.json",
+  "beforeFirstWorker": {
+    "before": {
+      "recommendedDepartureAt": "2026-12-04T04:11:00Z",
+      "predictedArrivalAt": null,
+      "onTimeArrivalPossible": null,
+      "travelMinutes": 35,
+      "source": "SELECTED_ROUTE",
+      "stale": true,
+      "failureReason": "SELECTED_ROUTE_SNAPSHOT: worker ETA가 없어 사용자가 선택한 경로 시간을 사용합니다.",
+      "evaluatedAt": "2026-12-04T04:33:40.218Z"
+    },
+    "after": {
+      "recommendedDepartureAt": "2026-12-04T04:33:24.218Z",
+      "predictedArrivalAt": "2026-12-04T05:08:14.218Z",
+      "onTimeArrivalPossible": false,
+      "travelMinutes": 35,
+      "source": "SELECTED_ROUTE",
+      "stale": true,
+      "failureReason": "SELECTED_ROUTE_SNAPSHOT: worker ETA가 없어 사용자가 선택한 경로 시간을 사용합니다.",
+      "evaluatedAt": "2026-12-04T04:33:40.218Z"
+    },
+    "installed": {
+      "after": {
+        "time": "2026-12-04T13:45:45.588341+09:00",
+        "summary": "일정 상세 시트 펼치기, 권장 출발 13:33, 14:08 도착 예상 · 22분 지각 예상 · 저장 경로 기준",
+        "arrivalLabels": [
+          "14:08 도착 예상 · 22분 지각 예상 · 저장 경로 기준"
+        ]
+      },
+      "before": {
+        "time": "2026-12-04T13:46:00.950256+09:00",
+        "summary": "일정 상세 시트 펼치기, 권장 출발 13:11, 일정 13:46",
+        "arrivalLabels": [
+          "일정 13:46"
+        ]
+      }
+    }
+  },
+  "afterLiveRefresh": {
+    "status": {
+      "evaluatedAt": "2026-12-04T04:34:12.030694Z",
+      "failureReason": null,
+      "onTimeArrivalPossible": false,
+      "predictedArrivalAt": "2026-12-04T05:04:12.853624Z",
+      "recommendedDepartureAt": "2026-12-04T04:34:11.853624Z",
+      "scheduleId": 120803,
+      "source": "LIVE_PROVIDER",
+      "stale": false,
+      "travelMinutes": 31
+    },
+    "installed": {
+      "observedAt": "2026-12-04T13:35:43.966447+09:00",
+      "labels": [
+        "일정 상세 시트 펼치기, 권장 출발 13:34, 14:04 도착 예상 · 18분 지각 예상"
+      ]
+    }
+  },
+  "fieldTrip": false
+}

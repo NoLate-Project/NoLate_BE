@@ -1,0 +1,144 @@
+{
+  "classification": "SAME_RESPONSE_OFFLINE_REPLAY",
+  "publicTransitHttpCalls": 0,
+  "beforeSourceCommit": "626c79a",
+  "adapterClassSha256": {
+    "before": "74e8948ce44156f9bbaf15943d5ccc913b7517ed3522869897843ad5ee3f11ed",
+    "after": "f6c89ec39d372d6e5f3a5e1aaf3c86f6aa311200e467b129603fc446fbe60c78",
+    "finalAfter": "fcd9377b86d63e2afd82fe59e722d02ae3ebf23f319a75830ee484d433c61b26"
+  },
+  "arrivalMessageDisplayReplay": {
+    "archivedRowsChanged": 0,
+    "controlledMessagesChanged": [
+      {"number": "4219", "before": "도착 예정", "after": null},
+      {"number": "4225", "before": "2분 후", "after": null}
+    ]
+  },
+  "recordedSeoulStationResponse": {
+    "path": "e2e/evidence/2026-11-19-ride-arrival-recalculation/planned-route-refresh/observed-service-connection/completed-1620/counterfactual-origin-station/raw.json",
+    "sha256": "4b4c36bbf102a97d64603076f1cefad3b30eb1ac8bed2e5e0666c3e3fb66985c"
+  },
+  "controlledPayloadSha256": "ac66f0d64dd94c1255f27b513e0d42d1b029f6a6feb45a7731aa3ad69bfde3fe",
+  "archived": {
+    "vehicleRows": 8,
+    "changedRows": 0
+  },
+  "controlled": {
+    "vehicleRows": 9,
+    "changedRows": 7,
+    "diff": [
+      {
+        "before": {
+          "number": "4211",
+          "state": "IN_TRANSIT",
+          "waitSeconds": 180,
+          "predictionAt": "2026-11-27T15:26:00Z",
+          "sourceAt": "2026-11-27T15:23:00Z"
+        },
+        "after": {
+          "number": "4211",
+          "state": "IN_TRANSIT",
+          "waitSeconds": 205,
+          "predictionAt": "2026-11-27T15:26:25Z",
+          "sourceAt": "2026-11-27T15:23:00Z"
+        }
+      },
+      {
+        "before": {
+          "number": "4213",
+          "state": "PREVIOUS_STOP",
+          "waitSeconds": 0,
+          "predictionAt": "2026-11-27T15:23:00Z",
+          "sourceAt": "2026-11-27T15:23:00Z"
+        },
+        "after": {
+          "number": "4213",
+          "state": "PREVIOUS_STOP",
+          "waitSeconds": null,
+          "predictionAt": null,
+          "sourceAt": "2026-11-27T15:23:00Z"
+        }
+      },
+      {
+        "before": {
+          "number": "4217",
+          "state": "ARRIVED",
+          "waitSeconds": 180,
+          "predictionAt": "2026-11-27T15:26:00Z",
+          "sourceAt": "2026-11-27T15:23:00Z"
+        },
+        "after": {
+          "number": "4217",
+          "state": "IN_TRANSIT",
+          "waitSeconds": 205,
+          "predictionAt": "2026-11-27T15:26:25Z",
+          "sourceAt": "2026-11-27T15:23:00Z"
+        }
+      },
+      {
+        "before": {
+          "number": "4219",
+          "state": "ARRIVED",
+          "waitSeconds": 0,
+          "predictionAt": "2026-11-27T15:23:00Z",
+          "sourceAt": "2026-11-27T15:23:00Z"
+        },
+        "after": {
+          "number": "4219",
+          "state": "UNKNOWN",
+          "waitSeconds": null,
+          "predictionAt": null,
+          "sourceAt": "2026-11-27T15:23:00Z"
+        }
+      },
+      {
+        "before": {
+          "number": "4221",
+          "state": "APPROACHING",
+          "waitSeconds": 0,
+          "predictionAt": "2026-11-27T15:23:00Z",
+          "sourceAt": "2026-11-27T15:23:00Z"
+        },
+        "after": {
+          "number": "4221",
+          "state": "APPROACHING",
+          "waitSeconds": null,
+          "predictionAt": null,
+          "sourceAt": "2026-11-27T15:23:00Z"
+        }
+      },
+      {
+        "before": {
+          "number": "4225",
+          "state": "ARRIVED",
+          "waitSeconds": 133,
+          "predictionAt": "2026-11-27T15:25:13Z",
+          "sourceAt": "2026-11-27T15:23:00Z"
+        },
+        "after": {
+          "number": "4225",
+          "state": "UNKNOWN",
+          "waitSeconds": null,
+          "predictionAt": null,
+          "sourceAt": "2026-11-27T15:23:00Z"
+        }
+      },
+      {
+        "before": {
+          "number": "4227",
+          "state": "DEPARTED",
+          "waitSeconds": 133,
+          "predictionAt": "2026-11-27T15:25:13Z",
+          "sourceAt": "2026-11-27T15:23:00Z"
+        },
+        "after": {
+          "number": "4227",
+          "state": "DEPARTED",
+          "waitSeconds": null,
+          "predictionAt": null,
+          "sourceAt": "2026-11-27T15:23:00Z"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "classification": "ACTUAL_TRAIN_POSITION_ONE_SIDED_TRANSFER_DIAGNOSTIC",
+  "journeyProvider": "odsay",
+  "routeTimingBasis": "FIRST_BOARDING_REALTIME_FUTURE_TIMETABLE",
+  "firstRideTimingBasis": "FIRST_BOARDING_REALTIME_ADJUSTED_TIMETABLE",
+  "nextRideTimingBasis": "TIMETABLE",
+  "firstRide": {
+    "trainNumber": "4129",
+    "plannedFirstBoardingStationArrivalAt": "2026-11-30T07:49:00Z",
+    "timetableAlightingAt": "2026-11-30T08:35:30Z",
+    "predictedAlightingAt": "2026-11-30T08:37:30Z",
+    "lastUpstreamStation": "동작",
+    "lastUpstreamObservationAt": "2026-11-30T08:41:57+00:00",
+    "minimumAlightingDelayVersusPredictionSeconds": 267.0,
+    "sameEventAbsoluteErrorChangeFromLegacySeconds": [
+      -30.0,
+      -30.0
+    ]
+  },
+  "nextRide": {
+    "trainNumber": "2332",
+    "scheduledDepartureAt": "2026-11-30T08:43:30Z",
+    "departureObservation": "NO_DEPARTURE_BOUND",
+    "identityChecks": {
+      "result": "RECORDED",
+      "distinctReceivedResponses": 4,
+      "responsesWithCandidate": {
+        "numberRows": 0,
+        "directionRows": 0,
+        "serviceClassRows": 0,
+        "terminalRows": 0,
+        "freshRows": 0
+      },
+      "differentTerminalNames": []
+    }
+  },
+  "transferTiming": {
+    "predictedGapSeconds": 360.0,
+    "modeledWalkingSeconds": 157,
+    "requiredMarginSeconds": 60,
+    "predictedGapAfterModeledWalkSeconds": 203.0,
+    "predictedGapEndEvent": "DEPARTURE",
+    "observedSameEventGapSeconds": null,
+    "observedSameEventGapAfterModeledWalkBoundsSeconds": [
+      null,
+      null
+    ],
+    "observedMinusPredictedGapSeconds": null,
+    "maximumSlackAgainstScheduledDepartureSeconds": -124.0,
+    "gapAfterModeledWalkToScheduledDepartureBoundsSeconds": [
+      null,
+      -64.0
+    ],
+    "observedTrainGapSeconds": null,
+    "observedTrainGapBoundsSeconds": [
+      null,
+      null
+    ],
+    "observedGapAfterModeledWalkSeconds": null,
+    "observedSlackAfterModeledWalkAndMarginSeconds": null,
+    "observedSlackAfterModeledWalkAndMarginBoundsSeconds": [
+      null,
+      null
+    ],
+    "modeledMarginAssessment": "OBSERVATION_BOUNDS_MISSING",
+    "stationInteriorWalkOrPassengerTransferVerified": false
+  },
+  "conditionalOnwardScheduleOnly": true,
+  "actualMissedTransferVerified": false,
+  "actualAlightingIntervalVerified": false,
+  "finalJourneyArrivalVerified": false,
+  "additionalProviderHttpCallsDuringAudit": 0,
+  "positionSnapshotPrefix": {
+    "count": 15,
+    "file": "/private/tmp/nolate-accepted-train-observation.vDRTYI/positions.jsonl",
+    "sha256": "3fef54f7c04314fc9a521e0f0143e63ecce29ee61d47590ae4206da6b85f1dc4"
+  },
+  "sourceSha256": {
+    "/private/tmp/nolate-4129-2332-sadang.lllAK9": "c8f71f29c3866c04e57736a5e055a62917a32526dd6a1875fcbabce2088819c2",
+    "/private/tmp/nolate-eta-real-e2e.bqjub4k1/evaluation-1.json": "7dd9ccf744cd69fd2986379c4893680327776007af2acbdd9fba2711006a75e5",
+    "/private/tmp/nolate-accepted-train-observation.vDRTYI/plan.json": "e76d2181ea987960e893c41d3453b7a759b65535c8bee1a98cca4f48bc8bb095"
+  }
+}

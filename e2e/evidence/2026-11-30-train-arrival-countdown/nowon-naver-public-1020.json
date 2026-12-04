@@ -1,0 +1,77 @@
+{
+  "classification": "SAME_PUBLIC_INPUT_DIAGNOSTIC_NOT_STRICT_ACCURACY",
+  "comparisonInput": "2026-11-30T01:20:00Z",
+  "coordinates": {
+    "origin": {
+      "lat": 37.65636195,
+      "lng": 127.06342739
+    },
+    "destination": {
+      "lat": 37.48426844,
+      "lng": 126.92977778
+    }
+  },
+  "observedWorkerAt": "2026-11-30T01:16:04.495302Z",
+  "publicDirectionsUrl": "https://map.naver.com/p/directions/14144636.035502888,4530994.374320928,NoLate%20Nowon%20pin,,/14129758.228972970,4506824.249386212,NoLate%20Sillim%20pin,,/-/transit/0",
+  "publicRail": {
+    "recordedAt": "2026-11-30T01:19:04.555Z",
+    "departureDisplay": "10:23",
+    "arrivesDisplay": "11:22",
+    "railBoardDisplays": [
+      "10:23",
+      "11:14"
+    ],
+    "walkIn": null,
+    "transferWalkDisplayedMinutes": 2,
+    "transferWalkDisplayedMeters": 155,
+    "walkOut": null,
+    "observationSkewSeconds": 180.06
+  },
+  "publicMixed": {
+    "recordedAt": "2026-11-30T01:19:17.933Z",
+    "count": 2,
+    "options": [
+      {
+        "train": "7호선",
+        "transfer": "동작구청.장승배기역4번출구",
+        "bus": "504",
+        "arrivalDisplay": "11:42"
+      },
+      {
+        "train": "7호선",
+        "transfer": "대림초등학교",
+        "bus": "461",
+        "arrivalDisplay": "11:43"
+      }
+    ],
+    "odSaySelectedTransferStop": "신용산역",
+    "observationSkewSeconds": 193.438
+  },
+  "noLateRailCandidate": {
+    "acceptedByWorker": false,
+    "arrivalAt": "2026-11-30T02:29:00Z",
+    "railBoardings": [
+      "2026-11-30T01:23:30Z",
+      "2026-11-30T02:20:30Z"
+    ],
+    "railAlightings": [
+      "2026-11-30T02:11:30Z",
+      "2026-11-30T02:28:00Z"
+    ],
+    "walkSeconds": {
+      "ACCESS": 137,
+      "TRANSFER": 180,
+      "EGRESS": 60
+    },
+    "transferReadyWithMargin": "2026-11-30T02:15:30Z",
+    "differenceFromNaverDisplayedSeconds": 420
+  },
+  "exclusions": [
+    "NoLate rail candidate was a timetable diagnostic for an alternative to the selected 504 itinerary.",
+    "Naver does not show equivalent access and egress walking legs in the rail detail.",
+    "The maps cannot be tied to the same transfer train.",
+    "Naver and ODsay selected different routes and boarding stops for bus 504."
+  ],
+  "validMapAccuracySamples": 0,
+  "physicalPassengerTripVerified": false
+}

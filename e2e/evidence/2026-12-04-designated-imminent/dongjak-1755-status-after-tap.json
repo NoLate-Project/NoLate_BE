@@ -1,0 +1,27 @@
+{
+  "lastEvaluatedAt": "2026-12-04T08:46:22.705876Z",
+  "predictedArrivalAt": null,
+  "readAt": "2026-12-04T08:47:49.062Z",
+  "reason": null,
+  "recommendedDepartureAt": "2026-12-04T08:45:00Z",
+  "savedRouteEstimatedArrivalAt": "2026-12-04T09:03:00Z",
+  "savedRouteEstimatedDepartureAt": "2026-12-04T08:45:00Z",
+  "scheduleId": 122301,
+  "firstWorkerEvaluation": {
+    "evaluated_at": "2026-12-04T08:46:19.561774Z",
+    "eta_source": "TIMETABLE_PROVIDER",
+    "eta_stale": true,
+    "failure_reason": "TRANSIT_ARRIVAL_RATE_LIMITED: 실시간 도착정보 API 호출 한도에 도달했습니다.",
+    "travel_minutes": 22,
+    "recommended_departure_at": "2026-12-04T08:47:00Z",
+    "predicted_arrival_at": "2026-12-04T09:08:13Z"
+  },
+  "iosRemoteNotificationPresentation": {
+    "kst": "2026-12-04 17:46:25.630",
+    "hasSound": true,
+    "canPlaySound": true,
+    "uiLocked": false,
+    "sentToBannerDestination": true,
+    "audioOutputMeasured": false
+  }
+}

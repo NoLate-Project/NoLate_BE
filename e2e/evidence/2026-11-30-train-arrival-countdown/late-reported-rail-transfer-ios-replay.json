@@ -1,0 +1,32 @@
+{
+  "classification": "SYNTHETIC_SAME_TRAIN_LATE_ALIGHTING_RECONNECTION_INSTALLED_IOS",
+  "status": "PASSED",
+  "sourceRoot": "/private/tmp/nolate-eta-mock-e2e.af0lbuqi",
+  "providerInputsSynthetic": true,
+  "database": "H2_MEMORY_ONLY",
+  "physicalTransitHttpCalls": 0,
+  "productionDatabaseModified": false,
+  "protectedDepartureAt": "2026-11-30T08:44:00Z",
+  "plannedTrainBefore": "2012",
+  "plannedTrainAfter": "2014",
+  "firstTrainNumber": "4012",
+  "reportedFirstTrainAlightingAt": "2026-11-30T09:00:21.591092Z",
+  "previousPlannedArrivalAt": "2026-11-30T09:10:52Z",
+  "reconnectedArrivalAt": "2026-11-30T09:19:02Z",
+  "changeSeconds": 490.0,
+  "transferWalkSeconds": 243,
+  "transferMarginSeconds": 60,
+  "newOnwardBoardingAt": "2026-11-30T09:08:10Z",
+  "observedOsDeliveryInThisRun": false,
+  "appAccessibilitySummary": "계획 경로 기준 · 잠정 도착, 18:19 도착 예상 · 총 35분, 접근 도보 · 출발지→노원역 · 약 1분 51초 · 128m  →  수도권 4호선 · 노원→사당 · 첫 승차 대기 약 1분 (열차 도착 기준) · 승차역부터 하차역까지 약 12분 52초 · 4012열차 · 17:47:30 승차역 열차 도착 계획 → 18:00:21 하차역 도착 보고  →  환승 도보 · 사당 · 약 4분 3초 · 205m  →  수도권 2호선 · 사당→신림 · 환승 대기 약 3분 45초 · 승차역부터 하차역까지 약 8분 1초 · 2014열차 · 시간표 · 18:08:10 승차 → 18:16:11 하차 예측  →  도착 도보 · 신림→도착지 · 약 2분 51초 · 126m, 환승 도보와 승차 여유를 반영했어요. 실제 탑승·환승 여부는 확인하지 못했어요. 출발 알림 시각은 바뀌지 않아요, 지도에는 저장한 경로가 표시돼요",
+  "originalAppEndpointRestored": true,
+  "actualTripAccuracyVerified": false,
+  "sha256": {
+    "report.json": "7e82cb07d3c749ac156ecd4b4cb94faf1993936ad4516fe28d2ee8ffdd62e9dc",
+    "transfer-observed.json": "cd09a676e3068458f712383c783ba73fbab7af515407eb69491db4c7b876b66a",
+    "planned-first-alighting.json": "55709ca38812f747f1c01717d0c1f92dad003a6d384cfcba699e03aae22758bf",
+    "planned-first-alighting-status.json": "0f4c38b8f7501951147dcf081c38b9fc7240bb6ef239aa410f30b7019cc45e4b",
+    "ui-planned-first-alighting-summary.json": "23b7c2bec59ac4dcea848342a620e27ad7197301d1291b004f4102c4d2ba1192",
+    "ui-planned-first-alighting/run.log": "0e13d327ac650825d18831719ddbdc432145843954bc7025a1fcdd4a69351176"
+  }
+}

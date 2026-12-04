@@ -1,0 +1,135 @@
+{
+  "scheduleId": 120501,
+  "standaloneSupplementalRun": true,
+  "environment": "Installed app on supplementary iOS simulator, real clock, real ODsay and municipal train lookups. At registration the isolated test omitted timetable preview. Normal automatic workers queried actual public providers.",
+  "registration": {
+    "id": 120501,
+    "travelMode": "TRANSIT",
+    "startAt": "2026-12-03T23:26:00Z",
+    "departAt": "2026-12-03T22:26:00Z",
+    "travelMinutes": 60
+  },
+  "serverCommands": [
+    {
+      "alarmGeneration": "0",
+      "alarmOperation": "UPSERT",
+      "alarmTriggerAt": "2026-12-03T22:26:00Z",
+      "alarmValidationRevision": "0",
+      "committedAt": "2026-12-03T21:53:20.170957Z"
+    },
+    {
+      "alarmGeneration": "1",
+      "alarmOperation": "UPSERT",
+      "alarmTriggerAt": "2026-12-03T22:13:00Z",
+      "alarmValidationRevision": "0",
+      "committedAt": "2026-12-03T21:54:16.089649Z"
+    }
+  ],
+  "backgroundBeforeAppOpened": {
+    "at": "2026-12-03T21:55:25.639485+00:00",
+    "stage": "backgroundBeforeReturn",
+    "os": {
+      "id": 120501,
+      "occurrence": "M0",
+      "generation": "0",
+      "identifier": "nolate.departure.c62df415-2bc5-5661-abbb-2bb4714f1648",
+      "triggerAt": "2026-12-04T07:26:00+09:00"
+    },
+    "server": {
+      "alarmGeneration": "1",
+      "alarmTriggerAt": "2026-12-03T22:13:00Z"
+    },
+    "testTransport": {
+      "exit": 121,
+      "stdout": "",
+      "stderr": "An error was encountered processing the command (domain=UNErrorDomain, code=1401):\nSimulator device failed to complete the requested operation.\nUnderlying error (domain=UNErrorDomain, code=1401):\n\tNotification has no user visible content\n"
+    }
+  },
+  "simctlDataOnlyPush": {
+    "exit": 121,
+    "stdout": "",
+    "stderr": "An error was encountered processing the command (domain=UNErrorDomain, code=1401):\nSimulator device failed to complete the requested operation.\nUnderlying error (domain=UNErrorDomain, code=1401):\n\tNotification has no user visible content\n"
+  },
+  "returnFromHome": "2026-12-03T21:55:26.007532+00:00",
+  "osAfterReturn": {
+    "at": "2026-12-03T21:55:28.332840+00:00",
+    "stage": "systemBookingOnReturn",
+    "os": {
+      "id": 120501,
+      "occurrence": "M0",
+      "generation": "1",
+      "identifier": "nolate.departure.c62df415-2bc5-5661-abbb-2bb4714f1648",
+      "triggerAt": "2026-12-04T07:13:00+09:00"
+    }
+  },
+  "authenticatedStatusAfterReturn": {
+    "firstEvaluationDue": "2026-12-03T21:56:16.061467Z",
+    "futureRail": {
+      "arrival": "2026-12-03T23:21:13Z",
+      "departure": "2026-12-03T22:13:00Z",
+      "identity": "5efbee2d61165d6d5f6aaa7832284ed140d5a45d0e09db9da0602666f45f127b",
+      "provider": "odsay",
+      "rides": [
+        {
+          "basis": "TIMETABLE",
+          "from": "노원",
+          "line": "수도권 4호선",
+          "plannedAlight": "2026-12-03T23:08:00Z",
+          "plannedBoard": "2026-12-03T22:20:00Z",
+          "scheduledTrain": "4535",
+          "sequence": 1,
+          "terminal": "오이도",
+          "to": "사당"
+        },
+        {
+          "basis": "TIMETABLE",
+          "from": "사당",
+          "line": "수도권 2호선",
+          "plannedAlight": "2026-12-03T23:20:00Z",
+          "plannedBoard": "2026-12-03T23:12:30Z",
+          "scheduledTrain": "2088",
+          "sequence": 3,
+          "terminal": "성수",
+          "to": "신림"
+        }
+      ]
+    },
+    "id": "120501",
+    "predictedArrivalAt": null,
+    "recommendedDepartureAt": "2026-12-03T22:13:00Z",
+    "source": "TIMETABLE_PROVIDER",
+    "stale": true,
+    "travelMinutes": 69
+  },
+  "app": [
+    {
+      "AXUniqueId": "route-sheet-overview-duration",
+      "AXLabel": "1시간 9분"
+    },
+    {
+      "AXUniqueId": "route-sheet-overview-departure",
+      "AXLabel": "07:13 출발 예정"
+    },
+    {
+      "AXUniqueId": "route-sheet-overview-status",
+      "AXLabel": "08:21 도착 예상 · 시간표 기준"
+    }
+  ],
+  "publishedStationPatternCheck": [
+    {
+      "train": "4535",
+      "provider": "seoul-timetable",
+      "boardingAt": "2026-12-03T22:20:00Z",
+      "matchedPublishedRun": true,
+      "matchedSegmentCalls": 23
+    },
+    {
+      "train": "2088",
+      "provider": "seoul-timetable",
+      "boardingAt": "2026-12-03T23:12:30Z",
+      "matchedPublishedRun": true,
+      "matchedSegmentCalls": 5
+    }
+  ],
+  "liveFieldTrip": null
+}

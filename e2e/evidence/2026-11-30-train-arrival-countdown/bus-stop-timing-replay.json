@@ -1,0 +1,37 @@
+{
+  "classification": "SAME_BUS_TIMING_FIELDS_OFFLINE_REPLAY",
+  "publicTransitHttpCalls": 0,
+  "stationAdapterClassSha256": {
+    "before": "fcd9377b86d63e2afd82fe59e722d02ae3ebf23f319a75830ee484d433c61b26",
+    "after": "d1f25fbb5a22c513939d72c018b6155198aafa322c65801cf2fffaec51285a63"
+  },
+  "archivedN37": {
+    "source": "e2e/evidence/2026-11-26-onward-forecast-reconnection/n37-in-service-stop-observation.json",
+    "inputBasis": "XML rebuilt from the recorded arrival flag, stop order, source clock, countdown and message",
+    "reconstructedXmlSha256": "27884f6ec304a9cbbad99e53a1e06add2778790d03b73eccd7a55a37f3a1c053",
+    "sourceAt": "2026-11-27T00:23:20+09:00",
+    "expectedAtBeforeAndAfter": "2026-11-27T00:24:43+09:00",
+    "publishedWaitSecondsBeforeAndAfter": 83,
+    "parsedStatusBefore": "APPROACHING",
+    "parsedStatusAfter": "IN_TRANSIT",
+    "appWaitAtPublicationAfter": "2분",
+    "appWait24SecondsAfterPublication": "1분",
+    "observedArrivalWindowMinusPredictionSeconds": [-40, -13],
+    "changesForecastAccuracyForThisBus": false
+  },
+  "controlledConflict": {
+    "inputXmlSha256": "b63032ad4392034bef435ede909bd7c48c81995b2c880c5943cd56b0b3b871dd",
+    "rows": 2,
+    "arrivalStatusesBefore": ["ARRIVED", "ARRIVED"],
+    "arrivalStatusesAfter": ["UNKNOWN", "UNKNOWN"],
+    "arrivalMessagesBefore": ["도착", "도착"],
+    "arrivalMessagesAfter": [null, null]
+  },
+  "controlledSameVehicleAlighting": {
+    "zeroSecondsAtAnUpstreamStopBecomesNoForecast": true,
+    "explicit150SecondCountdownRecoversForecast": true,
+    "exactStopArrivalWithContradictingCountdownIsWithheld": true
+  },
+  "regressions": {"backendTransitAndEtaPassed": 874, "backendSkipped": 2, "frontendPassed": 88},
+  "newPhysicalBusArrivalSampleCount": 0
+}

@@ -1,0 +1,68 @@
+{
+  "scheduleId": 122101,
+  "environment": "보조 iOS 시뮬레이터, 격리된 서버 실제 발송",
+  "registered": {
+    "at": "2026-12-04T17:12:49.272433+09:00",
+    "stage": "registered",
+    "id": 122101,
+    "title": "ETA E2E 출발 임박 대중교통",
+    "appointment": "2026-12-04T08:23:00Z",
+    "departure": "2026-12-04T08:12:00Z",
+    "os": {
+      "pending": [],
+      "delivered": []
+    }
+  },
+  "home": {
+    "at": "2026-12-04T17:12:51.843551+09:00",
+    "stage": "home",
+    "os": {
+      "pending": [],
+      "delivered": []
+    }
+  },
+  "banner": "NOLATE, 지금, 지금 출발하세요, 'ETA E2E 출발 임박 대중교통' 등록 시 경로 기준 17:30 도착 예상 · 7분 지각 예상",
+  "tapAttempt": {
+    "at": "2026-12-04T17:12:59.774747+09:00",
+    "stage": "bodyTappedOnce"
+  },
+  "firstObservationEnded": {
+    "at": "2026-12-04T17:14:19.863455+09:00",
+    "stage": "guidanceUnconfirmedAfterOneTap"
+  },
+  "additionalTap": {
+    "at": "2026-12-04T17:14:07.442870+09:00",
+    "event": "separateTapOnVisibleBody",
+    "frame": {
+      "width": 293,
+      "y": 696.6666666666667,
+      "height": 36,
+      "x": 78
+    }
+  },
+  "verification": "알림 센터 카드가 계속 화면에 남았다. 앱의 원격 알림 열기와 위치 길안내 시작은 확인하지 못했다.",
+  "lastWorker": {
+    "schedule_id": 122101,
+    "schedule_at": "2026-12-04T08:23:00Z",
+    "status": "ACTIVE",
+    "retry_count": 0,
+    "next_check_at": "2026-12-04T08:15:53.532258Z",
+    "last_checked_at": "2026-12-04T08:12:53.532258Z",
+    "last_eta_source": "TIMETABLE_PROVIDER",
+    "last_recommended_departure_at": "2026-12-04T08:12:00Z",
+    "last_predicted_arrival_at": null,
+    "departure_notice_sent_at": "2026-12-04T08:12:51.168105Z",
+    "last_departure_reminder_stage": "DEPART_NOW",
+    "last_handled_departure_reminder_stage": "DEPART_NOW"
+  },
+  "laterSystemObservation": {
+    "beforeUnlock": {
+      "com.apple.springboard.lockstate": 1,
+      "com.apple.springboard.lockcomplete": 1
+    },
+    "afterSimulatorUnlock": {
+      "com.apple.springboard.lockstate": 0
+    },
+    "note": "탭 시험 종료 후 잠금 상태를 읽고, 다음 시험 전에 시뮬레이터 잠금을 해제했다."
+  }
+}

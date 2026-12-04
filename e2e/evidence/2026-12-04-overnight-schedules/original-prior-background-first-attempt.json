@@ -1,0 +1,46 @@
+{
+  "case": "지정 시뮬레이터 9EFFB87E, 전날 설치 앱에서 등록한 원본 120404, 5523",
+  "registered": "2026-12-03T08:27:40.340483Z",
+  "events": [
+    {
+      "at": "2026-12-04T08:08:06.763493+09:00",
+      "stage": "explicitHomeFromOriginalCalendar",
+      "scheduleId": "120404",
+      "previousDayCard": "ETA E2E real isolated fixture, 12월 4일 오전 10:30, 대중교통 이동, 신림역, 권장 출발 오전 9:20 · 64분"
+    },
+    {
+      "at": "2026-12-04T08:15:02.307438+09:00",
+      "stage": "backgroundServerAndIos",
+      "cmd": {
+        "schedule_id": 120404,
+        "generation": 0,
+        "operation": "UPSERT",
+        "trigger_at": "2026-12-04T00:20:43Z"
+      },
+      "actualOs": {
+        "id": 120404,
+        "occurrence": "M0",
+        "generation": "0",
+        "identifier": "nolate.departure.9bca17ee-ab25-5703-ad24-bae3107cc22e",
+        "triggerAt": "2026-12-04T09:20:43+09:00"
+      },
+      "worker": null
+    }
+  ],
+  "due": "2026-12-04T08:20:43+09:00",
+  "workerErrorAt": "2026-12-04T08:21:05.489+09:00",
+  "workerFailure": "java.lang.NoSuchMethodError: 'java.time.Instant com.noLate.eta.domain.TransitLegTimetable.firstBoardingCutoff()'",
+  "source": "com.noLate.schedule.application.TimetableDeparturePlanPolicy.verifiedRoute(TimetableDeparturePlanPolicy.kt:56)",
+  "persistedJob": {
+    "schedule_id": 120404,
+    "schedule_at": "2026-12-04T01:30:00Z",
+    "next_check_at": "2026-12-03T23:20:43Z",
+    "last_checked_at": null,
+    "last_eta_source": null,
+    "last_recommended_departure_at": null,
+    "last_predicted_arrival_at": null
+  },
+  "persistedEvaluations": [],
+  "lastReadAt": "2026-12-03T23:26:00.219483Z",
+  "observation": "조회 예정 시각을 넘긴 뒤에도 첫 평가를 저장하지 못했다. 이전 Gradle 클래스 경로를 참조한 원본 JVM에서 자동 작업의 메서드 연결이 실패했다."
+}

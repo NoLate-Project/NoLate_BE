@@ -1,0 +1,231 @@
+{
+  "scheduleId": 120432,
+  "simulation": "보조 설치 앱·실제 공급자·테스트 계정",
+  "appointmentAt": "2026-12-03T10:48:00Z",
+  "savedDeparture": "2026-12-03T09:48:00Z",
+  "automaticEstimates": [
+    {
+      "observedAt": "2026-12-03T09:21:30.466621+00:00",
+      "generation": 0,
+      "triggerAt": "2026-12-03T09:48:00Z"
+    },
+    {
+      "observedAt": "2026-12-03T09:22:20.917905+00:00",
+      "generation": 1,
+      "triggerAt": "2026-12-03T09:35:00Z"
+    },
+    {
+      "observedAt": "2026-12-03T09:23:21.930034+00:00",
+      "generation": 1,
+      "triggerAt": "2026-12-03T09:35:00Z"
+    },
+    {
+      "observedAt": "2026-12-03T09:24:22.329389+00:00",
+      "generation": 2,
+      "triggerAt": "2026-12-03T09:25:08Z"
+    }
+  ],
+  "iosReadbacks": [
+    {
+      "at": "2026-12-03T09:21:30.828870+00:00",
+      "pending": [
+        {
+          "slot": "M15",
+          "generation": "0",
+          "components": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 9,
+            "isLeapMonth": false,
+            "minute": 33,
+            "month": 12,
+            "second": 0,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          }
+        },
+        {
+          "slot": "M10",
+          "generation": "0",
+          "components": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 9,
+            "isLeapMonth": false,
+            "minute": 38,
+            "month": 12,
+            "second": 0,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          }
+        },
+        {
+          "slot": "M5",
+          "generation": "0",
+          "components": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 9,
+            "isLeapMonth": false,
+            "minute": 43,
+            "month": 12,
+            "second": 0,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          }
+        },
+        {
+          "slot": "M0",
+          "generation": "0",
+          "components": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 9,
+            "isLeapMonth": false,
+            "minute": 48,
+            "month": 12,
+            "second": 0,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-03T09:22:21.880008+00:00",
+      "pending": [
+        {
+          "slot": "M10",
+          "generation": "1",
+          "components": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 9,
+            "isLeapMonth": false,
+            "minute": 25,
+            "month": 12,
+            "second": 0,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          }
+        },
+        {
+          "slot": "M5",
+          "generation": "1",
+          "components": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 9,
+            "isLeapMonth": false,
+            "minute": 30,
+            "month": 12,
+            "second": 0,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          }
+        },
+        {
+          "slot": "M0",
+          "generation": "1",
+          "components": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 9,
+            "isLeapMonth": false,
+            "minute": 35,
+            "month": 12,
+            "second": 0,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-03T09:23:22.301581+00:00",
+      "pending": [
+        {
+          "slot": "M10",
+          "generation": "1",
+          "components": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 9,
+            "isLeapMonth": false,
+            "minute": 25,
+            "month": 12,
+            "second": 0,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          }
+        },
+        {
+          "slot": "M5",
+          "generation": "1",
+          "components": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 9,
+            "isLeapMonth": false,
+            "minute": 30,
+            "month": 12,
+            "second": 0,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          }
+        },
+        {
+          "slot": "M0",
+          "generation": "1",
+          "components": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 9,
+            "isLeapMonth": false,
+            "minute": 35,
+            "month": 12,
+            "second": 0,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-03T09:24:22.691224+00:00",
+      "pending": [
+        {
+          "slot": "M0",
+          "generation": "2",
+          "components": {
+            "calendar": "gregorian",
+            "day": 3,
+            "hour": 9,
+            "isLeapMonth": false,
+            "minute": 25,
+            "month": 12,
+            "second": 8,
+            "timeZone": "GMT (GMT) offset 0",
+            "year": 2026
+          }
+        }
+      ]
+    }
+  ],
+  "openedStages": {
+    "os-banner": "2026-12-03T09:25:12.245352+00:00",
+    "opened-alarm": "2026-12-03T09:25:14.166506+00:00",
+    "opened-assigned-route": "2026-12-03T09:25:18.495729+00:00"
+  },
+  "openedAppointment": "12.03 · 19:48 일정",
+  "prepareRejection": {
+    "detail": {
+      "code": "C002",
+      "message": "공식 지하철 역·정차 순서와 저장 경로를 대조할 수 없어 자동 안내를 준비하지 않습니다."
+    },
+    "method": "POST",
+    "path": "/api/schedules/120432/automatic-journey/prepare-saved",
+    "status": 409
+  },
+  "simulatorRestartedBeforeRegistration": true
+}

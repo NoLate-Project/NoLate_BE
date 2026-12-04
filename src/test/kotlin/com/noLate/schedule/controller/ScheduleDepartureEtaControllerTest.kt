@@ -3,7 +3,6 @@ package com.noLate.schedule.controller
 import com.noLate.global.error.BusinessException
 import com.noLate.global.error.ErrorCode
 import com.noLate.global.security.MemberPrincipal
-import com.noLate.schedule.application.service.DepartedTransitJourneyRefresh
 import com.noLate.schedule.application.service.ScheduleDepartureEtaService
 import com.noLate.schedule.domain.ScheduleDepartureEtaStatusDto
 import com.noLate.schedule.domain.ScheduleEtaConfidence
@@ -25,14 +24,11 @@ class ScheduleDepartureEtaControllerTest {
     @Mock
     lateinit var service: ScheduleDepartureEtaService
 
-    @Mock
-    lateinit var departed: DepartedTransitJourneyRefresh
-
     @Test
     fun `인증 회원 id로 departure status를 조회한다`() {
         val status = status()
-        whenever(departed.getDepartureStatus(7L, 10L)).thenReturn(status)
-        val controller = ScheduleDepartureEtaController(service, departed)
+        whenever(service.getAlarmStatus(7L, 10L)).thenReturn(status)
+        val controller = ScheduleDepartureEtaController(service)
 
         val response = controller.getDepartureStatus(
             principal = MemberPrincipal(7L, "member@example.com", "member"),
@@ -41,31 +37,31 @@ class ScheduleDepartureEtaControllerTest {
 
         assertTrue(response.success)
         assertEquals(status, response.data)
-        verify(departed).getDepartureStatus(7L, 10L)
+        verify(service).getAlarmStatus(7L, 10L)
     }
 
     @Test
     fun `익명 departure status 요청은 service 호출 전에 차단한다`() {
-        val controller = ScheduleDepartureEtaController(service, departed)
+        val controller = ScheduleDepartureEtaController(service)
 
         val exception = assertThrows(BusinessException::class.java) {
             controller.getDepartureStatus(null, 10L)
         }
 
         assertEquals(ErrorCode.UNAUTHORIZED, exception.errorCode)
-        verifyNoInteractions(service, departed)
+        verifyNoInteractions(service)
     }
 
     @Test
     fun `익명 달력 ETA 목록 요청은 service 호출 전에 차단한다`() {
-        val controller = ScheduleDepartureEtaController(service, departed)
+        val controller = ScheduleDepartureEtaController(service)
 
         val exception = assertThrows(BusinessException::class.java) {
             controller.getDepartureSummaries(null, listOf(10L))
         }
 
         assertEquals(ErrorCode.UNAUTHORIZED, exception.errorCode)
-        verifyNoInteractions(service, departed)
+        verifyNoInteractions(service)
     }
 
     private fun status() = ScheduleDepartureEtaStatusDto(

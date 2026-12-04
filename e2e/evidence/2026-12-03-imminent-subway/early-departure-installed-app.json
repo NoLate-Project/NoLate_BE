@@ -1,0 +1,139 @@
+{
+  "environment": "보조 iOS 27 설치 앱 · 격리 H2 · 실제 경로·시간표·도보 공급자",
+  "scheduleId": 120434,
+  "registration": {
+    "observedAt": "2026-12-03T09:56:17.951592Z",
+    "targetArrival": "2026-12-03T11:31:00Z",
+    "savedDeparture": "2026-12-03T10:23:43Z",
+    "origin": {
+      "name": "노원역",
+      "address": null,
+      "lat": 37.65636195,
+      "lng": 127.06342739
+    },
+    "destination": {
+      "name": "신림역",
+      "address": null,
+      "lat": 37.48426844,
+      "lng": 126.92977778
+    }
+  },
+  "entry": "앱에 표시된 테스트 일정의 알람에서 알람 끄기 → 경로 보기 → 길안내 시작. 권장 출발시각 전에 시뮬레이터 위치를 이동했다.",
+  "preDeparture": {
+    "evaluatedAt": "2026-12-03T10:00:18.391037Z",
+    "recommendedDepartureAt": "2026-12-03T10:14:00Z",
+    "source": "TIMETABLE_PROVIDER",
+    "failureReason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+    "predictedArrivalAt": null
+  },
+  "preDepartureTimetable": {
+    "identity": "5efbee2d61165d6d5f6aaa7832284ed140d5a45d0e09db9da0602666f45f127b",
+    "arrivalAt": "2026-12-03T11:20:13Z",
+    "trains": [
+      {
+        "sequence": 1,
+        "fromName": "노원",
+        "toName": "사당",
+        "train": "4683",
+        "boardingAt": "2026-12-03T10:19:00Z",
+        "arrivalAt": "2026-12-03T11:07:00Z"
+      },
+      {
+        "sequence": 3,
+        "fromName": "사당",
+        "toName": "신림",
+        "train": "2420",
+        "boardingAt": "2026-12-03T11:11:30Z",
+        "arrivalAt": "2026-12-03T11:19:00Z"
+      }
+    ]
+  },
+  "postDeparture": {
+    "evaluatedAt": "2026-12-03T10:00:18.391037Z",
+    "recommendedDepartureAt": "2026-12-03T10:14:00Z",
+    "predictedArrivalAt": null,
+    "etaRefreshDueAt": null,
+    "nextCheckAt": null,
+    "originReplanDiagnostic": null,
+    "stale": true,
+    "source": null
+  },
+  "plannedJourney": {
+    "basis": "LAST_ACCEPTED_PLAN",
+    "arrivalAt": "2026-12-03T11:20:13Z",
+    "routeIdentity": "5efbee2d61165d6d5f6aaa7832284ed140d5a45d0e09db9da0602666f45f127b",
+    "sourceUpdatedAt": null,
+    "trains": [
+      {
+        "sequence": 1,
+        "fromName": "노원",
+        "toName": "사당",
+        "train": "4683",
+        "boardingAt": "2026-12-03T10:19:00Z",
+        "arrivalAt": "2026-12-03T11:07:00Z"
+      },
+      {
+        "sequence": 3,
+        "fromName": "사당",
+        "toName": "신림",
+        "train": "2420",
+        "boardingAt": "2026-12-03T11:11:30Z",
+        "arrivalAt": "2026-12-03T11:19:00Z"
+      }
+    ]
+  },
+  "native": {
+    "status": "ACTIVE",
+    "qualityReason": "DEPARTURE_DETECTED",
+    "departureAcknowledged": true,
+    "pendingDeparture": false,
+    "boardingConfirmed": false,
+    "alongRouteMeters": 70.45452884823447
+  },
+  "events": [
+    {
+      "stage": "armed",
+      "at": "2026-12-03T10:00:31.275564+00:00",
+      "status": "ARMED"
+    },
+    {
+      "stage": "acknowledged",
+      "at": "2026-12-03T10:01:09.873943+00:00",
+      "status": "ACTIVE",
+      "reason": "DEPARTURE_DETECTED"
+    },
+    {
+      "stage": "statusAfterDeparture",
+      "at": "2026-12-03T10:01:11.130613+00:00",
+      "id": 120434,
+      "departure": "2026-12-03T10:14:00Z",
+      "plannedArrival": "2026-12-03T11:20:13Z",
+      "nextCheck": null,
+      "failure": null
+    }
+  ],
+  "serverAlarm": {
+    "schedule_id": 120434,
+    "generation": 2,
+    "operation": "CANCEL",
+    "trigger_at": null
+  },
+  "osReadbacks": [
+    {
+      "observedAt": "2026-12-03T10:01:11.322Z",
+      "occurrences": [
+        "M10",
+        "M5",
+        "M0"
+      ],
+      "nativeCount": 3
+    },
+    {
+      "observedAt": "2026-12-03T10:02:12.588Z",
+      "occurrences": [],
+      "nativeCount": 0
+    }
+  ],
+  "note": "출발 확인 직후 iOS에 10분·5분 전과 출발 알림이 남아 있었다. 다음 표본에서 앱과 iOS 목록이 모두 비었다. 이동 위치는 시뮬레이터 입력이다.",
+  "fieldObservation": false
+}

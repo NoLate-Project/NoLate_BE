@@ -1,0 +1,353 @@
+{
+  "role": "designated original overnight transit",
+  "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+  "scheduleId": 120404,
+  "registeredPreviousDay": true,
+  "workerEvaluations": [
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:01:18.245417Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 71,
+      "recommended_departure_at": "2026-12-04T00:21:00Z",
+      "predicted_arrival_at": "2026-12-04T01:31:43Z"
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:03:22.595151Z",
+      "eta_source": "TIMETABLE_PROVIDER",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_TRAIN_NOT_YET_OBSERVED: 시간표의 미래 열차가 현재 실시간 목록에서 아직 확인되지 않았습니다.",
+      "travel_minutes": 71,
+      "recommended_departure_at": "2026-12-04T00:21:00Z",
+      "predicted_arrival_at": "2026-12-04T01:31:43Z"
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:05:24.012306Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:06:25.241298Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:07:26.786757Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:08:27.985898Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:09:29.186647Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:10:30.419181Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:11:31.603472Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:12:32.798243Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:13:34.021281Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:14:35.264169Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:15:36.433382Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:16:37.23816Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:17:38.838165Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:18:39.864774Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:19:41.113601Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    },
+    {
+      "schedule_id": 120404,
+      "evaluated_at": "2026-12-04T00:20:42.448295Z",
+      "eta_source": "SELECTED_ROUTE",
+      "eta_stale": true,
+      "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+      "travel_minutes": 64,
+      "recommended_departure_at": null,
+      "predicted_arrival_at": null
+    }
+  ],
+  "preAlarmStatus": [
+    {
+      "firstEvaluationDue": "2026-12-04T00:19:40.953786Z",
+      "id": "120404",
+      "predictedArrivalAt": null,
+      "recommendedDepartureAt": "2026-12-04T00:20:43Z",
+      "source": "SELECTED_ROUTE",
+      "stale": true,
+      "travelMinutes": 64
+    }
+  ],
+  "alarmCommands": [
+    {
+      "schedule_id": 120404,
+      "generation": 0,
+      "operation": "UPSERT",
+      "trigger_at": "2026-12-04T00:20:43Z"
+    }
+  ],
+  "events": [
+    {
+      "stage": "endPureBackgroundObservation",
+      "at": "2026-12-04T09:04:08.566097+09:00"
+    },
+    {
+      "stage": "routeSheet",
+      "at": "2026-12-04T09:04:19.537059+09:00",
+      "sheet": {
+        "arrival": "2026-12-04T01:24:43.000Z",
+        "clock": "2026-12-04T00:20:43.000Z",
+        "departure": "예상 출발",
+        "durationSeconds": 3840,
+        "id": "120404",
+        "mode": "TRANSIT",
+        "steps": [
+          {
+            "title": "노원역",
+            "type": "ORIGIN"
+          },
+          {
+            "title": "도보",
+            "type": "WALK"
+          },
+          {
+            "scheduledAlight": "2026-12-04T01:12:00Z",
+            "scheduledBoard": "2026-12-04T00:24:00Z",
+            "scheduledTrain": "K4563",
+            "title": "노원",
+            "type": "SUBWAY"
+          },
+          {
+            "title": "도보",
+            "type": "WALK"
+          },
+          {
+            "scheduledAlight": "2026-12-04T01:23:30Z",
+            "scheduledBoard": "2026-12-04T01:16:00Z",
+            "scheduledTrain": "2160",
+            "title": "사당",
+            "type": "SUBWAY"
+          },
+          {
+            "title": "도보",
+            "type": "WALK"
+          },
+          {
+            "title": "신림역",
+            "type": "DESTINATION"
+          }
+        ],
+        "type": "scheduleRoute"
+      }
+    },
+    {
+      "stage": "banner",
+      "at": "2026-12-04T09:20:44.464330+09:00",
+      "label": "NOLATE, 지금, 지금 출발하세요, 'ETA E2E real isolated fixture'에 늦지 않으려면 지금 출발하세요., 긴급",
+      "delivered": [
+        {
+          "id": 120404,
+          "occurrence": "M0",
+          "generation": "0",
+          "identifier": "nolate.departure.9bca17ee-ab25-5703-ad24-bae3107cc22e",
+          "triggerAt": "2026-12-04T09:20:43+09:00"
+        }
+      ]
+    },
+    {
+      "stage": "sameSchedule",
+      "at": "2026-12-04T09:20:52.677712+09:00",
+      "sheet": {
+        "arrival": "2026-12-04T01:24:43.000Z",
+        "clock": "2026-12-04T00:20:43.000Z",
+        "departure": "예상 출발",
+        "durationSeconds": 3840,
+        "id": "120404",
+        "mode": "TRANSIT",
+        "overviewArrival": "도착시각을 확인하지 못했어요",
+        "steps": [
+          {
+            "title": "노원역",
+            "type": "ORIGIN"
+          },
+          {
+            "title": "도보",
+            "type": "WALK"
+          },
+          {
+            "scheduledAlight": "2026-12-04T01:12:00Z",
+            "scheduledBoard": "2026-12-04T00:24:00Z",
+            "scheduledTrain": "K4563",
+            "title": "노원",
+            "type": "SUBWAY"
+          },
+          {
+            "title": "도보",
+            "type": "WALK"
+          },
+          {
+            "scheduledAlight": "2026-12-04T01:23:30Z",
+            "scheduledBoard": "2026-12-04T01:16:00Z",
+            "scheduledTrain": "2160",
+            "title": "사당",
+            "type": "SUBWAY"
+          },
+          {
+            "title": "도보",
+            "type": "WALK"
+          },
+          {
+            "title": "신림역",
+            "type": "DESTINATION"
+          }
+        ],
+        "type": "scheduleRoute"
+      },
+      "notification": {
+        "generation": "0",
+        "id": "120404",
+        "identifier": "nolate.departure.9bca17ee-ab25-5703-ad24-bae3107cc22e",
+        "occurrence": "M0"
+      }
+    },
+    {
+      "stage": "startTapped",
+      "at": "2026-12-04T09:20:52.979543+09:00"
+    },
+    {
+      "stage": "guidanceUnconfirmed",
+      "at": "2026-12-04T09:21:56.381349+09:00",
+      "native": {
+        "boardingConfirmed": false,
+        "departureAcknowledged": false,
+        "destinationEvidenceCount": 0,
+        "finalWalkPhase": "UNAVAILABLE",
+        "qualityReason": "NOT_ARMED",
+        "session": null,
+        "status": "IDLE",
+        "subwayPhase": "UNAVAILABLE",
+        "subwayReason": "SUBWAY_INPUT_UNAVAILABLE",
+        "subwayTransportState": "NOT_REQUESTED",
+        "transferWalkPhase": "UNAVAILABLE"
+      }
+    }
+  ]
+}

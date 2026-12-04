@@ -1,0 +1,162 @@
+{
+  "classification": "CORRECTED_AUTOMATIC_REAL_ODSAY_ETA_PARTIAL_E2E",
+  "realRunResult": "PARTIAL",
+  "reportSha256": "673ec332133a464515e63adfeac39b5dbcd614fdd7be5da23bb89893cba4cf25",
+  "sourceRoot": "/private/tmp/nolate-eta-real-e2e.jnq7ot6d",
+  "firstScheduledTick": {
+    "targetArrivalAt": "2026-11-30T02:23:00Z",
+    "scheduledCheckAt": "2026-11-30T00:15:43Z",
+    "firstWorkerExecutionAt": "2026-11-30T00:56:46.567821Z",
+    "providerFetchedAt": "2026-11-30T00:56:46.199010Z",
+    "odsayRouteCallOutcomes": {
+      "success": 4
+    },
+    "source": "TIMETABLE_PROVIDER",
+    "failureCode": "TRANSIT_TRAIN_NOT_YET_OBSERVED",
+    "initialAlarmAt": "2026-11-30T01:15:43Z",
+    "alarmAfterFirstTickAt": "2026-11-30T01:04:00Z"
+  },
+  "evaluations": [
+    {
+      "index": 1,
+      "accepted": false,
+      "evaluatedAt": "2026-11-30T00:56:46.567821Z",
+      "nextCheckAt": "2026-11-30T00:57:46.567821Z",
+      "executionThread": "nolate-scheduler-2",
+      "failureCode": "TRANSIT_TRAIN_NOT_YET_OBSERVED"
+    },
+    {
+      "index": 2,
+      "accepted": true,
+      "evaluatedAt": "2026-11-30T01:03:47.583418Z",
+      "nextCheckAt": "2026-11-30T01:04:00Z",
+      "executionThread": "nolate-scheduler-1",
+      "failureCode": ""
+    }
+  ],
+  "accepted": {
+    "source": "LIVE_PROVIDER",
+    "stale": false,
+    "recommendedDepartureAt": "2026-11-30T01:04:00Z",
+    "predictedArrivalAt": "2026-11-30T02:10:43Z",
+    "travelMinutes": 66,
+    "evaluatedAt": "2026-11-30T01:03:47.583418Z",
+    "providerFetchedAt": "2026-11-30T01:03:20Z",
+    "odsayRouteCallOutcomes": {
+      "success": 6
+    },
+    "providerFailures": []
+  },
+  "apiMatchesAcceptedWorker": true,
+  "publicApiReadWindow": {
+    "startedAt": "2026-11-30T01:03:49.163318Z",
+    "finishedAt": "2026-11-30T01:03:49.213728Z"
+  },
+  "nativeAndApp": {
+    "overviewDepartureSeen": true,
+    "overviewArrivalSeen": true,
+    "durationBeforeAlarmVerified": false,
+    "foregroundDepartureAlarmVisibleAtSeoulMinute": "10:04",
+    "systemDeliveryTraceVerified": false,
+    "nativeCleanup": "PASSED",
+    "endpointRestored": true
+  },
+  "physicalTrainObservation": {
+    "root": "/private/tmp/nolate-accepted-train-observation.2hm8zU",
+    "plannedSnapshots": 23,
+    "httpCeiling": 24,
+    "result": "PARTIAL_PROVIDER_TRAIN_EVENT_OBSERVATION",
+    "firstBoardingStationArrival": {
+      "event": "BOARDING",
+      "line": "LINE_4",
+      "trainNumbers": [
+        "4065"
+      ],
+      "direction": "DOWN",
+      "serviceClass": "LOCAL",
+      "terminal": "사당",
+      "station": "노원",
+      "predictedAt": "2026-11-30T01:08:20Z",
+      "scheduledAt": "2026-11-30T01:03:00Z",
+      "from": "2026-11-30T01:02:00Z",
+      "until": "2026-11-30T01:10:20Z",
+      "result": "BOUNDED_PROVIDER_TRAIN_ARRIVAL",
+      "lower": "2026-11-30T01:08:43+00:00",
+      "upper": "2026-11-30T01:09:39+00:00",
+      "widthSeconds": 56.0,
+      "departureObservation": {
+        "result": "NO_DEPARTURE_BOUND",
+        "freshMatchingRowsInKnownOrder": 3,
+        "lastConfirmedBeforeEventAt": "2026-11-30T01:09:39+00:00"
+      },
+      "predictionReferenceEvent": "ARRIVAL",
+      "observedMinusPredictionSeconds": [
+        23.0,
+        79.0
+      ],
+      "minimumObservedMinusPredictionSeconds": null,
+      "sameEventTimetableAt": "2026-11-30T01:02:30Z",
+      "absoluteErrorChangeFromTimetableSeconds": [
+        -350.0,
+        -350.0
+      ],
+      "observedMinusSameEventTimetableSeconds": [
+        373.0,
+        429.0
+      ],
+      "observedMinusTimetableSeconds": null,
+      "identityChecks": {
+        "result": "RECORDED",
+        "distinctReceivedResponses": 6,
+        "responsesWithCandidate": {
+          "numberRows": 6,
+          "directionRows": 6,
+          "serviceClassRows": 6,
+          "terminalRows": 6,
+          "freshRows": 6
+        },
+        "differentTerminalNames": []
+      }
+    },
+    "collection": {
+      "classification": "PUBLIC_TRAIN_POSITION_OBSERVATION",
+      "completedSnapshots": 23,
+      "plannedSnapshots": 23,
+      "physicalHttpCalls": 23,
+      "maximumHttpCalls": 24,
+      "failureCode": null,
+      "actualTripAccuracyVerified": false,
+      "productionDatabaseModified": false
+    },
+    "reportSha256": "08324e37498e0fa29020c242a2e1c3649205e8d169df6072a4753a43742ebcec",
+    "boundedStationEvents": 1,
+    "firstAlightingStationArrival": {
+      "result": "NO_ARRIVAL_BOUND",
+      "station": "사당",
+      "trainNumbers": [
+        "4065"
+      ],
+      "predictedAt": "2026-11-30T01:56:50Z",
+      "lastConfirmedBeforeEventAt": "2026-11-30T01:57:59+00:00",
+      "minimumObservedMinusPredictionSeconds": 69.0
+    },
+    "transferStationArrival": "NO_ARRIVAL_BOUND",
+    "finalStationArrival": "NO_ARRIVAL_BOUND",
+    "finalDoorArrival": {
+      "planningArrivalAt": "2026-11-30T02:10:43Z",
+      "modeledEgressSeconds": 73,
+      "egressTimingSource": "ODSAY_EXIT_WALK_SECONDS",
+      "trainArrivalPlusModeledEgressWindow": null,
+      "windowMinusPlanningArrivalSeconds": null,
+      "physicalDestinationArrivalVerified": false,
+      "result": "FINAL_TRAIN_OBSERVATION_BOUNDS_MISSING"
+    },
+    "physicalPassengerTripSampleCount": 0
+  },
+  "naverPublicUi": {
+    "result": "SEPARATE_ACTUAL_WORKER_AND_PUBLIC_MAP_DIAGNOSTICS",
+    "liveMatchedComparisonSampleCount": 0,
+    "timeTableDisplayEvidence": "nowon-naver-public-1120.json",
+    "otherConditionsEvidence": "nowon-naver-public-1020.json"
+  }
+}

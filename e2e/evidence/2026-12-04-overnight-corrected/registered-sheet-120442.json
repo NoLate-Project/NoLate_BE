@@ -1,0 +1,45 @@
+{
+  "arrival": "2026-12-03T22:57:43.000Z",
+  "clock": "2026-12-03T21:52:43.000Z",
+  "departure": "예상 출발",
+  "durationSeconds": 3900,
+  "id": "120442",
+  "mode": "TRANSIT",
+  "steps": [
+    {
+      "title": "노원역",
+      "type": "ORIGIN"
+    },
+    {
+      "title": "도보",
+      "type": "WALK"
+    },
+    {
+      "scheduledAlight": "2026-12-03T22:44:00Z",
+      "scheduledBoard": "2026-12-03T21:56:00Z",
+      "scheduledTrain": "4303",
+      "title": "노원",
+      "type": "SUBWAY"
+    },
+    {
+      "title": "도보",
+      "type": "WALK"
+    },
+    {
+      "scheduledAlight": "2026-12-03T22:56:30Z",
+      "scheduledBoard": "2026-12-03T22:49:00Z",
+      "scheduledTrain": "2074",
+      "title": "사당",
+      "type": "SUBWAY"
+    },
+    {
+      "title": "도보",
+      "type": "WALK"
+    },
+    {
+      "title": "신림역",
+      "type": "DESTINATION"
+    }
+  ],
+  "type": "scheduleRoute"
+}

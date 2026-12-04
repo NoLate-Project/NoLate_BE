@@ -1,0 +1,94 @@
+{
+  "scheduleId": 121901,
+  "target": "2026-12-04T07:55:00Z",
+  "departure": "2026-12-04T07:45:00Z",
+  "estimatedArrivalAt": "2026-12-04T08:03:00.000Z",
+  "registration": {
+    "at": "2026-12-04T16:45:54.621421+09:00",
+    "stage": "registered",
+    "id": 121901,
+    "title": "ETA E2E 출발 임박 대중교통",
+    "appointment": "2026-12-04T07:55:00Z",
+    "departure": "2026-12-04T07:45:00Z",
+    "os": {
+      "pending": [],
+      "delivered": []
+    }
+  },
+  "home": {
+    "at": "2026-12-04T16:45:57.446083+09:00",
+    "stage": "home",
+    "os": {
+      "pending": [],
+      "delivered": []
+    }
+  },
+  "push": {
+    "schedule_id": 121901,
+    "payload_type": "SCHEDULE_DEPARTURE_REMINDER",
+    "status": "SUCCESS",
+    "attempt_count": 1,
+    "error_code": null,
+    "client_received_at": "2026-12-04T07:46:36.222866Z",
+    "alarm_scheduled_at": null,
+    "provider_accepted": true
+  },
+  "banner": {
+    "at": "2026-12-04T16:46:35.661626+09:00",
+    "stage": "visibleRemoteReminder",
+    "label": "NOLATE, 지금, 지금 출발하세요, 'ETA E2E 출발 임박 대중교통' 등록 시 경로 기준 17:03 도착 예상 · 8분 지각 예상",
+    "os": {
+      "pending": [],
+      "delivered": [
+        {
+          "id": 121901,
+          "occurrence": null,
+          "generation": null,
+          "identifier": "ea91516cf0e0c010dd8012e01518efa87deb73c950fcc597d3c57b222c2d27a6"
+        }
+      ]
+    }
+  },
+  "tap": {
+    "at": "2026-12-04T16:46:35.821203+09:00",
+    "stage": "bodyTappedOnce"
+  },
+  "routeId": "121901",
+  "navigationRoute": {
+    "hasTap": true,
+    "keys": [
+      "guidanceEndedHandoff",
+      "guidanceResumeHandoff",
+      "guidanceHandoffPending",
+      "journeyGuidanceAvailable"
+    ],
+    "member": 296,
+    "mode": "TRANSIT",
+    "name": "ScheduleDetailRouteSheet",
+    "nav": true,
+    "route": "121901",
+    "visible": true
+  },
+  "runtimeError": "이 경로로 안내할 수 없어요.",
+  "nativeDidNotStart": {
+    "at": "2026-12-04T16:47:56.920521+09:00",
+    "stage": "guidanceUnconfirmedAfterOneTap"
+  },
+  "separateManualRetry": {
+    "walkingSnapshot": "HTTP 200",
+    "serverException": "LiveJourneySubwayDeviceAdmissionVerifier.verify line 32, no verified official station pattern",
+    "pathService": {
+      "동작-사당": {
+        "errMsg": "HTTP_ERROR",
+        "returnAuthMsg": "HTTP 에러",
+        "returnReasonCode": "04"
+      },
+      "사당-신림": {
+        "errMsg": "HTTP_ERROR",
+        "returnAuthMsg": "HTTP 에러",
+        "returnReasonCode": "04"
+      }
+    }
+  },
+  "realTransport": "isolated H2, actual FCM/APNs pinned to simulator 5AFBC932-F9D6-412A-8A35-2E5DCDEA2E33 and schedule 121901"
+}

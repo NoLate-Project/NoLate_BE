@@ -1,0 +1,62 @@
+{
+  "classification": "REAL_ODsay_WORKER_AND_NAVER_PUBLIC_DISPLAY_DIAGNOSTIC",
+  "result": "DIAGNOSTIC_PASSED_NOT_ACCEPTED_ETA",
+  "serviceDate": "2026-11-30",
+  "timeZone": "Asia/Seoul",
+  "requestedCoordinates": {
+    "origin": {"lat": 37.50323, "lng": 126.98086},
+    "destination": {"lat": 37.481531, "lng": 126.93121}
+  },
+  "sameRequestedDepartureAt": "2026-11-30T19:20:00+09:00",
+  "sameRailTopology": ["동작 4호선 → 사당", "사당 2호선 → 신림"],
+  "naver": {
+    "observedAt": "2026-11-30T19:16:25.046131+09:00",
+    "suggestedDepartureAt": "2026-11-30T19:20:00+09:00",
+    "displayedArrivalAt": "2026-11-30T19:45:00+09:00",
+    "displayedBoardingClocks": ["19:21", "19:30"],
+    "visibleTerminals": ["오이도행", "내선순환행"],
+    "visibleWalkMinutes": [1, 2, 8],
+    "endpointExits": ["동작 1번", "신림 2번"],
+    "accessMeters": 78
+  },
+  "noLate": {
+    "workerEvaluatedAt": "2026-11-30T19:18:15.549012+09:00",
+    "targetArrivalAt": "2026-11-30T19:50:00+09:00",
+    "rawODsayEstimatedMinutes": 26,
+    "rawODsayEstimatedArrivalAt": "2026-11-30T19:46:00+09:00",
+    "endpointExits": ["동작 1번", "신림 2번"],
+    "routeAccessMeters": 126,
+    "requestedDepartureTimetableCandidate": {
+      "walkingSeconds": [120, 157, 480],
+      "boardingMarginSeconds": 60,
+      "readyAt": "2026-11-30T19:23:00+09:00",
+      "boardingClocks": ["19:25:00", "19:35:00"],
+      "timetableTrainNumbers": ["4161", "2398"],
+      "destinationAt": "2026-11-30T19:50:30+09:00"
+    },
+    "publicTimetableNearNaverFirstRide": {
+      "trainNumber": "K4673",
+      "terminal": "오이도",
+      "stationArrivalAt": "2026-11-30T19:21:00+09:00",
+      "stationDepartureAt": "2026-11-30T19:21:30+09:00",
+      "departureBeforeNoLateReadySeconds": 90,
+      "naverTrainIdentityVerified": false
+    },
+    "failureCode": "TRANSIT_TRAIN_NOT_YET_OBSERVED",
+    "accepted": false,
+    "publicRecommendedDepartureAt": "2026-11-30T19:20:00+09:00",
+    "publicPredictedArrivalAt": null,
+    "installedAppMessage": "19:20 출발 예정, 열차의 실시간 도착 정보가 없어요",
+    "automaticAlarmStateCount": 0,
+    "providerFailures": []
+  },
+  "captureSkewSeconds": 110.502881,
+  "strictComparableSampleCount": 0,
+  "actualPassengerArrivalVerified": false,
+  "originalAppEndpointRestored": true,
+  "localEvidence": {
+    "realRun": "/private/tmp/nolate-eta-real-e2e.up41tqfe",
+    "naverMapDisplay": "/Users/mac/IdeaProjects/NoLate/NoLate_FE/output/playwright/eta-1130-dongjak-exit-approach/card20.json",
+    "naverExpandedSnapshot": "/Users/mac/IdeaProjects/NoLate/NoLate_FE/output/playwright/eta-1130-dongjak-exit-approach/card20.txt"
+  }
+}

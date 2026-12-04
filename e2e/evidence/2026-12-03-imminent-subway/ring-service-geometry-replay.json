@@ -1,0 +1,93 @@
+{
+  "scheduleId": 120432,
+  "source": "저장 경로, 같은 상태 응답과 동일한 서울교통공사 최단 경로 4건, 열차별 시간표 2건, 공식 역 좌표",
+  "inputSHA256": {
+    "official-coordinates.csv": "30e2eb633ac78904029b69fb0b9c48d3aee74b1493e93469af42837697421d08",
+    "official-path-1.json": "98a3bf2fcc3f920209c16e6522efd29a1955f5f1db6da84150a0a77380df4730",
+    "official-path-2.json": "db6a1d21edb41e64d2348579af12c23093dde9a30a578e455900909700b7a4a1",
+    "official-path-3.json": "fa9cf8ea52337e24eb2c3b4b7e6ef5a058d6bd3e3e4d8ab3874c7a3f440e7d9f",
+    "official-path-4.json": "1e98a0bf1e5c722e56e909c2aea9ba21ff4166de4dca9bf81c803c504975ef05",
+    "official-train-1.json": "0efa84cf26f84a8405ec90157949dd7213d5fa1d19cadc011a76c6be66ec1f76",
+    "official-train-3.json": "e67ee27ba2a8042b447351735e2ed54c8714d14d268fd6f58d29593b610eff0a"
+  },
+  "dataProbes": [
+    {
+      "directRunLeg": 1,
+      "callCount": 23,
+      "alightingIndex": 22
+    },
+    {
+      "directRunLeg": 3,
+      "callCount": 29,
+      "alightingIndex": 4
+    },
+    {
+      "source": "shortest path",
+      "sections": 22,
+      "transfers": 0,
+      "firstDirection": "하행",
+      "firstArrival": "창동",
+      "end": "사당"
+    },
+    {
+      "source": "shortest path",
+      "sections": 45,
+      "transfers": 0,
+      "firstDirection": "하행",
+      "firstArrival": "창동",
+      "end": "오이도"
+    },
+    {
+      "source": "shortest path",
+      "sections": 4,
+      "transfers": 0,
+      "firstDirection": "내선",
+      "firstArrival": "낙성대",
+      "end": "신림"
+    },
+    {
+      "source": "shortest path",
+      "sections": 15,
+      "transfers": 0,
+      "firstDirection": "외선",
+      "firstArrival": "방배",
+      "end": "성수"
+    }
+  ],
+  "before": {
+    "verifiedLegs": [
+      {
+        "leg": 1,
+        "stationCount": 22,
+        "identityEvidence": "OFFICIAL_STATION_PATH_CROSSWALK"
+      },
+      {
+        "leg": 3,
+        "failed": "BusinessException"
+      }
+    ],
+    "recommendedDepartureAt": "2026-12-03T09:25:08Z",
+    "predictedArrivalAt": "2026-12-03T10:30:13Z"
+  },
+  "after": {
+    "verifiedLegs": [
+      {
+        "leg": 1,
+        "stationCount": 22,
+        "identityEvidence": "OFFICIAL_STATION_PATH_CROSSWALK"
+      },
+      {
+        "leg": 3,
+        "stationCount": 4,
+        "identityEvidence": "OFFICIAL_STATION_PATH_CROSSWALK"
+      }
+    ],
+    "recommendedDepartureAt": "2026-12-03T09:25:08Z",
+    "predictedArrivalAt": "2026-12-03T10:30:13Z"
+  },
+  "changeSeconds": {
+    "recommendedDeparture": 0,
+    "predictedArrival": 0
+  },
+  "fieldTrip": false
+}

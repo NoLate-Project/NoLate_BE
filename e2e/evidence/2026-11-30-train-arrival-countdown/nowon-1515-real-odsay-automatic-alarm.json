@@ -1,0 +1,152 @@
+{
+  "classification": "REAL_ODSAY_UI_SAVE_AUTOMATIC_WORKER_PUBLIC_STATUS_INSTALLED_APP_IOS_DELIVERY",
+  "rawRoot": "/private/tmp/nolate-eta-real-e2e.azv_zt7c",
+  "result": "PASSED",
+  "device": "9EFFB87E-1E6D-4C2B-A81C-2D38CCF6EC69",
+  "provider": "odsay",
+  "actualProviders": true,
+  "database": "H2_MEMORY_ONLY",
+  "manualWorkerInvocations": 0,
+  "scheduling": {
+    "targetArrivalAt": "2026-11-30T07:31:00Z",
+    "scheduledCheckAt": "2026-11-30T05:21:43Z",
+    "firstWorkerExecutionAt": "2026-11-30T06:14:32.104331Z",
+    "providerFetchedAt": "2026-11-30T06:14:10Z",
+    "odsayRouteCallOutcomes": {
+      "success": 4
+    },
+    "source": "LIVE_PROVIDER",
+    "failureCode": null,
+    "initialAlarmAt": "2026-11-30T06:21:43Z",
+    "alarmAfterFirstTickAt": "2026-11-30T06:15:53Z"
+  },
+  "recommendedDepartureMovedEarlierSeconds": 350.0,
+  "publicStatus": {
+    "source": "LIVE_PROVIDER",
+    "stale": false,
+    "evaluatedAt": "2026-11-30T06:14:32.104331Z",
+    "recommendedDepartureAt": "2026-11-30T06:15:53Z",
+    "predictedArrivalAt": "2026-11-30T07:23:13Z",
+    "travelMinutes": 68
+  },
+  "installedAppSummary": "15:15 출발 예정, 16:23 도착 예상, 1시간 8분",
+  "journeyDepartureAt": "2026-11-30T06:15:53Z",
+  "rail": [
+    {
+      "basis": "FIRST_BOARDING_REALTIME_ADJUSTED_TIMETABLE",
+      "predictedBoardingAt": "2026-11-30T06:19:10Z",
+      "predictedArrivalAt": "2026-11-30T07:07:40Z",
+      "trainNumber": "4117",
+      "line": "LINE_4"
+    },
+    {
+      "basis": "TIMETABLE",
+      "predictedBoardingAt": "2026-11-30T07:14:30Z",
+      "predictedArrivalAt": "2026-11-30T07:22:00Z",
+      "trainNumber": "2290",
+      "line": "LINE_2"
+    }
+  ],
+  "native": {
+    "mode": "background",
+    "result": "PASSED",
+    "scheduledAt": "2026-11-30T06:15:53+00:00",
+    "observedAt": "2026-11-30T06:15:53+00:00",
+    "deliveryDelaySeconds": 0.0,
+    "audibleSoundMeasured": false
+  },
+  "nativeCleanup": "PASSED",
+  "restoredOriginalAppEndpoint": true,
+  "productionDatabaseModified": false,
+  "otherServersStopped": false,
+  "seoulBusProviderUsed": false,
+  "stationObservation": {
+    "root": "/private/tmp/nolate-accepted-train-observation.B4rrTk",
+    "maximumHttpCalls": 24,
+    "scheduledLastSnapshotAt": "2026-11-30T07:29:00Z",
+    "resultAtRecording": "COMPLETE_WITH_PARTIAL_TRAIN_BOUNDS",
+    "interimBoardingStation": {
+      "snapshotCount": 3,
+      "trainNumber": "4117",
+      "station": "노원",
+      "providerArrivalBounds": ["2026-11-30T06:18:39Z", "2026-11-30T06:19:41Z"],
+      "expectedAt": "2026-11-30T06:19:10Z",
+      "observedMinusForecastSeconds": [-31, 31],
+      "originalDepartureReadiness": "LATE_THROUGHOUT_OBSERVED_WINDOW",
+      "refreshedDepartureReadiness": "UNCERTAIN_WITHIN_OBSERVED_WINDOW",
+      "audit": "/private/tmp/nolate-4117-nowon-boarding-interim.byTJs2",
+      "auditSha256": "9da109a38840376affcc587eac77657e4d3bdcd3f26870caf0772fa154a111ac",
+      "departureObservationAfterFourthSnapshot": {
+        "providerDepartureBounds": ["2026-11-30T06:19:41Z", "2026-11-30T06:20:53Z"],
+        "modeledReadyAtFromRefreshedReminder": "2026-11-30T06:19:10Z",
+        "modeledReadyBeforeReportedTrainDepartureBySeconds": [31, 103],
+        "referenceUsesProviderStationDeparture": true,
+        "physicalPassengerBoardingVerified": false,
+        "audit": "/private/tmp/nolate-4117-departure-readiness-stage2.L8c0Q7",
+        "auditSha256": "a57124e6c6bd91f6fc5251c7ea7937332c5cd5dcea2a538c31b68f05723ea5ce"
+      },
+      "savedVersusRefreshedTrainDepartureReadiness": {
+        "sameTrainAndModeledAccessSamples": 1,
+        "modeledAccessAndBoardingMarginSeconds": 197,
+        "departureWindow": ["2026-11-30T06:16:24Z", "2026-11-30T06:17:36Z"],
+        "savedDepartureAt": "2026-11-30T06:21:43Z",
+        "savedResult": "LATE_THROUGHOUT_OBSERVED_WINDOW",
+        "savedLateBySeconds": [247, 319],
+        "refreshedDepartureAt": "2026-11-30T06:15:53Z",
+        "refreshedResult": "READY_THROUGHOUT_OBSERVED_WINDOW",
+        "refreshedEarlyBySeconds": [31, 103],
+        "actualPassengerOrAlternateTrainVerified": false,
+        "additionalProviderHttpCalls": 0,
+        "audit": "/private/tmp/nolate-4117-readiness-window.GEvCTt",
+        "auditSha256": "d8ac242aff19adcf0ec9532f1510d8a4f1a3636a1720152830d16c3af16b70fe"
+      }
+    },
+    "interimSadangAlighting": {
+      "snapshotCount": 11,
+      "trainNumber": "4117",
+      "station": "사당",
+      "providerArrivalBounds": ["2026-11-30T07:09:26Z", "2026-11-30T07:10:34Z"],
+      "predictedAt": "2026-11-30T07:07:40Z",
+      "observedMinusPredictionSeconds": [106, 174],
+      "absoluteErrorChangeFromSameEventTimetableSeconds": [-10, -10],
+      "possibleSlackAgainstScheduledOnwardDepartureAfterModeledWalkAndMarginSeconds": [19, 87],
+      "physicalAlightingOrPassengerTransferVerified": false,
+      "audit": "/private/tmp/nolate-4117-sadang-stage.sLIDLr",
+      "auditSha256": "93e30b93a37a7435a8e37e16e600907eaa60b8af2a5f802faa6744c2c74100d1"
+    },
+    "final": {
+      "plannedSnapshots": 24,
+      "completedSnapshots": 24,
+      "httpCalls": 24,
+      "failureCode": null,
+      "stationOrderSource": "ODSAY_APP_SAVED_AND_MATCHED_AUTOMATIC_ROUTE",
+      "boundedTrainArrivalEvents": 2,
+      "boundedTrainDepartureEvents": 1,
+      "sameTrainBoardingAndAlightingSampleCount": 1,
+      "lastTrainNumber": "2290",
+      "lastTrainBoardingWindowResponses": 4,
+      "lastTrainAlightingWindowResponses": 9,
+      "lastTrainNumberMatches": 0,
+      "fullJourneyArrivalSampleCount": 0,
+      "physicalDestinationArrivalVerified": false,
+      "audit": "/private/tmp/nolate-4117-2290-final.DEIn6u",
+      "auditSha256": "42c3d248f8ffa6f6335be76d08b642f882eab54564277a665378684a40dc755f",
+      "positionsSha256": "b27c17e22c28742799a0fa5f1eb0fa6bef6ed84415251f66f41a42a8bd08af65",
+      "collectionReportSha256": "54d0155b141d68d9a15efe8056cab1e921f6aca597c86ed5965c41172b91c654"
+    }
+  },
+  "naver": {
+    "sameConditionSamplesAdded": 0,
+    "reason": "EXACT_DOOR_DEPARTURE_SECONDS_NOT_VISIBLE_IN_THE_PUBLIC_MAP_INPUT"
+  },
+  "physicalPassengerAccuracyVerified": false,
+  "fileSha256": {
+    "report.json": "c9779b90a6bb4a8303208330557b9d1855e312ae4efd158eb41b0da2ea3087cb",
+    "evaluation-1.json": "04fd302f78c220fa52bb754a557f8b9ed5ce0ef38ec976bf05f91fc5819d0914",
+    "ui-created.json": "697d2410e0c29c94726f047ae0ee8c48f1780ac4d87e00c22488513696ca7d51",
+    "ui-accepted-status.json": "bb2b1f76057fb6a2f07a766d019f8eb2f2f1f267978c71e0ae4b4be50f65e2a1",
+    "ui-accepted-eta/run.log": "68400c2218b00c38371f8f51de2832702cbbc96c7066c32ac93c60024cbd6d04",
+    "ui-delivery/run.log": "eb810d0589047c910d10bdb36c16d640a907c7d1ad80be3a0cab31fb55b6c707",
+    "ui-cleanup/run.log": "957332e577ce44110c7d9ec6f2e5fcf629374aa7143abe6f7a1867e9a1e99cc3"
+  }
+}

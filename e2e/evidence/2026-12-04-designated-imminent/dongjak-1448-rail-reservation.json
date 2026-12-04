@@ -1,0 +1,175 @@
+{
+  "id": 121402,
+  "environment": "Supplemental iOS simulator, new transit schedule from normal installed app form, real automatic worker. This isolated server uses a mock for outbound server notifications. The iOS local notification scheduler is real.",
+  "target": "2026-12-04T05:48:00Z",
+  "registeredRail": {
+    "provider": "odsay",
+    "timeBasis": "provider_schedule",
+    "departureTime": "2026-12-04T05:27:30.000Z",
+    "arrivalTime": "2026-12-04T05:47:13.000Z",
+    "totalDurationSeconds": 1183
+  },
+  "statusStages": [
+    {
+      "at": "2026-12-04T14:08:13.825512+09:00",
+      "stage": "registration",
+      "target": "2026-12-04T05:48:00Z",
+      "departure": "2026-12-04T05:27:30Z"
+    },
+    {
+      "at": "2026-12-04T14:08:14.315853+09:00",
+      "stage": "status",
+      "evaluatedAt": "2026-12-04T05:08:13.975174Z",
+      "failureReason": "SELECTED_ROUTE_SNAPSHOT: worker ETA가 없어 사용자가 선택한 경로 시간을 사용합니다.",
+      "nextCheckAt": "2026-12-04T04:27:30Z",
+      "onTimeArrivalPossible": null,
+      "predictedArrivalAt": null,
+      "recommendedDepartureAt": "2026-12-04T05:27:30Z",
+      "scheduleId": 121402,
+      "source": "SELECTED_ROUTE",
+      "stale": true,
+      "travelMinutes": 20
+    },
+    {
+      "at": "2026-12-04T14:08:37.130187+09:00",
+      "stage": "status",
+      "evaluatedAt": "2026-12-04T05:08:35.121912Z",
+      "failureReason": "TRANSIT_ARRIVAL_RATE_LIMITED: 실시간 도착정보 API 호출 한도에 도달했습니다.",
+      "nextCheckAt": "2026-12-04T05:09:35.121912Z",
+      "onTimeArrivalPossible": null,
+      "predictedArrivalAt": null,
+      "recommendedDepartureAt": "2026-12-04T05:20:00Z",
+      "scheduleId": 121402,
+      "source": "TIMETABLE_PROVIDER",
+      "stale": true,
+      "travelMinutes": 25
+    }
+  ],
+  "firstWorkerStatus": {
+    "firstEvaluationDue": "2026-12-04T05:09:35.121912Z",
+    "futureRail": {
+      "arrival": "2026-12-04T05:41:13Z",
+      "departure": "2026-12-04T05:20:00Z",
+      "identity": "bda096829f1873f08ce742bd6aabe380f883162fe540db96fb76f7ed5080e82e",
+      "provider": "odsay",
+      "rides": [
+        {
+          "basis": "TIMETABLE",
+          "from": "동작",
+          "line": "수도권 4호선",
+          "plannedAlight": "2026-12-04T05:27:00Z",
+          "plannedBoard": "2026-12-04T05:22:30Z",
+          "scheduledTrain": "K4611",
+          "sequence": 1,
+          "terminal": "오이도",
+          "to": "사당"
+        },
+        {
+          "basis": "TIMETABLE",
+          "from": "사당",
+          "line": "수도권 2호선",
+          "plannedAlight": "2026-12-04T05:40:00Z",
+          "plannedBoard": "2026-12-04T05:32:30Z",
+          "scheduledTrain": "2254",
+          "sequence": 3,
+          "terminal": "성수",
+          "to": "신림"
+        }
+      ]
+    },
+    "id": "121402",
+    "predictedArrivalAt": null,
+    "recommendedDepartureAt": "2026-12-04T05:20:00Z",
+    "source": "TIMETABLE_PROVIDER",
+    "stale": true,
+    "travelMinutes": 25
+  },
+  "summaryApi": [
+    {
+      "recommendedDepartureAt": "2026-12-04T05:20:00Z",
+      "scheduleId": 121402,
+      "targetArrivalAt": "2026-12-04T05:48:00Z",
+      "travelMinutes": null
+    }
+  ],
+  "screen": [
+    {
+      "at": "2026-12-04T14:09:36.446784+09:00",
+      "stage": "expanded",
+      "labels": [
+        "14:20 출발 예정",
+        "14:41 도착 예상 · 시간표 기준",
+        "실시간 미확인 시간표 기준"
+      ]
+    },
+    {
+      "at": "2026-12-04T14:09:39.933126+09:00",
+      "stage": "collapsed",
+      "labels": [
+        "14:20 출발 예정",
+        "14:41 도착 예상 · 시간표 기준"
+      ],
+      "os": {
+        "pendingUnavailable": "fileMissing",
+        "delivered": []
+      }
+    },
+    {
+      "at": "2026-12-04T14:10:33.485057+09:00",
+      "stage": "calendar",
+      "label": "ETA E2E 출발 임박 대중교통, 12월 4일 오후 2:48, 대중교통 이동, 신림역, 권장 출발 오후 2:20"
+    },
+    {
+      "at": "2026-12-04T14:12:31.518511+09:00",
+      "stage": "enabledNotificationsInSettingsAndReturnedToApp"
+    }
+  ],
+  "beforePermission": {
+    "authorization": "denied",
+    "canAskAgain": false,
+    "localScheduledCount": 0,
+    "systemPendingCount": 0
+  },
+  "afterGrantAndForeground": {
+    "pending": [
+      {
+        "id": 121402,
+        "occurrence": "M0",
+        "generation": "1",
+        "identifier": "nolate.departure.ea0262af-7234-5727-8472-563f9b04286a",
+        "triggerAt": "2026-12-04T14:20:00+09:00"
+      },
+      {
+        "id": 121402,
+        "occurrence": "M5",
+        "generation": "1",
+        "identifier": "nolate.departure.99ef9635-a944-5bd2-b468-86378e867e6c",
+        "triggerAt": "2026-12-04T14:15:00+09:00"
+      }
+    ],
+    "delivered": []
+  },
+  "homeAt": "2026-12-04T14:13:01.782028+09:00",
+  "physicalPassengerTripObserved": false,
+  "deliveredM0": {
+    "at": "2026-12-04T14:20:00.436524+09:00",
+    "stage": "observedOsDelivery",
+    "receipt": {
+      "id": 121402,
+      "occurrence": "M0",
+      "generation": "1",
+      "identifier": "nolate.departure.ea0262af-7234-5727-8472-563f9b04286a",
+      "triggerAt": "2026-12-04T14:20:00+09:00"
+    },
+    "cmd": {
+      "schedule_id": 121402,
+      "generation": 1,
+      "operation": "UPSERT",
+      "trigger_at": "2026-12-04T05:20:00Z"
+    }
+  },
+  "notificationTap": "2026-12-04T14:20:04.323034+09:00",
+  "screenAfterTap": "Sign-in",
+  "comparisonProbeExplicitLoginAt": "2026-12-04T14:17:52.434135+09:00",
+  "result": "iOS delivered the latest departure notification. An explicit second login of the same isolated member by the timetable comparison probe replaced the app session before the tap. This run cannot verify authenticated single-tap navigation."
+}

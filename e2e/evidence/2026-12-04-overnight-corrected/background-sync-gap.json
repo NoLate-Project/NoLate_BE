@@ -1,0 +1,50 @@
+{
+  "scheduleId": 120442,
+  "scope": "Supplementary simulator ED518BDC-874C-48C0-90AF-D77FF3665946, previous evening installed app registration. App in background. Isolated server started with firebase.enabled=false; notification gateway mocked in test server. Production APNs transport not measured.",
+  "observedServerChangesAndOsReservations": [
+    {
+      "observedAt": "2026-12-03T22:21:09.130872+09:00",
+      "serverGeneration": 0,
+      "serverAlarmUtc": "2026-12-03T21:52:43Z",
+      "osGeneration": "0",
+      "osAlarmKst": "2026-12-04T06:52:43+09:00"
+    },
+    {
+      "observedAt": "2026-12-04T05:53:10.984331+09:00",
+      "serverGeneration": 1,
+      "serverAlarmUtc": "2026-12-03T21:43:00Z",
+      "osGeneration": "0",
+      "osAlarmKst": "2026-12-04T06:52:43+09:00"
+    },
+    {
+      "observedAt": "2026-12-04T06:32:53.608951+09:00",
+      "serverGeneration": 2,
+      "serverAlarmUtc": "2026-12-03T21:33:53Z",
+      "osGeneration": "0",
+      "osAlarmKst": "2026-12-04T06:52:43+09:00"
+    }
+  ],
+  "atUpdatedDue": {
+    "at": "2026-12-04T06:33:53.849105+09:00",
+    "stage": "differentClocksAtServerDue",
+    "scheduleId": "120442",
+    "deviceDue": "2026-12-04T06:52:43+09:00",
+    "serverDue": "2026-12-04T06:33:53+09:00"
+  },
+  "deviceAlarmLaterBySeconds": 1130,
+  "observedNativeM0DeliveryAtUpdatedDue": false,
+  "expiredCommand": {
+    "schedule_id": 120442,
+    "generation": 3,
+    "operation": "CANCEL",
+    "trigger_at": null
+  },
+  "oldAlarmBannerObservedAt": "2026-12-04T06:52:46.565521+09:00",
+  "oldAlarmTapped": {
+    "observedAt": "2026-12-04T06:52:53.893627+09:00",
+    "osGeneration": "0",
+    "openedSchedule": "120442",
+    "displayedDeparture": "2026-12-03T21:33:53Z",
+    "arrivalSummary": "승차 재확인 필요"
+  }
+}

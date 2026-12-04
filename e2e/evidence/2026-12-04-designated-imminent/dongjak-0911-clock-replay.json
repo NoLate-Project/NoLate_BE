@@ -1,0 +1,32 @@
+{
+  "schedule": 120602,
+  "input": "dongjak-0911-stale-clock-input.json.gz",
+  "uncompressedSHA256": "f60d119f5c5054425d8996e735240124ca4b1493893ea7ebe0ff421f5010a40a",
+  "beforeInstalledProjection": {
+    "clockBasis": "estimated",
+    "headerDeparture": "2026-12-03T23:53:00.000Z",
+    "railArrival": "2026-12-04T00:11:00Z",
+    "railDeparture": "2026-12-03T23:53:00Z",
+    "rideMinutes": [
+      5,
+      8
+    ],
+    "withClockPolicy": false
+  },
+  "afterInstalledProjection": {
+    "clockBasis": "estimated",
+    "headerDeparture": "2026-12-03T23:36:00.000Z",
+    "railArrival": "",
+    "railBasis": "UNVERIFIED_PLAN",
+    "railDeparture": "2026-12-03T23:36:00Z",
+    "rideMinutes": [
+      null,
+      null
+    ],
+    "withClockPolicy": true
+  },
+  "statusAt": "2026-12-04T00:04:42.449780Z",
+  "testSuites": 3,
+  "tests": 87,
+  "failures": 0
+}

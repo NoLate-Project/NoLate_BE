@@ -1,0 +1,72 @@
+{
+  "scheduleId": 120407,
+  "isPhysicalTrip": false,
+  "workerEvaluationsBeforeAlarm": 21,
+  "lastWorker": {
+    "schedule_id": 120407,
+    "evaluated_at": "2026-12-03T14:54:53.023079Z",
+    "eta_source": "SELECTED_ROUTE",
+    "eta_stale": true,
+    "failure_reason": "TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY: 경로 추정시각만 있어 전체 여정의 도착시각을 확정할 수 없습니다.",
+    "travel_minutes": 60,
+    "recommended_departure_at": null,
+    "predicted_arrival_at": null
+  },
+  "serverAlarm": [
+    {
+      "schedule_id": 120407,
+      "generation": 0,
+      "operation": "UPSERT",
+      "trigger_at": "2026-12-03T14:56:00Z"
+    }
+  ],
+  "systemM0Pending": [
+    {
+      "id": 120407,
+      "occurrence": "M0",
+      "generation": "0",
+      "identifier": "nolate.departure.be84fd9f-65f6-51fb-a823-667786bf44e8",
+      "triggerAt": "2026-12-03T23:56:00+09:00"
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-12-03T14:55:39.638369+00:00",
+      "stage": "backgroundBeforeM0",
+      "id": "120407",
+      "due": "2026-12-03T14:56:00+00:00"
+    },
+    {
+      "at": "2026-12-03T14:56:02.005341+00:00",
+      "stage": "systemDelivery",
+      "id": "120407",
+      "scheduled": "2026-12-03T14:56:00+00:00",
+      "label": "NOLATE, 지금, 지금 출발하세요, 'ETA E2E 출발 임박 대중교통'에 늦지 않으려면 지금 출발하세요., 긴급"
+    },
+    {
+      "at": "2026-12-03T14:56:10.495663+00:00",
+      "stage": "alarmOpenedTarget",
+      "id": "120407",
+      "route": {
+        "id": "120407",
+        "mode": "TRANSIT",
+        "type": "scheduleRoute"
+      }
+    },
+    {
+      "at": "2026-12-03T14:56:53.644623+00:00",
+      "stage": "verificationStopped",
+      "id": "120407",
+      "error": "guidance did not start",
+      "exception": "RuntimeError"
+    }
+  ],
+  "startResult": "iOS location permission prompt was still visible at the observation timeout",
+  "promptChoices": [
+    "한 번 허용",
+    "앱을 사용하는 동안 허용",
+    "허용 안 함"
+  ],
+  "boardingVerified": false,
+  "arrivalVerified": false
+}
