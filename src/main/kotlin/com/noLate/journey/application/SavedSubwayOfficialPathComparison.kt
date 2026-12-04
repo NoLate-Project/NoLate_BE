@@ -21,8 +21,15 @@ internal object SavedSubwayOfficialPathComparison {
     }
 
     fun compare(snapshot: JourneyRouteSnapshot, legIndex: Int, path: SeoulMetroShortestPath): Candidate? {
+        val sections = path.sections
+        if (path.reportedTransferCount != 0 || sections.isEmpty() || sections.any { it.transfer != "N" } ||
+            !sections.zipWithNext().all { (left, right) -> left.arrival == right.departure }) return null
+        return compareCalls(snapshot, legIndex, listOf(sections.first().departure) + sections.map { it.arrival })
+    }
+
+    fun compareCalls(snapshot: JourneyRouteSnapshot, legIndex: Int, official: List<SeoulMetroShortestPath.Station>): Candidate? {
         val evidence = JourneySubwaySavedLegEvidence.resolve(snapshot, legIndex).evidence ?: return null
-        if (path.sections.size != evidence.stations.size - 1 || path.reportedTransferCount != 0) return null
+        if (official.size != evidence.stations.size) return null
         val leg = try { jacksonObjectMapper().readTree(snapshot.legsJson).path(legIndex) }
             catch (_: Exception) { return null }
         val line = canonicalLine(evidence.routingLine,
@@ -34,12 +41,23 @@ internal object SavedSubwayOfficialPathComparison {
             savedNames.distinct().size != savedNames.size ||
             savedNames.first() != leg.path("startName").asText() ||
             savedNames.last() != leg.path("endName").asText()) return null
-        val sections = path.sections
-        if (sections.any { it.transfer != "N" || it.departure.line != line || it.arrival.line != line }) return null
-        val official = listOf(sections.first().departure) + sections.map { it.arrival }
+        if (official.any { it.line != line }) return null
         val officialNames = official.map { it.name }
         val codes = official.map { it.code }
-        if (officialNames != savedNames || codes.distinct().size != codes.size) return null
+        if (codes.distinct().size != codes.size || officialNames.distinct().size != official.size ||
+            !official.zip(savedNames).all { (station, saved) -> matchesStationName(station.line, station.code, station.name, saved) }) return null
         return Candidate(line, officialNames, codes)
+    }
+
+    // ODsay includes the secondary names at these two stops. Bind each spelling to
+    // the independently supplied Seoul line and code. The catalog also checks coordinates.
+    fun matchesStationName(line: String, code: String, official: String, reported: String?): Boolean {
+        if (reported == official) return true
+        if (line != "4호선") return false
+        return when (code) {
+            "0414" -> official == "수유" && reported == "수유(강북구청)"
+            "0432" -> official == "총신대입구" && reported == "총신대입구(이수)"
+            else -> false
+        }
     }
 }

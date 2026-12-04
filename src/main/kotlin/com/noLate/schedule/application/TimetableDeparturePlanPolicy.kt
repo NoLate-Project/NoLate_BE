@@ -6,6 +6,13 @@ import java.time.Instant
 
 /** 완전한 미래 시간표는 출발을 앞당기는 계획 근거다. 실시간 ETA 채택과는 분리한다. */
 object TimetableDeparturePlanPolicy {
+    fun permitsTimetableOnlyPlan(reason: String?): Boolean = when (reason) {
+        TrafficFailureReasons.TRANSIT_TRAIN_NOT_YET_OBSERVED,
+        TrafficFailureReasons.TRANSIT_ARRIVAL_SOURCE_STALE,
+        TrafficFailureReasons.TRANSIT_ARRIVAL_RATE_LIMITED -> true
+        else -> false
+    }
+
     fun verifiedRoute(result: TrafficResult, now: Instant, target: Instant, boardingBufferSeconds: Long,
                       transferMarginSeconds: Long = 60): EffectiveTransitRoute? {
         result.futureTimetablePlanEvidence?.let { evidence ->
@@ -23,8 +30,7 @@ object TimetableDeparturePlanPolicy {
             return verifiedRoute(candidate, now, target, boardingBufferSeconds, transferMarginSeconds)
         }
         if (result.source != TrafficSource.TIMETABLE_PROVIDER || !result.stale ||
-            result.failureReason !in setOf(TrafficFailureReasons.TRANSIT_TRAIN_NOT_YET_OBSERVED,
-                TrafficFailureReasons.TRANSIT_ARRIVAL_SOURCE_STALE) ||
+            !permitsTimetableOnlyPlan(result.failureReason) ||
             result.transitTimingBasis != TransitTimingBasis.TIMETABLE_ONLY ||
             result.transitRouteProvenance != TransitRouteProvenance.SELECTED_ROUTE_PRESERVED) return null
         val route = result.effectiveTransitRoute ?: return null
@@ -53,7 +59,7 @@ object TimetableDeparturePlanPolicy {
                 table.fetchedAt > now || !sameServiceDay ||
                 table.boardingAt < cursor) return null
             if (previousArrival == null) {
-                if (cursor.plusSeconds(boardingBufferSeconds) > (table.boardingStationArrivalAt ?: table.boardingAt)) return null
+                if (cursor.plusSeconds(boardingBufferSeconds) > table.firstBoardingCutoff()) return null
             } else {
                 val transfer = segment.transferTiming
                 if (transfer != null && (transfer.previousArrivalAt != previousArrival || transfer.walkingSeconds != walkingSeconds ||

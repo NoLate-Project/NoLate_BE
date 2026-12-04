@@ -13,10 +13,11 @@ import org.springframework.aop.framework.ProxyFactory
 import org.springframework.test.util.ReflectionTestUtils
 import java.time.Instant
 
-/** 공개 노원 경로 격리 서버 전용. 실제 호출/반환 객체/예외를 그대로 전달하며 추가 HTTP는 없다. */
+/** 공개 격리 경로의 첫 승차역만 기록한다. 실제 반환 객체와 예외를 그대로 전달한다. */
 internal class RealFirstBoardingSelectionTrace(
     private val calculator: TransitEtaCalculationService,
     private val overlay: FirstBoardingRealtimeOverlay,
+    private val stationName: String = "노원",
 ) : AutoCloseable {
     private val originalOverlay = ReflectionTestUtils.getField(calculator, "firstBoardingRealtimeOverlay")
     private val originalService = ReflectionTestUtils.getField(overlay, "transitArrivalService") as TransitArrivalService
@@ -26,20 +27,22 @@ internal class RealFirstBoardingSelectionTrace(
 
     init {
         check(originalOverlay === overlay)
+        require(stationName in setOf("노원", "동작"))
         val serviceProxy = ProxyFactory(originalService).apply {
             isProxyTargetClass = true
             addAdvice(MethodInterceptor { invocation ->
                 val result = invocation.proceed() // 원본 객체를 수정하거나 대역 응답으로 바꾸지 않는다.
-                if (invocation.method.name == "getSubwayArrivalsForEta" && invocation.arguments[0] == "노원") {
+                if (invocation.method.name == "getSubwayArrivalsForEta" && invocation.arguments[0] == stationName) {
                     @Suppress("UNCHECKED_CAST")
                     val arrivals = result as List<TransitArrivalDto>
-                    record(mapOf("kind" to "ARRIVALS", "observedAt" to Instant.now().toString(),
+                    record(mapOf("kind" to "ARRIVALS", "stationName" to stationName, "observedAt" to Instant.now().toString(),
                         "lineName" to invocation.arguments[1], "directionName" to invocation.arguments[2],
                         "directionCode" to invocation.arguments[3], "limit" to invocation.arguments[4],
                         "vehicles" to arrivals.take(10).map { a -> mapOf(
                             "trainNumber" to a.trainNumber?.take(32), "terminal" to a.destinationName?.take(100),
                             "direction" to a.direction?.take(100), "express" to a.express,
                             "sourceUpdatedAt" to a.sourceUpdatedAt, "expectedAt" to a.expectedAt,
+                            "arrivalStatus" to a.arrivalStatus.name,
                             "freshnessEvidence" to a.freshnessEvidence.name, "realtime" to a.realtime,
                         ) }))
                 }
@@ -52,12 +55,12 @@ internal class RealFirstBoardingSelectionTrace(
                 val result = invocation.proceed()
                 val journey = invocation.arguments.firstOrNull() as? TransitJourney
                 if (invocation.method.name in setOf("resolve", "observeTimetableCandidate") &&
-                    journey?.rideLegs?.firstOrNull()?.from?.name == "노원") {
+                    journey?.rideLegs?.firstOrNull()?.from?.name == stationName) {
                     val table = if (invocation.method.name == "resolve") journey.rideLegs[0].timetable
                         else invocation.arguments[1] as? TransitLegTimetable
                     val evaluatedAt = invocation.arguments[if (invocation.method.name == "resolve") 1 else 2] as Instant
                     val access = journey.legs.takeWhile { !it.isRide }.sumOf { it.movementDurationSeconds }
-                    record(mapOf("kind" to "SELECTION", "method" to invocation.method.name,
+                    record(mapOf("kind" to "SELECTION", "stationName" to stationName, "method" to invocation.method.name,
                         "evaluatedAt" to evaluatedAt.toString(), "departureAt" to journey.departureAt.toString(),
                         "readyAt" to maxOf(evaluatedAt, journey.departureAt).plusSeconds(access + boardingBuffer).toString(),
                         "expectedTrainNumber" to table?.trainNumber, "realtimeTrainNumber" to table?.realtimeTrainNumber,

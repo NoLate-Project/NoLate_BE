@@ -1,5 +1,6 @@
 package com.noLate.eta.infrastructure.odsay
 
+import com.noLate.global.observability.DepartureProviderBudget
 import com.fasterxml.jackson.databind.JsonNode
 import com.noLate.eta.application.port.TransitJourneyProvider
 import com.noLate.journey.application.JourneyRerouteRouteProvider
@@ -63,6 +64,7 @@ class OdsayTransitJourneyClient(
     }
 
     private val restClient = RestClient.builder()
+        .requestInterceptor(DepartureProviderBudget.interceptor(DepartureProviderBudget.Provider.ODSAY))
         .baseUrl(baseUrl)
         .requestFactory(requestFactory)
         .build()

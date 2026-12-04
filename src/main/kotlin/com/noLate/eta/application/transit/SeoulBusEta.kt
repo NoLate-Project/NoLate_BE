@@ -69,10 +69,14 @@ class SeoulBusEta(
             val secondLegs = journey.copy(legs = journey.legs.drop(firstIndex + 1))
             val candidates = projectRides(firstLegs, evaluatedAt, maxTravelMinutes)
             val firstAvailable = candidates.firstOrNull() ?: return null
-            val departureOrder = if (latestArrivalAt == null) candidates else candidates.asReversed()
-            val connection = departureOrder.firstNotNullOfOrNull { first ->
+            fun connectFirst(first: SeoulSingleBusProjection) =
                 connect(first, secondLegs, secondIndex, evaluatedAt, maxTravelMinutes,
                     transferMarginSeconds, latestArrivalAt)
+            val connection = if (latestArrivalAt == null) {
+                // 첫 승차가 늦어도 먼저 하차하면 더 이른 환승편을 탈 수 있다.
+                candidates.asSequence().mapNotNull(::connectFirst).minByOrNull { it.second.destinationAt }
+            } else {
+                candidates.asReversed().firstNotNullOfOrNull(::connectFirst)
             }
             return SeoulBusTransferAttempt(firstAvailable, connection)
         }
@@ -116,7 +120,7 @@ class SeoulBusEta(
             latestArrivalAt: Instant? = null,
         ): SeoulSingleBusProjection? {
             val projections = projectRides(journey, evaluatedAt, maxTravelMinutes)
-            return if (latestArrivalAt == null) projections.firstOrNull()
+            return if (latestArrivalAt == null) projections.minByOrNull(SeoulSingleBusProjection::destinationAt)
             else projections.lastOrNull { it.destinationAt <= latestArrivalAt }
         }
 

@@ -304,8 +304,24 @@ class SchedulePushJob protected constructor() : BaseEntity() {
         }
     }
 
+    // Reserved while claiming the row, before any provider I/O. A recovered lease cannot spend it twice.
+    @Column(name = "departure_check_generation")
+    var departureCheckGeneration: Long? = null
+        protected set
+
+    // NULL keeps previously registered periodic jobs on their original policy.
+    fun enableSingleDepartureCheck() {
+        if (departureCheckGeneration == null) departureCheckGeneration = -1L
+    }
+
+    @field:jakarta.persistence.Transient
+    var firstDepartureCheckInGeneration = false
+        protected set
+
     /** Scheduler 또는 Worker가 작업을 처리하기 시작할 때 호출한다. */
     fun startProcessing(workerId: String, now: Instant = Instant.now()) {
+        firstDepartureCheckInGeneration = departureCheckGeneration != null && departureCheckGeneration != notificationGeneration
+        if (firstDepartureCheckInGeneration) departureCheckGeneration = notificationGeneration
         status = SchedulePushJobStatus.PROCESSING
         lockedBy = workerId
         lockedAt = now
@@ -330,17 +346,38 @@ class SchedulePushJob protected constructor() : BaseEntity() {
     /**
      * 일정 삭제, 일정 취소, 푸시 비활성화 시 작업을 취소 상태로 변경한다.
      */
-    fun cancel() {
+    @JvmOverloads
+    fun cancel(departed: Boolean = false) {
+        if (departed && status != SchedulePushJobStatus.CANCELED && lastEtaTravelMode == ScheduleTravelMode.TRANSIT) {
+            lastRecommendedDepartureAt?.let { nextCheckAt = minOf(nextCheckAt, it) }
+        }
         status = SchedulePushJobStatus.CANCELED
         clearLiveComparatorChain()
         semanticCatchUpPending = false
         lastEtaRefreshDueAt = null
-        lastEtaRouteFingerprint = null
-        lastEffectiveTransitRouteJson = null
+        // After departure, keep the alarm's association with the selected road or transit route.
+        if (!departed || lastEtaTravelMode !in setOf(ScheduleTravelMode.CAR, ScheduleTravelMode.TRANSIT)) {
+            lastEtaRouteFingerprint = null
+        }
+        if (!departed || lastEtaTravelMode != ScheduleTravelMode.TRANSIT) {
+            lastEffectiveTransitRouteJson = null
+        }
+        // An ordinary cancellation also revokes fallback to a pre-upgrade driving snapshot.
+        if (!departed && lastEtaTravelMode == ScheduleTravelMode.CAR) lastEtaTravelMode = null
         lastPredictedArrivalAt = null
         lastEtaProviderFetchedAt = null
         lastEtaAlgorithmVersion = null
         clearLock()
+    }
+
+    internal fun reserveDepartedTransitRead(until: Instant) {
+        check(status == SchedulePushJobStatus.CANCELED && lastEtaRouteFingerprint != null)
+        nextCheckAt = until
+    }
+
+    internal fun recordDepartedTransitRoute(json: String) {
+        check(status == SchedulePushJobStatus.CANCELED && lastEtaRouteFingerprint != null)
+        lastEffectiveTransitRouteJson = json
     }
 
     /**
@@ -688,12 +725,15 @@ class SchedulePushJob protected constructor() : BaseEntity() {
         val onTimeUnavailableDiagnostic =
             etaStale &&
                 etaFailureReason?.startsWith("TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE:") == true
+        val immediateDrivingEstimate = etaTravelMode == ScheduleTravelMode.CAR &&
+            etaSource == TrafficSource.LIVE_PROVIDER && !etaStale && etaFailureReason == null &&
+            recommendedDepartureAt <= now
         require(
             predictedArrivalAt == null ||
                 !predictedArrivalAt.isAfter(scheduleAt) ||
-                onTimeUnavailableDiagnostic
+                immediateDrivingEstimate || onTimeUnavailableDiagnostic
         ) {
-            "목표 도착시각을 넘긴 여정은 정시 도착 불가 진단으로만 저장할 수 있습니다."
+            "목표를 넘긴 도착시각에는 즉시 출발 자차 예측 또는 정시 도착 불가 진단이 필요합니다."
         }
         require(predictedArrivalAt == null || !predictedArrivalAt.isBefore(recommendedDepartureAt)) {
             "예측 도착시각은 추천 출발시각보다 빠를 수 없습니다."
@@ -826,7 +866,9 @@ class SchedulePushJob protected constructor() : BaseEntity() {
         }
 
         status = SchedulePushJobStatus.ACTIVE
+        val alreadyChecked = departureCheckGeneration == notificationGeneration
         notificationGeneration = Math.addExact(notificationGeneration, 1)
+        if (alreadyChecked) departureCheckGeneration = notificationGeneration
         checkCount = 0
         this.nextCheckAt = nextCheckAt
         this.snoozedUntil = nextCheckAt

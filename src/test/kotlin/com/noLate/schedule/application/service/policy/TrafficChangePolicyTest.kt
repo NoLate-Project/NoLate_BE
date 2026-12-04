@@ -10,6 +10,28 @@ import java.time.Instant
  * 기능 3: 매 검사 시 교통시간을 비교하고 변경된 출발 시각을 안내하는지 검증한다.
  */
 class TrafficChangePolicyTest {
+    @Test
+    fun `이미 지난 출발 알림은 등록한 경로의 예상 도착시각과 약속 시각을 표시한다`() {
+        val appointment = Instant.parse("2026-12-04T07:45:00Z")
+        val message = TrafficChangePolicy().savedLateDepartureReminder("회의", appointment, appointment.plusSeconds(9 * 60))
+        assertEquals("지금 출발하세요", message.title)
+        assertEquals("'회의' · 16:54 도착 예상 · 약속 16:45 · 등록한 경로", message.body)
+    }
+
+    @Test
+    fun `도착 날짜가 달라지면 날짜도 함께 표시한다`() {
+        val appointment = Instant.parse("2026-12-04T14:59:00Z")
+        val message = policy.savedLateDepartureReminder("회의", appointment, appointment.plusSeconds(360))
+        assertEquals("'회의' · 12월 5일 00:05 도착 예상 · 약속 23:59 · 등록한 경로", message.body)
+    }
+
+    @Test
+    fun `출발 확인이 없으면 출발 여부를 묻는다`() {
+        val message = policy.createCanonicalDepartureReminderMessage(
+            "회의", recommendedDepartureAt, DepartureReminderDecision.AFTER_DEPARTURE_7, 0,
+        )
+        assertEquals("출발하셨나요?", message.title)
+    }
     /*
      * 테스트 시간 설정
      *

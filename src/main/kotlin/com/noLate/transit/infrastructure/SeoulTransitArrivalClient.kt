@@ -19,7 +19,6 @@ import com.noLate.eta.resilience.EtaCalculationDeadline
 import com.noLate.eta.resilience.EtaDeadlineAwareClientHttpRequestFactory
 import com.noLate.eta.resilience.EtaProviderGuard
 import com.noLate.eta.resilience.StaticEtaProviderResiliencePolicyResolver
-import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
@@ -201,10 +200,13 @@ class SeoulTransitArrivalClient(
         TransitWireOperation.ROUTE_GEOMETRY, SeoulBusRouteCatalogParser::path)
 
     internal fun getPairedBusArrivals(path: List<com.noLate.transit.domain.SeoulBusRouteStop>): List<SeoulBusPairedArrival> {
-        if (!SeoulBusRouteCatalogParser.isForwardBusPath(path)) return emptyList()
+        if (!SeoulBusRouteCatalogParser.isForwardBusPath(path)) {
+            wireMetrics?.recordSeoulBusPairing(SeoulBusPairingOutcome.INVALID_PATH)
+            return emptyList()
+        }
         return busCatalogRequest(path.first().routeId, "/arrive/getArrInfoByRouteAll", TransitWireOperation.ARRIVAL) {
-            SeoulBusRouteCatalogParser.pairedArrivals(it, path, clock.instant()) { reason ->
-                logger.debug("Seoul bus arrival pairing unavailable: {}", reason)
+            SeoulBusRouteCatalogParser.pairedArrivals(it, path, clock.instant()) { outcome ->
+                wireMetrics?.recordSeoulBusPairing(outcome)
             }
         }
     }
@@ -519,9 +521,24 @@ class SeoulTransitArrivalClient(
             ?: ""
 
     private fun JsonNode.toSubwayArrival(observedAt: Instant): TransitArrivalDto? {
-        val waitSeconds = parsePositiveInt(path("barvlDt").asText(null)) ?: parseWaitSeconds(path("arvlMsg2").asText(null))
-        val waitMinutes = waitSeconds?.toWaitMinutes()
         val message = text("arvlMsg2") ?: text("arvlMsg3")
+        val code = text("arvlCd")
+        val countdown = parsePositiveInt(text("barvlDt"))?.takeIf { it > 0 }
+            ?: parseCountdownSeconds(text("arvlMsg2"))
+        val status = seoulSubwayArrivalStatus(code, message)
+        val arrivalStatus = when {
+            code == "1" && countdown != null -> TransitArrivalStatus.UNKNOWN
+            status == TransitArrivalStatus.UNKNOWN || (code != "1" && status == TransitArrivalStatus.ARRIVED) ->
+                if (countdown != null) TransitArrivalStatus.IN_TRANSIT else TransitArrivalStatus.UNKNOWN
+            else -> status
+        }
+        // A previous-stop or approaching label can have zero on the wire without
+        // confirming an arrival at this station. Only the explicit status can publish that clock.
+        val waitSeconds = when {
+            arrivalStatus == TransitArrivalStatus.ARRIVED -> 0
+            code == "1" || arrivalStatus == TransitArrivalStatus.DEPARTED -> null
+            else -> countdown
+        }
         val sourceUpdatedAt = parseSeoulTimestamp(text("recptnDt"))
         // 공식 OA-12764 유의사항: recptnDt는 생성시각이며 수집 지연만큼 잔여시간을
         // 줄여야 한다. HTTP 수신시각 + barvlDt로 바꾸면 그 지연을 다시 더하게 된다.
@@ -530,7 +547,6 @@ class SeoulTransitArrivalClient(
             ?.let { runCatching { Instant.parse(it) }.getOrNull() }
             ?: observedAt
         val trainType = text("btrainSttus")
-        val arrivalStatus = seoulSubwayArrivalStatus(text("arvlCd"), message)
         return TransitArrivalDto(
             provider = "seoul-openapi",
             kind = "SUBWAY",
@@ -538,9 +554,10 @@ class SeoulTransitArrivalClient(
             stationName = text("statnNm"),
             direction = text("updnLine"),
             destinationName = subwayTerminalName(),
-            arrivalMessage = message,
+            // The app uses this text when no clock is available. An unconfirmed arrival must not appear there either.
+            arrivalMessage = message.takeUnless { status == TransitArrivalStatus.ARRIVED && arrivalStatus == TransitArrivalStatus.UNKNOWN },
             waitSeconds = waitSeconds,
-            waitMinutes = waitMinutes,
+            waitMinutes = waitSeconds?.toWaitMinutes(),
             expectedAt = waitSeconds?.let { expectedBase.plusSeconds(it.toLong()).toString() },
             lastTrain = text("lstcarAt") == "1" ||
                 listOf(trainType, message).filterNotNull().any { it.contains("막차") || it.contains("막") },
@@ -596,20 +613,26 @@ class SeoulTransitArrivalClient(
         val routeName = text("rtNm")
         val busTypeCode = text("busType$slot")
         val message = text("arrmsg$slot")
-        val awaitingDeparture = isSeoulBusAwaitingDeparture(message)
-        val stopStatus = if (awaitingDeparture) null else seoulBusRequestedStopStatus(
+        val reading = readSeoulBusStopTiming(
             requestedOrder = text("staOrd")?.toIntOrNull(),
             reportedOrder = text("sectOrd$slot")?.toIntOrNull(),
             arrivalCode = text("isArrive$slot"),
+            reportedWait = text("traTime$slot"),
+            message = message,
         )
-        val waitSeconds = if (stopStatus == null && !awaitingDeparture) {
-            parsePositiveInt(text("traTime$slot"))?.takeIf { it > 0 } ?: parseBusWaitSeconds(message)
-        } else null
+        val stopStatus = reading.stopStatus
+        val waitSeconds = reading.waitSeconds
         if (message == null && waitSeconds == null && stopStatus == null) return null
         val expectedBase = sourceUpdatedAt?.let(Instant::parse) ?: observedAt
         val arrivalStatus = stopStatus ?: when {
+            waitSeconds != null -> estimatedTransitArrivalStatus(waitSeconds, null, null)
             message?.let { it.contains("곧") || it.contains("진입") } == true -> TransitArrivalStatus.APPROACHING
-            else -> estimatedTransitArrivalStatus(waitSeconds, null, null)
+            else -> TransitArrivalStatus.UNKNOWN
+        }
+        val displayMessage = when (stopStatus) {
+            TransitArrivalStatus.UNKNOWN -> null // The published state and countdown conflict.
+            null -> message?.takeUnless { it == "도착" || it == "출발" }
+            else -> stopStatus.displayLabel
         }
         return TransitArrivalDto(
             provider = "seoul-bus",
@@ -619,7 +642,7 @@ class SeoulTransitArrivalClient(
             stationName = text("stNm"),
             direction = text("adirection"),
             destinationName = text("stationNm$slot"),
-            arrivalMessage = stopStatus?.displayLabel ?: message?.takeUnless { it == "도착" || it == "출발" },
+            arrivalMessage = displayMessage,
             waitSeconds = waitSeconds,
             waitMinutes = waitSeconds?.toWaitMinutes(),
             expectedAt = waitSeconds?.let { expectedBase.plusSeconds(it.toLong()).toString() },
@@ -638,13 +661,6 @@ class SeoulTransitArrivalClient(
             providerRouteId = text("busRouteId")?.takeIf { it.matches(Regex("[1-9][0-9]{0,19}")) },
             vehicleId = text("vehId$slot")?.takeIf { it.matches(Regex("[1-9][0-9]{0,19}")) },
         )
-    }
-
-    private fun parseBusWaitSeconds(message: String?): Int? {
-        val duration = message?.let(BUS_WAIT_PATTERN::find) ?: return null
-        val minutes = duration.groups[1]?.value?.toInt() ?: 0
-        val seconds = duration.groups[2]?.value?.toInt() ?: duration.groups[3]?.value?.toInt() ?: 0
-        return (minutes * 60 + seconds).takeIf { it > 0 }
     }
 
     private fun parseBusItems(xml: String): List<Element> {
@@ -784,16 +800,6 @@ class SeoulTransitArrivalClient(
     private fun parsePositiveInt(value: String?): Int? =
         value?.trim()?.takeIf { it.isNotBlank() }?.toIntOrNull()?.takeIf { it >= 0 }
 
-    private fun parseWaitSeconds(message: String?): Int? {
-        val normalized = message?.trim() ?: return null
-        val minute = "(\\d+)\\s*분".toRegex().find(normalized)?.groupValues?.getOrNull(1)?.toIntOrNull()
-        if (minute != null) return minute * 60
-        val second = "(\\d+)\\s*초".toRegex().find(normalized)?.groupValues?.getOrNull(1)?.toIntOrNull()
-        if (second != null) return second
-        if (normalized.contains("곧") || normalized.contains("진입") || normalized.contains("도착")) return 0
-        return null
-    }
-
     private fun parseSeoulTimestamp(value: String?): String? {
         val normalized = value?.trim()?.takeIf { it.isNotBlank() } ?: return null
         return runCatching {
@@ -812,11 +818,9 @@ class SeoulTransitArrivalClient(
     private fun Int.toWaitMinutes(): Int = ceil(this / 60.0).toInt().coerceAtLeast(0)
 
     private companion object {
-        val logger = LoggerFactory.getLogger(SeoulTransitArrivalClient::class.java)
         const val MAX_STATION_CACHE_ENTRIES = 500
         const val MAX_ARS_CANDIDATES = 8
         const val SEOUL_LOW_FLOOR_BUS_CODE = "1"
-        val BUS_WAIT_PATTERN = Regex("(?<![0-9])(?:([0-9]{1,3})\\s*분\\s*(?:([0-9]{1,2})\\s*초)?|([0-9]{1,4})\\s*초)(?=\\s*(?:후|도착|\\[|$))")
         const val SEOUL_BUS_PROVIDER_ID = "seoul_bus"
         const val SEOUL_SUBWAY_PROVIDER_ID = "seoul_subway"
         val SEOUL_BUS_SUCCESS_CODES = setOf("0", "00", "INFO-000")
@@ -839,8 +843,35 @@ class SeoulTransitArrivalClient(
     }
 }
 
+private val ARRIVAL_COUNTDOWN_PATTERN = Regex("(?<![0-9])(?:([0-9]{1,3})\\s*분\\s*(?:([0-9]{1,2})\\s*초)?|([0-9]{1,4})\\s*초)(?=\\s*(?:후|도착|\\[|$))")
+
+private fun parseCountdownSeconds(message: String?): Int? {
+    val duration = message?.let(ARRIVAL_COUNTDOWN_PATTERN::find) ?: return null
+    val minutes = duration.groups[1]?.value?.toInt() ?: 0
+    val seconds = duration.groups[2]?.value?.toInt() ?: duration.groups[3]?.value?.toInt() ?: 0
+    return (minutes * 60 + seconds).takeIf { it > 0 }
+}
+
+internal data class SeoulBusStopTiming(val stopStatus: TransitArrivalStatus? = null, val waitSeconds: Int? = null)
+
+internal fun readSeoulBusStopTiming(
+    requestedOrder: Int?, reportedOrder: Int?, arrivalCode: String?, reportedWait: String?, message: String?,
+): SeoulBusStopTiming {
+    if (isSeoulBusAwaitingDeparture(message)) return SeoulBusStopTiming()
+    val parsedWait = reportedWait?.trim()?.toIntOrNull()
+    val messageWait = parseCountdownSeconds(message)
+    val status = seoulBusRequestedStopStatus(requestedOrder, reportedOrder, arrivalCode)
+    // A positive countdown and a report at this exact stop cannot establish either time.
+    if (status == TransitArrivalStatus.ARRIVED &&
+        ((!reportedWait.isNullOrBlank() && parsedWait != 0) || messageWait != null)
+    ) return SeoulBusStopTiming(TransitArrivalStatus.UNKNOWN)
+    if (status != null) return SeoulBusStopTiming(status)
+    val wait = parsedWait?.takeIf { it in 1..9999 } ?: messageWait?.takeIf { it <= 9999 }
+    return SeoulBusStopTiming(waitSeconds = wait)
+}
+
 // isArrive describes the vehicle's last reported stop. Bind it to the queried route occurrence.
-internal fun seoulBusRequestedStopStatus(
+private fun seoulBusRequestedStopStatus(
     requestedOrder: Int?,
     reportedOrder: Int?,
     arrivalCode: String?,

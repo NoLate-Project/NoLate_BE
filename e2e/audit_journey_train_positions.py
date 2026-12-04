@@ -18,8 +18,11 @@ from verify_accepted_train_observation import (
 def audit_route(route, samples, seed, selected):
     rides = [segment for segment in route['segments'] if segment['kind'] != 'WALK']
     assert route['provider'] == 'odsay' and len(rides) == 2
+    line_four_boarding = {'노원': '0411', '동작': '0431'}.get(rides[0]['fromName'])
+    assert line_four_boarding is not None
+    corridors = (('LINE_4', 'DOWN', line_four_boarding, '0433'), ('LINE_2', 'UP', '0226', '0230'))
     windows = []
-    for ride, corridor in zip(rides, [('LINE_4', 'DOWN', '0411', '0433'), ('LINE_2', 'UP', '0226', '0230')], strict=True):
+    for ride, corridor in zip(rides, corridors, strict=True):
         timing = ride['rideTiming']
         table = timing['timetable']
         assert ride['kind'] == 'SUBWAY' and table['provider'] in ('seoul-timetable', 'seoul-dated-path')

@@ -39,6 +39,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
 import org.springframework.context.event.EventListener
 import org.springframework.test.context.TestPropertySource
+import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.PlatformTransactionManager
@@ -87,6 +88,9 @@ class ScheduleDepartureStatusConcurrencyIntegrationTest @Autowired constructor(
     private val fenceObserver: ScheduleDepartureFenceTestObserver,
     private val transactionManager: PlatformTransactionManager,
 ) {
+    @MockitoBean
+    lateinit var departureEtaService: ScheduleDepartureEtaService
+
     @BeforeEach
     fun resetObserver() {
         eventRecorder.events.clear()
@@ -228,6 +232,31 @@ class ScheduleDepartureStatusConcurrencyIntegrationTest @Autowired constructor(
                 )
             ).status,
         )
+    }
+
+    @Test
+    fun `legacy car lookup requires the same member and the evaluation frozen on departure`() {
+        val fixture = createFixture()
+        val at = Instant.parse("2026-07-22T01:19:00Z")
+        val job = pushJobRepository.saveAndFlush(SchedulePushJob.create(
+            fixture.targetMemberId, fixture.scheduleId, at.plusSeconds(2400), at.plusSeconds(60), at.minusSeconds(3600), 10,
+        ).apply {
+            finishCheck(travelMinutes = 35, recommendedDepartureAt = at, pushSent = false, notifiedDepartureAt = null,
+                nextCheckAt = null, completeAfterCheck = true, etaSource = TrafficSource.LIVE_PROVIDER,
+                etaTravelMode = ScheduleTravelMode.CAR, liveFetchedAt = at, predictedArrivalAt = at.plusSeconds(2100), now = at)
+            cancel(departed = true)
+        })
+        val ids = listOf(fixture.scheduleId)
+        assertTrue(pushJobRepository.findFrozenDrivingScheduleIds(fixture.targetMemberId, ids).isEmpty())
+        val snapshot = com.noLate.schedule.domain.ScheduleDepartureStatus(scheduleId = fixture.scheduleId,
+            memberId = fixture.targetMemberId, departedAt = at.plusSeconds(4))
+        assertTrue(snapshot.freezeEtaSnapshot(job))
+        departureStatusRepository.saveAndFlush(snapshot)
+        assertEquals(ids, pushJobRepository.findFrozenDrivingScheduleIds(fixture.targetMemberId, ids))
+        assertTrue(pushJobRepository.findFrozenDrivingScheduleIds(fixture.ownerMemberId, ids).isEmpty())
+        job.cancel()
+        pushJobRepository.saveAndFlush(job)
+        assertTrue(pushJobRepository.findFrozenDrivingScheduleIds(fixture.targetMemberId, ids).isEmpty())
     }
 
     @Test

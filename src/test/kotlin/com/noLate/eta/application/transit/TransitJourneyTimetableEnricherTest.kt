@@ -18,6 +18,73 @@ class TransitJourneyTimetableEnricherTest {
     private val now = Instant.parse("2026-10-04T06:00:00Z")
 
     @ParameterizedTest
+    @CsvSource("35,0,4181", "121,0,K4405", "35,-24,K4405")
+    fun `재조회 시각을 기준으로 찾은 지연 열차도 최신 예보와 승차 여유를 충족해야 한다`(
+        ageSeconds: Long, boardingOffsetSeconds: Long, expectedFirstTrain: String,
+    ) {
+        // 11월 30일 노원역의 19:58 시간표와 20:13:40 실시간 예보를 재생한다.
+        val evaluatedAt = Instant.parse("2026-11-30T11:09:16.485818Z")
+        val departureAt = Instant.parse("2026-11-30T11:10:00Z")
+        val readyAt = departureAt.plusSeconds(197)
+        val boardingAt = Instant.parse("2026-11-30T11:13:40Z").plusSeconds(boardingOffsetSeconds)
+        val serviceDate = LocalDate.of(2026, 11, 30)
+        val delayed = ride(SeoulSubwayLine.LINE_4).copy(
+            serviceDate = serviceDate, trainNumber = "4181", terminalName = "사당",
+            boardingAt = Instant.parse("2026-11-30T10:58:00Z"),
+            boardingStationArrivalAt = Instant.parse("2026-11-30T10:57:30Z"),
+            arrivalAt = Instant.parse("2026-11-30T11:46:00Z"), fetchedAt = evaluatedAt,
+        )
+        val next = delayed.copy(
+            trainNumber = "K4405", terminalName = "오이도", boardingAt = Instant.parse("2026-11-30T11:17:00Z"),
+            boardingStationArrivalAt = Instant.parse("2026-11-30T11:16:30Z"), arrivalAt = Instant.parse("2026-11-30T12:05:00Z"),
+        )
+        val transfer = ride(SeoulSubwayLine.LINE_2).copy(
+            serviceDate = serviceDate, trainNumber = "2448", boardingAt = Instant.parse("2026-11-30T12:09:00Z"),
+            arrivalAt = Instant.parse("2026-11-30T12:16:30Z"), fetchedAt = evaluatedAt,
+        )
+        val timetable = object : TransitTimetableProvider {
+            override fun findRides(query: TransitTimetableQuery) = when (query.line) {
+                SeoulSubwayLine.LINE_4 -> listOf(delayed, next)
+                SeoulSubwayLine.LINE_2 -> listOf(transfer)
+                else -> emptyList()
+            }.filter { it.boardingAt >= query.notBefore }
+        }
+        val original = journey()
+        val route = original.copy(provider = "odsay", requestedDepartureAt = departureAt, departureAt = departureAt,
+            fetchedAt = evaluatedAt, arrivalAt = departureAt.plusSeconds(4300), totalMinutes = 72,
+            legs = original.legs.mapIndexed { index, leg ->
+                when (index) {
+                    0 -> leg.copy(durationSeconds = 137, durationMinutes = 3)
+                    1 -> leg.copy(from = TransitStop(providerStopId = "411", name = "노원"))
+                    2 -> leg.copy(durationSeconds = 157, durationMinutes = 3)
+                    4 -> leg.copy(durationSeconds = 73, durationMinutes = 2)
+                    else -> leg
+                }
+            })
+
+        val enriched = TransitJourneyTimetableEnricher(listOf(timetable)).enrich(
+            route, evaluatedAt, 180, Instant.parse("2026-11-30T12:26:00Z"),
+        ) { ride ->
+            if (ride == delayed && boardingAt >= readyAt) {
+                TransitFirstBoardingObservation("seoul-openapi", "노원", "4호선", departureAt, readyAt,
+                    boardingAt, evaluatedAt.minusSeconds(ageSeconds), evaluatedAt, "4181")
+            } else null
+        }
+
+        val first = enriched.rideLegs.first()
+        assertEquals(expectedFirstTrain, first.timetable?.trainNumber)
+        assertEquals(transfer, enriched.rideLegs.last().timetable)
+        assertEquals(Instant.parse("2026-11-30T12:17:43Z"), enriched.arrivalAt)
+        if (expectedFirstTrain == delayed.trainNumber) {
+            assertEquals(readyAt, first.firstBoardingObservation?.readyAt)
+            assertEquals(boardingAt, first.firstBoardingObservation?.expectedBoardingAt)
+            assertEquals(Instant.parse("2026-11-30T12:02:10Z"), first.scheduledArrivalAt)
+        } else {
+            assertNull(first.firstBoardingObservation)
+        }
+    }
+
+    @ParameterizedTest
     @CsvSource("243,60,3483,2272,4159", "120,60,3360,2272,4159", "136,60,3376,2272,4159",
         "243,0,3423,2272,4159", "120,0,3300,2270,3859", "136,0,3316,2270,3859",
         "136,14,3330,2270,3859", "136,15,3331,2272,4159")

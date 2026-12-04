@@ -55,6 +55,31 @@ class TransitArrivalServiceTest {
     }
 
     @Test
+    fun `같은 게시시각의 열차 도착 상태가 충돌하면 화면에서 제외하며 다음 게시시각에는 복구한다`() {
+        val source = Instant.parse("2026-11-20T02:39:35Z")
+        val readAt = Clock.fixed(source.plusSeconds(40), ZoneOffset.UTC)
+        val board = TransitArrivalService(seoulClient, tagoClient, clock = readAt)
+        val predicted = TransitArrivalDto(provider = "seoul-openapi", kind = "SUBWAY", direction = "하행",
+            subwayLineId = "1004", subwayStationId = "1004000433", trainNumber = "4075", destinationName = "사당",
+            expectedAt = source.plusSeconds(100).toString(), waitSeconds = 100,
+            arrivalStatus = TransitArrivalStatus.IN_TRANSIT, sourceUpdatedAt = source.toString(),
+            freshnessEvidence = PROVIDER_SOURCE_TIMESTAMP)
+        val conflicting = predicted.copy(expectedAt = source.toString(), waitSeconds = 0,
+            arrivalStatus = TransitArrivalStatus.ARRIVED)
+        val older = predicted.copy(sourceUpdatedAt = source.minusSeconds(1).toString())
+        val nextTrain = predicted.copy(trainNumber = "4579")
+        val recovered = predicted.copy(sourceUpdatedAt = source.plusSeconds(20).toString(),
+            expectedAt = source.plusSeconds(110).toString(), waitSeconds = 90)
+        val ambiguous = listOf(older, predicted, conflicting, predicted, nextTrain)
+        whenever(seoulClient.getSubwayArrivals("사당", "4호선", null, "DOWN", 10))
+            .thenReturn(ambiguous, listOf(conflicting, predicted, nextTrain), ambiguous + recovered)
+
+        assertEquals(listOf(nextTrain), board.getSubwayArrivals("사당", "4호선", null, "DOWN", 2))
+        assertEquals(listOf(nextTrain), board.getSubwayArrivals("사당", "4호선", null, "DOWN", 2))
+        assertEquals(listOf(recovered, nextTrain), board.getSubwayArrivals("사당", "4호선", null, "DOWN", 2))
+    }
+
+    @Test
     fun `사당역 실응답에서 6분 전 도착을 제외한 뒤 후속 열차의 예보를 반환한다`() {
         val time = Instant.parse("2026-11-20T02:40:03.449480Z")
         val board = TransitArrivalService(seoulClient, tagoClient, clock = Clock.fixed(time, ZoneOffset.UTC))

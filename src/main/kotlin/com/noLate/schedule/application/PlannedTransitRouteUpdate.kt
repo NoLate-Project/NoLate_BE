@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude
 
 enum class PlannedTransitTimingFailure {
     TRANSFER_RECONNECTION_UNAVAILABLE,
+    TRAIN_STILL_BEFORE_TRANSFER,
     EARLY_BOARDING_UNCONFIRMED,
     TIMELINE_INCONSISTENT,
 }
@@ -36,6 +37,8 @@ data class PlannedTransitRouteUpdate(
     val reportedAlightings: List<ReportedSubwayAlightingEvidence> = emptyList(),
     @get:JsonInclude(JsonInclude.Include.NON_NULL)
     val reportedBusAlighting: ReportedBusAlightingEvidence? = null,
+    @get:JsonInclude(JsonInclude.Include.NON_NULL)
+    val alightingRecheckSegmentSequence: Int? = null,
 ) {
     init {
         require((route != null) != (failure != null) ||
@@ -49,6 +52,8 @@ data class PlannedTransitRouteUpdate(
         require(!requiresFirstBoardingRecheck || failure == PlannedTransitTimingFailure.EARLY_BOARDING_UNCONFIRMED)
         require(transferBoardingRecheck == null || (!requiresFirstBoardingRecheck && failure == PlannedTransitTimingFailure.EARLY_BOARDING_UNCONFIRMED))
         require(!railToBusConnectionObserved || route != null && !onlyLastRideObserved)
+        require((alightingRecheckSegmentSequence != null) == (failure == PlannedTransitTimingFailure.TRAIN_STILL_BEFORE_TRANSFER))
+        require(alightingRecheckSegmentSequence == null || alightingRecheckSegmentSequence >= 0)
     }
 
     internal fun finalBusAlightingReport(): ReportedBusAlightingEvidence? {

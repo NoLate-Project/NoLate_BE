@@ -1,5 +1,6 @@
 package com.noLate.route.infrastructure
 
+import com.noLate.global.observability.DepartureProviderBudget
 import com.fasterxml.jackson.databind.JsonNode
 import com.noLate.route.application.TransitRouteProvider
 import com.noLate.route.domain.TransitRouteRequest
@@ -28,6 +29,7 @@ class TmapTransitRouteClient(
     ),
 ) : TransitRouteProvider {
     private val restClient = RestClient.builder()
+        .requestInterceptor(DepartureProviderBudget.interceptor(DepartureProviderBudget.Provider.TMAP))
         .baseUrl(baseUrl)
         .defaultHeader("appKey", appKey)
         .requestFactory(requestFactory)

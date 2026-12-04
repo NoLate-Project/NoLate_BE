@@ -190,7 +190,7 @@ data class EffectiveTransitRouteSnapshot(
     }
 
     internal fun departurePlanForRefresh(evaluatedAt: Instant?): EffectiveTransitRoute? =
-        departurePlanForRefresh(evaluatedAt, acceptedRoute())
+        departurePlanForRefresh(evaluatedAt, acceptedRouteWithBoardingSource())
 
     private fun departurePlanForRefresh(evaluatedAt: Instant?, acceptedRoute: EffectiveTransitRoute?): EffectiveTransitRoute? =
         inProgressPlannedRoute ?: (acceptedRoute ?: lastTimetablePlannedRoute)
@@ -201,6 +201,15 @@ data class EffectiveTransitRouteSnapshot(
 
     fun acceptedFirstBoardingWaitMinutes(): Int? =
         if (accepted) firstBoardingWaitMinutes else lastAcceptedFirstBoardingWaitMinutes
+
+    /** A later, still catchable alarm shortens the platform wait on the verified itinerary. */
+    fun withTimetableAlarm(alarm: Instant?, boardingBufferSeconds: Long): EffectiveTransitRouteSnapshot {
+        val original = lastTimetablePlannedRoute ?: return this
+        if (alarm == null || alarm <= original.departureAt) return this
+        val aligned = original.atRetainedTimetableDeparture(alarm, boardingBufferSeconds) ?: return this
+        return copy(lastTimetablePlannedRoute = aligned,
+            inProgressPlannedRoute = if (inProgressPlannedRoute == original) aligned else inProgressPlannedRoute)
+    }
 
     /** 출발 후의 같은 편 실시간값만 잠정 도착시각에 반영한다. 실제 승차는 확인하지 않는다. */
     fun plannedJourneyArrivalPrediction(readAt: Instant, maxAgeSeconds: Long): PlannedJourneyArrivalPrediction? {
@@ -331,6 +340,23 @@ data class EffectiveTransitRouteSnapshot(
         val original = plannedRouteAt(readAt) ?: return isTrackingDeferredTransferAt(readAt)
         val arrivalAt = predictedArrivalAt ?: latestPreservedPlan(original).arrivalAt
         return original.departureAt <= readAt && readAt < arrivalAt
+    }
+
+    /** Preserve the arrival displayed for this train and transfer, even when movement is detected later. */
+    fun verifiedTimetableArrival(prediction: PlannedJourneyArrivalPrediction): Instant? {
+        if (prediction.basis != PlannedJourneyArrivalBasis.LAST_ACCEPTED_PLAN) return null
+        val plan = prediction.effectiveTransitRoute ?: return null
+        val verified = lastTimetablePlannedRoute ?: return null
+        if (!plan.sameTrainsAs(verified) || plan.arrivalAt != verified.arrivalAt ||
+            plan.arrivalAt != prediction.predictedArrivalAt) return null
+        return plan.arrivalAt.takeIf {
+            plan.segments.filter { it.kind != EffectiveTransitRouteSegmentKind.WALK }.all { segment ->
+                val timing = segment.rideTiming
+                timing != null && timing.basis == EffectiveTransitRideTimingBasis.TIMETABLE &&
+                    timing.predictedBoardingAt == timing.timetable.boardingAt &&
+                    timing.predictedArrivalAt == timing.timetable.arrivalAt
+            }
+        }
     }
 
     private fun latestPreservedPlan(original: EffectiveTransitRoute): EffectiveTransitRoute =

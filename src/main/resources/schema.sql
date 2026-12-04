@@ -373,6 +373,7 @@ CREATE TABLE IF NOT EXISTS schedule_push_job (
     snoozed_until DATETIME(6) NULL COMMENT 'User requested reminder time',
     check_count INT NOT NULL DEFAULT 0 COMMENT 'Traffic check count',
     retry_count INT NOT NULL DEFAULT 0 COMMENT 'Retry count',
+    departure_check_generation BIGINT NULL,
     notification_generation BIGINT NOT NULL DEFAULT 0 COMMENT 'Notification event generation incremented on schedule changes',
     notification_input_fingerprint VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'Deterministic notification semantic input SHA-256',
     locked_by VARCHAR(100) NULL COMMENT 'Worker id',

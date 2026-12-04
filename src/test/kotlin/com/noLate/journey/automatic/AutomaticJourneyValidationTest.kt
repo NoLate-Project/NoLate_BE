@@ -25,7 +25,7 @@ class AutomaticJourneyValidationTest {
                 holder.autoCommit = false
                 holder.createStatement().use { it.executeQuery("select id from lease_lock_member where id=7 for update").close() }
                 // Exercise the Hibernate and Spring exception translation used by the member FOR UPDATE fence.
-                org.mockito.kotlin.whenever(f.members.findById(7L)).thenAnswer {
+                org.mockito.kotlin.whenever(f.members.findByIdForUpdate(7L)).thenAnswer {
                     val em = requireNotNull(db.manager.entityManagerFactory).createEntityManager()
                     try {
                         em.transaction.begin()
@@ -35,7 +35,7 @@ class AutomaticJourneyValidationTest {
                         if (em.transaction.isActive) em.transaction.rollback()
                         throw org.springframework.orm.jpa.vendor.HibernateJpaDialect().translateExceptionIfPossible(failure) ?: failure
                     } finally { em.close() }
-                    java.util.Optional.of(f.actor)
+                    f.actor
                 }
                 val mvc = automaticJourneyFixtureMvc(f)
                 val path = "/api/schedules/9001/automatic-journey/${f.sessionId}/validate"
@@ -51,7 +51,7 @@ class AutomaticJourneyValidationTest {
                 assertThat(fresh.status).isEqualTo(200)
                 assertThat(f.mapper.readTree(fresh.contentAsByteArray).path("data").path("state").asText()).isEqualTo("ACTIVE")
                 org.mockito.kotlin.doThrow(org.springframework.dao.OptimisticLockingFailureException("changed saved row"))
-                    .whenever(f.members).findById(7L)
+                    .whenever(f.members).findByIdForUpdate(7L)
                 val changed = validate()
                 assertThat(changed.status).isEqualTo(409)
                 assertThat(f.mapper.readTree(changed.contentAsByteArray).path("errorCode").asText()).isEqualTo("C003")

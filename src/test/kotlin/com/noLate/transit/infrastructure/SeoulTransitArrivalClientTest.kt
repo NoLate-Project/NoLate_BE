@@ -465,7 +465,7 @@ class SeoulTransitArrivalClientTest {
                       <staOrd>44</staOrd>
                       <sectOrd1>44</sectOrd1>
                       <arrmsg1>곧 도착</arrmsg1>
-                      <traTime1>90</traTime1>
+                      <traTime1>0</traTime1>
                       <isArrive1>1</isArrive1>
                       <isLast1>1</isLast1>
                       <busType1>1</busType1>
@@ -492,6 +492,22 @@ class SeoulTransitArrivalClientTest {
             TransitArrivalFreshnessEvidence.LOCAL_RECEIPT_TIMESTAMP_ONLY,
             arrivals.single().freshnessEvidence,
         )
+    }
+
+    @Test
+    fun `조회 정류소 도착 코드와 양수 예보가 충돌하면 도착 문구와 시각을 숨긴다`() {
+        val arrivals = createClient().parseBusArrivals(
+            response = """
+                <ServiceResult><msgBody><itemList>
+                  <rtNm>402</rtNm><staOrd>44</staOrd><mkTm>2026-08-01 17:00:00.0</mkTm>
+                  <sectOrd1>44</sectOrd1><isArrive1>1</isArrive1><traTime1>90</traTime1><arrmsg1>곧 도착</arrmsg1>
+                  <sectOrd2>44</sectOrd2><isArrive2>1</isArrive2><traTime2>0</traTime2><arrmsg2>2분 30초 후 도착</arrmsg2>
+                </itemList></msgBody></ServiceResult>
+            """.trimIndent(), routeName = "402", limit = 2,
+        )
+
+        assertEquals(listOf("UNKNOWN", "UNKNOWN"), arrivals.map { it.arrivalStatus.name })
+        assertTrue(arrivals.all { it.expectedAt == null && it.arrivalMessage == null })
     }
 
     @Test
@@ -551,7 +567,7 @@ class SeoulTransitArrivalClientTest {
     }
 
     @Test
-    fun `임박 안내와 공급자가 제공한 도착예정 시각을 함께 보존한다`() {
+    fun `실제 N37의 임박 문구와 함께 받은 83초 예보는 시계와 대기 표시에 사용한다`() {
         val arrival = createClient().parseBusArrivals(
             response = """
                 <ServiceResult><msgBody><itemList>
@@ -563,7 +579,7 @@ class SeoulTransitArrivalClientTest {
             limit = 1,
         ).single()
 
-        assertEquals("APPROACHING", arrival.arrivalStatus.name)
+        assertEquals("IN_TRANSIT", arrival.arrivalStatus.name)
         assertEquals(83, arrival.waitSeconds)
         assertEquals("2026-11-26T15:24:43Z", arrival.expectedAt)
     }
@@ -694,6 +710,34 @@ class SeoulTransitArrivalClientTest {
             TransitArrivalFreshnessEvidence.PROVIDER_SOURCE_TIMESTAMP,
             arrival.freshnessEvidence,
         )
+    }
+
+    @Test
+    fun `서울 열차 숫자 예보가 없으면 명시된 분과 초만 계산하고 상태 알림을 도착시각으로 바꾸지 않는다`() {
+        val response = jacksonObjectMapper().readTree(
+            """{"realtimeArrivalList":[
+                {"btrainNo":"4211","subwayId":"1004","statnNm":"동작","arvlCd":"99","arvlMsg2":"3분 25초 후 (이촌)","recptnDt":"2026-11-28 00:23:00"},
+                {"btrainNo":"4213","subwayId":"1004","statnNm":"동작","arvlCd":"4","barvlDt":"0","arvlMsg2":"전역 도착","recptnDt":"2026-11-28 00:23:00"},
+                {"btrainNo":"4215","subwayId":"1004","statnNm":"동작","arvlCd":"1","barvlDt":"0","arvlMsg2":"동작 도착","recptnDt":"2026-11-28 00:23:00"},
+                {"btrainNo":"4217","subwayId":"1004","statnNm":"동작","arvlMsg2":"3분 25초 후 도착","recptnDt":"2026-11-28 00:23:00"},
+                {"btrainNo":"4219","subwayId":"1004","statnNm":"동작","arvlMsg2":"도착 예정","recptnDt":"2026-11-28 00:23:00"},
+                {"btrainNo":"4221","subwayId":"1004","statnNm":"동작","arvlCd":"0","arvlMsg2":"곧 도착","recptnDt":"2026-11-28 00:23:00"},
+                {"btrainNo":"4223","subwayId":"1004","statnNm":"동작","arvlCd":"99","barvlDt":"133","arvlMsg2":"2분 후","recptnDt":"2026-11-28 00:23:00"},
+                {"btrainNo":"4225","subwayId":"1004","statnNm":"동작","arvlCd":"1","barvlDt":"133","arvlMsg2":"2분 후","recptnDt":"2026-11-28 00:23:00"},
+                {"btrainNo":"4227","subwayId":"1004","statnNm":"동작","arvlCd":"2","barvlDt":"133","arvlMsg2":"출발","recptnDt":"2026-11-28 00:23:00"}
+            ]}""",
+        )
+        val arrivals = createClient().parseSubwayArrivals(response, null, null, null, 10,
+            Instant.parse("2026-11-27T15:23:15Z"))
+
+        assertEquals(listOf(205, null, 0, 205, null, null, 133, null, null), arrivals.map { it.waitSeconds })
+        assertEquals(listOf("IN_TRANSIT", "PREVIOUS_STOP", "ARRIVED", "IN_TRANSIT", "UNKNOWN", "APPROACHING",
+            "IN_TRANSIT", "UNKNOWN", "DEPARTED"), arrivals.map { it.arrivalStatus.name })
+        assertEquals("2026-11-27T15:26:25Z", arrivals.first().expectedAt)
+        assertEquals("2026-11-27T15:23:00Z", arrivals[2].expectedAt)
+        assertEquals("2026-11-27T15:25:13Z", arrivals[6].expectedAt)
+        assertTrue(listOf(1, 4, 5, 7, 8).all { arrivals[it].expectedAt == null })
+        assertEquals(listOf("전역 도착", "동작 도착", null, null), listOf(1, 2, 4, 7).map { arrivals[it].arrivalMessage })
     }
 
     @Test

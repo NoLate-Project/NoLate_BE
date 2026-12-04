@@ -1,5 +1,6 @@
 package com.noLate.schedule.infrastructure
 
+import com.noLate.global.observability.DepartureProviderBudget
 import com.fasterxml.jackson.databind.JsonNode
 import com.noLate.global.observability.EtaProviderMetricOutcome
 import com.noLate.global.observability.NoLateOperationalMetrics
@@ -24,6 +25,9 @@ import com.noLate.global.config.externalHttpRequestFactory
 import java.net.SocketTimeoutException
 import java.time.Clock
 import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @Component
 @ConditionalOnProperty(prefix = "schedule.traffic.tmap", name = ["enabled"], havingValue = "true")
@@ -41,6 +45,7 @@ class TmapTrafficClient(
     }
 
     private val restClient = RestClient.builder()
+        .requestInterceptor(DepartureProviderBudget.interceptor(DepartureProviderBudget.Provider.TMAP))
         .baseUrl(baseUrl)
         .defaultHeader("appKey", appKey)
         .requestFactory(requestFactory)
@@ -74,12 +79,7 @@ class TmapTrafficClient(
 
         val providerStartedAt = System.nanoTime()
         return runCatching {
-            TrafficResult(
-                travelMinutes = getLiveTravelMinutes(request),
-                source = TrafficSource.LIVE_PROVIDER,
-                fetchedAt = Instant.now(clock),
-                stale = false,
-            )
+            getLiveEstimate(request)
         }.fold(
             onSuccess = { result ->
                 operationalMetrics.recordSafely {
@@ -103,7 +103,59 @@ class TmapTrafficClient(
         )
     }
 
-    private fun getLiveTravelMinutes(request: TrafficRequest): Int {
+    private fun getLiveEstimate(request: TrafficRequest): TrafficResult {
+        val deadline = request.targetArrivalAt?.takeIf {
+            request.travelMode == ScheduleTravelMode.CAR && it > request.evaluatedAt
+        }
+        if (deadline != null && request.plannedDepartureAt?.isAfter(request.evaluatedAt) == true) {
+            val reference = predictionClock.format(deadline)
+            val body = mapOf("routesInfo" to mapOf(
+                "departure" to mapOf("lat" to request.originLat.toString(), "lon" to request.originLng.toString(),
+                    "name" to "출발지", "depSearchFlag" to "03"),
+                "destination" to mapOf("lat" to request.destinationLat.toString(), "lon" to request.destinationLng.toString(),
+                    "name" to "도착지", "destSearchFlag" to "03"),
+                "predictionType" to "departure", "predictionTime" to reference,
+                "searchOption" to (request.selectedRouteOption ?: "0").padStart(2, '0'), "trafficInfo" to "Y",
+            ))
+            val response = restClient.post()
+                .uri("/tmap/routes/prediction?version=1&reqCoordType=WGS84GEO&resCoordType=WGS84GEO")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve().body(JsonNode::class.java)
+            val properties = response?.path("features")?.firstOrNull()?.path("properties")
+            val seconds = travelSeconds(properties)
+            val minutes = validatedTmapTravelMinutes(seconds, maxTravelMinutes, request.travelMode)
+            val departure = providerInstant(properties, "departureTime")
+            val arrival = providerInstant(properties, "arrivalTime")
+            require(arrival == deadline.truncatedTo(java.time.temporal.ChronoUnit.SECONDS))
+            require(java.time.Duration.between(departure, arrival).seconds == seconds.toLong())
+            if (departure >= request.evaluatedAt) {
+                return TrafficResult(travelMinutes = minutes, source = TrafficSource.LIVE_PROVIDER,
+                    fetchedAt = Instant.now(clock), stale = false,
+                    recommendedDepartureAt = departure, predictedArrivalAt = arrival)
+            }
+        }
+
+        val properties = currentRoute(request)?.path("features")?.firstOrNull()?.path("properties")
+        val seconds = travelSeconds(properties)
+        val minutes = validatedTmapTravelMinutes(seconds, maxTravelMinutes, request.travelMode)
+        // This endpoint describes leaving now. Only the dated prediction can recommend waiting.
+        val departure = deadline?.let { request.evaluatedAt }
+        return TrafficResult(travelMinutes = minutes, source = TrafficSource.LIVE_PROVIDER,
+            fetchedAt = Instant.now(clock), stale = false, recommendedDepartureAt = departure,
+            predictedArrivalAt = departure?.plusSeconds(kotlin.math.ceil(seconds).toLong()))
+    }
+
+    private fun travelSeconds(properties: JsonNode?): Double =
+        properties?.path("totalTime")?.takeIf { it.isNumber }?.asDouble()
+            ?: error("Tmap 응답에 totalTime이 없습니다.")
+
+    private fun providerInstant(properties: JsonNode?, field: String): Instant =
+        requireNotNull(runCatching {
+            OffsetDateTime.parse(properties?.path(field)?.asText(), predictionClock).toInstant()
+        }.getOrNull()) { "Tmap 응답의 시각이 올바르지 않습니다." }
+
+    private fun currentRoute(request: TrafficRequest): JsonNode? {
         val path = when (request.travelMode) {
             ScheduleTravelMode.CAR,
             ScheduleTravelMode.ETC -> "/tmap/routes"
@@ -127,27 +179,12 @@ class TmapTrafficClient(
             "$key=${java.net.URLEncoder.encode(value, Charsets.UTF_8)}"
         }
 
-        val response = restClient.post()
+        return restClient.post()
             .uri("$path?version=1&format=json")
             .contentType(MediaType.APPLICATION_FORM_URLENCODED)
             .body(form)
             .retrieve()
             .body(JsonNode::class.java)
-            ?: error("Tmap 응답이 비어 있습니다.")
-
-        val totalTimeSeconds = response.path("features")
-            .firstOrNull()
-            ?.path("properties")
-            ?.path("totalTime")
-            ?.takeIf { it.isNumber }
-            ?.asDouble()
-            ?: error("Tmap 응답에 totalTime이 없습니다.")
-
-        return validatedTmapTravelMinutes(
-            totalTimeSeconds = totalTimeSeconds,
-            maxTravelMinutes = maxTravelMinutes,
-            travelMode = request.travelMode,
-        )
     }
 
     private fun providerFailureReason(exception: Throwable): String {
@@ -162,6 +199,8 @@ class TmapTrafficClient(
         }
     }
 }
+
+private val predictionClock = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssZ").withZone(ZoneId.of("Asia/Seoul"))
 
 private fun String.metricOutcome(): EtaProviderMetricOutcome =
     when (substringBefore(':')) {

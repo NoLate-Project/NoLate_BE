@@ -33,6 +33,10 @@ class TimetableDeparturePlanPolicyTest {
         // 오래된 차량 응답은 실시간 근거가 아니지만, 독립적으로 검증한 시간표를 무효화하지 않는다.
         assertEquals(plan, TimetableDeparturePlanPolicy.verifiedRoute(result.copy(
             failureReason = TrafficFailureReasons.TRANSIT_ARRIVAL_SOURCE_STALE), now, target, 60))
+        val quota = result.copy(failureReason = TrafficFailureReasons.TRANSIT_ARRIVAL_RATE_LIMITED)
+        assertEquals(plan, TimetableDeparturePlanPolicy.verifiedRoute(quota, now, target, 60))
+        assertFalse(quota.accepted)
+        assertNull(TimetableDeparturePlanPolicy.verifiedRoute(quota.copy(effectiveTransitRoute = null), now, target, 60))
     }
 
     @Test
@@ -54,6 +58,21 @@ class TimetableDeparturePlanPolicyTest {
         assertNull(TimetableDeparturePlanPolicy.verifiedRoute(diagnostic.copy(source = TrafficSource.LIVE_PROVIDER,
             stale = false, failureReason = null), now, target, 60))
         assertThrows(IllegalArgumentException::class.java) { evidence.copy(failureReason = TrafficFailureReasons.TRANSIT_ARRIVAL_API_ERROR) }
+    }
+
+    @Test
+    fun `승차 가능한 마지막 출발까지 첫 대기와 전체 소요만 줄이고 같은 열차와 환승을 유지한다`() {
+        val route = requireNotNull(result.effectiveTransitRoute)
+        val lastDeparture = Instant.parse("2026-11-19T13:36:13Z")
+        assertEquals(lastDeparture, route.latestDepartureForFirstTrain(60))
+        val adjusted = requireNotNull(route.atRetainedTimetableDeparture(lastDeparture, 60))
+        assertEquals(lastDeparture, adjusted.departureAt)
+        assertEquals(route.arrivalAt, adjusted.arrivalAt)
+        assertEquals(68, adjusted.totalMinutes)
+        val originalRide = route.segments[1]
+        assertEquals(originalRide.copy(waitingMinutes = 2, durationMinutes = 50), adjusted.segments[1])
+        assertEquals(route.segments.filter { it.sequence != 1 }, adjusted.segments.filter { it.sequence != 1 })
+        assertNull(route.atRetainedTimetableDeparture(lastDeparture.plusSeconds(1), 60))
     }
 
     @Test

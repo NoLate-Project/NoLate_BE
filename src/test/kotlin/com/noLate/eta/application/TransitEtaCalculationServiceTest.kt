@@ -5,6 +5,7 @@ import com.noLate.eta.application.port.TransitJourneyProvider
 import com.noLate.eta.application.port.DatedTransitTimetableProvider
 import com.noLate.eta.application.port.SEOUL_DATED_TIMETABLE_PROVIDER_ID
 import com.noLate.eta.application.port.TransitTimetableProvider
+import com.noLate.eta.application.port.TransitTimetableQuery
 import com.noLate.eta.application.port.TransitWalkingTimeProvider
 import com.noLate.eta.application.port.VerifiedWalkingTime
 import com.noLate.eta.application.transit.FirstBoardingRealtimeOverlay
@@ -42,6 +43,7 @@ import com.noLate.eta.infrastructure.routejson.SelectedTransitRouteDecoder
 import com.noLate.schedule.application.TrafficFailureReasons
 import com.noLate.schedule.application.TrafficRequest
 import com.noLate.schedule.application.EffectiveTransitRoute
+import com.noLate.schedule.application.EffectiveTransitRouteSegmentKind
 import com.noLate.schedule.application.EffectiveTransitRideTimingBasis
 import com.noLate.schedule.application.PlannedTransitTimingFailure
 import com.noLate.eta.resilience.EtaCalculationDeadline
@@ -52,11 +54,13 @@ import com.noLate.schedule.domain.TrafficSource
 import com.noLate.transit.application.TransitArrivalService
 import com.noLate.transit.domain.TransitArrivalDto
 import com.noLate.transit.domain.TransitArrivalFreshnessEvidence
+import com.noLate.transit.domain.SeoulBusRideService
 import com.noLate.transit.domain.SeoulBusRouteStop
 import com.noLate.transit.infrastructure.SeoulBusPairedArrival
 import com.noLate.transit.infrastructure.SeoulTransitArrivalClient
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -84,10 +88,11 @@ class TransitEtaCalculationServiceTest {
     private val arrivalService = mock<TransitArrivalService>()
 
     @ParameterizedTest
-    @CsvSource("11,true", "45,true", "46,false")
+    @CsvSource("11,true,false", "45,true,false", "46,false,false", "11,true,true")
     fun `서울 단일 버스는 신선한 같은 차량의 승하차 예측과 도보로 출발 및 도착을 보정한다`(
         sourceAgeSeconds: Long,
         fresh: Boolean,
+        laterBusArrivesFirst: Boolean,
     ) {
         val bus = mock<SeoulTransitArrivalClient>()
         val routeId = "100100057"
@@ -95,12 +100,14 @@ class TransitEtaCalculationServiceTest {
         val alight = board.copy(sequence = 72, stationId = "122000185", arsId = "22009", name = "하차")
         whenever(bus.getBusRouteDiagnosticStops(routeId)).thenReturn(listOf(board, alight))
         val source = evaluatedAt.minusSeconds(sourceAgeSeconds)
-        val boardAt = evaluatedAt.plusSeconds(368)
-        val alightAt = boardAt.plusSeconds(136)
-        whenever(bus.getPairedBusArrivals(listOf(board, alight))).thenReturn(listOf(
-            SeoulBusPairedArrival(evaluatedAt.plusSeconds(18), evaluatedAt.plusSeconds(154), source, evaluatedAt),
-            SeoulBusPairedArrival(boardAt, alightAt, source, evaluatedAt),
-        ))
+        fun prediction(boarding: Long, alighting: Long) = SeoulBusPairedArrival(
+            evaluatedAt.plusSeconds(boarding), evaluatedAt.plusSeconds(alighting), source, evaluatedAt,
+        )
+        val earlierBus = prediction(368, 504)
+        val fastestBus = if (laterBusArrivesFirst) prediction(390, 468) else earlierBus
+        whenever(bus.getPairedBusArrivals(listOf(board, alight))).thenReturn(
+            listOf(prediction(18, 154), earlierBus, fastestBus).distinct(),
+        )
         val original = journey(routeId = "bus-402", lineName = "402", totalMinutes = 40,
             scheduledWaitMinutes = 5, timingBasis = TransitLegTimingBasis.ROUTE_ESTIMATE)
         val leg = original.rideLegs.single()
@@ -122,18 +129,75 @@ class TransitEtaCalculationServiceTest {
         assertEquals(TrafficSource.LIVE_PROVIDER, result.source)
         assertEquals(TransitTimingBasis.SAME_BUS_BOARDING_AND_ALIGHTING_REALTIME, result.transitTimingBasis)
         assertEquals(evaluatedAt, result.recommendedDepartureAt)
-        assertEquals(alightAt.plusSeconds(480), result.predictedArrivalAt)
-        assertEquals(17, result.travelMinutes)
+        assertEquals(fastestBus.alightingAt.plusSeconds(480), result.predictedArrivalAt)
+        assertEquals(if (laterBusArrivesFirst) 16 else 17, result.travelMinutes)
         val segments = result.effectiveTransitRoute!!.segments
-        assertEquals(listOf(5, 4, 8), segments.map { it.durationMinutes })
-        assertEquals(boardAt, segments[1].busRidePrediction?.boardingAt)
-        assertEquals(alightAt, segments[1].busRidePrediction?.alightingAt)
+        assertEquals(listOf(5, if (laterBusArrivesFirst) 3 else 4, 8), segments.map { it.durationMinutes })
+        assertEquals(fastestBus.boardingAt, segments[1].busRidePrediction?.boardingAt)
+        assertEquals(fastestBus.alightingAt, segments[1].busRidePrediction?.alightingAt)
         assertEquals(source, result.firstBoardingObservation?.sourceUpdatedAt)
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = [true, false])
-    fun `버스 환승에서는 탈 수 있는 차량만 연결하고 미확인 시 첫 승차를 보존한다`(onwardAvailable: Boolean) {
+    @CsvSource("205,11,393,true,393", "202,11,393,false,523", "205,46,393,false,523", "205,11,392,false,393")
+    fun `분 단위 요청 사이에 탈 수 있는 동일 버스는 실제 도보와 승차 여유를 검증한다`(
+        boardingOffset: Long, sourceAge: Long, targetOffset: Long, expectedAccepted: Boolean, expectedArrivalOffset: Long,
+    ) {
+        val requestTime = evaluatedAt.plusSeconds(20).plusMillis(250)
+        val responseTime = evaluatedAt.plusSeconds(22).plusMillis(100)
+        val departure = evaluatedAt.plusSeconds(23)
+        val routeId = "100100057"
+        val board = SeoulBusRouteStop(routeId, 71, "122000184", "02005", "승차", "방면", null, 37.0, 127.0)
+        val alight = board.copy(sequence = 72, stationId = "122000185", arsId = "22009", name = "하차")
+        val bus = mock<SeoulTransitArrivalClient>()
+        val knownVehicle = SeoulBusRideService.fromVehicle(board, alight, "101000091")
+        val nextVehicle = SeoulBusRideService.fromVehicle(board, alight, "101000092")
+        whenever(bus.getBusRouteDiagnosticStops(routeId)).thenReturn(listOf(board, alight))
+        whenever(bus.getPairedBusArrivals(listOf(board, alight))).thenReturn(listOf(
+            SeoulBusPairedArrival(evaluatedAt.plusSeconds(boardingOffset), evaluatedAt.plusSeconds(330),
+                responseTime.minusSeconds(sourceAge), responseTime, knownVehicle),
+            SeoulBusPairedArrival(evaluatedAt.plusSeconds(350), evaluatedAt.plusSeconds(460),
+                responseTime.minusSeconds(11), responseTime, nextVehicle),
+        ))
+        val input = journey(routeId = "bus-402", lineName = "402", totalMinutes = 40,
+            scheduledWaitMinutes = null, timingBasis = TransitLegTimingBasis.ROUTE_ESTIMATE)
+        val (access, ride, egress) = input.legs
+        val legs = listOf(access.copy(durationSeconds = 120, durationMinutes = 2),
+            ride.copy(from = ride.from!!.copy(localStopId = board.stationId),
+                to = ride.to!!.copy(localStopId = alight.stationId), line = ride.line!!.copy(localRouteId = routeId)),
+            egress.copy(durationSeconds = 63, durationMinutes = 2))
+        val searches = mutableListOf<Instant>()
+        val provider = FunctionalProvider { query ->
+            searches += query.departureAt
+            listOf(input.copy(requestedDepartureAt = query.departureAt, departureAt = query.departureAt,
+                arrivalAt = query.departureAt.plusSeconds(2400), fetchedAt = responseTime, legs = legs))
+        }
+        val result = service(listOf(provider), busEta = SeoulBusEta(bus, 60, 120),
+            calculationClock = Clock.fixed(responseTime, ZoneOffset.UTC)).calculate(request(
+                plannedDepartureAt = requestTime, targetArrivalAt = evaluatedAt.plusSeconds(targetOffset),
+            ).copy(evaluatedAt = requestTime))
+
+        assertEquals(evaluatedAt.plusSeconds(60), searches.first())
+        assertTrue(searches.all { it.epochSecond % 60 == 0L } && searches.size <= 3)
+        verify(bus).getPairedBusArrivals(listOf(board, alight))
+        assertEquals(expectedAccepted, result.accepted)
+        assertEquals(evaluatedAt.plusSeconds(expectedArrivalOffset), result.predictedArrivalAt)
+        if (expectedAccepted) {
+            assertEquals(departure, result.recommendedDepartureAt)
+            assertEquals(departure.plusSeconds(180), result.firstBoardingObservation?.readyAt)
+            assertEquals(evaluatedAt.plusSeconds(boardingOffset), result.firstBoardingObservation?.expectedBoardingAt)
+            assertEquals(knownVehicle, result.seoulBusJourney?.rides?.single()?.service)
+        } else {
+            assertEquals(TrafficFailureReasons.TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE, result.failureReason)
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource("true,false", "false,false", "true,true")
+    fun `버스 환승에서는 탈 수 있는 차량만 연결하고 미확인 시 첫 승차를 보존한다`(
+        onwardAvailable: Boolean,
+        laterBusArrivesFirst: Boolean,
+    ) {
         val bus = mock<SeoulTransitArrivalClient>()
         val source = evaluatedAt.minusSeconds(11)
         fun stops(routeId: String, firstStation: String, lastStation: String): List<SeoulBusRouteStop> {
@@ -146,10 +210,15 @@ class TransitEtaCalculationServiceTest {
         fun prediction(board: Long, alight: Long) = SeoulBusPairedArrival(
             evaluatedAt.plusSeconds(board), evaluatedAt.plusSeconds(alight), source, evaluatedAt,
         )
-        whenever(bus.getPairedBusArrivals(first)).thenReturn(listOf(prediction(360, 480)))
-        whenever(bus.getPairedBusArrivals(second)).thenReturn(
-            if (onwardAvailable) listOf(prediction(659, 799), prediction(660, 800)) else emptyList(),
-        )
+        val firstBoardings = listOf(prediction(360, 480)) +
+            listOfNotNull(prediction(380, 420).takeIf { laterBusArrivesFirst })
+        val onwardBoardings = when {
+            !onwardAvailable -> emptyList()
+            laterBusArrivesFirst -> listOf(prediction(600, 750), prediction(660, 800))
+            else -> listOf(prediction(659, 799), prediction(660, 800))
+        }
+        whenever(bus.getPairedBusArrivals(first)).thenReturn(firstBoardings)
+        whenever(bus.getPairedBusArrivals(second)).thenReturn(onwardBoardings)
         fun ride(index: Int, stops: List<SeoulBusRouteStop>) = TransitJourneyLeg(
             index, TransitLegMode.BUS, 10,
             from = TransitStop(providerStopId = "board-$index", localStopId = stops.first().stationId, name = "승차"),
@@ -172,11 +241,13 @@ class TransitEtaCalculationServiceTest {
 
         val result = service.calculate(request(selectedRouteJson = selected))
         assertEquals(onwardAvailable, result.accepted)
-        assertEquals(evaluatedAt.plusSeconds(360), result.firstBoardingObservation?.expectedBoardingAt)
+        assertEquals(evaluatedAt.plusSeconds(if (laterBusArrivesFirst) 870 else 920).takeIf { onwardAvailable },
+            result.predictedArrivalAt)
+        assertEquals(evaluatedAt.plusSeconds(if (laterBusArrivesFirst) 380 else 360),
+            result.firstBoardingObservation?.expectedBoardingAt)
         if (onwardAvailable) {
             assertEquals(TransitTimingBasis.BUS_TRANSFER_BOARDING_AND_ALIGHTING_REALTIME, result.transitTimingBasis)
-            assertEquals(evaluatedAt.plusSeconds(920), result.predictedArrivalAt)
-            assertEquals(evaluatedAt.plusSeconds(660),
+            assertEquals(evaluatedAt.plusSeconds(if (laterBusArrivesFirst) 600 else 660),
                 result.effectiveTransitRoute?.segments?.get(3)?.busRidePrediction?.boardingAt)
             assertEquals(120L, result.effectiveTransitRoute?.segments?.get(3)?.transferTiming?.walkingSeconds)
         } else {
@@ -184,7 +255,6 @@ class TransitEtaCalculationServiceTest {
             assertEquals(TrafficFailureReasons.TRANSIT_TRANSFER_TIMING_UNKNOWN, result.failureReason)
             assertEquals(40, result.travelMinutes)
             assertTrue(result.stale)
-            assertNull(result.predictedArrivalAt)
             assertEquals(2, result.firstBoardingWaitMinutes)
         }
         verify(bus).getPairedBusArrivals(first)
@@ -801,6 +871,34 @@ class TransitEtaCalculationServiceTest {
         assertEquals(65, result.travelMinutes)
     }
 
+    @ParameterizedTest
+    @CsvSource("43,true,43,500", "55,true,55,402", "62,true,55,402", "43,false,55,402")
+    fun `선택 경로가 늦으면 검증된 더 빠른 도착만 지각 안내에 사용한다`(
+        alternativeMinutes: Int,
+        alternativeObserved: Boolean,
+        expectedMinutes: Long,
+        expectedLine: String,
+    ) {
+        val boardingAt = evaluatedAt.plus(10, ChronoUnit.MINUTES)
+        stubBusArrivals("402", boardingAt)
+        if (alternativeObserved) stubBusArrivals("500", boardingAt)
+        val selected = journey(routeId = "bus-402", lineName = "402", totalMinutes = 55, scheduledWaitMinutes = 5)
+        val alternative = journey(routeId = "bus-500", lineName = "500", totalMinutes = alternativeMinutes, scheduledWaitMinutes = 5)
+        val provider = RecordingProvider("odsay", listOf(selected, alternative))
+
+        val result = service(listOf(provider)).calculate(request(targetArrivalAt = evaluatedAt.plus(35, ChronoUnit.MINUTES)))
+
+        assertEquals(TrafficFailureReasons.TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE, result.failureReason)
+        assertEquals(TrafficSource.LIVE_PROVIDER, result.source)
+        assertFalse(result.accepted)
+        assertEquals(evaluatedAt, result.recommendedDepartureAt)
+        assertEquals(evaluatedAt.plus(expectedMinutes, ChronoUnit.MINUTES), result.predictedArrivalAt)
+        assertEquals(expectedLine, result.effectiveTransitRoute?.segments?.single { it.kind == EffectiveTransitRouteSegmentKind.BUS }?.lineName)
+        assertEquals(if (expectedLine == "500") TransitRouteProvenance.ODSAY_ALTERNATIVE_ROUTE else TransitRouteProvenance.SELECTED_ROUTE_PRESERVED,
+            result.transitRouteProvenance)
+        assertTrue(provider.searchCount in 1..3)
+    }
+
     @Test
     fun `비 ODsay 단일 ride legacy 첫 승차 보정도 마감 이후 도착하면 degraded 결과로 내린다`() {
         val targetArrivalAt = evaluatedAt.plus(1, ChronoUnit.HOURS)
@@ -1333,6 +1431,226 @@ class TransitEtaCalculationServiceTest {
         assertEquals(evidence.route, verified)
         assertNull(com.noLate.schedule.application.TimetableDeparturePlanPolicy.verifiedRoute(
             result.copy(futureTimetablePlanEvidence = null), evaluatedAt.plusSeconds(1), target, 60))
+    }
+
+    @Test
+    fun `미관측 첫 편보다 먼저 오는 동일 방향 열차를 마감과 환승 여유가 맞을 때 채택한다`() {
+        val (stored, selectedJson) = timedSubwayFixture()
+        val walks = mapOf(0 to 137L, 2 to 157L, 4 to 73L)
+        val original = stored.copy(legs = stored.legs.map { leg ->
+            val walk = walks[leg.sequence]
+            if (walk != null) leg.copy(durationSeconds = walk, durationMinutes = ((walk + 59) / 60).toInt())
+            else leg.copy(line = requireNotNull(leg.line).copy(seoulSubwayLine = leg.timetable?.line),
+                timingBasis = TransitLegTimingBasis.ROUTE_ESTIMATE, timetable = null)
+        })
+        val first = requireNotNull(stored.legs[1].timetable).copy(
+            trainNumber = "4115", terminalName = "사당",
+            boardingAt = evaluatedAt.plusSeconds(337), arrivalAt = evaluatedAt.plusSeconds(3217),
+        )
+        val observedLater = first.copy(
+            trainNumber = "4627", terminalName = "오이도",
+            boardingAt = evaluatedAt.plusSeconds(667), arrivalAt = evaluatedAt.plusSeconds(3547),
+        )
+        val transfer = requireNotNull(stored.legs[3].timetable).copy(
+            trainNumber = "2286", boardingAt = evaluatedAt.plusSeconds(3637),
+            arrivalAt = evaluatedAt.plusSeconds(4087),
+        )
+        val laterTransfer = transfer.copy(
+            trainNumber = "2288", boardingAt = evaluatedAt.plusSeconds(3997),
+            arrivalAt = evaluatedAt.plusSeconds(4447),
+        )
+        val timetable = mock<TransitTimetableProvider>()
+        whenever(timetable.findRides(any())).thenAnswer { invocation ->
+            if (invocation.getArgument<TransitTimetableQuery>(0).line == SeoulSubwayLine.LINE_4) {
+                listOf(first, observedLater)
+            } else listOf(transfer, laterTransfer)
+        }
+        whenever(arrivalService.getSubwayArrivalsForEta(eq("노원"), eq("4호선"), anyOrNull(), eq("DOWN"), eq(10)))
+            .thenReturn(listOf(TransitArrivalDto(
+                provider = "seoul-openapi", kind = "SUBWAY", stationName = "노원", subwayLineId = "1004",
+                lineName = "4호선", direction = "하행", destinationName = "오이도", trainNumber = "4627",
+                express = false, realtime = true, sourceUpdatedAt = evaluatedAt.minusSeconds(33).toString(),
+                expectedAt = evaluatedAt.plusSeconds(267).toString(),
+                freshnessEvidence = TransitArrivalFreshnessEvidence.PROVIDER_SOURCE_TIMESTAMP,
+            )))
+        val planned = evaluatedAt.plusSeconds(7)
+        val provider = FunctionalProvider { query ->
+            listOf(original.copy(requestedDepartureAt = query.departureAt, departureAt = query.departureAt,
+                arrivalAt = query.departureAt.plusSeconds(4100)))
+        }
+
+        val result = service(listOf(provider), timetableProvider = timetable).calculate(
+            request(plannedDepartureAt = planned, selectedRouteJson = selectedJson,
+                targetArrivalAt = evaluatedAt.plusSeconds(4567)),
+        )
+
+        assertTrue(result.accepted, result.failureReason)
+        assertEquals(TrafficSource.LIVE_PROVIDER, result.source)
+        val route = requireNotNull(result.effectiveTransitRoute)
+        val rides = route.segments.mapNotNull { it.rideTiming }
+        assertEquals(listOf("4627", "2288"), rides.map { it.timetable.trainNumber })
+        assertEquals(evaluatedAt.plusSeconds(267), rides[0].predictedBoardingAt)
+        assertEquals(observedLater.arrivalAt, rides[0].predictedArrivalAt)
+        assertEquals(evaluatedAt.plusSeconds(4520), result.predictedArrivalAt)
+        assertEquals(listOf(137L, 157L, 73L), route.segments.mapNotNull { it.durationSeconds })
+        verify(arrivalService, times(1)).getSubwayArrivalsForEta(eq("노원"), eq("4호선"), anyOrNull(), eq("DOWN"), eq(10))
+
+        val missed = service(listOf(provider), timetableProvider = timetable).calculate(
+            request(plannedDepartureAt = planned, selectedRouteJson = selectedJson,
+                targetArrivalAt = evaluatedAt.plusSeconds(4519)),
+        )
+        assertFalse(missed.accepted)
+        assertNotEquals(evaluatedAt.plusSeconds(4520), missed.predictedArrivalAt)
+        assertEquals(TrafficFailureReasons.TRANSIT_TRAIN_NOT_YET_OBSERVED, missed.failureReason)
+    }
+
+    @ParameterizedTest
+    @CsvSource("4679,19:52:40,true", "4680,19:52:40,false", "4679,19:51:12,false")
+    fun `동작역에서 오래 지연된 시간표 열차는 신선한 동일 편 예보로만 환승에 연결한다`(
+        observedTrain: String,
+        sourceClock: String,
+        accepted: Boolean,
+    ) {
+        // Actual 19:53 response and same-day public timetable rows. The test replays the
+        // providers while keeping the original service day, train alias, walks and transfer margin.
+        fun at(clock: String) = LocalDate.of(2026, 11, 30).atTime(java.time.LocalTime.parse(clock))
+            .atOffset(ZoneOffset.ofHours(9)).toInstant()
+        val now = at("19:53:13").plusMillis(341)
+        val clock = Clock.fixed(now, ZoneOffset.UTC)
+        val (original, selected) = timedSubwayFixture()
+        val selectedRoute = selected.replace("노원", "동작")
+        val walks = mapOf(0 to 120L, 2 to 157L, 4 to 480L)
+        val legs = original.legs.map { leg ->
+            val walk = walks[leg.sequence]
+            if (walk != null) leg.copy(durationSeconds = walk, durationMinutes = ((walk + 59) / 60).toInt())
+            else leg.copy(from = if (leg.sequence == 1) leg.from?.copy(name = "동작") else leg.from,
+                line = leg.line?.copy(seoulSubwayLine = leg.timetable?.line), directionName = null,
+                timetable = null, timingBasis = TransitLegTimingBasis.ROUTE_ESTIMATE)
+        }
+        val first = requireNotNull(original.legs[1].timetable).copy(serviceDate = LocalDate.of(2026, 11, 30),
+            fromStationCode = "0431", trainNumber = "K4679", realtimeTrainNumber = "4679", terminalName = "오이도",
+            boardingStationArrivalAt = at("19:46:30"), boardingAt = at("19:47:00"), arrivalAt = at("19:51:30"), fetchedAt = now)
+        val second = first.copy(trainNumber = "4169", realtimeTrainNumber = null, terminalName = "사당",
+            boardingStationArrivalAt = at("19:58:00"), boardingAt = at("19:58:30"), arrivalAt = at("20:03:00"))
+        val later = first.copy(trainNumber = "4683", realtimeTrainNumber = null,
+            boardingStationArrivalAt = at("20:02:00"), boardingAt = at("20:02:30"), arrivalAt = at("20:07:00"))
+        val transfer = requireNotNull(original.legs[3].timetable).copy(serviceDate = first.serviceDate,
+            trainNumber = "2418", terminalName = "성수", boardingStationArrivalAt = at("20:07:00"),
+            boardingAt = at("20:07:30"), arrivalAt = at("20:15:00"), fetchedAt = now)
+        val laterTransfer = transfer.copy(trainNumber = "2420", boardingStationArrivalAt = at("20:11:00"),
+            boardingAt = at("20:11:30"), arrivalAt = at("20:19:00"))
+        val timetable = mock<TransitTimetableProvider>()
+        whenever(timetable.findRides(any())).thenAnswer { call ->
+            val query = call.getArgument<TransitTimetableQuery>(0)
+            val rides = if (query.line == SeoulSubwayLine.LINE_4) listOf(first, second, later) else listOf(transfer, laterTransfer)
+            rides.filter { it.boardingAt >= query.notBefore }
+        }
+        whenever(arrivalService.getSubwayArrivalsForEta(eq("동작"), eq("4호선"), anyOrNull(), eq("DOWN"), eq(10)))
+            .thenReturn(listOf(TransitArrivalDto(
+            provider = "seoul-openapi", kind = "SUBWAY", stationName = "동작", subwayLineId = "1004",
+            lineName = "4호선", direction = "하행", destinationName = "오이도", trainNumber = observedTrain,
+            express = false, realtime = true, sourceUpdatedAt = at(sourceClock).toString(), expectedAt = at("19:58:40").toString(),
+            freshnessEvidence = TransitArrivalFreshnessEvidence.PROVIDER_SOURCE_TIMESTAMP,
+        )))
+        val searches = mutableListOf<Instant>()
+        val provider = FunctionalProvider { query ->
+            searches += query.departureAt
+            listOf(original.copy(requestedDepartureAt = query.departureAt, departureAt = query.departureAt,
+                arrivalAt = query.departureAt.plusSeconds(1560), totalMinutes = 26, legs = legs, fetchedAt = now))
+        }
+        val result = service(listOf(provider), firstBoardingOverlay = FirstBoardingRealtimeOverlay(arrivalService, clock),
+            timetableProvider = timetable, calculationClock = clock).calculate(
+            request(plannedDepartureAt = at("19:57:00"), selectedRouteJson = selectedRoute,
+                targetArrivalAt = at("20:25:00")).copy(evaluatedAt = now),
+        )
+
+        assertEquals(accepted, result.accepted, result.failureReason)
+        assertTrue(searches.size <= 3)
+        verify(arrivalService).getSubwayArrivalsForEta(eq("동작"), eq("4호선"), anyOrNull(), eq("DOWN"), eq(10))
+        if (accepted) {
+            val rides = requireNotNull(result.effectiveTransitRoute).segments.filter { it.rideTiming != null }
+            assertEquals(listOf("K4679", "2418"), rides.map { it.rideTiming?.timetable?.trainNumber })
+            assertEquals(at("19:58:40"), result.firstBoardingObservation?.expectedBoardingAt)
+            assertEquals(at("20:03:40"), rides.first().rideTiming?.predictedArrivalAt)
+            assertEquals(at("20:07:17"), rides.last().transferTiming?.confidenceReadyAt)
+            assertEquals(at("20:23:00"), result.predictedArrivalAt)
+        } else assertNull(result.firstBoardingObservation)
+    }
+
+    @ParameterizedTest
+    @CsvSource("235,0,20,1150,true", "199,0,20,1150,false", "235,121,20,1150,false",
+        "235,0,56,1150,false", "237,110,56,1150,false", "235,0,20,1139,false")
+    fun `ODsay 조회 분 전에 출발해 탈 수 있는 열차는 신선한 승차와 정시 환승이 확인될 때만 채택한다`(
+        forecastSeconds: Long,
+        sourceAgeSeconds: Long,
+        decisionClockSeconds: Long,
+        deadlineSeconds: Long,
+        accepted: Boolean,
+    ) {
+        val (stored, selectedJson) = timedSubwayFixture()
+        val now = evaluatedAt.plusMillis(20_250)
+        val minimumQuery = evaluatedAt.plusSeconds(60)
+        val original = stored.copy(legs = stored.legs.map { leg ->
+            when (leg.sequence) {
+                0 -> leg.copy(durationMinutes = 2)
+                1, 3 -> leg.copy(line = requireNotNull(leg.line).copy(seoulSubwayLine = leg.timetable?.line),
+                    directionName = null, timetable = null, timingBasis = TransitLegTimingBasis.ROUTE_ESTIMATE)
+                2 -> leg.copy(durationMinutes = 2)
+                else -> leg
+            }
+        })
+        val first = requireNotNull(stored.legs[1].timetable).copy(
+            terminalName = "사당", boardingAt = evaluatedAt.plusSeconds(233),
+            boardingStationArrivalAt = evaluatedAt.plusSeconds(225), arrivalAt = evaluatedAt.plusSeconds(480),
+        )
+        val next = first.copy(trainNumber = "4705", boardingAt = evaluatedAt.plusSeconds(300),
+            boardingStationArrivalAt = evaluatedAt.plusSeconds(292), arrivalAt = evaluatedAt.plusSeconds(540))
+        val transfer = requireNotNull(stored.legs[3].timetable).copy(
+            boardingAt = evaluatedAt.plusSeconds(690), arrivalAt = evaluatedAt.plusSeconds(1020),
+        )
+        val laterTransfer = transfer.copy(trainNumber = "2482", boardingAt = evaluatedAt.plusSeconds(750),
+            arrivalAt = evaluatedAt.plusSeconds(1080))
+        val timetable = mock<TransitTimetableProvider>()
+        whenever(timetable.findRides(any())).thenAnswer { call ->
+            if (call.getArgument<TransitTimetableQuery>(0).line == SeoulSubwayLine.LINE_4) listOf(first, next)
+            else listOf(transfer, laterTransfer)
+        }
+        whenever(arrivalService.getSubwayArrivalsForEta(eq("노원"), eq("4호선"), anyOrNull(), eq("DOWN"), eq(10)))
+            .thenReturn(listOf(TransitArrivalDto(
+                provider = "seoul-openapi", kind = "SUBWAY", stationName = "노원", subwayLineId = "1004",
+                lineName = "4호선", direction = "하행", destinationName = "사당", trainNumber = "4703",
+                express = false, realtime = true, sourceUpdatedAt = now.minusSeconds(sourceAgeSeconds).toString(),
+                expectedAt = evaluatedAt.plusSeconds(forecastSeconds).toString(),
+                freshnessEvidence = TransitArrivalFreshnessEvidence.PROVIDER_SOURCE_TIMESTAMP,
+            )))
+        val queries = mutableListOf<Instant>()
+        val provider = FunctionalProvider { query ->
+            queries += query.departureAt
+            listOf(original.copy(requestedDepartureAt = query.departureAt, departureAt = query.departureAt,
+                arrivalAt = query.departureAt.plusSeconds(1200), fetchedAt = now))
+        }
+
+        val result = service(listOf(provider), timetableProvider = timetable,
+            calculationClock = Clock.fixed(evaluatedAt.plusSeconds(decisionClockSeconds), ZoneOffset.UTC)).calculate(
+            request(plannedDepartureAt = minimumQuery, selectedRouteJson = selectedJson,
+                targetArrivalAt = evaluatedAt.plusSeconds(deadlineSeconds)).copy(evaluatedAt = now),
+        )
+
+        assertEquals(accepted, result.accepted, result.failureReason)
+        assertTrue(queries.all { it >= minimumQuery && it.epochSecond % 60 == 0L })
+        assertTrue(queries.size <= 3)
+        verify(arrivalService, times(1)).getSubwayArrivalsForEta(eq("노원"), eq("4호선"), anyOrNull(), eq("DOWN"), eq(10))
+        if (accepted) {
+            assertEquals(listOf(minimumQuery), queries)
+            assertEquals(TrafficSource.LIVE_PROVIDER, result.source)
+            assertEquals(evaluatedAt.plusSeconds(55), result.recommendedDepartureAt)
+            assertEquals(evaluatedAt.plusSeconds(235), result.firstBoardingObservation?.readyAt)
+            assertEquals(evaluatedAt.plusSeconds(1140), result.predictedArrivalAt)
+            val segments = requireNotNull(result.effectiveTransitRoute).segments
+            assertEquals(listOf("4703", "2480"), segments.mapNotNull { it.rideTiming?.timetable?.trainNumber })
+            assertEquals(120L, segments[3].transferTiming?.walkingSeconds)
+            assertEquals(60L, segments[3].transferTiming?.requiredMarginSeconds)
+        } else assertNull(result.firstBoardingObservation)
     }
 
     @Test
@@ -2306,6 +2624,49 @@ class TransitEtaCalculationServiceTest {
         return journey to com.noLate.eta.simulator.RealOdsaySelectedRouteFixture.encode(jacksonObjectMapper(), journey)
     }
 
+    @Test
+    fun `막차 뒤로 저장된 추정 출발을 같은 노선의 승차 가능한 마지막 시간표까지 앞당긴다`() {
+        val (base, selected) = timedSubwayFixture()
+        val now = Instant.parse("2026-12-03T14:32:23.706Z")
+        val target = Instant.parse("2026-12-03T15:56:00Z")
+        val planned = target.minusSeconds(3600)
+        val accessSeconds = listOf(137L, 157L, 73L)
+        val trains = base.rideLegs.map { requireNotNull(it.timetable) }
+        val first = trains.first().copy(serviceDate = LocalDate.of(2026, 12, 3), trainNumber = "4215",
+            boardingStationArrivalAt = Instant.parse("2026-12-03T14:41:30Z"),
+            boardingAt = Instant.parse("2026-12-03T14:42:00Z"), arrivalAt = Instant.parse("2026-12-03T15:30:00Z"), fetchedAt = now)
+        val second = trains.last().copy(serviceDate = first.serviceDate, trainNumber = "2516",
+            boardingAt = Instant.parse("2026-12-03T15:43:30Z"), arrivalAt = Instant.parse("2026-12-03T15:51:00Z"), fetchedAt = now)
+        val estimates = base.legs.map { leg ->
+            if (leg.isRide) leg.copy(line = requireNotNull(leg.line).copy(seoulSubwayLine = leg.timetable?.line),
+                timetable = null, scheduledDepartureAt = null, scheduledArrivalAt = null, timingBasis = TransitLegTimingBasis.ROUTE_ESTIMATE)
+            else accessSeconds[leg.sequence / 2].let { seconds ->
+                leg.copy(durationSeconds = seconds, durationMinutes = ((seconds + 59) / 60).toInt())
+            }
+        }
+        val provider = FunctionalProvider { search -> listOf(base.copy(requestedDepartureAt = search.departureAt,
+            departureAt = search.departureAt, arrivalAt = search.departureAt.plusSeconds(3600),
+            totalMinutes = 60, legs = estimates, fetchedAt = now)) }
+        val tables = mock<TransitTimetableProvider>()
+        whenever(tables.findRides(any())).thenAnswer { call ->
+            val query = call.getArgument<com.noLate.eta.application.port.TransitTimetableQuery>(0)
+            listOf(first, second).filter {
+                it.line == query.line && it.serviceDate == query.serviceDate && it.boardingAt >= query.notBefore
+            }
+        }
+        val overlay = mock<FirstBoardingRealtimeOverlay>()
+        whenever(overlay.resolve(any(), any(), any())).thenReturn(TransitRealtimeOverlayResolution(
+            failureReason = TrafficFailureReasons.TRANSIT_ARRIVAL_RATE_LIMITED))
+        val result = service(listOf(provider), firstBoardingOverlay = overlay, timetableProvider = tables,
+            calculationClock = Clock.fixed(now, ZoneOffset.UTC)).calculate(request(plannedDepartureAt = planned,
+            targetArrivalAt = target, selectedRouteJson = selected).copy(evaluatedAt = now))
+        assertFalse(result.accepted)
+        assertEquals(TrafficFailureReasons.TRANSIT_ARRIVAL_RATE_LIMITED, result.failureReason)
+        assertEquals(Instant.parse("2026-12-03T14:38:13Z"), result.recommendedDepartureAt)
+        assertEquals(Instant.parse("2026-12-03T15:52:13Z"), result.predictedArrivalAt)
+        assertEquals(listOf("4215", "2516"), result.effectiveTransitRoute?.segments?.mapNotNull { it.rideTiming?.timetable?.trainNumber })
+    }
+
     private fun timedSubwayFixture(): Pair<TransitJourney, String> {
         fun table(line: SeoulSubwayLine, train: String, from: String, to: String,
                   boardingMinute: Long, arrivalMinute: Long) = TransitLegTimetable(
@@ -2368,6 +2729,7 @@ class TransitEtaCalculationServiceTest {
         timetableProvider: TransitTimetableProvider? = null,
         walkingTimeEnricher: TransitWalkingTimeEnricher = TransitWalkingTimeEnricher(),
         busEta: SeoulBusEta? = null,
+        calculationClock: Clock = clock,
     ): TransitEtaCalculationService {
         val matcher = TransitJourneyMatcher()
         return TransitEtaCalculationService(
@@ -2390,6 +2752,7 @@ class TransitEtaCalculationServiceTest {
             timetableEnricher = TransitJourneyTimetableEnricher(listOfNotNull(timetableProvider)),
             walkingTimeEnricher = walkingTimeEnricher,
             seoulBusEta = busEta,
+            clock = calculationClock,
         )
     }
 

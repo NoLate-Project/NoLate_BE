@@ -242,6 +242,7 @@ class ScheduleDepartureStatus(
     fun freezeEtaSnapshot(
         job: SchedulePushJob,
         fallbackTravelMode: ScheduleTravelMode? = null,
+        selectedTimetableArrivalAt: Instant? = null,
     ): Boolean {
         if (etaSnapshotPredictionBasis != null) return false
         require(job.scheduleId == scheduleId && job.memberId == memberId) {
@@ -255,7 +256,8 @@ class ScheduleDepartureStatus(
         val travelMode = job.lastEtaTravelMode ?: fallbackTravelMode ?: return false
         val algorithmVersion = job.lastEtaAlgorithmVersion
             ?: EtaAlgorithmVersion.infer(source, travelMode)
-        val absolutePrediction = job.lastPredictedArrivalAt
+        // Leaving early still requires waiting for the same scheduled trains.
+        val absolutePrediction = job.lastPredictedArrivalAt ?: selectedTimetableArrivalAt
         val basis = if (absolutePrediction != null) {
             EtaPredictionBasis.PROVIDER_ABSOLUTE
         } else {

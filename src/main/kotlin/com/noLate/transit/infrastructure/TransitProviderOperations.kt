@@ -104,6 +104,12 @@ class TransitProviderWireMetrics(
             .tag("namespace", namespace.name.lowercase(Locale.ROOT))
             .register(registry)
     }
+    private val seoulBusPairings = SeoulBusPairingOutcome.entries.associateWith { outcome ->
+        Counter.builder("nolate.eta.transit.seoul.bus.pairing")
+            .description("Seoul bus boarding and alighting forecast matching outcomes.")
+            .tag("outcome", outcome.name.lowercase(Locale.ROOT))
+            .register(registry)
+    }
 
     fun <T> observe(
         provider: TransitWireProvider,
@@ -147,6 +153,13 @@ class TransitProviderWireMetrics(
     fun recordUnsupportedMapping(namespace: TransitCityCodeNamespace) {
         unsupportedMappings.getValue(namespace).increment()
     }
+
+    internal fun recordSeoulBusPairing(outcome: SeoulBusPairingOutcome) {
+        seoulBusPairings.getValue(outcome).increment()
+    }
+
+    internal fun seoulBusPairingCounts(): Map<SeoulBusPairingOutcome, Long> =
+        seoulBusPairings.mapValues { (_, counter) -> counter.count().toLong() }.filterValues { it > 0 }
 
     private fun record(
         provider: TransitWireProvider,

@@ -16,11 +16,13 @@ import com.noLate.schedule.application.EffectiveTransitRouteSegmentKind.WALK
 import com.noLate.schedule.application.EffectiveTransitRouteSnapshot
 import com.noLate.schedule.application.EffectiveTransitRideTiming
 import com.noLate.schedule.application.EffectiveTransitRideTimingBasis
+import com.noLate.schedule.application.ObservedTransitSubwayService
 import com.noLate.schedule.application.PlannedJourneyArrivalObservation
 import com.noLate.schedule.application.PlannedSeoulBusJourney
 import com.noLate.schedule.application.PlannedSeoulBusRide
 import com.noLate.schedule.application.PlannedTransitRouteUpdate
 import com.noLate.schedule.application.PlannedTransitTimingFailure
+import com.noLate.schedule.application.ReportedSubwayAlightingEvidence
 import com.noLate.schedule.application.TrafficResult
 import com.noLate.schedule.application.service.policy.PlannedTransitRefreshCadencePolicy
 import com.noLate.schedule.domain.PlannedJourneyArrivalBasis
@@ -474,7 +476,11 @@ class PlannedSeoulBusRouteRefresherTest {
         assertEquals(time(145), afterBus.update.route?.segments?.get(1)?.rideTiming?.observationSourceUpdatedAt)
     }
 
-    @Test fun `a missed bus is reconnected after its old boarding time using fresh train and bus forecasts`() {
+    @ParameterizedTest
+    @CsvSource("true,true", "false,true", "false,false")
+    fun `fresh train and bus forecasts recheck a missed connection after the old boarding time`(
+        previouslyMissed: Boolean, laterBusAvailable: Boolean,
+    ) {
         val table = TransitLegTimetable("seoul-timetable", SeoulSubwayLine.LINE_4, LocalDate.of(2026, 11, 27), "4703", "DOWN",
             TransitServiceClass.LOCAL, "0431", "0433", "오이도", time(90), time(240), time(-5))
         val originalTiming = EffectiveTransitRideTiming(table, time(90), time(240), EffectiveTransitRideTimingBasis.TIMETABLE)
@@ -482,8 +488,8 @@ class PlannedSeoulBusRouteRefresherTest {
             rideTiming = originalTiming)
         val plan = route.copy(segments = route.segments.map { if (it.sequence == 1) train else it })
         val binding = journey.copy(rides = listOf(journey.rides.last()))
-        val previousMiss = PlannedTransitRouteUpdate(plan.identity, time(145),
-            failure = PlannedTransitTimingFailure.TRANSFER_RECONNECTION_UNAVAILABLE)
+        val previousMiss = if (previouslyMissed) PlannedTransitRouteUpdate(plan.identity, time(145),
+            failure = PlannedTransitTimingFailure.TRANSFER_RECONNECTION_UNAVAILABLE) else null
         val baseline = EffectiveTransitRouteSnapshot(inProgressPlannedRoute = plan, plannedSeoulBusJourney = binding,
             plannedRouteUpdate = previousMiss)
         val rail = mock<PlannedTransitRouteRefresher>()
@@ -496,15 +502,18 @@ class PlannedSeoulBusRouteRefresherTest {
         whenever(rail.refresh(prefix, evaluatedAt, prefix, previousMiss, endsAtTransfer = true)).thenReturn(
             PlannedTransitRouteUpdate(plan.identity, time(381), onlyLastRideObserved = true,
                 route = prefix.copy(segments = listOf(plan.segments.first(), observed), arrivalAt = time(435), totalMinutes = 8)))
-        onwardBuses(listOf(
-            pair(time(524), time(720), oldSecondVehicle).copy(sourceUpdatedAt = time(382), receivedAt = time(386)),
-            pair(time(530), time(750), newSecondVehicle).copy(sourceUpdatedAt = time(382), receivedAt = time(386)),
-        ))
+        val tooEarly = pair(time(524), time(720), oldSecondVehicle).copy(sourceUpdatedAt = time(382), receivedAt = time(386))
+        val connection = pair(time(530), time(750), newSecondVehicle).copy(sourceUpdatedAt = time(382), receivedAt = time(386))
+        onwardBuses(if (laterBusAvailable) listOf(tooEarly, connection) else listOf(tooEarly))
 
-        assertNull(baseline.plannedJourneyArrivalPrediction(evaluatedAt, 120))
-        val recovered = mixed.refresh(plan, binding, evaluatedAt, pendingTransferFailure = true, previousUpdate = previousMiss)
-        assertNotNull(recovered, "The old bus boarding boundary must not freeze a known missed transfer.")
-        val refreshed = requireNotNull(recovered)
+        val refreshed = requireNotNull(mixed.refresh(plan, binding, evaluatedAt,
+            pendingTransferFailure = previouslyMissed, previousUpdate = previousMiss))
+        verify(provider, never()).getBusVehicleObservations(any())
+        if (!laterBusAvailable) {
+            assertEquals(PlannedTransitTimingFailure.TRANSFER_RECONNECTION_UNAVAILABLE, refreshed.update.failure)
+            assertNull(baseline.copy(plannedRouteUpdate = refreshed.update).plannedJourneyArrivalPrediction(time(390), 120))
+            return
+        }
         val result = requireNotNull(refreshed.update.route)
         assertEquals(start, result.departureAt)
         assertEquals(time(810), result.arrivalAt)
@@ -519,7 +528,6 @@ class PlannedSeoulBusRouteRefresherTest {
             .plannedJourneyArrivalPrediction(time(390), 120)
         assertEquals(PlannedJourneyArrivalBasis.MATCHED_TRAIN_AND_BUS_REALTIME, public?.basis)
         assertEquals(time(810), public?.predictedArrivalAt)
-        verify(provider, never()).getBusVehicleObservations(any())
     }
 
     @Test fun `worker snapshot retains correlation across departure without publishing it in the route DTO`() {
@@ -535,6 +543,44 @@ class PlannedSeoulBusRouteRefresherTest {
         assertFalse(mapper.writeValueAsString(route).contains("vehicleKey"))
         assertFalse(mapper.writeValueAsString(accepted).contains("vehicleKey"))
         assertFalse(json.contains("101000091"))
+    }
+
+    @Test fun `keeps an already reachable bus and reuses the verified rail report on subsequent checks`() {
+        val table = TransitLegTimetable("seoul-timetable", SeoulSubwayLine.LINE_4, LocalDate.of(2026, 11, 27), "4703", "DOWN",
+            TransitServiceClass.LOCAL, "0431", "0433", "오이도", time(90), time(240), time(-5))
+        val train = EffectiveTransitRouteSegment(1, SUBWAY, 4, lineName = "4호선", fromName = "동작", toName = "사당",
+            rideTiming = EffectiveTransitRideTiming(table, time(90), time(240), EffectiveTransitRideTimingBasis.TIMETABLE),
+            orderedStopNames = listOf("동작", "총신대입구", "사당"))
+        val plan = route.copy(segments = route.segments.map { if (it.sequence == 1) train else it })
+        val prefix = plan.copy(segments = plan.segments.take(2), arrivalAt = time(240), totalMinutes = 4)
+        val binding = journey.copy(rides = listOf(journey.rides.last()))
+        val rail = mock<PlannedTransitRouteRefresher>()
+        val mixed = PlannedSeoulBusRouteRefresher(provider, evaluator, 60, 120, 1440, railRouteRefresher = rail)
+        val service = ObservedTransitSubwayService("seoul-openapi", table.line, table.serviceDate, table.trainNumber, "DOWN",
+            TransitServiceClass.LOCAL, "오이도", "동작", "사당")
+        val report = ReportedSubwayAlightingEvidence(plan.identity, start, 1, service, time(270), time(385), time(385))
+        whenever(rail.refresh(prefix, time(385), prefix, null, endsAtTransfer = true)).thenReturn(
+            PlannedTransitRouteUpdate(plan.identity, time(270), reportedAlightings = listOf(report)))
+        whenever(provider.getBusRouteDiagnosticStops(oldSecondVehicle.routeId)).thenReturn(second)
+        whenever(provider.getBusVehicleObservations(SeoulBusVehicleQuery(
+            oldSecondVehicle.routeId, second.first().sequence, second.last().sequence,
+        ))).thenReturn(SeoulBusVehicleObservationBatch(SeoulBusVehicleObservationStatus.AVAILABLE, listOf(
+            SeoulBusVehicleObservation("101000092", oldSecondVehicle.routeId, "103000001", second[1].sequence, 300,
+                false, second[1].stationId, time(383), time(385), time(420)),
+        )))
+        whenever(provider.getBusAlightingForecast(second.last(), oldSecondVehicle)).thenReturn(
+            SeoulBusAlightingForecast(time(575), time(384), time(385)),
+            SeoulBusAlightingForecast(time(590), time(389), time(390)),
+        )
+
+        val firstUpdate = requireNotNull(mixed.refresh(plan, binding, time(385))).update
+        val after = requireNotNull(mixed.refresh(requireNotNull(firstUpdate.route), binding, time(390),
+            departurePlan = plan, previousUpdate = firstUpdate))
+        assertEquals(binding, after.journey)
+        assertEquals(listOf(report), after.update.reportedAlightings)
+        assertEquals(time(650), after.update.route?.arrivalAt)
+        verify(rail, times(1)).refresh(any(), any(), any(), anyOrNull(), eq(true))
+        verify(provider, never()).getPairedBusArrivals(any())
     }
 
     @ParameterizedTest

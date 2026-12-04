@@ -74,6 +74,9 @@ data class TransitWalkingQueryEndpoints(
     val originalEgressEndpoint: TransitWalkingCoordinate? = null,
 )
 
+/** 공급자가 명시한 역 출입구다. 지도 링크 끝점이나 승강장 위치와 구분한다. */
+data class TransitStationExit(val number: String?, val coordinate: TransitWalkingCoordinate)
+
 enum class TransitWalkingTimingSource {
     ROUTE_MINUTES, PROVIDER_LINK_SECONDS, ODSAY_FULL_PATH_SECONDS, ODSAY_ENTRANCE_WALK_SECONDS, ODSAY_EXIT_WALK_SECONDS,
 }

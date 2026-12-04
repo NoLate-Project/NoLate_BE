@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Seoul",
+  "environment": "Installed NoLate dev client, iPhone 17 Pro iOS 27 simulator, isolated H2, synthetic TrafficClient. New schedules saved via the installed app’s shared schedule form mutation.",
+  "defaultSelection": "10분 전",
+  "afterReopeningProfile": "5분 전",
+  "savedMarginAfterPreferenceChange": [
+    10,
+    10
+  ],
+  "restoredPreferenceMinutes": 10,
+  "routeSelectionHasArrivalQuestion": false,
+  "mockedTravelMinutes": {
+    "registered": 15,
+    "refreshed": 19
+  },
+  "scheduleChecks": [
+    {
+      "mode": "CAR",
+      "appointment": "22:35",
+      "afterSave": {
+        "departure": "22:15",
+        "predictedArrival": "22:30",
+        "marginMinutes": 5,
+        "statusSource": "SELECTED_ROUTE",
+        "iOSDepartureTrigger": "22:15"
+      },
+      "afterAutomaticCheck": {
+        "departure": "22:11",
+        "predictedArrival": "22:30",
+        "marginMinutes": 5,
+        "statusSource": "LIVE_PROVIDER",
+        "iOSDepartureTrigger": "22:11"
+      },
+      "detailDeparture": "22:11",
+      "detailArrival": "22:30"
+    },
+    {
+      "mode": "TRANSIT",
+      "appointment": "22:37",
+      "afterSave": {
+        "departure": "22:17",
+        "predictedArrival": null,
+        "marginMinutes": 5,
+        "statusSource": "SELECTED_ROUTE",
+        "iOSDepartureTrigger": "22:17"
+      },
+      "afterAutomaticCheck": {
+        "departure": "22:13",
+        "predictedArrival": "22:32",
+        "marginMinutes": 5,
+        "statusSource": "LIVE_PROVIDER",
+        "iOSDepartureTrigger": "22:13"
+      },
+      "detailDeparture": "22:13",
+      "detailArrival": "22:32"
+    }
+  ],
+  "providerEvaluationsForFourSchedules": 4,
+  "beforeFixWhenPushDeliveryFailed": {
+    "1": {
+      "departure": "21:58",
+      "predictedArrival": "22:13",
+      "marginMinutes": 10,
+      "statusSource": "SELECTED_ROUTE",
+      "iOSDepartureTrigger": "21:54"
+    },
+    "2": {
+      "departure": "22:01",
+      "predictedArrival": null,
+      "marginMinutes": 10,
+      "statusSource": "SELECTED_ROUTE",
+      "iOSDepartureTrigger": "21:57"
+    }
+  },
+  "replayWithTenMinutePreference": [
+    {
+      "mode": "CAR",
+      "appointment": "22:33",
+      "saved": {
+        "departure": "22:08",
+        "predictedArrival": "22:23",
+        "marginMinutes": 10,
+        "statusSource": "SELECTED_ROUTE",
+        "iOSDepartureTrigger": null
+      },
+      "rechecked": {
+        "departure": "22:04",
+        "predictedArrival": "22:23",
+        "marginMinutes": 10,
+        "statusSource": "LIVE_PROVIDER",
+        "iOSDepartureTrigger": null
+      }
+    },
+    {
+      "mode": "TRANSIT",
+      "appointment": "22:36",
+      "saved": {
+        "departure": "22:11",
+        "predictedArrival": null,
+        "marginMinutes": 10,
+        "statusSource": "SELECTED_ROUTE",
+        "iOSDepartureTrigger": null
+      },
+      "rechecked": {
+        "departure": "22:07",
+        "predictedArrival": "22:26",
+        "marginMinutes": 10,
+        "statusSource": "LIVE_PROVIDER",
+        "iOSDepartureTrigger": "22:07"
+      }
+    }
+  ],
+  "carEndpointClock": {
+    "before": "22:11",
+    "after": "22:30",
+    "sameSchedule": "3"
+  },
+  "externalMapArrivalObservation": null,
+  "actualVehicleObservation": null
+}

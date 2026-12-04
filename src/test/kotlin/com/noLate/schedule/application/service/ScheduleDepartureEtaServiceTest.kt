@@ -1,8 +1,14 @@
 package com.noLate.schedule.application.service
 
+import com.noLate.schedule.application.SelectedRouteMetadata
+
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.noLate.global.error.BusinessException
 import com.noLate.global.error.ErrorCode
+import com.noLate.eta.domain.SeoulSubwayLine
+import com.noLate.eta.domain.TransitFirstBoardingObservation
+import com.noLate.eta.domain.TransitLegTimetable
+import com.noLate.eta.domain.TransitServiceClass
 import com.noLate.schedule.application.DeferredSeoulBusTransfer
 import com.noLate.schedule.application.EffectiveBusRidePrediction
 import com.noLate.schedule.application.EffectiveTransitRoute
@@ -17,14 +23,18 @@ import com.noLate.schedule.application.PlannedSeoulBusRide
 import com.noLate.schedule.application.ReportedBusAlightingEvidence
 import com.noLate.schedule.application.TrafficClient
 import com.noLate.schedule.application.TrafficFailureReasons
+import com.noLate.schedule.application.TrafficResult
 import com.noLate.schedule.application.TransitRouteProvenance
 import com.noLate.schedule.application.TransitTimingBasis
 import com.noLate.schedule.application.savedOdsayTimetableFixture
 import com.noLate.schedule.domain.PlannedJourneyArrivalBasis
 import com.noLate.schedule.domain.Schedule
+import com.noLate.schedule.domain.ScheduleDto
 import com.noLate.schedule.domain.ScheduleEtaConfidence
 import com.noLate.schedule.domain.ScheduleEtaRouteFingerprint
+import com.noLate.schedule.domain.ScheduleNotificationInputFingerprint
 import com.noLate.schedule.domain.SchedulePushJob
+import com.noLate.schedule.domain.SchedulePushJobStatus
 import com.noLate.schedule.domain.ScheduleTravelMode
 import com.noLate.schedule.domain.ScheduleTravelPlan
 import com.noLate.schedule.domain.ScheduleTravelPlanFingerprint
@@ -44,6 +54,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.kotlin.any
@@ -52,6 +63,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 
@@ -60,6 +72,69 @@ class ScheduleDepartureEtaServiceTest {
     private val queryAt = Instant.parse("2026-07-24T03:00:00Z")
     private val clock = Clock.fixed(queryAt, ZoneOffset.UTC)
     private val objectMapper = jacksonObjectMapper().findAndRegisterModules()
+
+    @Test
+    fun `지금 출발해도 늦는 자차 일정은 확인한 도착시각을 상태 API에 유지한다`() {
+        val schedule = schedule(startAt = queryAt.plusSeconds(600))
+        val job = job(schedule)
+        val arrival = queryAt.plusSeconds(720)
+        finish(job, 12, TrafficSource.LIVE_PROVIDER, queryAt, liveFetchedAt = queryAt,
+            snapshotSchedule = schedule, recommendedDepartureAt = queryAt,
+            predictedArrivalAt = arrival, etaRefreshDueAt = queryAt.plusSeconds(60))
+        stubVisible(schedule)
+        whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
+
+        val status = service().getDepartureStatus(1L, 10L)
+        assertEquals(TrafficSource.LIVE_PROVIDER, status.source)
+        assertEquals(queryAt, status.recommendedDepartureAt)
+        assertEquals(arrival, status.predictedArrivalAt)
+        assertEquals(false, status.onTimeArrivalPossible)
+    }
+
+    @ParameterizedTest
+    @CsvSource("TRANSIT,false", "TRANSIT,true", "CAR,false", "CAR,true")
+    fun `달력과 상세가 같은 작업의 출발시각을 표시하고 만료된 소요시간은 달력에서 숨긴다`(mode: ScheduleTravelMode, expired: Boolean) {
+        val schedule = schedule(travelMode = mode, travelMinutes = 39)
+        val job = job(schedule)
+        val checkedAt = queryAt.minusSeconds(if (expired) 480 else 30)
+        val departure = schedule.startAt.minusSeconds(45 * 60 + 29)
+        finish(job, 45, TrafficSource.LIVE_PROVIDER, checkedAt, liveFetchedAt = checkedAt.minusSeconds(1),
+            snapshotSchedule = schedule, recommendedDepartureAt = departure,
+            predictedArrivalAt = departure.plusSeconds(45 * 60), etaRefreshDueAt = checkedAt.plusSeconds(60))
+        stubVisible(schedule)
+        whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
+        whenever(pushJobRepository.findAllByMemberIdAndScheduleIdIn(1L, listOf(10L, 99L))).thenReturn(listOf(job))
+        whenever(scheduleRepository.findAllById(setOf(10L))).thenReturn(listOf(schedule))
+        whenever(scheduleAccessPolicy.resolveAll(1L, listOf(schedule))).thenReturn(
+            mapOf(10L to ScheduleAccessDecision(true, true, true, true)),
+        )
+
+        val status = service().getDepartureStatus(1L, 10L)
+        val summary = service().getDepartureSummaries(1L, listOf(10L, 99L)).single()
+
+        assertEquals(10L, summary.scheduleId)
+        assertEquals(schedule.startAt, summary.targetArrivalAt)
+        assertEquals(departure, status.recommendedDepartureAt)
+        assertEquals(status.recommendedDepartureAt, summary.recommendedDepartureAt)
+        assertEquals(if (expired) null else 45, summary.travelMinutes)
+        requireNotNull(schedule.route).originLat = 37.3
+        assertTrue(service().getDepartureSummaries(1L, listOf(10L, 99L)).isEmpty())
+    }
+
+    @Test
+    fun `일정만 공유받은 회원의 이전 작업은 달력 ETA에 노출하지 않는다`() {
+        val schedule = schedule(memberId = 2L, travelMode = ScheduleTravelMode.TRANSIT)
+        val job = job(schedule)
+        finish(job, 45, TrafficSource.LIVE_PROVIDER, queryAt, liveFetchedAt = queryAt, snapshotSchedule = schedule)
+        whenever(pushJobRepository.findAllByMemberIdAndScheduleIdIn(1L, listOf(10L))).thenReturn(listOf(job))
+        whenever(scheduleRepository.findAllById(setOf(10L))).thenReturn(listOf(schedule))
+        whenever(scheduleAccessPolicy.resolveAll(1L, listOf(schedule))).thenReturn(
+            mapOf(10L to ScheduleAccessDecision(canView = true, canEdit = false, travelEnabled = false, canViewAllTravelPlans = false)),
+        )
+
+        assertTrue(service().getDepartureSummaries(1L, listOf(10L)).isEmpty())
+        verify(travelPlanRepository, never()).findAllByMemberIdAndScheduleIdInAndDeletedFalse(any(), any())
+    }
 
     @ParameterizedTest
     @CsvSource("false", "true")
@@ -108,6 +183,260 @@ class ScheduleDepartureEtaServiceTest {
             assertTrue(result.originReplanDiagnostic?.failureReason?.startsWith("ETA_SNAPSHOT_EXPIRED:") == true)
         }
         assertEquals(json, job.lastEffectiveTransitRouteJson)
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `dongjak driving departure keeps the delivered alarm clock in detail and calendar`(legacy: Boolean) {
+        val file = requireNotNull(javaClass.getResource("/eta/dongjak-1140-driving-clock-input.json"))
+        val sample = objectMapper.readTree(file)
+        val registration = objectMapper.treeToValue(sample["recordedSchedule"], ScheduleDto::class.java).copy(id = 10L)
+        val schedule = registration.toEntity(1L)
+        val saved = Instant.parse(registration.departAt)
+        val alarm = Instant.parse(sample["jobs"]["last_recommended_departure_at"].asText())
+        val evaluated = Instant.parse(sample["jobs"]["last_checked_at"].asText())
+        val departedAt = Instant.parse(sample["departures"]["departed_at"].asText())
+        val prediction = sample["evaluations"]
+        val input = ScheduleNotificationInputFingerprint.fromSchedule(1L, registration)
+        val job = SchedulePushJob.create(1L, 10L, schedule.startAt, saved,
+            saved.minusSeconds(requireNotNull(registration.notificationLeadMinutes) * 60L), 10, input)
+        finish(job, prediction["travel_minutes"].asInt(), TrafficSource.LIVE_PROVIDER, evaluated,
+            liveFetchedAt = Instant.parse(prediction["evaluated_at"].asText()), snapshotSchedule = schedule,
+            recommendedDepartureAt = alarm, predictedArrivalAt = Instant.parse(prediction["predicted_arrival_at"].asText()))
+        val route = requireNotNull(schedule.route)
+        route.notificationEnabled = false
+        route.departedAt = departedAt
+        route.notificationLeadMinutes = null
+        route.notificationIntervalMinutes = null
+        job.cancel(departed = true)
+        job.cancel(departed = true)
+        if (legacy) {
+            setField(job, "lastEtaRouteFingerprint", null)
+            whenever(pushJobRepository.findFrozenDrivingScheduleIds(1L, listOf(10L))).thenReturn(listOf(10L))
+        }
+        stubVisible(schedule)
+        whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
+        whenever(pushJobRepository.findAllByMemberIdAndScheduleIdIn(1L, listOf(10L))).thenReturn(listOf(job))
+        whenever(scheduleRepository.findAllById(setOf(10L))).thenReturn(listOf(schedule))
+        whenever(scheduleAccessPolicy.resolveAll(1L, listOf(schedule))).thenReturn(mapOf(10L to ScheduleAccessDecision(true, true, true, true)))
+        val reader = service(Clock.fixed(departedAt.plusSeconds(2), ZoneOffset.UTC))
+        val detail = reader.readDepartureDetail(1L, 10L)
+        assertEquals(alarm, detail.status.recommendedDepartureAt)
+        assertEquals(alarm, reader.getDepartureSummaries(1L, listOf(10L)).single().recommendedDepartureAt)
+        assertNull(detail.status.predictedArrivalAt)
+        assertNull(detail.status.nextCheckAt)
+        assertTrue(detail.status.stale)
+        val originalLat = route.destinationLat
+        route.destinationLat = 38.0
+        assertEquals(saved, reader.getDepartureStatus(1L, 10L).recommendedDepartureAt)
+        route.destinationLat = originalLat
+        if (legacy) {
+            whenever(pushJobRepository.findFrozenDrivingScheduleIds(1L, listOf(10L))).thenReturn(emptyList())
+            assertEquals(saved, reader.getDepartureStatus(1L, 10L).recommendedDepartureAt)
+        }
+        job.cancel()
+        assertEquals(saved, reader.getDepartureStatus(1L, 10L).recommendedDepartureAt)
+        assertTrue(reader.getDepartureSummaries(1L, listOf(10L)).isEmpty())
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["recorded", "changed train", "changed destination", "expired", "unverified", "different evaluation"])
+    fun `dongjak departure freezes the displayed timetable while tracking the verified trains`(variant: String) {
+        val sample = objectMapper.readTree(requireNotNull(javaClass.getResource("/eta/dongjak-1155-departure-prediction-input.json")))
+        val stored = sample["storedDeparture"]
+        val plan = objectMapper.treeToValue(sample["plannedPrediction"]["effectiveTransitRoute"], EffectiveTransitRoute::class.java)
+        val departure = Instant.parse(stored["departed_at"].asText())
+        val checked = Instant.parse(stored["eta_snapshot_evaluated_at"].asText())
+        val alarm = Instant.parse(stored["eta_snapshot_recommended_departure_at"].asText())
+        val target = Instant.parse(stored["eta_snapshot_target_arrival_at"].asText())
+        val schedule = schedule(travelMode = ScheduleTravelMode.TRANSIT, startAt = target, departureAt = alarm)
+        val job = job(schedule)
+        val verified = if (variant == "changed train") plan.copy(segments = plan.segments.map { segment ->
+            val ride = segment.rideTiming
+            if (ride == null) segment else segment.copy(rideTiming = ride.copy(timetable = ride.timetable.copy(trainNumber = "9999")))
+        }) else plan
+        val snapshot = EffectiveTransitRouteSnapshot(
+            evaluationCheckCount = if (variant == "different evaluation") job.checkCount + 1 else job.checkCount,
+            evaluationNotificationGeneration = job.notificationGeneration,
+            inProgressPlannedRoute = plan, lastTimetablePlannedRoute = verified.takeUnless { variant == "unverified" })
+        finish(job, sample["lastWorkerEvaluation"]["travel_minutes"].asInt(), TrafficSource.SELECTED_ROUTE, checked,
+            failureReason = TrafficFailureReasons.TRANSIT_TRACKING_SAVED_ROUTE, recommendedDepartureAt = alarm,
+            snapshotSchedule = schedule, effectiveTransitRouteJson = objectMapper.writeValueAsString(snapshot))
+        if (variant == "changed destination") requireNotNull(schedule.route).destinationLat = 38.1
+        val readAt = if (variant == "expired") plan.arrivalAt else departure
+        val result = service(Clock.fixed(readAt, ZoneOffset.UTC)).selectedTimetableArrivalAtDeparture(schedule, job)
+        assertEquals(plan.arrivalAt.takeIf { variant == "recorded" }, result)
+        if (variant == "recorded") {
+            val receipt = com.noLate.schedule.domain.ScheduleDepartureStatus(scheduleId = 10L, memberId = 1L)
+            receipt.keepFirstDeparture(departure)
+            assertTrue(receipt.freezeEtaSnapshot(job, selectedTimetableArrivalAt = result))
+            assertEquals(alarm, receipt.etaSnapshotRecommendedDepartureAt)
+            assertEquals(Instant.parse(sample["plannedPrediction"]["predictedArrivalAt"].asText()), receipt.etaSnapshotPredictedArrivalAt)
+            assertEquals(true, receipt.etaSnapshotStale)
+        }
+    }
+
+    @Test
+    fun `retained Dongjak route starts at the delivered alarm without moving either train or the final walk`() {
+        val sample = objectMapper.readTree(requireNotNull(javaClass.getResource("/eta/dongjak-1234-retained-alarm-input.json")))
+        val raw = objectMapper.treeToValue(sample["plannedPrediction"]["effectiveTransitRoute"], EffectiveTransitRoute::class.java)
+        val alarm = Instant.parse(sample["recommendedDeparture"].asText())
+        val readAt = Instant.parse(sample["readAt"].asText())
+        val schedule = schedule(travelMode = ScheduleTravelMode.TRANSIT, startAt = Instant.parse(sample["target"].asText()))
+        val job = job(schedule)
+        val snapshot = EffectiveTransitRouteSnapshot(evaluationCheckCount = job.checkCount,
+            evaluationNotificationGeneration = job.notificationGeneration, inProgressPlannedRoute = raw,
+            lastTimetablePlannedRoute = raw)
+        finish(job, raw.totalMinutes, TrafficSource.SELECTED_ROUTE, readAt.minusSeconds(10),
+            failureReason = TrafficFailureReasons.TRANSIT_TRACKING_SAVED_ROUTE, snapshotSchedule = schedule,
+            recommendedDepartureAt = alarm, effectiveTransitRouteJson = objectMapper.writeValueAsString(snapshot))
+        stubVisible(schedule)
+        whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
+        val status = service(Clock.fixed(readAt, ZoneOffset.UTC)).getDepartureStatus(1L, 10L)
+        val displayed = requireNotNull(status.plannedJourneyArrivalPrediction?.effectiveTransitRoute)
+        assertEquals(alarm, status.recommendedDepartureAt)
+        assertEquals(alarm, displayed.departureAt)
+        assertEquals(21, displayed.totalMinutes)
+        assertEquals(raw.arrivalAt, displayed.arrivalAt)
+        assertEquals(raw.segments.map { it.rideTiming }, displayed.segments.map { it.rideTiming })
+        assertEquals(raw.segments.last(), displayed.segments.last())
+    }
+
+    @Test
+    fun `confirmed departure cancels alarms and retains the train selected by the worker for the same itinerary`() {
+        val schedule = schedule(travelMode = ScheduleTravelMode.TRANSIT)
+        val job = job(schedule)
+        val checked = queryAt.minusSeconds(180)
+        val departure = queryAt.minusSeconds(120)
+        val arrival = queryAt.plusSeconds(3600)
+        val train = TransitLegTimetable("seoul-timetable", SeoulSubwayLine.LINE_4,
+            java.time.LocalDate.of(2026, 7, 24), "K4673", "DOWN", TransitServiceClass.LOCAL,
+            "0411", "0433", "오이도", queryAt.plusSeconds(60), arrival.minusSeconds(180), checked)
+        val ride = EffectiveTransitRideTiming(train, train.boardingAt, train.arrivalAt, EffectiveTransitRideTimingBasis.TIMETABLE)
+        val route = EffectiveTransitRoute("odsay", "f".repeat(64), departure, arrival, 62, listOf(
+            EffectiveTransitRouteSegment(0, EffectiveTransitRouteSegmentKind.SUBWAY, 59, rideTiming = ride),
+            EffectiveTransitRouteSegment(1, EffectiveTransitRouteSegmentKind.WALK, 3, durationSeconds = 180)))
+        val snapshot = EffectiveTransitRouteSnapshot(evaluationCheckCount = job.checkCount,
+            evaluationNotificationGeneration = job.notificationGeneration, accepted = true, effectiveTransitRoute = route)
+        finish(job, 62, TrafficSource.LIVE_PROVIDER, checked, liveFetchedAt = checked, snapshotSchedule = schedule,
+            recommendedDepartureAt = departure, predictedArrivalAt = arrival, effectiveTransitRouteJson = objectMapper.writeValueAsString(snapshot))
+        stubVisible(schedule)
+        whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
+        whenever(pushJobRepository.findByScheduleIdAndMemberIdForUpdate(10L, 1L)).thenReturn(job)
+        val jobs = SchedulePushJobService(pushJobRepository, clock = clock)
+        val saved = requireNotNull(schedule.route)
+        saved.notificationEnabled = false
+        jobs.cancelByScheduleIdAndMemberId(10L, 1L, "DEPARTED")
+        jobs.cancelByScheduleIdAndMemberId(10L, 1L, "DEPARTED")
+
+        val status = service().getDepartureStatus(1L, 10L)
+        assertEquals(departure, status.recommendedDepartureAt)
+        val plan = requireNotNull(status.plannedJourneyArrivalPrediction)
+        assertEquals(arrival, plan.predictedArrivalAt)
+        assertEquals(PlannedJourneyArrivalBasis.LAST_ACCEPTED_PLAN, plan.basis)
+        assertEquals("K4673", plan.effectiveTransitRoute?.segments?.first()?.rideTiming?.selectedTrainNumber())
+        assertNull(status.nextCheckAt)
+        assertNull(status.etaRefreshDueAt)
+        assertNull(status.effectiveTransitRoute)
+        assertNull(status.firstBoardingObservation)
+        assertNull(status.predictedArrivalAt)
+        assertNull(status.originReplanDiagnostic)
+        assertTrue(status.stale)
+        val early = service(Clock.fixed(departure.minusSeconds(5), ZoneOffset.UTC)).getDepartureStatus(1L, 10L)
+        assertEquals(arrival, early.plannedJourneyArrivalPrediction?.predictedArrivalAt)
+        val end = service(Clock.fixed(arrival, ZoneOffset.UTC)).getDepartureStatus(1L, 10L)
+        assertNull(end.plannedJourneyArrivalPrediction)
+        val oldLat = saved.destinationLat
+        saved.destinationLat = 38.1
+        assertNull(service().getDepartureStatus(1L, 10L).plannedJourneyArrivalPrediction)
+        saved.destinationLat = oldLat
+        jobs.cancelByScheduleIdAndMemberId(10L, 1L)
+        assertNull(service().getDepartureStatus(1L, 10L).plannedJourneyArrivalPrediction)
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `detail polls refresh the departed route once and discard an in-flight response after opt-out`(cancelDuringRead: Boolean) {
+        val schedule = schedule(travelMode = ScheduleTravelMode.TRANSIT)
+        val job = job(schedule)
+        val departure = queryAt.minusSeconds(300)
+        val arrival = queryAt.plusSeconds(600)
+        val checked = departure.minusSeconds(30)
+        val train = TransitLegTimetable("seoul-timetable", SeoulSubwayLine.LINE_4, LocalDate.of(2026, 7, 24),
+            "4683", "DOWN", TransitServiceClass.LOCAL, "0411", "0433", "오이도",
+            departure.plusSeconds(120), arrival.minusSeconds(60), checked)
+        val ride = EffectiveTransitRideTiming(train, train.boardingAt, train.arrivalAt, EffectiveTransitRideTimingBasis.TIMETABLE)
+        val route = EffectiveTransitRoute("odsay", "f".repeat(64), departure, arrival, 15, listOf(
+            EffectiveTransitRouteSegment(0, EffectiveTransitRouteSegmentKind.SUBWAY, 14, rideTiming = ride),
+            EffectiveTransitRouteSegment(1, EffectiveTransitRouteSegmentKind.WALK, 1, durationSeconds = 60)))
+        val snapshot = EffectiveTransitRouteSnapshot(evaluationCheckCount = job.checkCount,
+            evaluationNotificationGeneration = job.notificationGeneration, lastTimetablePlannedRoute = route)
+        finish(job, 15, TrafficSource.TIMETABLE_PROVIDER, checked, liveFetchedAt = checked, snapshotSchedule = schedule,
+            recommendedDepartureAt = departure, effectiveTransitRouteJson = objectMapper.writeValueAsString(snapshot))
+        stubVisible(schedule)
+        whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
+        whenever(pushJobRepository.findByScheduleIdAndMemberIdForUpdate(10L, 1L)).thenReturn(job)
+        requireNotNull(schedule.route).notificationEnabled = false
+        job.cancel(departed = true)
+        val rail = org.mockito.kotlin.mock<com.noLate.eta.application.transit.PlannedTransitRouteRefresher>()
+        val later = route.copy(arrivalAt = arrival.plusSeconds(60), totalMinutes = 16, segments = listOf(
+            route.segments.first().copy(durationMinutes = 15, rideTiming = ride.copy(predictedArrivalAt = train.arrivalAt.plusSeconds(60),
+                basis = EffectiveTransitRideTimingBasis.PLANNED_RIDE_ALIGHTING_REALTIME, observationSourceUpdatedAt = queryAt)),
+            route.segments.last()))
+        whenever(rail.refresh(route, queryAt, route, null, false)).thenAnswer {
+            if (cancelDuringRead) job.cancel()
+            PlannedTransitRouteUpdate(route.identity, queryAt, route = later, onlyLastRideObserved = true)
+        }
+        val manager = org.mockito.kotlin.mock<org.springframework.transaction.PlatformTransactionManager>()
+        whenever(manager.getTransaction(any())).thenAnswer { org.springframework.transaction.support.SimpleTransactionStatus() }
+        val details = DepartedTransitJourneyRefresh(service(), pushJobRepository,
+            org.springframework.transaction.support.TransactionTemplate(manager), objectMapper, rail,
+            org.mockito.kotlin.mock(), clock, 120)
+        repeat(2) {
+            val status = details.getDepartureStatus(1, 10)
+            assertNull(status.nextCheckAt)
+            assertNull(status.etaRefreshDueAt)
+            assertNull(status.predictedArrivalAt)
+            if (cancelDuringRead) {
+                assertNull(status.plannedJourneyArrivalPrediction)
+                assertNull(job.lastEffectiveTransitRouteJson)
+            } else {
+                assertEquals(departure, status.recommendedDepartureAt)
+                assertEquals(later.arrivalAt, status.plannedJourneyArrivalPrediction?.predictedArrivalAt)
+                assertEquals(PlannedJourneyArrivalBasis.MATCHED_TRAIN_REALTIME, status.plannedJourneyArrivalPrediction?.basis)
+            }
+        }
+        verify(rail).refresh(route, queryAt, route, null, false)
+        assertEquals(SchedulePushJobStatus.CANCELED, job.status)
+    }
+
+    @Test
+    fun `평가가 만료되어도 동작역 일정의 저장 경로 추정값과 실제 알림 권고를 구분한다`() {
+        val target = Instant.parse("2026-11-30T04:38:00Z")
+        val checked = Instant.parse("2026-11-30T03:57:02.381619Z")
+        val refreshDue = checked.plusSeconds(60)
+        val schedule = schedule(startAt = target, travelMinutes = 39, travelMode = ScheduleTravelMode.TRANSIT)
+        val job = job(schedule)
+        val protectedDeparture = Instant.parse("2026-11-30T04:00:00Z")
+        finish(job, 44, TrafficSource.TIMETABLE_PROVIDER, checked, snapshotSchedule = schedule,
+            liveFetchedAt = checked.minusSeconds(1), recommendedDepartureAt = protectedDeparture,
+            failureReason = TrafficFailureReasons.TRANSIT_TRAIN_NOT_YET_OBSERVED, etaStale = true,
+            etaRefreshDueAt = refreshDue)
+        stubVisible(schedule)
+        whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
+
+        val result = service(Clock.fixed(refreshDue.plusSeconds(301), ZoneOffset.UTC)).getDepartureStatus(1L, 10L)
+
+        assertEquals(protectedDeparture, result.recommendedDepartureAt)
+        assertEquals(Instant.parse("2026-11-30T03:59:00Z"), result.savedRouteEstimatedDepartureAt)
+        assertEquals(checked, result.evaluatedAt)
+        assertEquals(refreshDue, result.etaRefreshDueAt)
+        assertTrue(result.stale)
+        assertTrue(result.failureReason?.startsWith("ETA_SNAPSHOT_EXPIRED:") == true)
+        assertNull(result.predictedArrivalAt)
+        assertNull(result.onTimeArrivalPossible)
+        assertNull(result.liveFetchedAt)
+        assertNull(result.nextCheckAt)
     }
 
     @ParameterizedTest
@@ -297,6 +626,96 @@ class ScheduleDepartureEtaServiceTest {
     }
 
     @ParameterizedTest
+    @ValueSource(longs = [-1, 0, 25])
+    fun `시간표로 갱신한 알림을 누르면 다음 자동 조회 전에도 같은 열차와 도착 계획을 읽는다`(offset: Long) {
+        val input = objectMapper.readTree(requireNotNull(javaClass.getResourceAsStream("/eta/real-timetable-unobserved-20261119.json")))
+        val traffic = objectMapper.treeToValue(input["trafficResult"], TrafficResult::class.java)
+            .copy(failureReason = TrafficFailureReasons.TRANSIT_ARRIVAL_RATE_LIMITED)
+        val route = requireNotNull(traffic.effectiveTransitRoute)
+        val departure = route.departureAt
+        val checked = departure.minusSeconds(25)
+        val schedule = schedule(startAt = route.arrivalAt.plusSeconds(240), travelMode = ScheduleTravelMode.TRANSIT)
+        val job = job(schedule)
+        val snapshot = EffectiveTransitRouteSnapshot.from(traffic, null, job.checkCount,
+            job.notificationGeneration, checked, verifiedTimetablePlan = route)
+        finish(job, route.totalMinutes, TrafficSource.TIMETABLE_PROVIDER, checked, liveFetchedAt = checked,
+            failureReason = traffic.failureReason, recommendedDepartureAt = departure,
+            etaRefreshDueAt = departure.plusSeconds(35), snapshotSchedule = schedule, etaStale = true,
+            effectiveTransitRouteJson = objectMapper.writeValueAsString(snapshot))
+        stubVisible(schedule)
+        whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
+        val status = service(Clock.fixed(departure.plusSeconds(offset), ZoneOffset.UTC)).getDepartureStatus(1L, 10L)
+        assertEquals(departure, status.recommendedDepartureAt)
+        assertNull(status.predictedArrivalAt)
+        val plan = if (offset < 0) status.futureTimetablePrediction else status.plannedJourneyArrivalPrediction?.effectiveTransitRoute
+        assertEquals(route.identity, plan?.identity)
+        assertEquals(route.departureAt, plan?.departureAt)
+        assertEquals(route.arrivalAt, plan?.arrivalAt)
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = [-1, 0, 25])
+    fun `출발 경계에서 다음 Worker까지 이미 수락한 동작 여정을 잠정 계획으로 유지한다`(secondsAfterDeparture: Long) {
+        val checked = Instant.parse("2026-11-30T06:52:31.819512Z")
+        val departure = Instant.parse("2026-11-30T06:53:00Z")
+        val publishedAt = Instant.parse("2026-11-30T06:52:05Z")
+        val arrival = Instant.parse("2026-11-30T07:19:00Z")
+        val schedule = schedule(startAt = Instant.parse("2026-11-30T07:31:00Z"), travelMode = ScheduleTravelMode.TRANSIT)
+        val job = job(schedule)
+        val table = TransitLegTimetable("seoul-timetable", SeoulSubwayLine.LINE_4, LocalDate.of(2026, 11, 30),
+            "4627", "DOWN", TransitServiceClass.LOCAL, "0431", "0433", "오이도",
+            departure.plusSeconds(210), departure.plusSeconds(480), checked,
+            boardingStationArrivalAt = departure.plusSeconds(180))
+        val firstBoarding = TransitFirstBoardingObservation("seoul-openapi", "동작", "4호선", departure,
+            departure.plusSeconds(300), departure.plusSeconds(305), publishedAt, checked, "4627")
+        val firstRide = EffectiveTransitRideTiming(table, firstBoarding.expectedBoardingAt, departure.plusSeconds(605),
+            EffectiveTransitRideTimingBasis.FIRST_BOARDING_REALTIME_ADJUSTED_TIMETABLE)
+        val onwardTable = TransitLegTimetable("seoul-timetable", SeoulSubwayLine.LINE_2, table.serviceDate,
+            "2288", "UP", TransitServiceClass.LOCAL, "0226", "0230", "성수", departure.plusSeconds(930),
+            arrival.minusSeconds(180), checked)
+        val onward = EffectiveTransitRideTiming(onwardTable, onwardTable.boardingAt, onwardTable.arrivalAt,
+            EffectiveTransitRideTimingBasis.TIMETABLE)
+        val route = EffectiveTransitRoute("odsay", "a".repeat(64), departure, arrival, 26, listOf(
+            EffectiveTransitRouteSegment(0, EffectiveTransitRouteSegmentKind.WALK, 4),
+            EffectiveTransitRouteSegment(1, EffectiveTransitRouteSegmentKind.SUBWAY, 7, fromName = "동작", toName = "사당", rideTiming = firstRide),
+            EffectiveTransitRouteSegment(2, EffectiveTransitRouteSegmentKind.WALK, 3, durationSeconds = 157),
+            EffectiveTransitRouteSegment(3, EffectiveTransitRouteSegmentKind.SUBWAY, 11, fromName = "사당", toName = "신림", rideTiming = onward),
+            EffectiveTransitRouteSegment(4, EffectiveTransitRouteSegmentKind.WALK, 3),
+        ))
+        val snapshot = EffectiveTransitRouteSnapshot(evaluationCheckCount = job.checkCount,
+            evaluationNotificationGeneration = job.notificationGeneration, accepted = true,
+            transitTimingBasis = TransitTimingBasis.FIRST_BOARDING_REALTIME_FUTURE_TIMETABLE,
+            effectiveTransitRoute = route, firstBoardingObservation = firstBoarding)
+        val json = objectMapper.writeValueAsString(snapshot)
+        finish(job, 26, TrafficSource.LIVE_PROVIDER, checked, liveFetchedAt = publishedAt, snapshotSchedule = schedule,
+            recommendedDepartureAt = departure, predictedArrivalAt = arrival, effectiveTransitRouteJson = json, etaRefreshDueAt = departure)
+        stubVisible(schedule)
+        whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
+
+        val result = service(Clock.fixed(departure.plusSeconds(secondsAfterDeparture), ZoneOffset.UTC))
+            .getDepartureStatus(1L, 10L)
+
+        assertEquals(departure, result.recommendedDepartureAt)
+        if (secondsAfterDeparture < 0) {
+            assertEquals(TrafficSource.LIVE_PROVIDER, result.source)
+            assertEquals(arrival, result.predictedArrivalAt)
+            assertNull(result.plannedJourneyArrivalPrediction)
+        } else {
+            assertNull(result.source)
+            assertTrue(result.stale)
+            assertNull(result.predictedArrivalAt)
+            assertNull(result.firstBoardingObservation)
+            val plan = requireNotNull(result.plannedJourneyArrivalPrediction)
+            assertEquals(arrival, plan.predictedArrivalAt)
+            assertEquals(PlannedJourneyArrivalBasis.LAST_ACCEPTED_PLAN, plan.basis)
+            assertNull(plan.sourceUpdatedAt)
+            assertEquals(listOf("4627", "2288"), plan.effectiveTransitRoute?.segments?.mapNotNull { it.rideTiming?.timetable?.trainNumber })
+        }
+        assertEquals(json, job.lastEffectiveTransitRouteJson)
+        assertEquals(departure, job.lastEtaRefreshDueAt)
+    }
+
+    @ParameterizedTest
     @CsvSource("FRESH,true", "AGE_120,true", "AGE_121,false", "UNCATCHABLE,false", "MISSING,false", "WRONG_CHECK,false", "WRONG_GENERATION,false")
     fun `실시간 여정은 API 조회 시점에도 첫 차량 관측이 유효해야 정상으로 제공한다`(boundary: String, fresh: Boolean) {
         val schedule = schedule(travelMode = ScheduleTravelMode.TRANSIT)
@@ -361,9 +780,10 @@ class ScheduleDepartureEtaServiceTest {
         val schedule = schedule(travelMode = ScheduleTravelMode.TRANSIT)
         val job = job(schedule)
         val checkedAt = queryAt.minusSeconds(60)
+        val departureAt = queryAt.plusSeconds(30)
         val observation = com.noLate.eta.domain.TransitFirstBoardingObservation(
             provider = "seoul-openapi", stationName = "노원", lineName = "4호선",
-            departureAt = checkedAt, readyAt = checkedAt.plusSeconds(120),
+            departureAt = departureAt, readyAt = departureAt.plusSeconds(120),
             expectedBoardingAt = queryAt.plusSeconds(180),
             sourceUpdatedAt = checkedAt, evaluatedAt = checkedAt, trainNumber = "4695",
         )
@@ -373,7 +793,7 @@ class ScheduleDepartureEtaServiceTest {
             com.noLate.eta.domain.TransitServiceClass.LOCAL,
             "사당", "신림", "신도림", queryAt.plusSeconds(240), queryAt.plusSeconds(480), checkedAt,
         )
-        val route = EffectiveTransitRoute("fixture", "a".repeat(64), checkedAt,
+        val route = EffectiveTransitRoute("fixture", "a".repeat(64), departureAt,
             queryAt.plusSeconds(600), 11, listOf(
                 EffectiveTransitRouteSegment(0, EffectiveTransitRouteSegmentKind.SUBWAY, 11,
                     rideTiming = EffectiveTransitRideTiming(
@@ -393,7 +813,7 @@ class ScheduleDepartureEtaServiceTest {
                 trainNumber = table.trainNumber, expectedBoardingAt = table.boardingAt) else observation,
         )
         finish(job, 11, TrafficSource.LIVE_PROVIDER, checkedAt, liveFetchedAt = checkedAt,
-            snapshotSchedule = schedule, recommendedDepartureAt = checkedAt,
+            snapshotSchedule = schedule, recommendedDepartureAt = departureAt,
             predictedArrivalAt = route.arrivalAt,
             effectiveTransitRouteJson = objectMapper.writeValueAsString(snapshot))
         stubVisible(schedule)
@@ -409,13 +829,40 @@ class ScheduleDepartureEtaServiceTest {
             result.failureReason)
         // 읽기에서 오래된 저장 결과나 이미 계획된 알람 시각을 변경하지 않는다.
         assertEquals(route.arrivalAt, job.lastPredictedArrivalAt)
-        assertEquals(checkedAt, job.lastRecommendedDepartureAt)
+        assertEquals(departureAt, job.lastRecommendedDepartureAt)
+    }
+
+    @Test
+    fun `a registered departure never advertises a same-path train that has already left by the alarm`() {
+        val captured = requireNotNull(javaClass.getResourceAsStream("/eta/nowon-platform-dwell-20261203.json"))
+            .use(objectMapper::readTree)
+        val checked = Instant.parse(captured["evaluatedAt"].asText())
+        val alarm = Instant.parse(captured["protectedDeparture"].asText())
+        val route = objectMapper.treeToValue(captured["route"], EffectiveTransitRoute::class.java)
+        val schedule = schedule(startAt = Instant.parse(captured["target"].asText()), travelMode = ScheduleTravelMode.TRANSIT)
+        val job = job(schedule)
+        val snapshot = EffectiveTransitRouteSnapshot(evaluationCheckCount = job.checkCount,
+            evaluationNotificationGeneration = job.notificationGeneration, accepted = false,
+            transitRouteProvenance = TransitRouteProvenance.SELECTED_ROUTE_PRESERVED,
+            transitTimingBasis = TransitTimingBasis.TIMETABLE_ONLY, effectiveTransitRoute = route)
+        finish(job, route.totalMinutes, TrafficSource.TIMETABLE_PROVIDER, checked, liveFetchedAt = checked,
+            failureReason = TrafficFailureReasons.TRANSIT_TRAIN_NOT_YET_OBSERVED,
+            recommendedDepartureAt = alarm, snapshotSchedule = schedule, etaStale = true,
+            effectiveTransitRouteJson = objectMapper.writeValueAsString(snapshot))
+        stubVisible(schedule)
+        whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
+        val status = service(Clock.fixed(checked.plusSeconds(1), ZoneOffset.UTC)).getDepartureStatus(1L, 10L)
+        assertEquals(alarm, status.recommendedDepartureAt)
+        assertNull(status.futureTimetablePrediction)
+        assertNull(status.predictedArrivalAt)
     }
 
     @ParameterizedTest
     @CsvSource("CURRENT,true", "STALE_SOURCE,true", "WRONG_CHECK,false", "WRONG_GENERATION,false",
         "ALTERNATIVE,true", "LEGACY,true", "INCOMPLETE,false", "PAST,false", "API_ERROR,false", "LATE,false", "STALE_SOURCE_LATE,false",
-        "VERIFIED_HORIZON,true", "HORIZON_NO_PLAN,false", "API_ERROR_WITH_PLAN,false")
+        "VERIFIED_HORIZON,true", "HORIZON_NO_PLAN,false", "API_ERROR_WITH_PLAN,false",
+        "QUOTA_WITH_PLAN,true", "QUOTA_NO_PLAN,false", "QUOTA_WITH_PLAN_LATE,false",
+        "QUOTA_WITH_PLAN_OTHER_ROUTE,false", "QUOTA_WITH_PLAN_ALTERNATIVE,false")
     fun `미래 시간표 미리보기는 정상 ETA 및 알람 시각과 분리하고 현재 완전한 평가만 제공한다`(boundary: String, expose: Boolean) {
         val schedule = schedule(travelMode = ScheduleTravelMode.TRANSIT)
         val job = job(schedule)
@@ -430,7 +877,7 @@ class ScheduleDepartureEtaServiceTest {
                 rideTiming = if (boundary == "INCOMPLETE") null else com.noLate.schedule.application.EffectiveTransitRideTiming(
                     table, table.boardingAt, table.arrivalAt, com.noLate.schedule.application.EffectiveTransitRideTimingBasis.TIMETABLE))))
         val provenance = when (boundary) {
-            "ALTERNATIVE" -> TransitRouteProvenance.ODSAY_ALTERNATIVE_ROUTE
+            "ALTERNATIVE", "QUOTA_WITH_PLAN_ALTERNATIVE" -> TransitRouteProvenance.ODSAY_ALTERNATIVE_ROUTE
             "LEGACY" -> null
             else -> TransitRouteProvenance.SELECTED_ROUTE_PRESERVED
         }
@@ -438,21 +885,32 @@ class ScheduleDepartureEtaServiceTest {
             evaluationCheckCount = if (boundary == "WRONG_CHECK") 2 else job.checkCount,
             evaluationNotificationGeneration = if (boundary == "WRONG_GENERATION") 1 else job.notificationGeneration,
             accepted = false, transitRouteProvenance = provenance, transitTimingBasis = TransitTimingBasis.TIMETABLE_ONLY,
-            effectiveTransitRoute = route, lastTimetablePlannedRoute = route.takeIf { boundary in setOf("VERIFIED_HORIZON", "API_ERROR_WITH_PLAN") })
+            effectiveTransitRoute = if (boundary == "QUOTA_WITH_PLAN_OTHER_ROUTE") route.copy(identity = "d".repeat(64)) else route,
+            lastTimetablePlannedRoute = route.takeIf {
+                boundary in setOf("VERIFIED_HORIZON", "API_ERROR_WITH_PLAN") || boundary.startsWith("QUOTA_WITH_PLAN")
+            })
         finish(job, 40, TrafficSource.TIMETABLE_PROVIDER, checkedAt, liveFetchedAt = checkedAt,
             failureReason = when {
                 boundary.startsWith("API_ERROR") -> TrafficFailureReasons.TRANSIT_ARRIVAL_API_ERROR
+                boundary.startsWith("QUOTA") -> TrafficFailureReasons.TRANSIT_ARRIVAL_RATE_LIMITED
                 "HORIZON" in boundary -> TrafficFailureReasons.TRANSIT_ARRIVAL_OUT_OF_HORIZON
                 boundary.startsWith("STALE_SOURCE") -> TrafficFailureReasons.TRANSIT_ARRIVAL_SOURCE_STALE
                 else -> TrafficFailureReasons.TRANSIT_TRAIN_NOT_YET_OBSERVED
             },
-            snapshotSchedule = schedule, etaStale = true,
+            recommendedDepartureAt = departure, snapshotSchedule = schedule, etaStale = true,
             effectiveTransitRouteJson = objectMapper.writeValueAsString(snapshot))
         stubVisible(schedule)
         whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
         val result = service().getDepartureStatus(1L, 10L)
         assertEquals(route.takeIf { expose }, result.futureTimetablePrediction)
         assertEquals(provenance.takeIf { expose }, result.futureTimetableRouteProvenance)
+        val scheduledArrival = service().selectedTimetableArrivalAtDeparture(schedule, job)
+        val selected = expose && provenance == TransitRouteProvenance.SELECTED_ROUTE_PRESERVED
+        assertEquals(arrival.takeIf { selected }, scheduledArrival)
+        val receipt = com.noLate.schedule.domain.ScheduleDepartureStatus(scheduleId = 10L, memberId = 1L)
+        receipt.keepFirstDeparture(queryAt)
+        assertTrue(receipt.freezeEtaSnapshot(job, selectedTimetableArrivalAt = scheduledArrival))
+        assertEquals(if (selected) arrival else queryAt.plusSeconds(40 * 60), receipt.etaSnapshotPredictedArrivalAt)
         assertNull(result.transitRouteProvenance)
         assertTrue(result.stale)
         assertEquals(ScheduleEtaConfidence.LOW, result.confidence)
@@ -605,7 +1063,8 @@ class ScheduleDepartureEtaServiceTest {
         assertEquals(queryAt.minus(5, ChronoUnit.MINUTES).minusSeconds(1), job.nextCheckAt)
         assertEquals(30, result.travelMinutes)
         assertEquals(TrafficSource.SAVED_FALLBACK, result.source)
-        assertEquals(queryAt, result.evaluatedAt)
+        assertEquals(checkedAt, result.evaluatedAt)
+        assertEquals(job.lastRecommendedDepartureAt, result.recommendedDepartureAt)
         assertNull(result.liveFetchedAt)
         assertTrue(result.stale)
         assertNull(result.effectiveTransitRoute)
@@ -1144,6 +1603,84 @@ class ScheduleDepartureEtaServiceTest {
         assertEquals(liveFetchedAt, result.liveFetchedAt)
     }
 
+    @ParameterizedTest
+    @CsvSource("120,true", "121,false")
+    fun `정시 도착 불가 시각은 기반 차량 예보의 신선도가 끝나면 숨긴다`(sourceAge: Long, fresh: Boolean) {
+        val schedule = schedule(travelMode = ScheduleTravelMode.TRANSIT)
+        val job = job(schedule)
+        val evaluatedAt = queryAt.minusSeconds(60)
+        val protectedDepartureAt = evaluatedAt.minusSeconds(30)
+        val arrivalAt = schedule.startAt.plusSeconds(300)
+        val observation = com.noLate.eta.domain.TransitFirstBoardingObservation(
+            provider = "seoul-openapi", stationName = "노원", lineName = "4호선",
+            departureAt = evaluatedAt, readyAt = evaluatedAt.plusSeconds(120),
+            expectedBoardingAt = queryAt.plusSeconds(180), sourceUpdatedAt = queryAt.minusSeconds(sourceAge),
+            evaluatedAt = evaluatedAt, trainNumber = "4695",
+        )
+        val duration = ChronoUnit.MINUTES.between(evaluatedAt, arrivalAt).toInt()
+        val route = EffectiveTransitRoute("odsay", "b".repeat(64), evaluatedAt,
+            arrivalAt, duration, listOf(EffectiveTransitRouteSegment(0, EffectiveTransitRouteSegmentKind.SUBWAY, duration)))
+        val snapshot = EffectiveTransitRouteSnapshot(
+            evaluationCheckCount = job.checkCount, evaluationNotificationGeneration = job.notificationGeneration,
+            accepted = false, transitTimingBasis = TransitTimingBasis.FIRST_BOARDING_REALTIME_FUTURE_TIMETABLE,
+            effectiveTransitRoute = route, firstBoardingObservation = observation,
+        )
+        val savedSnapshot = objectMapper.writeValueAsString(snapshot)
+        finish(job, duration, TrafficSource.LIVE_PROVIDER, evaluatedAt, liveFetchedAt = evaluatedAt,
+            snapshotSchedule = schedule, etaStale = true, recommendedDepartureAt = protectedDepartureAt,
+            failureReason = TrafficFailureReasons.TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE,
+            predictedArrivalAt = arrivalAt, effectiveTransitRouteJson = savedSnapshot)
+        stubVisible(schedule)
+        whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
+
+        val result = service().getDepartureStatus(1L, 10L)
+
+        assertEquals(protectedDepartureAt, result.recommendedDepartureAt)
+        assertEquals(arrivalAt.takeIf { fresh }, result.predictedArrivalAt)
+        assertEquals(false.takeIf { fresh }, result.onTimeArrivalPossible)
+        assertEquals(observation.takeIf { fresh }, result.firstBoardingObservation)
+        assertEquals(if (fresh) TrafficFailureReasons.TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE
+            else TrafficFailureReasons.TRANSIT_ARRIVAL_SOURCE_STALE, result.failureReason)
+        assertTrue(result.stale)
+        assertEquals(ScheduleEtaConfidence.LOW, result.confidence)
+        assertEquals(arrivalAt, job.lastPredictedArrivalAt)
+        assertEquals(savedSnapshot, job.lastEffectiveTransitRouteJson)
+    }
+
+    @ParameterizedTest
+    @CsvSource("2026-11-20T13:06:03Z,FRESH", "2026-11-20T13:06:04Z,MISSED_BOARDING", "2026-11-20T13:06:21Z,EXPIRED")
+    fun `기록된 ODsay 지각 진단은 같은 열차를 탈 수 있는 동안만 도착시각을 노출한다`(readAt: Instant, state: String) {
+        val archive = requireNotNull(javaClass.getResource("/eta/odsay-postdeparture-cadence-evaluation-1.json"))
+        val evaluation = objectMapper.readTree(archive)
+        val targetAt = Instant.parse(evaluation.path("targetArrivalAt").asText())
+        val departureAt = Instant.parse(evaluation.path("recommendedDepartureAt").asText())
+        val arrivalAt = Instant.parse(evaluation.path("predictedArrivalAt").asText())
+        val snapshot = evaluation.path("effectiveSnapshot").toString()
+        val schedule = schedule(startAt = targetAt, travelMode = ScheduleTravelMode.TRANSIT)
+        val job = job(schedule)
+        finish(job, evaluation.path("travelMinutes").asInt(), TrafficSource.LIVE_PROVIDER,
+            Instant.parse(evaluation.path("evaluatedAt").asText()),
+            liveFetchedAt = Instant.parse(evaluation.path("providerFetchedAt").asText()),
+            etaRefreshDueAt = Instant.parse(evaluation.path("etaRefreshDueAt").asText()),
+            snapshotSchedule = schedule, etaStale = true,
+            failureReason = TrafficFailureReasons.TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE,
+            recommendedDepartureAt = departureAt, predictedArrivalAt = arrivalAt, effectiveTransitRouteJson = snapshot)
+        stubVisible(schedule)
+        whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
+
+        val result = service(Clock.fixed(readAt, ZoneOffset.UTC)).getDepartureStatus(1L, 10L)
+
+        assertEquals(departureAt, result.recommendedDepartureAt)
+        assertEquals(arrivalAt.takeIf { state == "FRESH" }, result.predictedArrivalAt)
+        assertEquals(false.takeIf { state == "FRESH" }, result.onTimeArrivalPossible)
+        assertEquals(when (state) {
+            "FRESH" -> TrafficFailureReasons.TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE
+            "MISSED_BOARDING" -> TrafficFailureReasons.TRANSIT_ARRIVAL_UNAVAILABLE
+            else -> TrafficFailureReasons.TRANSIT_ARRIVAL_SOURCE_STALE
+        }, result.failureReason)
+        assertEquals(snapshot, job.lastEffectiveTransitRouteJson)
+    }
+
     @Test
     fun `환승 실패 fallback snapshot은 선택 경로여도 LOW confidence로 노출한다`() {
         val schedule = schedule(travelMode = ScheduleTravelMode.TRANSIT)
@@ -1426,9 +1963,14 @@ class ScheduleDepartureEtaServiceTest {
 
         val result = service().getDepartureStatus(1L, 10L)
 
-        assertEquals(queryAt, result.evaluatedAt)
+        if (invalidBoundary == "EXPIRED") {
+            assertEquals(checkedAt, result.evaluatedAt)
+            assertEquals(job.lastEtaRefreshDueAt, result.etaRefreshDueAt)
+        } else {
+            assertEquals(queryAt, result.evaluatedAt)
+            assertNull(result.etaRefreshDueAt)
+        }
         assertNull(result.nextCheckAt)
-        assertNull(result.etaRefreshDueAt)
         assertNull(result.predictedArrivalAt)
         assertNull(result.onTimeArrivalPossible)
         assertTrue(result.failureReason != TrafficFailureReasons.TRANSIT_ROUTE_TIMING_ESTIMATE_ONLY)
@@ -1706,6 +2248,135 @@ class ScheduleDepartureEtaServiceTest {
     }
 
     @Test
+    fun `자차의 첫 재조회 전에는 저장된 초 단위 출발시각으로 상태와 최초 알림이 일치한다`() {
+        val target = Instant.parse("2026-12-03T23:30:00Z")
+        val savedDeparture = Instant.parse("2026-12-03T22:10:23Z")
+        val route = """{"provider":"tmap","mode":"CAR","minutes":80,"totalDurationSeconds":4777,
+            "routeInfo":{"provider":"tmap","timeBasis":"estimated","totalDurationMinutes":80,
+            "totalDurationSeconds":4777,"departureTime":"$savedDeparture","arrivalTime":"$target"}}"""
+        val schedule = schedule(startAt = target, travelMinutes = 80, departureAt = savedDeparture, routeJson = route)
+        stubVisible(schedule)
+
+        val status = service().getDepartureStatus(1L, 10L)
+
+        assertEquals(savedDeparture, status.recommendedDepartureAt)
+        assertEquals(TrafficSource.SELECTED_ROUTE, status.source)
+        assertTrue(status.stale)
+        assertNull(status.predictedArrivalAt)
+    }
+
+    @Test
+    fun `등록한 일정의 첫 재조회가 예정되면 저장 경로 응답에도 다음 확인 시각을 안내한다`() {
+        val target = queryAt.plusSeconds(18 * 60)
+        val departure = queryAt.minusSeconds(15)
+        val schedule = schedule(startAt = target, departureAt = departure)
+        stubVisible(schedule)
+        val job = SchedulePushJob.create(memberId = 1L, scheduleId = 10L, scheduleAt = target,
+            departureAt = departure, monitorStartAt = departure.minusSeconds(3600), intervalMinutes = 20)
+        whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
+
+        val service = service()
+        val pending = service.getDepartureStatus(1L, 10L)
+        assertEquals(job.nextCheckAt, pending.nextCheckAt)
+        assertTrue(pending.stale)
+        assertNull(pending.liveFetchedAt)
+        job.cancel()
+        assertNull(service.getDepartureStatus(1L, 10L).nextCheckAt)
+    }
+
+    @Test
+    fun `늦게 선택한 ODsay 경로 추정은 같은 약속에서만 저장 시각을 사용한다`() {
+        val target = Instant.parse("2026-12-04T07:11:00Z")
+        val departure = target.minusSeconds(600)
+        val arrival = departure.plusSeconds(18 * 60)
+        val route = objectMapper.readTree("""{"provider":"odsay","source":"api","mode":"TRANSIT","minutes":18,
+            "routeInfo":{"provider":"odsay","timeBasis":"estimated","providerTimeBasis":"route_estimate",
+            "totalDurationMinutes":18,"departureTime":"$departure","arrivalTime":"$arrival","lateEstimateTargetAt":"$target"}}""")
+        val mode = ScheduleTravelMode.TRANSIT
+        assertEquals(departure, SelectedRouteMetadata.guardSavedDeparture(target, departure, 18, mode, route))
+        assertEquals(route, SelectedRouteMetadata.alignOdsayRouteTiming(target, departure, 18, mode, route))
+        val preview = route.deepCopy<com.fasterxml.jackson.databind.node.ObjectNode>().apply {
+            put("providerDepartureAt", departure.minusSeconds(60).toString())
+            put("providerArrivalAt", arrival.minusSeconds(60).toString())
+        }
+        val normalized = requireNotNull(SelectedRouteMetadata.alignOdsayRouteTiming(target, departure, 18, mode, preview))
+        assertFalse(normalized.has("providerDepartureAt"))
+        assertEquals(arrival, Instant.parse(normalized.path("routeInfo").path("arrivalTime").asText()))
+        assertEquals(target, Instant.parse(normalized.path("routeInfo").path("lateEstimateTargetAt").asText()))
+        val reader = service(Clock.fixed(departure.plusSeconds(5), ZoneOffset.UTC))
+        fun read(appointment: Instant) = schedule(startAt = appointment, travelMode = mode, travelMinutes = 18,
+            departureAt = departure, routeJson = route.toString()).let {
+            stubVisible(it)
+            reader.getDepartureStatus(1L, 10L)
+        }
+        val status = read(target)
+        assertEquals(departure, status.recommendedDepartureAt)
+        assertEquals(arrival, status.savedRouteEstimatedArrivalAt)
+        assertNull(status.predictedArrivalAt)
+        assertNull(status.savedTimetableArrivalAt)
+        val scheduled = schedule(startAt = target, travelMode = mode, travelMinutes = 18,
+            departureAt = departure, routeJson = route.toString())
+        val recheck = job(scheduled)
+        finish(recheck, 18, TrafficSource.TIMETABLE_PROVIDER, departure.plusSeconds(3), liveFetchedAt = departure.plusSeconds(2),
+            snapshotSchedule = scheduled, recommendedDepartureAt = departure, etaStale = true,
+            failureReason = TrafficFailureReasons.TRANSIT_ARRIVAL_RATE_LIMITED)
+        whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(recheck)
+        val unavailable = read(target)
+        assertEquals(TrafficSource.TIMETABLE_PROVIDER, unavailable.source)
+        assertEquals(arrival, unavailable.savedRouteEstimatedArrivalAt)
+        assertNull(unavailable.predictedArrivalAt)
+        assertNull(unavailable.futureTimetablePrediction)
+        val changed = target.minusSeconds(60)
+        assertEquals(changed.minusSeconds(18 * 60), SelectedRouteMetadata.guardSavedDeparture(changed, departure, 18, mode, route))
+        assertNull(read(changed).savedRouteEstimatedArrivalAt)
+    }
+
+    @Test
+    fun `첫 교통 재조회 전에 이미 늦은 자차 일정은 선택한 TMAP 경로의 두 시각을 보존한다`() {
+        val input = objectMapper.readTree(requireNotNull(javaClass.getResource("/eta/dongjak-1346-saved-driving-input.json")))
+        val departure = Instant.parse(input.path("departure").asText())
+        val target = Instant.parse(input.path("appointment").asText())
+        val road = input.path("route")
+        val arrival = Instant.parse(road.path("routeInfo").path("arrivalTime").asText())
+        val route = road.toString()
+        val saved = schedule(startAt = target, travelMinutes = 35, departureAt = departure, routeJson = route)
+        stubVisible(saved)
+        val reader = service(Clock.fixed(departure.plusSeconds(16), ZoneOffset.UTC))
+
+        val status = reader.getDepartureStatus(1L, 10L)
+        assertEquals(TrafficSource.SELECTED_ROUTE, status.source)
+        assertTrue(status.stale)
+        assertEquals(departure, status.recommendedDepartureAt)
+        assertEquals(arrival, status.predictedArrivalAt)
+        assertEquals(false, status.onTimeArrivalPossible)
+
+        val onTime = schedule(startAt = arrival, travelMinutes = 35, departureAt = departure, routeJson = route)
+        stubVisible(onTime)
+        val onTimeStatus = service(Clock.fixed(departure.minusSeconds(30), ZoneOffset.UTC)).getDepartureStatus(1L, 10L)
+        assertEquals(departure, onTimeStatus.recommendedDepartureAt)
+        assertEquals(arrival, onTimeStatus.predictedArrivalAt)
+        assertEquals(true, onTimeStatus.onTimeArrivalPossible)
+
+        val inconsistent = route.replace("05:08:14.218Z", "05:09:14.218Z")
+        stubVisible(schedule(startAt = target, travelMinutes = 35, departureAt = departure, routeJson = inconsistent))
+        val fallback = reader.getDepartureStatus(1L, 10L)
+        assertEquals(target.minusSeconds(35 * 60), fallback.recommendedDepartureAt)
+        assertNull(fallback.predictedArrivalAt)
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = [4740L, 4801L])
+    fun `자차의 저장 출발이 일정의 소요 분과 맞지 않으면 현재 약속 시각에서 다시 계산한다`(savedSeconds: Long) {
+        val target = queryAt.plusSeconds(7200)
+        val schedule = schedule(startAt = target, travelMinutes = 80, departureAt = target.minusSeconds(savedSeconds))
+        stubVisible(schedule)
+
+        val status = service().getDepartureStatus(1L, 10L)
+
+        assertEquals(target.minusSeconds(4800), status.recommendedDepartureAt)
+    }
+
+    @Test
     fun `재조회 전 ODsay 출발 안내에 일치하는 초 단위 추정을 유지한다`() {
         val target = queryAt.plus(2, ChronoUnit.HOURS)
         val expectedDeparture = target.minusSeconds(877)
@@ -1784,9 +2455,13 @@ class ScheduleDepartureEtaServiceTest {
         val result = service().getDepartureStatus(1L, 10L)
 
         assertEquals(departure, result.recommendedDepartureAt)
+        assertEquals(arrival, result.savedTimetableArrivalAt)
+        assertNull(result.predictedArrivalAt)
         assertEquals(30, result.travelMinutes)
         assertEquals(TrafficSource.SELECTED_ROUTE, result.source)
         assertNull(result.liveFetchedAt)
+        val afterDeparture = service(Clock.fixed(departure.plusSeconds(1), ZoneOffset.UTC))
+        assertNull(afterDeparture.getDepartureStatus(1L, 10L).savedTimetableArrivalAt)
     }
 
     @Test
@@ -1936,6 +2611,28 @@ class ScheduleDepartureEtaServiceTest {
         assertEquals(schedule.startAt.minus(30, ChronoUnit.MINUTES), result.recommendedDepartureAt)
         assertEquals(queryAt, result.evaluatedAt)
         assertNull(result.liveFetchedAt)
+    }
+
+    @Test
+    fun `terminal push failure retains a confirmed one-time ETA without extending its observation`() {
+        for (mode in listOf(ScheduleTravelMode.CAR, ScheduleTravelMode.TRANSIT)) {
+            val schedule = schedule(travelMode = mode, routeJson = """{"arrivalLeadMinutes":10}""")
+            val job = job(schedule).apply { enableSingleDepartureCheck() }
+            val arrival = schedule.startAt.minusSeconds(600)
+            val departure = arrival.minusSeconds(19 * 60)
+            finish(job, 19, TrafficSource.LIVE_PROVIDER, queryAt, liveFetchedAt = queryAt,
+                snapshotSchedule = schedule, recommendedDepartureAt = departure, predictedArrivalAt = arrival)
+            job.fail("push transport unavailable")
+            setField(job, "checkCount", 0)
+            setField(job, "lastEtaRefreshDueAt", null)
+            stubVisible(schedule)
+            whenever(pushJobRepository.findByScheduleIdAndMemberId(10L, 1L)).thenReturn(job)
+            val status = service().getDepartureStatus(1L, 10L)
+            assertEquals(departure, status.recommendedDepartureAt)
+            assertEquals(arrival, status.predictedArrivalAt)
+            assertEquals(queryAt, status.etaRefreshDueAt)
+            assertNull(status.nextCheckAt)
+        }
     }
 
     @Test
@@ -2163,13 +2860,13 @@ class ScheduleDepartureEtaServiceTest {
         )
     }
 
-    private fun service() = ScheduleDepartureEtaService(
+    private fun service(readClock: Clock = clock) = ScheduleDepartureEtaService(
         scheduleRepository = scheduleRepository,
         travelPlanRepository = travelPlanRepository,
         pushJobRepository = pushJobRepository,
         scheduleAccessPolicy = scheduleAccessPolicy,
         objectMapper = objectMapper,
-        clock = clock,
+        clock = readClock,
     )
 
     private fun job(

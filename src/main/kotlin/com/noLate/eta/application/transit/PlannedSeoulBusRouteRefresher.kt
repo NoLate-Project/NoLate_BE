@@ -209,12 +209,15 @@ class PlannedSeoulBusRouteRefresher(
         val bus = segments[busIndex]
         val busTiming = requireNotNull(bus.busRidePrediction)
         val egress = segments.drop(busIndex + 1)
-        val retryMissedBus = pendingTransferFailure && previousUpdate?.routeIdentity == route.identity &&
-            previousUpdate.failure == PlannedTransitTimingFailure.TRANSFER_RECONNECTION_UNAVAILABLE
-        // 기존 버스를 놓쳤다면 그 승차시각 이후에도 열차 하차와 다음 버스의 예보를 대조한다.
-        if (at >= busTiming.boardingAt && !retryMissedBus) {
-            if (pendingTransferFailure) return null
-            return refreshFinalBus(route, journey, segments, at)
+        val prior = previousUpdate?.takeIf { it.routeIdentity == route.identity }
+        val retryMissedBus = pendingTransferFailure && prior?.failure == PlannedTransitTimingFailure.TRANSFER_RECONNECTION_UNAVAILABLE
+        val pastBusBoarding = at >= busTiming.boardingAt
+        if (pastBusBoarding && pendingTransferFailure && !retryMissedBus) return null
+        val mayFollowOriginalBus = pastBusBoarding && !pendingTransferFailure
+        fun followOriginalBus(railEvidence: PlannedTransitRouteUpdate? = prior): Refresh? {
+            val direct = refreshFinalBus(route, journey, segments, at) ?: return null
+            return direct.copy(update = direct.update.copy(reportedBoardings = railEvidence?.reportedBoardings.orEmpty(),
+                reportedAlightings = railEvidence?.reportedAlightings.orEmpty()))
         }
 
         fun railPrefix(plan: EffectiveTransitRoute): EffectiveTransitRoute {
@@ -223,22 +226,35 @@ class PlannedSeoulBusRouteRefresher(
             val arrival = requireNotNull(prefix.last().rideTiming).predictedArrivalAt
             return plan.copy(segments = prefix, arrivalAt = arrival, totalMinutes = minutes(plan.departureAt, arrival))
         }
-        if (!journey.matches(departurePlan)) return null
+        if (!journey.matches(departurePlan)) return if (mayFollowOriginalBus) followOriginalBus() else null
         val rail = railPrefix(route)
-        val refreshed = railRouteRefresher?.refresh(rail, at, railPrefix(departurePlan), previousUpdate,
-            endsAtTransfer = true) ?: return null
-        if (refreshed.failure != null) return Refresh(refreshed, journey)
-        fun preserveRailRecords(): Refresh = Refresh(previousUpdate?.copy(reportedBoardings = refreshed.reportedBoardings,
-            reportedAlightings = refreshed.reportedAlightings) ?: refreshed, journey)
-        val inbound = railTransferArrival(rail, refreshed, at)
-            ?: return if (refreshed.route == null) preserveRailRecords() else null
-        val updatedRail = inbound.route
-        val railArrival = updatedRail.arrivalAt
         val transfer = segments.subList(rail.segments.size, busIndex)
-        val walk = walkingSeconds(transfer).takeIf { it > 0 } ?: return null
-        val ready = railArrival.plusSeconds(walk)
+        val walk = walkingSeconds(transfer).takeIf { it > 0 }
+            ?: return if (mayFollowOriginalBus) followOriginalBus() else null
         val margin = maxOf(boardingBufferSeconds, transferEvaluator.requiredTransferMarginSeconds,
             bus.transferTiming?.requiredMarginSeconds ?: 0L)
+        val knownAlighting = prior?.reportedAlightings?.singleOrNull { it.matches(rail, rail.segments.last(), at) }
+        // Once a matching past report established that the original connection was possible, follow that bus.
+        if (mayFollowOriginalBus && knownAlighting != null &&
+            knownAlighting.sourceUpdatedAt.plusSeconds(walk + margin) <= busTiming.boardingAt) return followOriginalBus()
+
+        // The first evidence of a missed bus can arrive after the scheduled bus boarding time.
+        val refreshed = railRouteRefresher?.refresh(rail, at, railPrefix(departurePlan), prior,
+            endsAtTransfer = true) ?: return if (mayFollowOriginalBus) followOriginalBus() else null
+        if (refreshed.failure != null) return Refresh(refreshed, journey)
+        fun preserveRailRecords(): Refresh = Refresh(prior?.copy(reportedBoardings = refreshed.reportedBoardings,
+            reportedAlightings = refreshed.reportedAlightings) ?: refreshed, journey)
+        val inbound = railTransferArrival(rail, refreshed, at)
+        if (inbound == null) {
+            return (if (mayFollowOriginalBus) followOriginalBus(refreshed) else null)
+                ?: refreshed.takeIf { it.route == null }?.let { preserveRailRecords() }
+        }
+        val updatedRail = inbound.route
+        val railArrival = updatedRail.arrivalAt
+        val ready = railArrival.plusSeconds(walk)
+        if (mayFollowOriginalBus && busTiming.boardingAt >= ready.plusSeconds(margin)) {
+            return followOriginalBus(refreshed) ?: refreshed.takeIf { it.route == null }?.let { preserveRailRecords() }
+        }
         val connection = findConnection(binding.service, ready.plusSeconds(margin), railArrival, inbound.forecastSourceAt, at)
         if (connection == null) {
             return when {

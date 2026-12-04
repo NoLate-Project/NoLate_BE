@@ -60,12 +60,15 @@ class TransitArrivalService(
 
     private data class StationTrainKey(val provider: String, val line: String, val station: String, val direction: String, val train: String)
 
+    private data class StationTrainObservation(
+        val row: TransitArrivalDto,
+        val sourceAt: Instant?,
+        val conflicting: Boolean = false,
+    )
+
     private fun distinctStationTrainObservations(rows: List<TransitArrivalDto>): List<TransitArrivalDto> {
         val index = mutableMapOf<StationTrainKey, Int>()
-        val distinct = mutableListOf<TransitArrivalDto>()
-        fun received(row: TransitArrivalDto): Instant? = row.sourceUpdatedAt?.let {
-            runCatching { Instant.parse(it) }.getOrNull()
-        }
+        val distinct = mutableListOf<StationTrainObservation>()
         for (row in rows) {
             val line = row.subwayLineId?.trim()?.takeIf(String::isNotEmpty)
             val station = row.subwayStationId?.trim()?.takeIf(String::isNotEmpty)
@@ -75,14 +78,25 @@ class TransitArrivalService(
                 StationTrainKey(row.provider, line, station, direction, train)
             } else null
             val previous = key?.let(index::get)
+            val sourceAt = row.sourceUpdatedAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
             if (previous == null) {
                 key?.let { index[it] = distinct.size }
-                distinct += row
-            } else if (received(row)?.let { it > (received(distinct[previous]) ?: Instant.MIN) } == true) {
-                distinct[previous] = row
+                distinct += StationTrainObservation(row, sourceAt)
+                continue
+            }
+            val old = distinct[previous]
+            if (sourceAt != null && (old.sourceAt == null || sourceAt > old.sourceAt)) {
+                distinct[previous] = StationTrainObservation(row, sourceAt)
+            } else if (sourceAt != null && sourceAt == old.sourceAt && !old.conflicting) {
+                // Rows published at the same instant have no ordering that resolves a conflicting prediction.
+                if (row.arrivalStatus != old.row.arrivalStatus || row.expectedAt != old.row.expectedAt ||
+                    row.waitSeconds != old.row.waitSeconds
+                ) {
+                    distinct[previous] = old.copy(conflicting = true)
+                }
             }
         }
-        return distinct
+        return distinct.mapNotNull { observation -> observation.row.takeUnless { observation.conflicting } }
     }
 
     /** 기존 목록 API는 fail-soft를 유지하되 ETA에서는 호출 실패와 정상 빈 목록을 구분한다. */

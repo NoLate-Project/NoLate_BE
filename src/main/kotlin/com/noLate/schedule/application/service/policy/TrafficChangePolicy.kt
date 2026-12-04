@@ -18,6 +18,17 @@ class TrafficChangePolicy {
         .ofPattern("HH:mm")
         .withZone(ZoneId.of("Asia/Seoul"))
 
+    fun savedLateDepartureReminder(scheduleTitle: String, appointment: Instant, arrival: Instant): SchedulePushMessage {
+        val arrivalDay = arrival.atZone(timeFormatter.zone).toLocalDate()
+        val datePrefix = if (arrivalDay == appointment.atZone(timeFormatter.zone).toLocalDate()) ""
+            else "${arrivalDay.monthValue}월 ${arrivalDay.dayOfMonth}일 "
+        return SchedulePushMessage(
+            title = "지금 출발하세요",
+            body = "'${scheduleTitle.trim().ifBlank { "일정" }}' · ${datePrefix}${timeFormatter.format(arrival)} 도착 예상 · 약속 ${timeFormatter.format(appointment)} · 등록한 경로",
+            trafficChangeMinutes = null,
+        )
+    }
+
     /**
      * Native alarms are scheduled before their boundary and therefore cannot embed a future traffic
      * delta. Keeping the canonical boundary copy in this policy makes native and visible fallback
@@ -126,7 +137,7 @@ class TrafficChangePolicy {
                 DepartureReminderDecision.AFTER_DEPARTURE_3 ->
                     "출발 확인이 필요해요" to "'$titleText'에 늦지 않으려면 지금 출발해야 해요.$trafficChange"
                 DepartureReminderDecision.AFTER_DEPARTURE_7 ->
-                    "늦을 수 있어요" to "'$titleText' 출발 확인이 없어요. 아직 출발 전이면 바로 출발하세요.$trafficChange"
+                    "출발하셨나요?" to "'$titleText' 출발 확인이 없어요. 아직 출발 전이면 바로 출발하세요.$trafficChange"
                 DepartureReminderDecision.BEFORE_SCHEDULE_3 ->
                     "곧 일정 시작이에요" to "'$titleText' 시작까지 3분 남았어요. 이동 중인지 확인해 주세요.$trafficChange"
                 DepartureReminderDecision.BEFORE_SCHEDULE_1 ->

@@ -9,6 +9,13 @@ import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneId
 
+data class SavedLateTransitEstimate(val target: Instant, val departureAt: Instant, val arrivalAt: Instant, val travelMinutes: Int) {
+    fun matches(appointment: Instant, departure: Instant?, minutes: Int?) =
+        target == appointment && departureAt == departure && travelMinutes == minutes
+}
+
+data class SavedDrivingEstimate(val departureAt: Instant, val arrivalAt: Instant, val travelMinutes: Int)
+
 /**
  * 여러 FE 버전이 저장한 선택 경로 JSON에서 provider 재조회에 필요한 최소 메타데이터를
  * 복원한다. 원본 JSON은 [TrafficRequest.selectedRouteJson]으로 그대로 유지한다.
@@ -22,7 +29,13 @@ data class SelectedRouteMetadata(
     val odsayTimetable: SavedOdsayTimetable? = null,
     val odsayEstimatedDurationSeconds: Long? = null,
     val odsayBusPreview: SavedOdsayBusPreview? = null,
+    val drivingEstimate: SavedDrivingEstimate? = null,
+    val lateTransitEstimate: SavedLateTransitEstimate? = null,
+    val arrivalLeadMinutes: Int = 0,
+    val providerCheckedAt: Instant? = null,
 ) {
+    fun arrivalTarget(appointment: Instant): Instant = appointment.minusSeconds(arrivalLeadMinutes * 60L)
+
     internal fun odsayEstimatedDepartureAt(target: Instant, minutes: Int): Instant? = odsayEstimatedDurationSeconds
         ?.takeIf { roundedMinutes(it) == minutes.toLong() }
         ?.let(target::minusSeconds)
@@ -43,11 +56,15 @@ data class SelectedRouteMetadata(
                 val root = objectMapper.readTree(routeJson)
                 val timetable = extractOdsayTimetable(root).takeIf { travelMode == ScheduleTravelMode.TRANSIT }
                 SelectedRouteMetadata(
+                    arrivalLeadMinutes = leadMinutes(root),
+                    providerCheckedAt = runCatching { Instant.parse(root.path("providerCheckedAt").asText()) }.getOrNull(),
                     travelMinutes = timetable?.travelMinutes?.takeIf {
                         EtaTravelTimePolicy.isValid(it, maxTravelMinutes)
                     } ?: extractTravelMinutes(root, maxTravelMinutes),
                     anchoredDepartureAt = extractAnchoredDeparture(root),
                     routeOption = extractRouteOption(root),
+                    lateTransitEstimate = if (travelMode == ScheduleTravelMode.TRANSIT) extractLateTransitEstimate(root) else null,
+                    drivingEstimate = if (travelMode == ScheduleTravelMode.CAR) extractDrivingEstimate(root) else null,
                     transitItineraryJson = extractTransitItinerary(root, travelMode)?.toString(),
                     routeSegments = extractRouteSegments(root, travelMode),
                     odsayTimetable = timetable,
@@ -61,6 +78,11 @@ data class SelectedRouteMetadata(
             }.getOrElse {
                 SelectedRouteMetadata(routeSegments = fallbackRouteSegments(travelMode))
             }
+        }
+
+        internal fun leadMinutes(route: JsonNode?): Int {
+            val value = route?.get("arrivalLeadMinutes") ?: return 0
+            return value.takeIf { it.isIntegralNumber && it.canConvertToInt() }?.asInt()?.takeIf { it in 0..60 } ?: 0
         }
 
         internal fun extractAnchoredDeparture(root: JsonNode): Instant? = runCatching {
@@ -84,21 +106,24 @@ data class SelectedRouteMetadata(
             travelMode: ScheduleTravelMode?,
             route: JsonNode?,
         ): Instant? {
+            val deadline = target.minusSeconds(leadMinutes(route) * 60L)
             if (travelMode != ScheduleTravelMode.TRANSIT) return saved
-            if (saved != null && saved < target && route?.let(::extractAnchoredDeparture) == saved) return saved
-            route?.let(::extractOdsayTimetable)?.departureIfCompatible(target, saved, travelMinutes)?.let { return it }
-            route?.let(::extractOdsayBusPreview)?.takeIf { it.matches(target, saved, travelMinutes) }
+            if (saved != null && saved < deadline && route?.let(::extractAnchoredDeparture) == saved) return saved
+            route?.let(::extractOdsayTimetable)?.departureIfCompatible(deadline, saved, travelMinutes)?.let { return it }
+            route?.let(::extractOdsayBusPreview)?.takeIf { it.matches(deadline, saved, travelMinutes) }
                 ?.let { return it.departureAt }
-            route?.let { originalOdsayBusEstimateForChangedTarget(it, target) }?.let {
-                return target.minusSeconds(it)
+            route?.let(::extractLateTransitEstimate)?.takeIf { it.matches(deadline, saved, travelMinutes) }
+                ?.let { return it.departureAt }
+            route?.let { originalOdsayBusEstimateForChangedTarget(it, deadline) }?.let {
+                return deadline.minusSeconds(it)
             }
             route?.let(::extractOdsayEstimateSeconds)?.takeIf { roundedMinutes(it) == travelMinutes?.toLong() }?.let {
-                val estimate = target.minusSeconds(it)
+                val estimate = deadline.minusSeconds(it)
                 return saved?.let { minOf(it, estimate) } ?: estimate
             }
             if (saved == null) return null
-            val estimate = travelMinutes?.takeIf { it > 0 }?.let { target.minusSeconds(it.toLong() * 60) }
-            return if (estimate != null) minOf(saved, estimate) else saved.takeIf { it < target }
+            val estimate = travelMinutes?.takeIf { it > 0 }?.let { deadline.minusSeconds(it.toLong() * 60) }
+            return if (estimate != null) minOf(saved, estimate) else saved.takeIf { it < deadline }
         }
 
         /** Publish the same appointment timeline in both the schedule and its selected ODsay route. */
@@ -109,23 +134,25 @@ data class SelectedRouteMetadata(
             travelMode: ScheduleTravelMode?,
             route: JsonNode?,
         ): JsonNode? {
+            val deadline = target.minusSeconds(leadMinutes(route) * 60L)
             if (travelMode != ScheduleTravelMode.TRANSIT || route !is ObjectNode || route.has("intercityJourney"))
                 return route
             val info = route.get("routeInfo") ?: route
             if (info !is ObjectNode || info.path("provider").asText() != "odsay") return route
-            if (extractOdsayTimetable(route)?.matches(target, departure, travelMinutes) == true ||
-                extractOdsayBusPreview(route)?.matches(target, departure, travelMinutes) == true) return route
+            if (extractOdsayTimetable(route)?.matches(deadline, departure, travelMinutes) == true ||
+                extractOdsayBusPreview(route)?.matches(deadline, departure, travelMinutes) == true) return route
+            val lateEstimate = extractLateTransitEstimate(route)?.takeIf { it.matches(deadline, departure, travelMinutes) }
 
             val preciseSeconds = extractOdsayEstimateSeconds(route)?.takeIf { roundedMinutes(it) == travelMinutes?.toLong() }
             val minutes = travelMinutes?.takeIf { EtaTravelTimePolicy.isValid(it, EtaTravelTimePolicy.DEFAULT_MAX_TRAVEL_MINUTES) }
             val seconds = preciseSeconds ?: minutes?.toLong()?.times(60)
-            val arrival = seconds?.let { departure?.plusSeconds(it) }?.takeIf { it <= target }
+            val arrival = lateEstimate?.arrivalAt ?: seconds?.let { departure?.plusSeconds(it) }?.takeIf { it <= deadline }
             fun hasClock(node: JsonNode, key: String, time: Instant?) =
                 runCatching { Instant.parse(node.path(key).asText()) == time }.getOrDefault(false)
             if (info.path("timeBasis").asText() == "estimated" &&
                 info.path("providerTimeBasis").asText() == "route_estimate" &&
                 !route.hasNonNull("odsayTimetablePreview") && !route.hasNonNull("odsayBusPreview") &&
-                !info.hasNonNull("busPreviewObservation") &&
+                !info.hasNonNull("busPreviewObservation") && (!info.hasNonNull("lateEstimateTargetAt") || lateEstimate != null) &&
                 arrival != null && departure != null &&
                 hasClock(info, "departureTime", departure) && hasClock(info, "arrivalTime", arrival) &&
                 (!route.hasNonNull("transitDepartureAt") || hasClock(route, "transitDepartureAt", departure)) &&
@@ -140,6 +167,7 @@ data class SelectedRouteMetadata(
             normalizedInfo.put("providerTimeBasis", "route_estimate")
             normalizedInfo.put("timeBasis", "estimated")
             normalizedInfo.remove("busPreviewObservation")
+            if (lateEstimate == null) normalizedInfo.remove("lateEstimateTargetAt")
             normalizedInfo.put("departureTime", departure?.takeIf { arrival != null }?.toString().orEmpty())
             normalizedInfo.put("arrivalTime", arrival?.toString().orEmpty())
             if (minutes != null) normalizedInfo.put("totalDurationMinutes", minutes)
@@ -201,6 +229,43 @@ data class SelectedRouteMetadata(
         }.getOrNull()
 
         private fun roundedMinutes(seconds: Long): Long = (seconds - 1) / 60 + 1
+
+        private fun extractLateTransitEstimate(root: JsonNode): SavedLateTransitEstimate? = runCatching {
+            val info = root.path("routeInfo")
+            if (!info.hasNonNull("lateEstimateTargetAt") || root.path("provider").asText() != "odsay" ||
+                root.path("source").asText() != "api" || root.path("mode").asText() != "TRANSIT" ||
+                root.hasNonNull("intercityJourney") || root.hasNonNull("odsayBusPreview") ||
+                root.hasNonNull("odsayTimetablePreview") || info.path("provider").asText() != "odsay" ||
+                info.path("timeBasis").asText() != "estimated" || info.path("providerTimeBasis").asText() != "route_estimate" ||
+                info.hasNonNull("busPreviewObservation")) return@runCatching null
+            val minutes = info.path("totalDurationMinutes")
+            if (!minutes.isIntegralNumber || !minutes.canConvertToInt() || root.path("minutes") != minutes ||
+                !EtaTravelTimePolicy.isValid(minutes.asInt(), EtaTravelTimePolicy.DEFAULT_MAX_TRAVEL_MINUTES)) return@runCatching null
+            val seconds = if (info.hasNonNull("totalDurationSeconds")) extractOdsayEstimateSeconds(root) ?: return@runCatching null
+                else minutes.asLong() * 60
+            val departure = Instant.parse(info.path("departureTime").asText())
+            val arrival = Instant.parse(info.path("arrivalTime").asText())
+            val target = Instant.parse(info.path("lateEstimateTargetAt").asText())
+            if (departure >= target || arrival <= target || departure.plusSeconds(seconds) != arrival) return@runCatching null
+            SavedLateTransitEstimate(target, departure, arrival, minutes.asInt())
+        }.getOrNull()
+
+        private fun extractDrivingEstimate(root: JsonNode): SavedDrivingEstimate? = runCatching {
+            val info = root.path("routeInfo")
+            if (root.path("provider").asText() != "tmap" || root.path("source").asText() != "api" ||
+                root.path("mode").asText() != "CAR" || info.path("provider").asText() != "tmap" ||
+                info.path("timeBasis").asText() != "estimated") return@runCatching null
+            val seconds = info.path("totalDurationSeconds")
+            val minutes = info.path("totalDurationMinutes")
+            if (!seconds.isIntegralNumber || !seconds.canConvertToLong() || seconds.asLong() <= 0 ||
+                !minutes.isIntegralNumber || !minutes.canConvertToInt() ||
+                roundedMinutes(seconds.asLong()) != minutes.asLong() || root.path("minutes") != minutes ||
+                (root.has("totalDurationSeconds") && root.path("totalDurationSeconds") != seconds)) return@runCatching null
+            val departure = Instant.parse(info.path("departureTime").asText())
+            val arrival = Instant.parse(info.path("arrivalTime").asText())
+            if (Duration.between(departure, arrival) != Duration.ofSeconds(seconds.asLong())) return@runCatching null
+            SavedDrivingEstimate(departure, arrival, minutes.asInt())
+        }.getOrNull()
 
         /**
          * The preview duration includes the actual waits and is rounded up only for display.

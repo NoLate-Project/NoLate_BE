@@ -1,13 +1,19 @@
 package com.noLate.journey.automatic
 
 import com.fasterxml.jackson.databind.node.ObjectNode
+import com.noLate.eta.application.port.TransitTimetableProvider
+import com.noLate.eta.application.port.TransitTimetableQuery
+import com.noLate.eta.domain.TransitLegTimetable
 import com.noLate.journey.application.*
+import com.noLate.journey.infrastructure.SavedScheduleSubwayTrainRun
 import com.noLate.global.error.BusinessException
 import com.noLate.transit.domain.*
 import com.noLate.transit.infrastructure.SeoulMetroShortestPath
 import com.noLate.transit.infrastructure.SeoulMetroShortestPathClient
 import com.noLate.transit.infrastructure.SeoulMetroStationCoordinateCatalog
+import com.noLate.transit.infrastructure.SeoulMetroTrainRun
 import org.junit.jupiter.api.Test
+import org.mockito.kotlin.mock
 import java.nio.charset.Charset
 import kotlin.test.*
 
@@ -129,6 +135,67 @@ class LiveOfficialSubwayServicePatternCatalogTest {
         val verifier = LiveJourneySubwayDeviceAdmissionVerifier(catalog)
         assertEquals(3, verifier.verify(transfer, 3).subwayLegIndex)
         for (index in listOf(0, 1, 2, 5)) assertFailsWith<BusinessException> { verifier.verify(transfer, index) }
+    }
+
+    @Test fun `opposite ring shortcut uses only a corroborated train in the saved direction`() {
+        val shortcut = path(listOf(stations.first(), stations.last()), "내선")
+        fun catalog(runDirection: Int) = LiveOfficialSubwayServicePatternCatalog({ query ->
+            if (query.stationValueType == SeoulMetroShortestPathClient.StationValueType.NAME)
+                path(stations.take(3)) else shortcut
+        }, ::coordinates, clock) { _, _, _ -> SeoulMetroTrainRun(stations, 2, runDirection) }
+
+        assertEquals(2, LiveJourneySubwayDeviceAdmissionVerifier(catalog(1)).verify(snapshot(), 1).stationCount)
+        assertNull(catalog(0).resolve(snapshot(), 1))
+    }
+
+    @Test fun `device admission resolves the ring direction from the next saved station`() {
+        val route = snapshot { root ->
+            val leg = root.path("transitLegs")[1] as ObjectNode
+            leg.put("serviceClass", "LOCAL")
+            val stops = leg.putArray("passStops")
+            stations.take(3).forEach { stops.addObject().put("name", it.name) }
+        }
+        val queries = mutableListOf<TransitTimetableQuery>()
+        val timetable = object : TransitTimetableProvider {
+            override fun findRides(query: TransitTimetableQuery): List<TransitLegTimetable> {
+                queries.add(query)
+                return emptyList()
+            }
+        }
+        val runs = SavedScheduleSubwayTrainRun(mock(), mock(), mock(), f.mapper)
+        assertNull(runs.resolveStationOrder(route, 1, clock.instant(), timetable))
+        assertNull(queries.single().directionCode)
+        assertEquals("역삼", queries.single().nextStopName)
+    }
+
+    @Test fun `an independent official run can verify saved stops without selecting a train for live tracking`() {
+        val tracking = LiveOfficialSubwayServicePatternCatalog({ error("path unavailable") }, ::coordinates, clock) { _, _, _ -> null }
+        val admission = tracking.forDeviceAdmission { _, _, _ -> SeoulMetroTrainRun(stations, 2, 1) }
+        assertEquals(2, LiveJourneySubwayDeviceAdmissionVerifier(admission).verify(snapshot(), 1).stationCount)
+        assertNull(tracking.resolve(snapshot(), 1))
+        val wrongOrder = tracking.forDeviceAdmission { _, _, _ -> SeoulMetroTrainRun(stations.reversed(), 2, 1) }
+        assertNull(wrongOrder.resolve(snapshot(), 1))
+    }
+
+    @Test fun `unavailable path uses the schedule train only after all saved stops and coordinates match`() {
+        var reads = 0
+        val fallback = LiveOfficialSubwayServicePatternCatalog({ error("path unavailable") }, ::coordinates, clock) { route, index, _ ->
+            assertNotNull(route.owner)
+            assertEquals(1, index)
+            reads++
+            SeoulMetroTrainRun(stations, 2, 1)
+        }
+        assertEquals(2, LiveJourneySubwayDeviceAdmissionVerifier(fallback).verify(snapshot(), 1).stationCount)
+        val displaced = snapshot { route ->
+            val stops = route.path("transitLegs")[1].path("navigationEvidence").path("stopOccurrences")
+            (stops[1].path("coord") as ObjectNode).put("lat", 37.60)
+        }
+        assertNull(fallback.resolve(displaced, 1))
+        assertEquals(2, reads)
+        val contradictory = LiveOfficialSubwayServicePatternCatalog({ path(stations.reversed()) }, ::coordinates, clock) { _, _, _ ->
+            fail("A conflicting official route must not be replaced")
+        }
+        assertNull(contradictory.resolve(snapshot(), 1))
     }
 
     @Test fun `a changed official direction or saved stop cannot reach train provider`() {

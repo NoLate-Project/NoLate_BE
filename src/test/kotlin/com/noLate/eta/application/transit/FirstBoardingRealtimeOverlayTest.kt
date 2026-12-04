@@ -162,6 +162,21 @@ class FirstBoardingRealtimeOverlayTest {
     }
 
     @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `같은 열차의 신선한 출발 보고가 더 오래된 카운트다운을 무효화한다`(freshDeparture: Boolean) {
+        val forecast = canonicalArrival().copy(sourceUpdatedAt = evaluatedAt.minusSeconds(20).toString())
+        val departure = forecast.copy(arrivalStatus = TransitArrivalStatus.DEPARTED, expectedAt = null,
+            sourceUpdatedAt = evaluatedAt.minusSeconds(if (freshDeparture) 10 else 121).toString())
+        whenever(arrivalService.getSubwayArrivalsForEta(any(), anyOrNull(), anyOrNull(), anyOrNull(), any()))
+            .thenReturn(listOf(forecast, departure))
+        val overlay = FirstBoardingRealtimeOverlay(arrivalService, Clock.fixed(evaluatedAt, ZoneOffset.UTC))
+        val journey = timedCanonicalJourney()
+        assertEquals(!freshDeparture, overlay.resolve(journey, evaluatedAt, 1440).firstBoardingObservation != null)
+        assertEquals(!freshDeparture,
+            overlay.observeTimetableCandidate(journey, requireNotNull(journey.rideLegs.first().timetable), evaluatedAt) != null)
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = ["future", "freshPassedTrain", "freshDepartedTrain", "stalePassedTrain",
         "stale", "unverified", "badSource", "empty", "wrongDirection", "wrongClass", "badIdentity", "past"])
     fun `미래 동일 열차 미관측은 API 실패 및 원천 freshness 거절과 구분한다`(case: String) {

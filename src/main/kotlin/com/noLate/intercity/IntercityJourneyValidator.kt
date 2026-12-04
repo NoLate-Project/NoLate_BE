@@ -50,9 +50,9 @@ object IntercityJourneyValidator {
         val rideArrive = time(service, "arrivalAt")
         val boarding = journey.path("boardingBufferMinutes")
         val alighting = journey.path("alightingBufferMinutes")
-        if (!boarding.isIntegralNumber || boarding.asInt() !in 5..120 || !alighting.isIntegralNumber || alighting.asInt() !in 0..120) invalid()
+        if (!boarding.isIntegralNumber || boarding.asInt() !in 0..120 || !alighting.isIntegralNumber || alighting.asInt() !in 0..120) invalid()
         val total = Duration.between(depart, arrive).seconds
-        if (total !in 1..86400 || departAt != depart || travelMinutes?.toLong() != (total + 59) / 60L || rideDepart <= depart || rideArrive <= rideDepart || arrive < rideArrive.plusSeconds(alighting.asLong() * 60) || (targetArrivalAt != null && arrive > targetArrivalAt)) invalid()
+        if (total !in 1..86400 || departAt != depart || travelMinutes?.toLong() != (total + 59) / 60L || rideDepart < depart || rideArrive <= rideDepart || arrive < rideArrive.plusSeconds(alighting.asLong() * 60) || (targetArrivalAt != null && arrive > targetArrivalAt)) invalid()
         if (OffsetDateTime.parse(service.path("departureAt").asText()).toLocalDate().toString() != service.path("serviceDate").asText()) invalid()
         val info = route.path("routeInfo")
         if (info.path("intercityJourney") != journey || info.path("timeBasis").asText() != "anchored_journey" || route.path("providerTimeBasis").asText() != "route_estimate" || time(info, "departureTime") != depart || time(info, "arrivalTime") != arrive || route.path("totalDurationSeconds").asLong() != total || info.path("totalDurationSeconds").asLong() != total) invalid()
@@ -60,7 +60,7 @@ object IntercityJourneyValidator {
         if (!legs.isArray || legs.isEmpty) invalid()
         var cursor = depart
         var fixedCount = 0
-        for (leg in legs) {
+        for ((index, leg) in legs.withIndex()) {
             val duration = leg.path("durationSeconds")
             if (!duration.isNumber || !duration.asDouble().isFinite() || duration.asDouble() < 0 || duration.asDouble() != duration.asLong().toDouble() || time(leg, "startDateTime") != cursor) invalid()
             cursor = cursor.plusSeconds(duration.asLong())
@@ -68,8 +68,10 @@ object IntercityJourneyValidator {
             if (leg.path("kind").asText() in setOf("TRAIN", "EXPRESS_BUS", "INTERCITY_BUS", "COACH")) {
                 fixedCount++
                 if (leg.path("kind").asText() != kind.name || leg.path("intercityService") != service || time(leg, "startDateTime") != rideDepart || cursor != rideArrive) invalid()
-                val previous = legs.get(legs.indexOf(leg) - 1) ?: invalid()
-                if (previous.path("journeyPhase").asText() != "BUFFER" || previous.path("durationSeconds").asLong() < boarding.asLong() * 60) invalid()
+                if (boarding.asInt() > 0) {
+                    val previous = legs.get(index - 1) ?: invalid()
+                    if (previous.path("journeyPhase").asText() != "BUFFER" || previous.path("durationSeconds").asLong() < boarding.asLong() * 60) invalid()
+                }
             }
         }
         if (fixedCount != 1 || cursor != arrive) invalid()

@@ -160,6 +160,9 @@ class FirstBoardingRealtimeOverlay(
         }
     }
 
+    internal fun canStillBoard(observation: TransitFirstBoardingObservation, at: Instant): Boolean =
+        observation.isFreshAt(at, arrivalSourceMaxAgeSeconds)
+
     /** 과거 시간표 후보도 동일 차량·방향·종별·최신성·승차 여유 검증을 모두 통과해야 한다. */
     fun observeTimetableCandidate(
         journey: TransitJourney,
@@ -365,7 +368,15 @@ class FirstBoardingRealtimeOverlay(
             )
         }
         val evaluations = arrivals.map { it.toCandidate(evaluatedAt) }
+        // 같은 역·방향·종착·종별로 대조한 열차의 새 출발 보고가 이전 승차 예보에 우선한다.
+        val departedAt = if (plan.kind == TransitLegMode.SUBWAY && plan.expectedTrainNumber != null) {
+            arrivals.asSequence()
+                .filter { it.arrivalStatus == TransitArrivalStatus.DEPARTED && it.isRecentlyDeparted(evaluatedAt) }
+                .mapNotNull { parseInstant(it.sourceUpdatedAt) }
+                .maxOrNull()
+        } else null
         val candidates = evaluations.mapNotNull(ArrivalCandidateEvaluation::candidate)
+            .filter { departedAt == null || it.observedAt?.isAfter(departedAt) == true }
         if (candidates.isEmpty()) {
             val rejectionOutcome = when {
                 evaluations.any(ArrivalCandidateEvaluation::rejectedUnverifiedSource) ->

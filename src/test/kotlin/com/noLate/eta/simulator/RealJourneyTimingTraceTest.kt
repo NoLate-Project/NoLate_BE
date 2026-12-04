@@ -35,9 +35,11 @@ class RealJourneyTimingTraceTest {
         val original = TransitJourneyTimetableEnricher(emptyList())
         val calculator = TransitEtaCalculationService(mock(), emptyList(), mock(), mock(), mock(), mock(), original)
         val departure = Instant.parse("2026-10-12T13:30:00Z")
+        val entrance = TransitStationExit("1", TransitWalkingCoordinate(37.5029333, 126.9807711))
         val input = TransitJourney("odsay", departure, departure, departure.plusSeconds(600), 10,
             listOf(TransitJourneyLeg(0, TransitLegMode.WALK, 1),
-                TransitJourneyLeg(1, TransitLegMode.SUBWAY, 8), TransitJourneyLeg(2, TransitLegMode.WALK, 1)), departure)
+                TransitJourneyLeg(1, TransitLegMode.SUBWAY, 8, boardingStationExit = entrance),
+                TransitJourneyLeg(2, TransitLegMode.WALK, 1)), departure)
         RealJourneyTimingTrace(calculator).use { trace ->
             val proxy = ReflectionTestUtils.getField(calculator, "timetableEnricher") as TransitJourneyTimetableEnricher
             repeat(60) { assertSame(input, proxy.enrich(input, departure, 180)) }
@@ -53,6 +55,8 @@ class RealJourneyTimingTraceTest {
             val legs = events.first()["legs"] as List<Map<String, Any?>>
             assertEquals(listOf(60L, null, 60L), legs.map { it["movementSeconds"] })
             assertEquals(listOf(TransitWalkingScope.ACCESS, null, TransitWalkingScope.EGRESS), legs.map { it["walkingScope"] })
+            assertEquals(entrance, legs[1]["boardingStationExit"])
+            assertNull(legs[0]["boardingStationExit"])
             assertFalse(events.first().containsKey("accepted")) // A candidate trace is not an accepted ETA.
         }
         assertSame(original, ReflectionTestUtils.getField(calculator, "timetableEnricher"))

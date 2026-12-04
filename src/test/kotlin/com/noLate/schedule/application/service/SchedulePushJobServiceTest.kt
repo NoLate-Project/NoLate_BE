@@ -162,7 +162,7 @@ class SchedulePushJobServiceTest {
     }
 
     @Test
-    fun `알림이 활성화된 저장 일정은 monitor start 시각으로 push job을 등록한다`() {
+    fun `새 자차 일정은 출발 15분 전부터 교통을 확인한다`() {
         whenever(repository.findByScheduleIdAndMemberIdForUpdate(10L, 1L)).thenReturn(null)
         whenever(repository.save(any<SchedulePushJob>())).thenAnswer { it.getArgument(0) }
         val service = SchedulePushJobService(repository)
@@ -186,7 +186,7 @@ class SchedulePushJobServiceTest {
         )
 
         assertNotNull(result)
-        assertEquals(Instant.parse("2026-06-12T01:30:00Z"), result?.monitorStartAt)
+        assertEquals(Instant.parse("2026-06-12T02:15:00Z"), result?.monitorStartAt)
         assertEquals(result?.monitorStartAt, result?.nextCheckAt)
     }
 
@@ -211,7 +211,7 @@ class SchedulePushJobServiceTest {
         listOf(service.registerFromScheduleDto(1L, schedule), service.registerFromTravelPlanDto(2L, schedule, plan)).forEach { result ->
             assertNotNull(result)
             assertEquals(Instant.parse("2026-11-01T05:07:00Z"), result?.departureAt)
-            assertEquals(Instant.parse("2026-11-01T04:07:00Z"), result?.monitorStartAt)
+            assertEquals(Instant.parse("2026-11-01T04:52:00Z"), result?.monitorStartAt)
         }
     }
 
@@ -240,7 +240,7 @@ class SchedulePushJobServiceTest {
         listOf(service.registerFromScheduleDto(1L, schedule), service.registerFromTravelPlanDto(2L, schedule, plan)).forEach { result ->
             assertNotNull(result)
             assertEquals(departure, result?.departureAt)
-            assertEquals(departure.minusSeconds(3600), result?.monitorStartAt)
+            assertEquals(departure.minusSeconds(900), result?.monitorStartAt)
         }
     }
 

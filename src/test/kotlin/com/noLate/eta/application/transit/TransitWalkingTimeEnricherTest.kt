@@ -229,6 +229,34 @@ class TransitWalkingTimeEnricherTest {
     }
 
     @Test
+    fun `경로가 마지막 지하철에서 끝나면 검증된 출구 도보를 하차 뒤 한 번만 더한다`() {
+        val pins = TransitWalkingQueryEndpoints(TransitWalkingCoordinate(37.48392182, 126.92989417),
+            TransitWalkingCoordinate(37.48426844, 126.92977778))
+        val base = journey()
+        val route = base.copy(legs = base.legs.dropLast(1).map { leg ->
+            if (leg.isRide) leg.copy(timingBasis = TransitLegTimingBasis.ROUTE_ESTIMATE) else leg
+        }, exitWalkEndpoints = pins,
+            totalMinutes = 59, arrivalAt = now.plusSeconds(3540))
+        val provider = object : TransitWalkingTimeProvider {
+            override val providerId = "odsay"
+            override fun refine(geometry: TransitWalkingGeometry, originalMinutes: Int): VerifiedWalkingTime? = null
+            override fun refineBoundaries(access: TransitWalkingQueryEndpoints?, exit: TransitWalkingQueryEndpoints?,
+                                          unchanged: List<WalkingPathRefinement>): BoundaryWalkRefinement {
+                assertEquals(pins, exit)
+                return BoundaryWalkRefinement(null, VerifiedAccessWalk(73, 78, now, pins.start, pins.end), emptyMap())
+            }
+        }
+        val enricher = TransitWalkingTimeEnricher(listOf(provider))
+        val enriched = enricher.enrich(route)
+        assertEquals(route.rideLegs, enriched.rideLegs)
+        assertEquals(73L, enriched.legs.last().movementDurationSeconds)
+        assertEquals(4, enriched.legs.last().sequence)
+        assertEquals(now.plusSeconds(3613), enriched.arrivalAt)
+        assertEquals(enriched.arrivalAt, enricher.enrich(enriched).arrivalAt)
+        assertEquals(route.arrivalAt, TransitWalkingTimeEnricher().enrich(route).arrivalAt)
+    }
+
+    @Test
     fun `원래 경로와 일치한 접근 도보와 마지막 도보 모두 초를 사용한다`() {
         val accessGeometry = geometry.copy(distanceMeters = 203, providerQueryEndpoints = TransitWalkingQueryEndpoints(
             TransitWalkingCoordinate(37.476563, 126.981746), TransitWalkingCoordinate(37.476793, 126.981673)))

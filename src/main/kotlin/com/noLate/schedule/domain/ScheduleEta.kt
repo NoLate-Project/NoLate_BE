@@ -144,6 +144,13 @@ enum class ScheduleEtaConfidence {
     LOW,
 }
 
+data class ScheduleDepartureSummaryDto(
+    val scheduleId: Long,
+    val targetArrivalAt: Instant,
+    val recommendedDepartureAt: Instant,
+    val travelMinutes: Int?,
+)
+
 /**
  * 한 회원의 현재 출발 판단에 필요한 ETA 상태.
  *
@@ -201,4 +208,7 @@ data class ScheduleDepartureEtaStatusDto(
     val savedRouteEstimatedDepartureAt: Instant? = null,
     /** 앱이 시간표를 저장 경로의 지도에 표시할 수 있는지 판단하는 근거. */
     val futureTimetableRouteProvenance: TransitRouteProvenance? = null,
+    /** 첫 재조회 전, 현재 일정과 일치하는 선택 지하철 시간표의 목적지 도착시각. */
+    val savedTimetableArrivalAt: Instant? = null,
+    val savedRouteEstimatedArrivalAt: Instant? = null,
 )

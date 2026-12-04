@@ -10,6 +10,21 @@ class JourneySubwayTrainStationMatcherTest {
     private val now = Instant.parse("2026-10-12T11:20:00Z")
     private val line = SeoulSubwayObservationLine.LINE_2
     private val stops = listOf("1002000201", "1002000202", "1002000203", "1002000204")
+
+    @Test fun `Oido trains use the line four external station code in position reports`() {
+        val lineFour = SeoulSubwayObservationLine.LINE_4
+        val pattern = Matcher.Pattern(lineFour, 1, "1762", 0, listOf("0411", "0412", "1762"),
+            0, 2, listOf("노원", "창동", "오이도"))
+        fun match(terminal: String, name: String, station: String = "1004000411", stationName: String = "노원") =
+            Matcher.match(pattern, batch(SeoulSubwayTrainObservation("4683", lineFour, station, terminal,
+                1, 1, 0, false, now.minusSeconds(2), now, now.plusSeconds(28), stationName, name)), now)
+        assertEquals(1, match("1004000456", "오이도").trainCount)
+        assertEquals(1, match("1004000456", "오이도", "1004000456", "오이도").trainCount)
+        assertEquals(0, match("1004001762", "오이도").trainCount)
+        assertEquals(0, match("1004000456", "사당").trainCount)
+        assertEquals(0, match("1075000456", "오이도").trainCount)
+        assertFalse(match("1004000456", "오이도").passengerBoardingConfirmed)
+    }
     private fun pattern(stationCalls: List<String> = stops, direction: Int = 0, service: Int = 0,
         boarding: Int = 0, alighting: Int = stationCalls.lastIndex) =
         Matcher.Pattern(line, direction, stationCalls.last(), service, stationCalls, boarding, alighting)
@@ -31,6 +46,19 @@ class JourneySubwayTrainStationMatcherTest {
         val serialized = jacksonObjectMapper().writeValueAsString(result)
         assertFalse(serialized.contains("00123")); assertFalse(serialized.contains("referenceIndex"))
         assertFalse(reference.toString().contains("00123"))
+    }
+
+    @Test fun `Seoul live Line 4 secondary name requires the exact official station code`() {
+        val line4 = SeoulSubwayObservationLine.LINE_4
+        val pattern = Matcher.Pattern(line4, 1, "0433", 0, listOf("0431", "0432", "0433"), 0, 2,
+            listOf("동작", "총신대입구", "사당"))
+        fun live(id: String, name: String) = SeoulSubwayTrainObservation("4209", line4, id, "1004000433",
+            1, 1, 0, false, now.minusSeconds(5), now, now.plusSeconds(20), name, "사당")
+        val matches = Matcher.match(pattern, batch(live("1004000432", "총신대입구(이수)")), now)
+        assertEquals(1, matches.trainCount)
+        assertFalse(matches.passengerBoardingConfirmed)
+        assertEquals(0, Matcher.match(pattern, batch(live("1004000431", "총신대입구(이수)")), now).trainCount)
+        assertEquals(0, Matcher.match(pattern, batch(live("1004000432", "총신대입구(다른 역)")), now).trainCount)
     }
 
     @Test fun `validated pattern is immutable even when exposed through a train reference`() {

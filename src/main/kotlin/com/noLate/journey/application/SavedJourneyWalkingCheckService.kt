@@ -3,6 +3,7 @@ package com.noLate.journey.application
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.noLate.schedule.domain.ScheduleTravelPlanDto
 import java.time.Clock
+import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import org.springframework.transaction.support.TransactionSynchronizationManager
 
@@ -25,6 +26,7 @@ class SavedJourneyWalkingCheckService(
     private val mapper: ObjectMapper, private val provider: ServerPedestrianProvider,
     private val authority: WalkingRouteAuthority, private val clock: Clock = Clock.systemUTC(),
     private val enabled: Boolean = false,
+    private val refreshStationExits: ((ScheduleTravelPlanDto, Instant) -> SavedJourneyStationExits?)? = null,
 ) : AutoCloseable {
     private val inFlight = ConcurrentHashMap.newKeySet<Long>()
     private val permits = java.util.concurrent.Semaphore(2)
@@ -48,7 +50,7 @@ class SavedJourneyWalkingCheckService(
                 value.copy(plan = value.plan.copy(route = value.plan.route?.deepCopy()))
             }
             if (TransactionSynchronizationManager.isActualTransactionActive()) throw WalkingContractRejected("AMBIENT_TRANSACTION")
-            val snapshot = ServerOwnedWalkingSnapshotFactory(mapper, provider, clock).issue(before.plan, member, login, before.revision)
+            val snapshot = ServerOwnedWalkingSnapshotFactory(mapper, provider, clock, refreshStationExits).issue(before.plan, member, login, before.revision)
             return authority.withOwnedRoute(member, schedule, login) { current ->
                 snapshot.validatedWalks(current.plan, member, login, current.revision, clock.instant(), mapper)
                 action(current, snapshot)

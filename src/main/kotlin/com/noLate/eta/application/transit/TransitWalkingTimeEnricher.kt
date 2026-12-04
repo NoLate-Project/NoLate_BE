@@ -83,8 +83,15 @@ class TransitWalkingTimeEnricher(
         }
         if (accessIndex != null) refineVerifiedWalk(accessIndex)
         if (egressIndex != null) refineVerifiedWalk(egressIndex)
-        batch?.exit?.takeIf { it.seconds > legs[last].movementDurationSeconds }?.let {
-            legs[last] = boundaryLeg(last, it, exitPins, TransitWalkingTimingSource.ODSAY_EXIT_WALK_SECONDS, legs[last].durationMinutes)
+        val exit = batch?.exit
+        if (exit != null) {
+            val source = TransitWalkingTimingSource.ODSAY_EXIT_WALK_SECONDS
+            val terminal = legs[last]
+            if (terminal.mode == TransitLegMode.SUBWAY && exitPins != null) {
+                legs.add(boundaryLeg(last + 1, exit, exitPins, source, 0))
+            } else if (terminal.mode == TransitLegMode.WALK && exit.seconds > terminal.movementDurationSeconds) {
+                legs[last] = boundaryLeg(last, exit, exitPins, source, terminal.durationMinutes)
+            }
         }
         val access = batch?.access ?: return withRefinedWalks(journey, legs)
         val source = TransitWalkingTimingSource.ODSAY_ENTRANCE_WALK_SECONDS

@@ -59,6 +59,33 @@ data class EffectiveTransitRoute(
         } }
     }
 
+    fun latestDepartureForFirstTrain(boardingBufferSeconds: Long): Instant? {
+        val ordered = segments.sortedBy { it.sequence }
+        val access = ordered.takeWhile { it.kind == EffectiveTransitRouteSegmentKind.WALK }
+        val cutoff = ordered.getOrNull(access.size)?.rideTiming?.timetable?.firstBoardingCutoff() ?: return null
+        return cutoff.minusSeconds(boardingBufferSeconds + access.sumOf { it.durationSeconds ?: it.durationMinutes * 60L })
+    }
+
+    /** Keep the same trains when a later retained alarm only shortens the wait at the first platform. */
+    fun atRetainedTimetableDeparture(retained: Instant, boardingBufferSeconds: Long): EffectiveTransitRoute? {
+        if (retained <= departureAt) return this
+        val ordered = segments.sortedBy { it.sequence }
+        val access = ordered.takeWhile { it.kind == EffectiveTransitRouteSegmentKind.WALK }
+        val firstRide = ordered.getOrNull(access.size) ?: return null
+        val timing = firstRide.rideTiming?.takeIf { it.basis == EffectiveTransitRideTimingBasis.TIMETABLE } ?: return null
+        val platformAt = retained.plusSeconds(access.sumOf { it.durationSeconds ?: it.durationMinutes * 60L })
+        if (platformAt.plusSeconds(boardingBufferSeconds) > timing.timetable.firstBoardingCutoff()) return null
+        fun minutesBetween(start: Instant, end: Instant): Int {
+            val elapsed = java.time.Duration.between(start, end)
+            val wholeMinutes = elapsed.toMinutes()
+            return (if (elapsed == java.time.Duration.ofMinutes(wholeMinutes)) wholeMinutes else wholeMinutes + 1).toInt()
+        }
+        val adjusted = firstRide.copy(durationMinutes = minutesBetween(platformAt, timing.predictedArrivalAt),
+            waitingMinutes = minutesBetween(platformAt, timing.predictedBoardingAt))
+        return copy(departureAt = retained, totalMinutes = minutesBetween(retained, arrivalAt),
+            segments = segments.map { if (it.sequence == adjusted.sequence) adjusted else it })
+    }
+
     private companion object {
         val SHA_256_HEX_PATTERN = Regex("[0-9a-f]{64}")
     }
@@ -452,6 +479,8 @@ object TrafficFailureReasons {
         "TRANSIT_JOURNEY_PROVIDER_UNAVAILABLE: 선택한 대중교통 경로 공급자로 여정을 다시 조회할 수 없습니다."
     const val TRANSIT_SELECTED_ROUTE_NOT_FOUND =
         "TRANSIT_SELECTED_ROUTE_NOT_FOUND: 재조회 결과에서 사용자가 선택한 대중교통 경로를 찾을 수 없습니다."
+    const val TRANSIT_ARRIVAL_BUFFER_REDUCED =
+        "TRANSIT_ARRIVAL_BUFFER_REDUCED: 예상 도착이 설정한 여유시간보다 늦습니다."
     const val TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE =
         "TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE: 현재 확인된 동일 경로 차량으로는 일정 시각까지 도착할 수 없습니다."
     const val TRANSIT_TRANSFER_MISSED =
@@ -511,6 +540,7 @@ fun sanitizeTrafficFailureReason(reason: String?): String? {
             TrafficFailureReasons.TRANSIT_JOURNEY_PROVIDER_UNAVAILABLE
         "TRANSIT_SELECTED_ROUTE_NOT_FOUND" ->
             TrafficFailureReasons.TRANSIT_SELECTED_ROUTE_NOT_FOUND
+        "TRANSIT_ARRIVAL_BUFFER_REDUCED" -> TrafficFailureReasons.TRANSIT_ARRIVAL_BUFFER_REDUCED
         "TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE" ->
             TrafficFailureReasons.TRANSIT_ON_TIME_ARRIVAL_UNAVAILABLE
         "TRANSIT_TRANSFER_MISSED" -> TrafficFailureReasons.TRANSIT_TRANSFER_MISSED

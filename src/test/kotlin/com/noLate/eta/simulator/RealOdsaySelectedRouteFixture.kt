@@ -8,6 +8,9 @@ import com.noLate.eta.domain.TransitLegMode
 
 /** Test-only saved route built from an actual ODsay response, never a relabelled Tmap route. */
 object RealOdsaySelectedRouteFixture {
+    class PublicMixedRouteSelectionFailure(val candidateCounts: Map<String, Int>) :
+        IllegalArgumentException("One unambiguous ODsay journey for the public map route required")
+
     data class PublicMixedRoute(
         val railLine: SeoulSubwayLine,
         val railFrom: String,
@@ -24,18 +27,14 @@ object RealOdsaySelectedRouteFixture {
             require(listOfNotNull(busFromArs, busToArs).all { it != "00000" && it.matches(Regex("[0-9]{5}")) })
         }
 
-        fun matches(journey: TransitJourney): Boolean = journey.rideLegs.all { leg ->
-            val from = leg.from ?: return@all false
-            val to = leg.to ?: return@all false
-            when (leg.mode) {
-                TransitLegMode.BUS -> leg.line?.name == busNumber && from.name == busFrom && to.name == busTo &&
-                    (busFromArs == null || from.arsId?.filter(Char::isDigit) == busFromArs) &&
-                    (busToArs == null || to.arsId?.filter(Char::isDigit) == busToArs)
+        fun matchesRail(leg: TransitJourneyLeg): Boolean =
+            leg.line?.seoulSubwayLine == railLine && leg.from?.name == railFrom && leg.to?.name == railTo
 
-                TransitLegMode.SUBWAY -> leg.line?.seoulSubwayLine == railLine && from.name == railFrom && to.name == railTo
-                else -> false
-            }
-        }
+        fun matchesBusIdentifiers(leg: TransitJourneyLeg): Boolean = leg.line?.name == busNumber &&
+            (busFromArs == null || leg.from?.arsId?.filter(Char::isDigit) == busFromArs) &&
+            (busToArs == null || leg.to?.arsId?.filter(Char::isDigit) == busToArs)
+
+        fun matchesBusNames(leg: TransitJourneyLeg): Boolean = leg.from?.name == busFrom && leg.to?.name == busTo
     }
 
     fun select(
@@ -52,19 +51,33 @@ object RealOdsaySelectedRouteFixture {
         if (mixedBusFirst != null) {
             val mixedOrder = if (mixedBusFirst) listOf(TransitLegMode.BUS, TransitLegMode.SUBWAY)
                 else listOf(TransitLegMode.SUBWAY, TransitLegMode.BUS)
-            val eligible = candidates.filter { journey ->
-                journey.provider == "odsay" && journey.rideLegs.map { it.mode } == mixedOrder &&
-                    journey.legs.map { it.mode } == listOf(TransitLegMode.WALK, mixedOrder[0], TransitLegMode.WALK,
-                        mixedOrder[1], TransitLegMode.WALK) && journey.rideLegs.all(::hasSupportedMixedRide)
-            }
+            val odsay = candidates.filter { it.provider == "odsay" }
+            val byRideOrder = odsay.filter { it.rideLegs.map { leg -> leg.mode } == mixedOrder }
+            val expectedLegs = listOf(TransitLegMode.WALK, mixedOrder[0], TransitLegMode.WALK, mixedOrder[1], TransitLegMode.WALK)
+            val fullShape = byRideOrder.filter { it.legs.map { leg -> leg.mode } == expectedLegs }
+            val supported = fullShape.filter { it.rideLegs.all(::hasSupportedRideIdentifiers) }
             if (publicMixedRoute == null) {
-                return requireNotNull(eligible.firstOrNull()) { "Actual ODsay journey for the scoped stations required" }
+                return requireNotNull(supported.firstOrNull()) { "Actual ODsay journey for the scoped stations required" }
             }
-            val matching = eligible.filter(publicMixedRoute::matches).distinctBy { journey ->
+            val railIndex = mixedOrder.indexOf(TransitLegMode.SUBWAY)
+            val busIndex = 1 - railIndex
+            val railMatched = byRideOrder.filter { publicMixedRoute.matchesRail(it.rideLegs[railIndex]) }
+            val busMatched = railMatched.filter { publicMixedRoute.matchesBusIdentifiers(it.rideLegs[busIndex]) }
+            val stationNamesMatched = busMatched.filter { publicMixedRoute.matchesBusNames(it.rideLegs[busIndex]) }
+            val matching = stationNamesMatched.filter { it in supported }.distinctBy { journey ->
                 journey.rideLegs.map { leg -> listOf(leg.line, leg.from, leg.to, leg.directionCode, leg.directionName,
                     leg.orderedStopIds, leg.orderedStopNames) }
             }
-            return requireNotNull(matching.singleOrNull()) { "One unambiguous ODsay journey for the public map route required" }
+            return matching.singleOrNull() ?: throw PublicMixedRouteSelectionFailure(mapOf(
+                "odsay" to odsay.size,
+                "orderedRides" to byRideOrder.size,
+                "completeWalkShape" to fullShape.size,
+                "supportedIdentifiers" to supported.size,
+                "matchingRail" to railMatched.size,
+                "matchingRailAndBusIdentifiers" to busMatched.size,
+                "matchingRailAndBusIdentifiersAndNames" to stationNamesMatched.size,
+                "distinctEligibleMatches" to matching.size,
+            ))
         }
         val stops = when {
             seolleungAccess -> listOf("강남" to "선릉")
@@ -82,7 +95,27 @@ object RealOdsaySelectedRouteFixture {
         }) { "Actual ODsay journey for the scoped stations required" }
     }
 
-    private fun hasSupportedMixedRide(leg: TransitJourneyLeg): Boolean {
+    fun selectDirectSeoulBus(candidates: List<TransitJourney>): TransitJourney {
+        val matching = candidates.filter { journey ->
+            journey.provider == "odsay" && journey.legs.map { it.mode } ==
+                listOf(TransitLegMode.WALK, TransitLegMode.BUS, TransitLegMode.WALK)
+        }.mapNotNull { journey ->
+            val (access, bus, egress) = journey.legs
+            if (bus.from?.localStopId != "122000184" || bus.to?.localStopId != "122000185") return@mapNotNull null
+            val lines = (listOfNotNull(bus.line) + bus.alternativeBusLines).distinct()
+            val line = lines.singleOrNull { it.localRouteId == "100100057" && it.name == "360" }
+                ?: return@mapNotNull null
+            val selectedBus = bus.copy(line = line, alternativeBusLines = lines - line)
+            if (!hasSupportedRideIdentifiers(selectedBus)) return@mapNotNull null
+            journey.copy(legs = listOf(access, selectedBus, egress))
+        }.distinctBy { journey ->
+            val bus = journey.rideLegs.single()
+            listOf(bus.line, bus.from, bus.to, bus.directionCode, bus.directionName, bus.orderedStopIds)
+        }
+        return requireNotNull(matching.singleOrNull()) { "One unambiguous ODsay 360 route with Seoul stop IDs required" }
+    }
+
+    private fun hasSupportedRideIdentifiers(leg: TransitJourneyLeg): Boolean {
         val from = leg.from ?: return false
         val to = leg.to ?: return false
         val line = leg.line ?: return false

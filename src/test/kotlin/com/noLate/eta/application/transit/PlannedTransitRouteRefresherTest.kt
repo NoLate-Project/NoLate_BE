@@ -2,6 +2,7 @@ package com.noLate.eta.application.transit
 
 import com.noLate.eta.application.port.TransitTimetableProvider
 import com.noLate.eta.application.port.TransitTimetableQuery
+import com.noLate.eta.application.port.TransitTrainPositionProvider
 import com.noLate.eta.domain.*
 import com.noLate.schedule.application.*
 import com.noLate.schedule.domain.PlannedJourneyArrivalBasis
@@ -305,6 +306,167 @@ class PlannedTransitRouteRefresherTest {
         assertEquals(17L.takeIf { expectedTrain == "2012" } ?: 147L, timing.remainingSlackSeconds)
         verify(arrivals).getSubwayArrivalsForEta("사당", "2호선", null, "DOWN", 10)
         verifyNoInteractions(timetable)
+    }
+
+    @ParameterizedTest
+    @CsvSource("true", "false")
+    fun `같은 앞 열차의 늦은 하차 보고만 들어와도 지난 환승편은 유지하지 않는다`(hasReplacement: Boolean) {
+        val base = plan()
+        val original = base.copy(segments = base.segments.map { segment ->
+            if (segment.sequence == 1) segment.copy(orderedStopNames = listOf("노원", "창동", "사당")) else segment
+        })
+        val connection = requireNotNull(original.segments[3].rideTiming).timetable
+        val departed = connection.copy(trainNumber = "2014", boardingAt = at(1070), arrivalAt = at(1551))
+        val next = connection.copy(trainNumber = "2016", boardingAt = at(1400), arrivalAt = at(1881))
+        val evaluatedAt = at(1120)
+        val report = TransitArrivalDto(provider = "seoul-openapi", kind = "SUBWAY", stationName = "사당",
+            direction = "하행", destinationName = "오이도", subwayLineId = "1004", trainNumber = "4012",
+            express = false, expectedAt = at(1050).toString(), waitSeconds = 0, sourceUpdatedAt = at(1050).toString(),
+            observedAt = evaluatedAt.toString(), arrivalStatus = TransitArrivalStatus.ARRIVED,
+            freshnessEvidence = TransitArrivalFreshnessEvidence.PROVIDER_SOURCE_TIMESTAMP)
+        val arrivals = mock<TransitArrivalService>()
+        whenever(arrivals.getSubwayArrivalsForEta("사당", "4호선", null, "DOWN", 10)).thenReturn(listOf(report))
+        whenever(arrivals.getSubwayArrivalsForEta("신림", "2호선", null, "DOWN", 10)).thenReturn(emptyList())
+        whenever(timetable.findRides(argThat { line == SeoulSubwayLine.LINE_2 && notBefore == at(1353) }))
+            .thenReturn(if (hasReplacement) listOf(departed, next) else listOf(departed))
+        val engine = PlannedTransitRouteRefresher(TransitTransferRealtimeGuard(arrivals),
+            TransitJourneyTimetableEnricher(listOf(timetable)), TransitTransferFeasibilityEvaluator())
+
+        val update = requireNotNull(engine.refresh(original, evaluatedAt))
+        assertEquals(at(1050), update.reportedAlightings.single().sourceUpdatedAt)
+        val snapshot = EffectiveTransitRouteSnapshot(inProgressPlannedRoute = original, plannedRouteUpdate = update)
+        if (hasReplacement) {
+            val route = requireNotNull(update.route)
+            assertEquals("2016", route.segments[3].rideTiming?.timetable?.trainNumber)
+            assertEquals(at(1050), route.segments[1].rideTiming?.reportedAlightingAt)
+            assertEquals(at(2052), route.arrivalAt)
+            assertEquals(original.departureAt, route.departureAt)
+            assertEquals(PlannedJourneyArrivalBasis.MATCHED_RIDE_AND_ONWARD_TIMETABLE,
+                snapshot.plannedJourneyArrivalPrediction(evaluatedAt, 120)?.basis)
+        } else {
+            assertEquals(PlannedTransitTimingFailure.TRANSFER_RECONNECTION_UNAVAILABLE, update.failure)
+            assertNull(snapshot.plannedJourneyArrivalPrediction(evaluatedAt, 120))
+        }
+        assertNull(engine.refresh(update.route ?: original, at(1160), departurePlan = original, previousUpdate = update))
+        verify(timetable).findRides(any())
+    }
+
+    @Test
+    fun `앞 역에 남은 4129편은 지난 하차 예측을 철회하고 새 하차 예보로 다시 연결한다`() {
+        val baseline = plan()
+        val inbound = requireNotNull(baseline.segments[1].rideTiming).let {
+            it.copy(timetable = it.timetable.copy(trainNumber = "4129", terminalName = "사당"))
+        }
+        val connection = requireNotNull(baseline.segments[3].rideTiming).let {
+            it.copy(timetable = it.timetable.copy(trainNumber = "2332", boardingAt = at(873), arrivalAt = at(1354)),
+                predictedBoardingAt = at(873), predictedArrivalAt = at(1354))
+        }
+        val original = baseline.copy(arrivalAt = at(1525), totalMinutes = 25, segments = baseline.segments.map {
+            when (it.sequence) {
+                1 -> it.copy(rideTiming = inbound, orderedStopNames = listOf("노원", "동작", "총신대입구(이수)", "사당"))
+                2 -> it.copy(durationSeconds = 157, durationMinutes = 3)
+                3 -> it.copy(rideTiming = connection)
+                else -> it
+            }
+        })
+        val positions = mock<TransitTrainPositionProvider>()
+        val arrivals = mock<TransitArrivalService>()
+        val engine = PlannedTransitRouteRefresher(TransitTransferRealtimeGuard(arrivals, positions),
+            TransitJourneyTimetableEnricher(listOf(timetable)), TransitTransferFeasibilityEvaluator())
+        val withoutPositionEvidence = PlannedTransitRouteRefresher(TransitTransferRealtimeGuard(arrivals),
+            TransitJourneyTimetableEnricher(listOf(timetable)), TransitTransferFeasibilityEvaluator())
+        assertNull(withoutPositionEvidence.refresh(original, at(790)))
+        val priorStatus = EffectiveTransitRouteSnapshot(inProgressPlannedRoute = original)
+            .plannedJourneyArrivalPrediction(at(790), 120)
+        assertEquals(at(1525), priorStatus?.predictedArrivalAt)
+        assertEquals(PlannedJourneyArrivalBasis.LAST_ACCEPTED_PLAN, priorStatus?.basis)
+        // Preserve the measured relationships from the 11/30 snapshot: +267s past the alighting ETA and 93s before 2332.
+        val atDongjak = TransitTrainPosition(SeoulSubwayLine.LINE_4, "4129", "동작", "DOWN", "사당",
+            TransitServiceClass.LOCAL, TransitTrainPositionState.ARRIVED, at(780), at(790))
+        val snapshot = TransitTrainPositionSnapshot(SeoulSubwayLine.LINE_4, at(790),
+            listOf(atDongjak.copy(sourceUpdatedAt = at(779)), atDongjak))
+        whenever(positions.positions(SeoulSubwayLine.LINE_4)).thenReturn(snapshot,
+            snapshot.copy(positions = snapshot.positions + atDongjak.copy(stationName = "사당")),
+            snapshot.copy(positions = snapshot.positions.map { it.copy(terminalName = "오이도") }), snapshot)
+
+        assertNull(engine.refresh(original, at(700))) // The available observation is still in the future.
+        assertNull(engine.refresh(original, at(790))) // Two stations at the latest timestamp are ambiguous.
+        assertNull(engine.refresh(original, at(790))) // A reused train number with a different terminal is not proof.
+        val delayed = requireNotNull(engine.refresh(original, at(790)))
+        assertEquals(PlannedTransitTimingFailure.TRAIN_STILL_BEFORE_TRANSFER, delayed.failure)
+        assertEquals(1, delayed.alightingRecheckSegmentSequence)
+        assertEquals(at(780), delayed.sourceUpdatedAt)
+        assertNull(delayed.route)
+        assertNull(EffectiveTransitRouteSnapshot(inProgressPlannedRoute = original, plannedRouteUpdate = delayed)
+            .plannedJourneyArrivalPrediction(at(790), 120))
+        verifyNoInteractions(timetable)
+
+        val mapper = jacksonObjectMapper().findAndRegisterModules()
+        val persisted = mapper.readValue(mapper.writeValueAsBytes(delayed), PlannedTransitRouteUpdate::class.java)
+        assertEquals(delayed, persisted)
+        val onwardOnly = TransitArrivalDto(provider = "seoul-openapi", kind = "SUBWAY", stationName = "사당",
+            direction = "하행", destinationName = "성수", subwayLineId = "1002", trainNumber = "2332",
+            express = false, realtime = true, expectedAt = at(1000).toString(), waitSeconds = 191,
+            sourceUpdatedAt = at(809).toString(), observedAt = at(810).toString(), arrivalStatus = TransitArrivalStatus.IN_TRANSIT,
+            freshnessEvidence = TransitArrivalFreshnessEvidence.PROVIDER_SOURCE_TIMESTAMP)
+        whenever(arrivals.getSubwayArrivalsForEta("사당", "2호선", null, "DOWN", 10)).thenReturn(listOf(onwardOnly), emptyList())
+        // A newer forecast for the next train does not resolve the inbound train's overdue arrival.
+        assertNull(engine.refresh(original, at(810), previousUpdate = persisted))
+        verify(positions, times(5)).positions(SeoulSubwayLine.LINE_4)
+
+        val source = at(828)
+        val alighting = TransitArrivalDto(provider = "seoul-openapi", kind = "SUBWAY", stationName = "사당",
+            direction = "하행", destinationName = "사당", subwayLineId = "1004", trainNumber = "4129",
+            express = false, realtime = true, expectedAt = at(925).toString(), waitSeconds = 97,
+            sourceUpdatedAt = source.toString(), observedAt = at(830).toString(), arrivalStatus = TransitArrivalStatus.IN_TRANSIT,
+            freshnessEvidence = TransitArrivalFreshnessEvidence.PROVIDER_SOURCE_TIMESTAMP)
+        whenever(arrivals.getSubwayArrivalsForEta("사당", "4호선", null, "DOWN", 10)).thenReturn(listOf(alighting))
+        val replacement = connection.timetable.copy(trainNumber = "2334", boardingAt = at(1200), arrivalAt = at(1681))
+        whenever(timetable.findRides(argThat { line == SeoulSubwayLine.LINE_2 && notBefore == at(1142) }))
+            .thenReturn(listOf(replacement))
+
+        val recovered = requireNotNull(engine.refresh(original, at(830), previousUpdate = persisted))
+        assertNull(recovered.failure)
+        val route = requireNotNull(recovered.route)
+        assertEquals(original.departureAt, route.departureAt)
+        assertEquals(at(925), route.segments[1].rideTiming?.predictedArrivalAt)
+        assertEquals("2334", route.segments[3].rideTiming?.timetable?.trainNumber)
+        assertEquals(at(1852), route.arrivalAt)
+    }
+
+    @Test
+    fun `a fresh position report at the transfer station resolves an identified upstream train`() {
+        val original = plan().let { route -> route.copy(segments = route.segments.map { segment ->
+            if (segment.sequence == 1) segment.copy(orderedStopNames = listOf("노원", "창동", "사당")) else segment
+        }) }
+        val pending = PlannedTransitRouteUpdate(original.identity, at(900),
+            failure = PlannedTransitTimingFailure.TRAIN_STILL_BEFORE_TRANSFER, alightingRecheckSegmentSequence = 1)
+        val arrived = TransitTrainPosition(SeoulSubwayLine.LINE_4, "4012", "사당", "DOWN", "오이도",
+            TransitServiceClass.LOCAL, TransitTrainPositionState.ARRIVED, at(1004), at(1020))
+        val positions = mock<TransitTrainPositionProvider>()
+        val engine = PlannedTransitRouteRefresher(TransitTransferRealtimeGuard(mock<TransitArrivalService>(), positions),
+            TransitJourneyTimetableEnricher(listOf(timetable)), TransitTransferFeasibilityEvaluator())
+        fun evaluate(vararg rows: TransitTrainPosition): PlannedTransitRouteUpdate? {
+            whenever(positions.positions(SeoulSubwayLine.LINE_4))
+                .thenReturn(TransitTrainPositionSnapshot(SeoulSubwayLine.LINE_4, at(1020), rows.toList()))
+            return engine.refresh(original, at(1020), previousUpdate = pending)
+        }
+        assertNull(evaluate(arrived.copy(terminalName = "사당")))
+        assertNull(evaluate(arrived.copy(sourceUpdatedAt = at(900))))
+        assertNull(evaluate(arrived.copy(state = TransitTrainPositionState.DEPARTED)))
+        assertNull(evaluate(arrived, arrived.copy(stationName = "창동")))
+        assertNull(evaluate(arrived, arrived.copy(state = TransitTrainPositionState.DEPARTED)))
+        verifyNoInteractions(timetable)
+        val next = requireNotNull(original.segments[3].rideTiming).timetable.copy(trainNumber = "2014",
+            boardingAt = at(1500), arrivalAt = at(1981))
+        whenever(timetable.findRides(any())).thenReturn(listOf(next))
+        val updated = requireNotNull(evaluate(arrived))
+        val route = requireNotNull(updated.route)
+        assertEquals(original.departureAt, route.departureAt)
+        assertEquals(at(1004), route.segments[1].rideTiming?.reportedAlightingAt)
+        assertEquals("2014", route.segments[3].rideTiming?.timetable?.trainNumber)
+        assertEquals(at(2152), route.arrivalAt)
+        assertNull(updated.alightingRecheckSegmentSequence)
     }
 
     @Test

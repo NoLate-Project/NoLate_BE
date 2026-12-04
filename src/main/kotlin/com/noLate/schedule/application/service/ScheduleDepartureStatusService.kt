@@ -45,6 +45,7 @@ class ScheduleDepartureStatusService(
     private val categoryShareRepository: ScheduleCategoryShareRepository,
     private val memberRepository: MemberRepository,
     private val eventPublisher: ApplicationEventPublisher,
+    private val departureEtaService: ScheduleDepartureEtaService,
     private val clock: Clock = Clock.systemUTC(),
     private val scheduleAccessPolicy: ScheduleAccessPolicy? = null,
     private val fenceObserver: ScheduleDepartureFenceObserver? = null,
@@ -157,6 +158,7 @@ class ScheduleDepartureStatusService(
         if (firstDeparture && pushJob != null) {
             status.freezeEtaSnapshot(
                 job = pushJob,
+                selectedTimetableArrivalAt = departureEtaService.selectedTimetableArrivalAtDeparture(schedule, pushJob),
                 // Legacy owner jobs may predate last_eta_travel_mode. A shared participant can
                 // have a different personal mode, so never label that job from the owner route.
                 fallbackTravelMode = schedule.route?.travelMode

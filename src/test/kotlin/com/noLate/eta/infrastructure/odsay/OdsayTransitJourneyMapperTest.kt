@@ -558,8 +558,30 @@ class OdsayTransitJourneyMapperTest {
         assertEquals(journey.legs.last().walkingGeometry?.pathEvidence?.steps?.last()?.coordinates?.last(),
             journey.exitWalkEndpoints?.originalEgressEndpoint)
         assertNull(journey.entranceWalkEndpoints?.originalEgressEndpoint)
-        assertNull(mapper.map(response, request.copy(originLat = 37.656590053614906,
-            originLng = 127.06400007271506), fetchedAt).single().entranceWalkEndpoints)
+        val alreadyAtDoor = mapper.map(response, request.copy(originLat = 37.656590053614906,
+            originLng = 127.06400007271506), fetchedAt).single()
+        assertNull(alreadyAtDoor.entranceWalkEndpoints)
+        assertEquals("10", alreadyAtDoor.rideLegs.single().boardingStationExit?.number)
+        assertEquals(journey.entranceWalkEndpoints?.end, alreadyAtDoor.rideLegs.single().boardingStationExit?.coordinate)
+        assertEquals("2", alreadyAtDoor.rideLegs.single().alightingStationExit?.number)
+        assertEquals(journey.exitWalkEndpoints?.start, alreadyAtDoor.rideLegs.single().alightingStationExit?.coordinate)
+        // ODsay supplies these WGS84 coordinates independently of the optional exit number.
+        (ride as com.fasterxml.jackson.databind.node.ObjectNode).remove("startExitNo")
+        val unnamed = mapper.map(response, request, fetchedAt).single()
+        assertNull(unnamed.rideLegs.single().boardingStationExit?.number)
+        assertEquals(journey.rideLegs.single().boardingStationExit?.coordinate,
+            unnamed.rideLegs.single().boardingStationExit?.coordinate)
+        assertEquals(journey.entranceWalkEndpoints, unnamed.entranceWalkEndpoints)
+        ride.put("startExitX", 0.0)
+        assertNull(mapper.map(response, request, fetchedAt).single().rideLegs.single().boardingStationExit)
+        // maasRP can end with the alighting station while still naming a numbered exit.
+        (path.path("rps") as com.fasterxml.jackson.databind.node.ArrayNode).remove(2)
+        path.put("totalTime", 49).put("endDateTime", "202607291249")
+        val missingWalk = mapper.map(response, request, fetchedAt).single()
+        assertEquals(journey.exitWalkEndpoints?.start, missingWalk.exitWalkEndpoints?.start)
+        assertEquals(journey.exitWalkEndpoints?.end, missingWalk.exitWalkEndpoints?.end)
+        assertNull(missingWalk.exitWalkEndpoints?.originalEgressEndpoint)
+
     }
 
     private fun request() = TransitJourneySearchRequest(

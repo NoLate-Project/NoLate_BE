@@ -1,5 +1,6 @@
 package com.noLate.eta.application.transit
 
+import com.noLate.eta.application.port.TransitTrainPositionProvider
 import com.noLate.eta.domain.TransitJourney
 import com.noLate.eta.domain.TransitLegTimetable
 import com.noLate.eta.domain.SeoulSubwayServiceDay
@@ -14,6 +15,8 @@ import com.noLate.schedule.application.ReportedSubwayBoardingEvidence
 import com.noLate.schedule.application.ReportedSubwayAlightingEvidence
 import com.noLate.eta.domain.TransitLegMode
 import com.noLate.eta.domain.TransitServiceClass
+import com.noLate.eta.domain.TransitTrainPosition
+import com.noLate.eta.domain.TransitTrainPositionState
 import com.noLate.transit.application.TransitArrivalService
 import com.noLate.transit.domain.TransitArrivalDto
 import com.noLate.transit.domain.TransitArrivalFreshnessEvidence
@@ -78,7 +81,74 @@ internal data class ObservedSubwayRideCandidate(
  * 그 역의 시간표 도착까지 15분 이내일 때만 수행하고, 먼 미래의 미관측은 지연으로 추정하지 않는다.
  */
 @Component
-class TransitTransferRealtimeGuard(private val arrivals: TransitArrivalService) {
+class TransitTransferRealtimeGuard(
+    private val arrivals: TransitArrivalService,
+    private val trainPositions: TransitTrainPositionProvider? = null,
+) {
+    internal fun observeStillUpstream(
+        route: EffectiveTransitRoute,
+        segment: EffectiveTransitRouteSegment,
+        evaluatedAt: Instant,
+        latestAlightingForTransfer: Instant,
+    ): Instant? {
+        val row = latestMatchingPositions(route, segment, evaluatedAt)?.first() ?: return null
+        val source = row.sourceUpdatedAt
+        if (source <= latestAlightingForTransfer || source <= requireNotNull(segment.rideTiming).predictedArrivalAt ||
+            normalize(row.stationName) !in segment.orderedStopNames.dropLast(1).map(::normalize)) return null
+        // An upstream position is only a lower bound. Never publish it as an alighting time.
+        return source
+    }
+
+    internal fun observeArrivalAfterUpstream(
+        route: EffectiveTransitRoute, segment: EffectiveTransitRouteSegment, evaluatedAt: Instant, upstreamAt: Instant,
+    ): ReportedSubwayAlightingEvidence? {
+        val rows = latestMatchingPositions(route, segment, evaluatedAt) ?: return null
+        val row = rows.first()
+        val timing = requireNotNull(segment.rideTiming)
+        val table = timing.timetable
+        val from = segment.fromName ?: return null
+        val to = segment.toName ?: return null
+        if (rows.any { it.state != TransitTrainPositionState.ARRIVED || it.trainNumber != row.trainNumber } ||
+            !row.trainNumber.matches(Regex("[A-Z]?[0-9]{1,12}")) || row.trainNumber.none { it in '1'..'9' } ||
+            normalize(row.stationName) != normalize(to) ||
+            row.sourceUpdatedAt <= upstreamAt || row.sourceUpdatedAt <= timing.predictedBoardingAt ||
+            row.sourceUpdatedAt < route.departureAt || timing.alightingSourceAt()?.let { row.sourceUpdatedAt < it } == true) return null
+        val service = timing.observedService ?: ObservedTransitSubwayService("seoul-openapi", table.line,
+            table.serviceDate, row.trainNumber, table.directionCode, table.serviceClass, requireNotNull(normalize(row.terminalName)), from.trim(), to.trim())
+        return ReportedSubwayAlightingEvidence(route.identity, route.departureAt, segment.sequence, service,
+            row.sourceUpdatedAt, evaluatedAt, row.receivedAt).takeIf { it.matches(route, segment, evaluatedAt) }
+    }
+
+    private fun latestMatchingPositions(
+        route: EffectiveTransitRoute, segment: EffectiveTransitRouteSegment, evaluatedAt: Instant,
+    ): List<TransitTrainPosition>? {
+        val provider = trainPositions ?: return null
+        val timing = segment.rideTiming ?: return null
+        val table = timing.timetable
+        if (!hasOrderedRide(segment) || !table.isObservableServiceDay(route.departureAt, evaluatedAt)) return null
+        val terminal = normalize(timing.observedService?.terminalName ?: table.terminalName) ?: return null
+        val numbers = timing.observedService?.let { setOf(it.trainNumber) } ?: setOfNotNull(table.trainNumber, table.realtimeTrainNumber)
+        val snapshot = try {
+            provider.positions(table.line)
+        } catch (failure: RuntimeException) {
+            if (failure is CancellationException || Thread.currentThread().isInterrupted) throw failure
+            return null
+        }
+        if (snapshot.line != table.line || snapshot.receivedAt !in evaluatedAt.minusSeconds(120)..evaluatedAt.plusSeconds(5)) return null
+        val rows = snapshot.positions.filter { row -> row.line == table.line && row.trainNumber in numbers }
+        val source = rows.maxOfOrNull { it.sourceUpdatedAt } ?: return null
+        if (source !in evaluatedAt.minusSeconds(120)..evaluatedAt || SeoulSubwayServiceDay.dateAt(source) != table.serviceDate) return null
+        val latest = rows.filter { it.sourceUpdatedAt == source }
+        if (latest.map { normalize(it.stationName) }.distinct().singleOrNull() == null) return null
+        if (latest.any { row ->
+                row.directionCode != table.directionCode || row.serviceClass != table.serviceClass ||
+                    normalize(row.terminalName) != terminal || row.receivedAt != snapshot.receivedAt ||
+                    !row.isFresh() || source > row.receivedAt ||
+                    row.state !in setOf(TransitTrainPositionState.ARRIVED, TransitTrainPositionState.DEPARTED)
+            }) return null
+        return latest
+    }
+
     /** 저장 계획의 구간을 각각 대조한다. 실제 승차 여부를 추정하거나 출발지를 재검색하지 않는다. */
     fun observePlannedRideChanges(route: EffectiveTransitRoute, evaluatedAt: Instant): List<TransitRideRealtimeObservation> =
         observePlannedTransfers(route, evaluatedAt, emptyMap()).current

@@ -23,7 +23,29 @@ import java.time.Instant
 )
 class SchedulePushJobRepositoryIntegrationTest @Autowired constructor(
     private val repository: SchedulePushJobRepository,
+    private val entityManager: jakarta.persistence.EntityManager,
 ) {
+    @Test
+    fun `recovering a claimed job and snoozing preserve its spent provider allowance`() {
+        val now = Instant.parse("2026-12-04T02:00:00Z")
+        val job = SchedulePushJob.create(1, 9931, now.plusSeconds(3600), now.plusSeconds(900), now, 10)
+        job.enableSingleDepartureCheck()
+        job.startProcessing("first", now)
+        assertEquals(true, job.firstDepartureCheckInGeneration)
+        repository.saveAndFlush(job)
+        entityManager.clear()
+        val reloaded = repository.findById(job.id!!).get()
+        reloaded.recoverProcessingTimeout("worker stopped", now.plusSeconds(20))
+        reloaded.startProcessing("replacement", now.plusSeconds(20))
+        assertEquals(false, reloaded.firstDepartureCheckInGeneration)
+        reloaded.snoozeUntil(now.plusSeconds(300))
+        reloaded.startProcessing("reminder", now.plusSeconds(300))
+        assertEquals(false, reloaded.firstDepartureCheckInGeneration)
+        reloaded.changeSchedule(now.plusSeconds(7200), now.plusSeconds(4200), now.plusSeconds(3300), 10)
+        reloaded.startProcessing("new timing", now.plusSeconds(3300))
+        assertEquals(true, reloaded.firstDepartureCheckInGeneration)
+    }
+
     @Test
     fun `legacy cadence rollout persists in bounded batches and skips processing jobs`() {
         val now = Instant.parse("2026-09-25T01:00:00Z")

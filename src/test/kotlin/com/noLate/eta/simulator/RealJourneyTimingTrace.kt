@@ -25,11 +25,13 @@ internal class RealJourneyTimingTrace(private val calculator: TransitEtaCalculat
                         "departureAt" to result.departureAt, "arrivalAt" to result.arrivalAt,
                         "provider" to result.provider, "totalMinutes" to result.totalMinutes,
                         // Keep durations, train identities and original vs predicted clocks distinct.
-                        // Coordinates, raw response bodies and credentials are deliberately omitted.
+                        // Station exits are public points. No trip pin, raw response or credential is recorded here.
                         "legs" to result.legs.mapIndexed { index, leg -> mapOf(
                             "mode" to leg.mode, "walkingScope" to result.walkingScopeAt(index),
                             "movementSeconds" to if (!leg.isRide) leg.movementDurationSeconds else null,
                             "from" to leg.from?.name, "to" to leg.to?.name,
+                            "boardingStationExit" to leg.boardingStationExit,
+                            "alightingStationExit" to leg.alightingStationExit,
                             "timingBasis" to leg.timingBasis, "timetable" to leg.timetable,
                             "scheduledDepartureAt" to leg.scheduledDepartureAt,
                             "scheduledArrivalAt" to leg.scheduledArrivalAt,

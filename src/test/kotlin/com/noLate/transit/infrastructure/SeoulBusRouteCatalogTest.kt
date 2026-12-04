@@ -6,7 +6,9 @@ import com.sun.net.httpserver.HttpServer
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import java.net.InetSocketAddress
 import java.net.URLDecoder
+import java.time.Clock
 import java.time.Instant
+import java.time.ZoneOffset
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.*
 
@@ -59,13 +61,28 @@ class SeoulBusRouteCatalogTest {
         assertTrue(paired(second, listOf(board, middle.copy(direction = "반대 방면"), alight)).isEmpty())
         assertTrue(paired(second, path.reversed()).isEmpty())
 
-        val failures = mutableListOf<SeoulBusPairingFailure>()
+        val outcomes = mutableListOf<SeoulBusPairingOutcome>()
         val disjoint = second.replace("101000091", "101000093").replace("101000092", "101000094")
-        assertTrue(SeoulBusRouteCatalogParser.pairedArrivals(xml(first + disjoint), path, received, failures::add).isEmpty())
-        assertTrue(SeoulBusRouteCatalogParser.pairedArrivals(
-            xml(first + disjoint.replace("09:19:43", "09:19:44")), path, received, failures::add,
-        ).isEmpty())
-        assertEquals(listOf(SeoulBusPairingFailure.NO_COMMON_VEHICLE, SeoulBusPairingFailure.SOURCE_TIME_UNVERIFIED), failures)
+        val cases = listOf(
+            second to SeoulBusPairingOutcome.BOARDING_STOP_UNVERIFIED,
+            first to SeoulBusPairingOutcome.ALIGHTING_STOP_UNVERIFIED,
+            first + second.replace("09:19:43", "09:20:43") to SeoulBusPairingOutcome.SOURCE_TIME_UNVERIFIED,
+            first + second.replace("09:19:43", "09:19:44") to SeoulBusPairingOutcome.SOURCE_TIME_MISMATCH,
+            first.replace("<traTime1>5", "<traTime1>0").replace("<traTime2>319", "<traTime2>0") + second
+                to SeoulBusPairingOutcome.NO_BOARDING_PREDICTION,
+            first + second.replace("<traTime1>455", "<traTime1>0").replace("<traTime2>141", "<traTime2>0")
+                to SeoulBusPairingOutcome.NO_ALIGHTING_PREDICTION,
+            first + disjoint to SeoulBusPairingOutcome.NO_COMMON_VEHICLE,
+            first + second.replace("<traTime1>455", "<traTime1>319").replace("<traTime2>141", "<traTime2>5")
+                to SeoulBusPairingOutcome.INVALID_TIME_ORDER,
+            first + second to SeoulBusPairingOutcome.PAIRED,
+        )
+        for ((payload, outcome) in cases) {
+            val result = SeoulBusRouteCatalogParser.pairedArrivals(xml(payload), path, received, outcomes::add)
+            assertEquals(listOf(outcome), outcomes, "Each valid response has one pairing outcome")
+            assertEquals(if (outcome == SeoulBusPairingOutcome.PAIRED) predictions else emptyList(), result)
+            outcomes.clear()
+        }
     }
 
     @Test fun `reports the same bus at the exact alighting stop separately from a future forecast`() {
@@ -84,7 +101,11 @@ class SeoulBusRouteCatalogTest {
         assertTrue(read(row.replace("02008", "02009")).isEmpty())
         assertTrue(read(row.replace("<traTime1>0", "<traTime1>20")).isEmpty())
         assertTrue(read(row + row).isEmpty())
-        assertFalse(read(row.replace("<sectOrd1>45", "<sectOrd1>44")).single().reportedAtStop)
+        val upstream = row.replace("<sectOrd1>45", "<sectOrd1>44")
+        assertTrue(read(upstream).isEmpty())
+        assertEquals(SeoulBusAlightingForecast(publishedAt.plusSeconds(150), publishedAt, received),
+            read(upstream.replace("</itemList>", "<arrmsg1>2분 30초 후 도착</arrmsg1></itemList>")).single())
+        assertTrue(read(row.replace("</itemList>", "<arrmsg1>2분 30초 후 도착</arrmsg1></itemList>")).isEmpty())
     }
 
     @Test fun `official stop occurrences preserve namespace section and WGS84 only`() {
@@ -260,6 +281,53 @@ class SeoulBusRouteCatalogTest {
                     .tag("provider", "seoul_bus").tag("operation", operation).tag("outcome", "success").timer().count())
             }
         } finally { server.stop(0) }
+    }
+
+    @Test fun `route arrival pairing diagnosis shares the wire response with no extra request`() {
+        val calls = AtomicInteger()
+        val receiveAt = Instant.parse("2026-11-16T00:19:54Z")
+        fun row(order: Int, station: String, ars: String, vehicle: String, wait: Int) =
+            "<itemList><busRouteId>$route</busRouteId><staOrd>$order</staOrd><stId>$station</stId>" +
+                "<arsId>$ars</arsId><mkTm>2026-11-16 09:19:43</mkTm><vehId1>$vehicle</vehId1>" +
+                "<traTime1>$wait</traTime1></itemList>"
+        val board = row(44, "101000007", "02007", "101000091", 319)
+        val disjoint = row(45, "101000008", "02008", "101000092", 455)
+        val paired = disjoint.replace("101000092", "101000091")
+        val path = SeoulBusRouteCatalogParser.stops(xml(stop() + stop(45, "101000008").replace("02007", "02008")), route)
+
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+            createContext("/arrive/getArrInfoByRouteAll") { exchange ->
+                val call = calls.incrementAndGet()
+                val bytes = when (call) {
+                    1 -> xml(board + disjoint)
+                    2 -> xml(board + paired)
+                    else -> byteArrayOf()
+                }
+                exchange.sendResponseHeaders(if (call <= 2) 200 else 401, bytes.size.toLong())
+                exchange.responseBody.use { it.write(bytes) }
+            }
+            start()
+        }
+        val registry = SimpleMeterRegistry()
+        try {
+            val metrics = TransitProviderWireMetrics(registry)
+            SeoulTransitArrivalClient("", "", "synthetic", "http://127.0.0.1:1",
+                "http://127.0.0.1:${server.address.port}", wireMetrics = metrics,
+                clock = Clock.fixed(receiveAt, ZoneOffset.UTC)).use { client ->
+                assertTrue(client.getPairedBusArrivals(path.reversed()).isEmpty())
+                assertEquals(0, calls.get())
+                assertTrue(client.getPairedBusArrivals(path).isEmpty())
+                assertEquals(Instant.parse("2026-11-16T00:27:18Z"), client.getPairedBusArrivals(path).single().alightingAt)
+                assertFailsWith<org.springframework.web.client.RestClientResponseException> { client.getPairedBusArrivals(path) }
+                assertEquals(3, calls.get())
+                assertEquals(mapOf(SeoulBusPairingOutcome.INVALID_PATH to 1L, SeoulBusPairingOutcome.NO_COMMON_VEHICLE to 1L,
+                    SeoulBusPairingOutcome.PAIRED to 1L), metrics.seoulBusPairingCounts())
+                assertEquals("HTTP_401", metrics.failureDiagnostics().single().code)
+            }
+        } finally {
+            registry.close()
+            server.stop(0)
+        }
     }
     @Test fun `redirect never forwards key and HTTP error does not retain body`() {
         val calls = AtomicInteger()

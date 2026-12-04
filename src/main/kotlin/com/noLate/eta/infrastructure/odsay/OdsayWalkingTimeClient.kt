@@ -1,5 +1,6 @@
 package com.noLate.eta.infrastructure.odsay
 
+import com.noLate.global.observability.DepartureProviderBudget
 import com.fasterxml.jackson.databind.JsonNode
 import com.noLate.eta.application.port.TransitWalkingTimeProvider
 import com.noLate.eta.application.port.VerifiedWalkingTime
@@ -28,7 +29,7 @@ internal enum class WalkingRefinementFailure {
     HTTP_AUTH, HTTP_QUOTA, HTTP_SERVER, HTTP_CLIENT, PROVIDER_APPLICATION_ERROR,
     EMPTY_RESPONSE, INVALID_RESPONSE, PATH_COUNT_MISMATCH, NO_PATH,
     ENDPOINT_MISMATCH, BOUNDARY_ENDPOINT_GAP, DISTANCE_MISMATCH, DURATION_MISMATCH,
-    LINK_COUNT_MISMATCH, LINK_DISTANCE_MISMATCH, LINK_COORDINATES_MISMATCH,
+    LINK_COUNT_MISMATCH, LINK_DISTANCE_MISMATCH, LINK_COORDINATES_MISMATCH, LINK_DURATION_MISMATCH,
     TIMEOUT, TRANSPORT, DEADLINE, CIRCUIT_OPEN, BULKHEAD, INTERRUPTED, UNEXPECTED,
 }
 
@@ -58,7 +59,8 @@ class OdsayWalkingTimeClient(
         validateEtaProviderEndpoint("odsay-walking", baseUrl, true, allowInsecureHttp,
             setOf("api.odsay.com"), allowCustomEndpoint)
     }
-    private val client = RestClient.builder().baseUrl(baseUrl).requestFactory(requestFactory).build()
+    private val client = RestClient.builder()
+        .requestInterceptor(DepartureProviderBudget.interceptor(DepartureProviderBudget.Provider.ODSAY)).baseUrl(baseUrl).requestFactory(requestFactory).build()
     private val cache = object : LinkedHashMap<TransitWalkingGeometry, VerifiedWalkingTime>(16, .75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<TransitWalkingGeometry, VerifiedWalkingTime>?) = size > 256
     }
@@ -266,12 +268,23 @@ class OdsayWalkingTimeClient(
         if (!routes.isArray || routes.size() != original.size || routes.size() !in 1..32) reject(WalkingRefinementFailure.LINK_COUNT_MISMATCH)
         if (original.sumOf { it.distanceMeters ?: reject(WalkingRefinementFailure.LINK_DISTANCE_MISMATCH) } != geometry.distanceMeters?.toDouble())
             reject(WalkingRefinementFailure.LINK_DISTANCE_MISMATCH)
+        var linkSeconds = 0L
         for ((index, route) in routes.withIndex()) {
             val step = original[index]
             if (integer(route.path("distance"))?.toDouble() != step.distanceMeters) reject(WalkingRefinementFailure.LINK_DISTANCE_MISMATCH)
             val points = route.path("coordinate")
             if (!points.isArray || points.size() != step.coordinates.size ||
                 points.withIndex().any { !same(point(it.value), step.coordinates[it.index]) }) reject(WalkingRefinementFailure.LINK_COORDINATES_MISMATCH)
+            linkSeconds += integer(route.path("duration"))?.takeIf { it <= seconds }
+                ?: reject(WalkingRefinementFailure.LINK_DURATION_MISMATCH)
+        }
+        // 요약 시간과 모든 링크의 시간 합이 같을 때만 이 경로를 초 단위로 계산한다.
+        if (linkSeconds != seconds) reject(WalkingRefinementFailure.LINK_DURATION_MISMATCH)
+        // The summary echoes the request pins even when the actual timed links omit a connector.
+        val firstLinkPoint = original.first().coordinates.first()
+        val lastLinkPoint = original.last().coordinates.last()
+        if (!nearPin(firstLinkPoint, ends.start) || !nearPin(lastLinkPoint, ends.end)) {
+            reject(WalkingRefinementFailure.BOUNDARY_ENDPOINT_GAP)
         }
         return seconds
     }
