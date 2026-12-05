@@ -47,6 +47,48 @@ class DepartureAlarmOnlyIntegrationTest @Autowired constructor(
 
     @ParameterizedTest
     @EnumSource(ScheduleTravelMode::class, names = ["TRANSIT", "CAR"])
+    fun `editing the origin of an existing alarm saves the new ETA without a client duration`(mode: ScheduleTravelMode) {
+        val member = members.saveAndFlush(Member(name = "alarm", password = "test",
+            email = "edit-origin-${mode.name}@example.com", loginType = LoginType.COMMON))
+        val memberId = requireNotNull(member.id)
+        val category = categories.saveAndFlush(ScheduleCategory(memberId = memberId, title = "개인", color = "#2463DB"))
+        val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        val appointment = now.plus(2, ChronoUnit.HOURS)
+        val deadline = appointment.minus(10, ChronoUnit.MINUTES)
+        val original = ScheduleDto(
+            title = "경로 수정", startAt = appointment.toString(), category = ScheduleCategoryDto(id = category.id.toString()),
+            origin = SchedulePlaceDto("동작역", lat = 37.503, lng = 126.981),
+            destination = SchedulePlaceDto("신림역", lat = 37.484, lng = 126.929),
+            notificationEnabled = true, alertMode = ScheduleAlertMode.ALARM, travelMode = mode,
+            travelMinutes = 45, departAt = deadline.minus(45, ChronoUnit.MINUTES).toString(),
+        )
+        val id = requireNotNull(schedules.addSchedule(memberId, original, member.sessionGeneration).id)
+        val newOrigin = SchedulePlaceDto("이수역", lat = 37.487, lng = 126.982)
+        val minutes = 25
+        val departure = deadline.minus(minutes.toLong(), ChronoUnit.MINUTES)
+        whenever(transit.providerId).thenReturn("odsay")
+        whenever(transit.search(argThat { originLat == newOrigin.lat && originLng == newOrigin.lng }))
+            .thenReturn(listOf(TransitJourney("odsay", now, now, now.plus(minutes.toLong(), ChronoUnit.MINUTES), minutes, emptyList(), now)))
+        whenever(road.getTravelMinutes(argThat { originLat == newOrigin.lat && originLng == newOrigin.lng }))
+            .thenReturn(TrafficResult(minutes, TrafficSource.LIVE_PROVIDER, now, stale = false,
+                recommendedDepartureAt = departure, predictedArrivalAt = deadline))
+
+        schedules.updateSchedule(memberId, id, original.copy(
+            origin = newOrigin, travelMinutes = null, departAt = null,
+            route = mapper.readTree("""{"departureAlarmOnly":true,"departureCheckMode":"once","arrivalLeadMinutes":10}"""),
+        ), member.sessionGeneration)
+
+        val saved = schedules.getScheduleDetail(memberId, id)
+        assertEquals(newOrigin, saved.origin)
+        assertEquals(true, saved.notificationEnabled)
+        assertEquals(minutes, saved.travelMinutes)
+        assertEquals(departure, Instant.parse(saved.departAt))
+        assertEquals(departure, status.getAlarmStatus(memberId, id).recommendedDepartureAt)
+        assertEquals(departure, alarms.findByMemberIdAndScheduleId(memberId, id)?.triggerAt)
+    }
+
+    @ParameterizedTest
+    @EnumSource(ScheduleTravelMode::class, names = ["TRANSIT", "CAR"])
     fun `only an enabled alarm checks its own provider at registration and before departure`(mode: ScheduleTravelMode) {
         val member = members.saveAndFlush(Member(name = "alarm", password = "test", email = "alarm-${mode.name}@example.com",
             loginType = LoginType.COMMON))
