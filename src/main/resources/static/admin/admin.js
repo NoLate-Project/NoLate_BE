@@ -48,7 +48,7 @@ function reset() {
   }
   byId("daily").querySelector("div").replaceChildren();
   byId("filter").value = "true";
-  byId("email").focus();
+  byId("username").focus();
 }
 
 async function run(action, errorBox = byId("error")) {
@@ -408,8 +408,8 @@ async function load(showInbox, requestedDays = days, more = false) {
 byId("credentials").onsubmit = event => {
   event.preventDefault();
   run(async () => {
-    const { accessToken, refreshToken } = await api("/api/member/auth/login", {
-      email: byId("email").value.trim(), password: byId("password").value
+    const { accessToken, refreshToken } = await api("/api/admin/login", {
+      username: byId("username").value.trim(), password: byId("password").value
     });
     session = { accessToken, refreshToken };
     byId("password").value = "";

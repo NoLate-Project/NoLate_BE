@@ -24,13 +24,22 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 @Component
-class AdminAccess(@Value("\${NOLATE_ADMIN_MEMBER_IDS:}") ids: String) {
+class AdminAccess(
+    @Value("\${NOLATE_ADMIN_MEMBER_IDS:}") ids: String,
+    @Value("\${NOLATE_ADMIN_LOGIN_MEMBER_ID:}") aliasId: String = "",
+) {
     private val allowed = ids.split(',').map { it.trim() }.filter { it.isNotEmpty() }.map {
         it.toLongOrNull()?.takeIf { id -> id > 0 } ?: error("NOLATE_ADMIN_MEMBER_IDS requires positive IDs")
     }.toSet()
 
+    // With more than one operator, require an explicit choice instead of relying on list order.
+    val aliasMemberId = if (aliasId.isBlank()) allowed.singleOrNull()
+        else aliasId.trim().toLongOrNull()?.takeIf { it in allowed }
+
+    fun isAdmin(id: Long) = id in allowed
+
     fun requireAdmin(id: Long) {
-        if (id !in allowed) throw BusinessException(ErrorCode.FORBIDDEN)
+        if (!isAdmin(id)) throw BusinessException(ErrorCode.FORBIDDEN)
     }
 }
 
@@ -114,7 +123,7 @@ class AdminDashboard(
 
 @Controller
 class AdminController(private val dashboard: AdminDashboard) {
-    @GetMapping("/admin")
+    @GetMapping("/admin", "/admin/")
     fun page() = "forward:/admin/index.html"
 
     @ResponseBody

@@ -23,6 +23,7 @@ services:
       # 지정한 뒤 app 컨테이너를 재생성한다(컨테이너 환경변수가 env.properties보다 우선).
       MONETIZATION_ADS_ENABLED: "${MONETIZATION_ADS_ENABLED:-true}"
       SCHEDULE_CALENDAR_CACHE_ENABLED: "true"
+      NOLATE_ADMIN_LOGIN_MEMBER_ID: "${NOLATE_ADMIN_LOGIN_MEMBER_ID:-}"
       NOLATE_ADMIN_MEMBER_IDS: "${NOLATE_ADMIN_MEMBER_IDS:-}"
       SCHEDULE_SHARING_ENABLED: "${SCHEDULE_SHARING_ENABLED:-true}"
     volumes:

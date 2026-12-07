@@ -12,6 +12,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.http.MediaType
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
@@ -25,17 +26,78 @@ import java.time.ZoneOffset
 @AutoConfigureMockMvc
 @Transactional
 class AdminIntegrationTest @Autowired constructor(
+    val encoder: PasswordEncoder,
     val mvc: MockMvc, val members: MemberRepository, val inquiries: InquiryRepository,
     val mapper: ObjectMapper, val jdbc: JdbcTemplate, val usage: ApiUsage, val store: ExternalApiCallStore,
 ) {
     private fun account(id: Long) = user(MemberPrincipal(id, "member@example.test", "회원"))
     private fun member() = members.saveAndFlush(Member(name = "회원", password = "Example1!", email = "user@example.test")).id!!
 
+    private fun seedOperator() {
+        jdbc.update(
+            """insert into member (id, name, email, password, deleted, login_type, subscription_plan,
+               curation_completed, session_generation) values (8888, 'operator', 'operator@example.test',
+               ?, false, 'COMMON', 'FREE', true, 0)""", encoder.encode("TestOnly9!"),
+        )
+    }
+
+    private fun login(username: String, password: String) = mvc.post("/api/admin/login") {
+        contentType = MediaType.APPLICATION_JSON
+        content = mapper.writeValueAsString(mapOf("username" to username, "password" to password))
+    }
+
+    @Test
+    fun `admin alias requires an unambiguous allowed account`() {
+        assertNull(AdminAccess("").aliasMemberId)
+        assertEquals(17L, AdminAccess("17").aliasMemberId)
+        assertNull(AdminAccess("18,17").aliasMemberId)
+        assertEquals(17L, AdminAccess("18,17", "17").aliasMemberId)
+        assertNull(AdminAccess("17", "19").aliasMemberId)
+        assertNull(AdminAccess("17", "bad").aliasMemberId)
+    }
+
+    @Test
+    fun `admin alias authenticates with the operator password and returns only session tokens`() {
+        seedOperator()
+        val response = login("admin", "TestOnly9!").andExpect {
+            status { isOk() }
+            jsonPath("$.data.email") { doesNotExist() }
+            jsonPath("$.data.password") { doesNotExist() }
+            jsonPath("$.data.refreshToken") { isNotEmpty() }
+        }.andReturn()
+        val token = mapper.readTree(response.response.contentAsByteArray)["data"]["accessToken"].asText()
+        mvc.get("/api/admin/overview") { header("Authorization", "Bearer $token") }
+            .andExpect { status { isOk() } }
+    }
+
+    @Test
+    fun `wrong alias password does not open a session`() {
+        seedOperator()
+        login("admin", "wrong").andExpect { status { isUnauthorized() } }
+        assertEquals(0L, members.findByIdAndDeletedFalse(8888)?.sessionGeneration)
+    }
+
+    @Test
+    fun `non operators cannot sign in to admin or change their app session through the form`() {
+        val member = members.saveAndFlush(Member(name = "일반", email = "user@example.test", password = encoder.encode("TestOnly9!")))
+        login("user@example.test", "TestOnly9!").andExpect { status { isUnauthorized() } }
+        assertEquals(0L, member.sessionGeneration)
+        mvc.get("/api/admin/login").andExpect { status { isUnauthorized() } }
+    }
+
     @Test
     fun `only explicitly listed operators may see data or answer`() {
         assertThrows(BusinessException::class.java) { AdminAccess("").requireAdmin(1) }
-        mvc.get("/admin").andExpect { status { isOk() }; forwardedUrl("/admin/index.html") }
-        mvc.get("/api/admin/overview").andExpect { status { isUnauthorized() } }
+        for (path in listOf("/admin", "/admin/")) {
+            mvc.get(path).andExpect { status { isOk() }; forwardedUrl("/admin/index.html") }
+        }
+        for (path in listOf("/admin/index.html", "/admin/admin.css", "/admin/admin.js", "/admin/mark.png")) {
+            mvc.get(path).andExpect { status { isOk() } }
+        }
+        for (path in listOf("/api/admin/overview", "/api/admin/inquiries", "/admin/private")) {
+            mvc.get(path).andExpect { status { isUnauthorized() } }
+        }
+        mvc.post("/admin/").andExpect { status { isUnauthorized() } }
         mvc.get("/api/inquiries").andExpect { status { isUnauthorized() } }
         for (path in listOf("/api/admin/overview", "/api/admin/inquiries")) {
             mvc.get(path) { with(account(17)) }.andExpect { status { isForbidden() } }

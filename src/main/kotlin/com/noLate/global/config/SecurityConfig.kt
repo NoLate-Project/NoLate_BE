@@ -169,8 +169,9 @@ class SecurityConfig(
                     .requestMatchers(HttpMethod.GET, "/app-ads.txt").permitAll()
                     .requestMatchers(HttpMethod.HEAD, "/app-ads.txt").permitAll()
 
-                    // Only the static login shell is public. Data requires a JWT and AdminAccess.
-                    .requestMatchers(HttpMethod.GET, "/admin", "/admin/index.html", "/admin/admin.css",
+                    // Only the login form, its assets and credential exchange are public.
+                    .requestMatchers(HttpMethod.POST, "/api/admin/login").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/admin", "/admin/", "/admin/index.html", "/admin/admin.css",
                         "/admin/admin.js", "/admin/mark.png").permitAll()
 
                     // The store-facing deletion flow is public by design, but only its exact
