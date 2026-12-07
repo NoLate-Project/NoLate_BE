@@ -21,19 +21,19 @@ class StartLocalBackend {
             var env = context.getEnvironment();
             var providers = context.getBeansOfType(TransitJourneyProvider.class).values().stream()
                 .map(p -> p.getProviderId()).sorted().toList();
-            if (!providers.contains("odsay")) throw new IllegalStateException("ODsay provider not loaded");
+            if (!providers.equals(java.util.List.of("tmap"))) throw new IllegalStateException("TMAP provider not loaded");
             var evidence = new LinkedHashMap<String, Object>();
             evidence.put("startedAt", Instant.now().toString());
             evidence.put("pid", ProcessHandle.current().pid()); evidence.put("port", 5522);
-            evidence.put("odsayEnabled", env.getProperty("eta.transit.odsay.enabled", Boolean.class, false));
-            evidence.put("odsayKeyConfigured", !env.getProperty("eta.transit.odsay.api-key", "").isBlank());
+            evidence.put("tmapEnabled", env.getProperty("eta.transit.tmap.enabled", Boolean.class, false));
+            evidence.put("tmapKeyConfigured", !env.getProperty("routing.tmap.app-key", "").isBlank());
             evidence.put("journeyProviders", providers);
             evidence.put("automaticSchedulingEnabled", env.getProperty("spring.task.scheduling.enabled", Boolean.class, true));
             evidence.put("schemaMode", env.getProperty("spring.jpa.hibernate.ddl-auto"));
             evidence.put("sqlInitMode", env.getProperty("spring.sql.init.mode"));
             Files.writeString(Path.of(args[0], "backend-ready.json"), new ObjectMapper()
                 .writerWithDefaultPrettyPrinter().writeValueAsString(evidence), StandardOpenOption.CREATE_NEW);
-            System.out.println("LOCAL_BACKEND_READY realOdsay=true port=5522");
+            System.out.println("LOCAL_BACKEND_READY realTmap=true port=5522");
         } catch (Exception error) {
             System.err.println("LOCAL_BACKEND_FAILED kind=" + error.getClass().getSimpleName());
             System.exit(1);

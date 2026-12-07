@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>NoLate 관리자</title>
+  <link rel="icon" href="/admin/mark.png">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body>
+  <main>
+    <section id="login" aria-labelledby="login-title">
+      <img src="/admin/mark.png" width="64" height="64" alt="">
+      <h1 id="login-title">NoLate 관리자</h1>
+      <p>운영 권한이 있는 계정으로 로그인하세요.</p>
+      <form id="credentials">
+        <label for="email">이메일</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">비밀번호</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">로그인</button>
+      </form>
+    </section>
+    <div id="dashboard" hidden>
+      <header>
+        <div class="brand"><img width="40" height="40" src="/admin/mark.png" alt="">NoLate</div>
+        <nav aria-label="관리 메뉴">
+          <button id="home" aria-current="page">대시보드</button>
+          <button id="support">회원 문의 <span id="badge"></span></button>
+          <a href="/sharing-admin" target="_blank" rel="noopener noreferrer" aria-label="공유 신고 관리, 새 창">공유 신고</a>
+        </nav>
+        <div class="actions">
+          <span id="sync"></span>
+          <button id="refresh" class="outline">새로고침</button>
+          <button id="logout">로그아웃</button>
+        </div>
+      </header>
+      <div class="bar">
+        <div><h1 id="heading" tabindex="-1">대시보드</h1><p id="range"></p></div>
+          <!-- Lucian UX/UI Prompt #047 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#047 -->
+          <fieldset id="period" aria-label="집계 기간">
+            <label><input type="radio" name="days" value="1">오늘</label>
+            <label><input type="radio" name="days" value="7" checked>7일</label>
+            <label><input type="radio" name="days" value="30">30일</label>
+          </fieldset>
+      </div>
+      <section id="overview" aria-label="서비스 지표">
+        <dl id="totals"></dl>
+        <div class="columns">
+          <section class="trend">
+            <div class="section-head">
+              <h2>API 호출 추이</h2>
+              <select id="series" aria-label="그래프에 표시할 API"></select>
+            </div>
+            <!-- Lucian UX/UI Prompt #095 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#095 -->
+            <div class="plot">
+              <div id="chart" tabindex="0" role="slider" aria-label="날짜별 API 호출" aria-valuemin="1"></div>
+              <div id="tip" role="tooltip" hidden></div>
+            </div>
+            <div class="section-head">
+              <details id="daily"><summary>날짜별 수치 보기</summary><div></div></details>
+              <p id="chart-label"></p>
+            </div>
+          </section>
+          <section class="api-list">
+            <div class="section-head"><h2>호출한 API</h2><p id="api-count"></p></div>
+            <div id="requests"></div>
+          </section>
+          <section>
+            <div class="section-head"><h2>답변을 기다리는 문의</h2><button id="all-tickets">전체 보기</button></div>
+            <div id="recent"></div>
+          </section>
+          <section><h2>가입 방식별 회원</h2><div id="accounts"></div></section>
+        </div>
+        <p class="note">NoLate는 서버가 받은 요청, 외부는 서버에서 보낸 경로·교통·달력·AI·로그인 요청과 푸시 발송을 집계합니다. 완료된 요청은 약 15초마다 반영됩니다. 앱에서 외부 서비스로 직접 보낸 요청은 제외합니다.</p>
+      </section>
+      <section id="inbox" aria-label="회원 문의 목록" hidden>
+        <label for="filter">문의 상태</label>
+        <select id="filter"><option value="true">답변 대기</option><option value="false">전체 문의</option></select>
+        <p id="saved" role="status"></p>
+        <div id="tickets"></div>
+        <button id="more" class="outline" hidden>이전 문의 더 보기</button>
+      </section>
+    </div>
+    <div id="feedback" role="status" aria-live="polite"></div>
+    <div id="error" role="alert"></div>
+  </main>
+</body>
+</html>

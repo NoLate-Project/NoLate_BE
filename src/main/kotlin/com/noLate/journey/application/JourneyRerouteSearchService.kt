@@ -41,6 +41,7 @@ class JourneyRerouteSearchService(
         JourneyRerouteFixPolicy.requireFresh(command, now)
         val destination = automatic.requireActiveRerouteDestination(memberId, scheduleId, loginGeneration,
             sessionId, command.fence())
+        // This archived route format has no production transport. Never interpret TMAP IDs as its IDs.
         val provider = providers.singleOrNull { it.providerId.equals("odsay", ignoreCase = true) }
             ?: throw BusinessException(ErrorCode.FEATURE_DISABLED)
         synchronized(lastSearch) {
@@ -77,7 +78,7 @@ class JourneyRerouteSearchService(
             }
         }
         val response = mapper.createObjectNode().apply {
-            put("provider", "odsay")
+            put("provider", provider.providerId)
             put("sessionId", sessionId)
             put("generation", command.generation)
             put("routeRevision", command.routeRevision)

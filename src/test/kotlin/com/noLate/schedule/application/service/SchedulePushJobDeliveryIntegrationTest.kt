@@ -43,6 +43,9 @@ import com.noLate.schedule.domain.ScheduleEtaRouteFingerprint
 import com.noLate.schedule.domain.SchedulePushJob
 import com.noLate.schedule.domain.SchedulePushJobStatus
 import com.noLate.schedule.domain.ScheduleTravelMode
+import com.noLate.schedule.domain.ScheduleAlertMode
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 import com.noLate.schedule.domain.TrafficSource
 import com.noLate.schedule.infrastructure.SchedulePushJobRepository
 import com.noLate.schedule.infrastructure.ScheduleEtaEvaluationHistoryRepository
@@ -124,8 +127,6 @@ import java.util.concurrent.atomic.AtomicInteger
         "schedule.push.retry-delay-minutes=1",
         "schedule.push.max-retry-count=3",
         "schedule.push.delivery-grace-minutes=10",
-        "schedule.push.departure-alert-lead-minutes=15",
-        "schedule.push.departure-reminder-interval-minutes=5",
         "schedule.push.departure-snooze-minutes=5",
         "schedule.push.processing-timeout-minutes=10",
         "notification.push-outbox.enabled=true",
@@ -341,7 +342,7 @@ class SchedulePushJobDeliveryIntegrationTest @Autowired constructor(
         val job = createDueJob(schedule)
         register(schedule.memberId, "stable-device", "stable-decision-token")
         register(schedule.memberId, "retry-device", "retry-decision-token")
-        trafficClient.respondWith(50, 60, 60)
+        trafficClient.respondWith(45, 50, 50)
         pushClient.failOnce("retry-decision-token")
 
         worker.runDueJobs(now)
@@ -648,11 +649,60 @@ class SchedulePushJobDeliveryIntegrationTest @Autowired constructor(
             requireNotNull(schedule.id), schedule.memberId, PageRequest.of(0, 20),
         ).content
 
+    @ParameterizedTest
+    @EnumSource(ScheduleAlertMode::class)
+    fun `map check is a single push in both modes and never spends a traffic lookup`(mode: ScheduleAlertMode) {
+        val schedule = createDueSchedule(894L, alertMode = mode, routeJson = """{"departureAlarmOnly":true}""")
+        val job = createDueJob(schedule)
+        job.configureDepartureRefresh(0)
+        pushJobRepository.saveAndFlush(job)
+        register(schedule.memberId, "map-device", "map-token")
+
+        assertEquals(1, worker.runDueJobs(now))
+        val first = pushClient.calls("map-token").single()
+        assertEquals("출발 5분 전이에요", first.title)
+        assertEquals("지도 앱에서 가는 길을 확인해 보세요.", first.body)
+        assertEquals("ADVANCE_NOTICE", first.data["departureReminderDecision"])
+        assertEquals("false", first.data["departNow"])
+        assertEquals(job.departureAt.toString(), first.data["recommendedDepartureAt"])
+        assertEquals(job.departureAt, pushJobRepository.findById(job.id!!).orElseThrow().nextCheckAt)
+        assertEquals(0, worker.runDueJobs(now.plusSeconds(299)))
+        assertEquals(1, worker.runDueJobs(job.departureAt))
+        assertEquals(listOf("ADVANCE_NOTICE", "DEPART_NOW"),
+            pushClient.calls("map-token").map { it.data["departureReminderDecision"] })
+        assertEquals(0, worker.runDueJobs(job.departureAt.plusSeconds(1)))
+        assertTrue(trafficClient.requests().isEmpty())
+    }
+
+    @Test
+    fun `missing token for map check cannot cancel departure on a newly registered device`() {
+        // Set up a real account, then simulate a missing device token for just the map push.
+        register(895L, "old-device", "old-token")
+        tokenRepository.deleteAll()
+        val schedule = createDueSchedule(895L, routeJson = """{"departureAlarmOnly":true}""")
+        val job = createDueJob(schedule)
+        job.configureDepartureRefresh(0)
+        pushJobRepository.saveAndFlush(job)
+        assertEquals(1, worker.runDueJobs(now))
+        val updated = pushJobRepository.findById(job.id!!).orElseThrow()
+        assertEquals(SchedulePushJobStatus.ACTIVE, updated.status)
+        assertEquals(job.departureAt, updated.nextCheckAt)
+        assertNull(updated.lastPushedAt)
+
+        register(schedule.memberId, "replacement", "new-token")
+        assertEquals(1, worker.runDueJobs(job.departureAt))
+        assertEquals("DEPART_NOW", pushClient.calls("new-token").single().data["departureReminderDecision"])
+        assertTrue(trafficClient.requests().isEmpty())
+    }
+
     private fun createDueSchedule(
         memberId: Long,
         travelMode: ScheduleTravelMode = ScheduleTravelMode.CAR,
+        alertMode: ScheduleAlertMode = ScheduleAlertMode.STANDARD,
+        routeJson: String? = null,
     ): Schedule {
-        val startAt = now.plus(60, ChronoUnit.MINUTES)
+        // The default 45-minute route arrives exactly at the map-check boundary.
+        val startAt = now.plus(50, ChronoUnit.MINUTES)
         return scheduleRepository.saveAndFlush(
             Schedule(
                 memberId = memberId,
@@ -674,7 +724,8 @@ class SchedulePushJobDeliveryIntegrationTest @Autowired constructor(
                     destinationAddress = null,
                     destinationLat = 37.2,
                     destinationLng = 127.2,
-                    routeJson = null,
+                    routeJson = routeJson,
+                    alertMode = alertMode,
                     notificationEnabled = true,
                     notificationLeadMinutes = 60,
                     notificationIntervalMinutes = 20,

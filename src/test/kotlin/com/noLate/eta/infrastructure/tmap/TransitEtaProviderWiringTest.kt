@@ -61,6 +61,23 @@ class TransitEtaProviderWiringTest {
         }
     }
 
+    @Test
+    fun `retired switches cannot register a second transit or walking transport`() {
+        runner.withPropertyValues(
+            "eta.transit.odsay.enabled=true", "eta.transit.odsay.api-key=retired-test-key",
+            "eta.transit.tmap.enabled=true", "routing.tmap.transit-enabled=true",
+        ).run { context ->
+            assertNull(context.startupFailure)
+            assertEquals(listOf("tmap"), context.getBeansOfType(com.noLate.eta.application.port.TransitJourneyProvider::class.java)
+                .values.map { it.providerId })
+            assertEquals(listOf("tmap"), context.getBeansOfType(com.noLate.route.application.TransitRouteProvider::class.java)
+                .values.map { it.providerId() })
+            for (name in listOf("OdsayTransitJourneyClient", "OdsayWalkingTimeClient")) {
+                assertTrue(!org.springframework.util.ClassUtils.isPresent("com.noLate.eta.infrastructure.odsay.$name", context.classLoader))
+            }
+        }
+    }
+
     @Configuration(proxyBeanMethods = false)
     @Import(TmapTransitRouteClient::class, TmapTransitJourneyProvider::class, TmapTransitJourneyMapper::class)
     class ProviderConfiguration

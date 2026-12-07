@@ -164,6 +164,10 @@ class SecurityConfig(
                         "/api/schedules/*/journey", "/api/schedules/*/journey/**", "/api/schedules/*/walking-snapshot/**").denyAll()
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
+                    // Only the static login shell is public. Data requires a JWT and AdminAccess.
+                    .requestMatchers(HttpMethod.GET, "/admin", "/admin/index.html", "/admin/admin.css",
+                        "/admin/admin.js", "/admin/mark.png").permitAll()
+
                     // The store-facing deletion flow is public by design, but only its exact
                     // page and form actions are anonymous. Do not expose future handlers under
                     // this namespace through a broad wildcard.

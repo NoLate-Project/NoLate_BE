@@ -374,6 +374,7 @@ CREATE TABLE IF NOT EXISTS schedule_push_job (
     check_count INT NOT NULL DEFAULT 0 COMMENT 'Traffic check count',
     retry_count INT NOT NULL DEFAULT 0 COMMENT 'Retry count',
     departure_check_generation BIGINT NULL,
+    next_departure_refresh_minutes INT NULL,
     notification_generation BIGINT NOT NULL DEFAULT 0 COMMENT 'Notification event generation incremented on schedule changes',
     notification_input_fingerprint VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'Deterministic notification semantic input SHA-256',
     locked_by VARCHAR(100) NULL COMMENT 'Worker id',
@@ -711,7 +712,7 @@ CREATE TABLE IF NOT EXISTS departure_alarm_sync_state (
     title VARCHAR(100) NULL COMMENT 'Native alarm title for UPSERT',
     snooze_minutes INT NULL COMMENT 'Native alarm default snooze minutes for UPSERT',
     alarm_plan_schema_version VARCHAR(8) NULL COMMENT 'Complete occurrence plan schema; 2 for v2',
-    alarm_occurrences_json LONGTEXT NULL COMMENT 'Canonical M15/M10/M5/M0 occurrence plan JSON',
+    alarm_occurrences_json LONGTEXT NULL COMMENT 'Canonical M0 plan JSON (legacy M15/M10/M5/M0)',
     validation_requested_at DATETIME(6) NULL COMMENT 'Latest capability refresh request',
     validation_revision BIGINT NOT NULL DEFAULT 0 COMMENT 'Same-generation validation command nonce',
     command_fingerprint VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL
@@ -1704,3 +1705,37 @@ CREATE TABLE IF NOT EXISTS account_deletion_requests (
     INDEX idx_account_deletion_requests_retention (retention_expires_at),
     INDEX idx_account_deletion_requests_processing (status, processing_started_at)
 ) COMMENT='Login-free account deletion verification and single-use grant state';
+
+CREATE TABLE IF NOT EXISTS admin_api_daily (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    usage_day DATE NOT NULL,
+    operation_name VARCHAR(240) NOT NULL,
+    calls BIGINT NOT NULL,
+    failures BIGINT NOT NULL,
+    UNIQUE KEY uk_admin_api_day (usage_day, operation_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS support_inquiries (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    member_id BIGINT NOT NULL,
+    body VARCHAR(2000) NOT NULL,
+    submitted_at DATETIME(6) NOT NULL,
+    answer VARCHAR(2000),
+    answered_by BIGINT,
+    answered_at DATETIME(6),
+    INDEX idx_inquiry_member (member_id, id),
+    INDEX idx_inquiry_queue (answered_at, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS external_api_call_log (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    operation_name VARCHAR(64) NOT NULL,
+    started_at DATETIME(6) NOT NULL,
+    completed_at DATETIME(6) NULL,
+    success BIT(1) NULL,
+    http_status INT NULL,
+    duration_ms BIGINT NULL,
+    failure_type VARCHAR(32) NULL,
+    INDEX idx_external_call_started (started_at, id),
+    INDEX idx_external_call_operation (operation_name, started_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

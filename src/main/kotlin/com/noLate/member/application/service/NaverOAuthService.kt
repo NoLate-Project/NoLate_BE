@@ -1,5 +1,8 @@
 package com.noLate.member.application.service
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
+import com.noLate.admin.observeCalls
 import com.fasterxml.jackson.databind.JsonNode
 import com.noLate.global.error.BusinessException
 import com.noLate.global.error.ErrorCode
@@ -96,7 +99,8 @@ data class NaverOAuthIdentity(
 @Configuration
 class NaverOAuthHttpConfig {
     @Bean("naverOAuthRestClient")
-    fun naverOAuthRestClient(): RestClient = RestClient.builder()
+    fun naverOAuthRestClient(apiUsage: ApiUsage? = null): RestClient = RestClient.builder()
+        .observeCalls(apiUsage, ProviderCall.NAVER_TOKEN)
         .baseUrl("https://nid.naver.com")
         .requestFactory(JdkClientHttpRequestFactory(
             HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build()

@@ -1,5 +1,8 @@
 package com.noLate.route.quickshare
 
+import com.noLate.admin.observeCalls
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
 import com.fasterxml.jackson.databind.JsonNode
 import com.noLate.schedule.domain.ScheduleTravelMode
 import org.springframework.beans.factory.annotation.Value
@@ -16,8 +19,10 @@ import com.noLate.global.config.externalHttpRequestFactory
 class TmapQuickShareRouteProvider(
     @Value("\${routing.tmap.app-key}") appKey: String,
     @Value("\${routing.tmap.base-url}") baseUrl: String,
+    private val apiUsage: ApiUsage? = null,
 ) : QuickShareRouteProvider {
     private val restClient = RestClient.builder()
+        .observeCalls(apiUsage, ProviderCall.TMAP_QUICK_SHARE)
         .baseUrl(baseUrl)
         .defaultHeader("appKey", appKey)
         .requestFactory(externalHttpRequestFactory())
@@ -66,7 +71,7 @@ class TmapQuickShareRouteProvider(
             ScheduleTravelMode.WALK -> listOf("0", "4").mapIndexedNotNull { index, option ->
                 runCatching { roadRoute(request, option, index) }.getOrNull()
             }
-            // Transit routes are owned by the ODsay journey provider in QuickShareRouteService.
+            // Transit routes are owned by the TMAP transit adapter in QuickShareRouteService.
             ScheduleTravelMode.TRANSIT -> emptyList()
             else -> emptyList()
         }.distinctBy { "${it.mode}:${it.minutes}:${it.distanceMeters}" }

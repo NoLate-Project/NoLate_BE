@@ -1,5 +1,8 @@
 package com.noLate.schedule.infrastructure
 
+import com.noLate.admin.observeCalls
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.noLate.schedule.application.ScheduleAiParseOutcome
 import com.noLate.schedule.application.ScheduleAiParseResult
@@ -38,6 +41,7 @@ class GroqScheduleAiParser(
     private val maxAttempts: Int = 2,
     @Value("\${schedule.ai.groq.max-backoff-ms:12000}")
     private val maxBackoffMs: Long = 12_000,
+    private val apiUsage: ApiUsage? = null,
 ) : ScheduleAiParser {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -50,6 +54,7 @@ class GroqScheduleAiParser(
             setReadTimeout(Duration.ofSeconds(8))
         }
         RestClient.builder()
+            .observeCalls(apiUsage, ProviderCall.GROQ)
             .baseUrl(baseUrl)
             .requestFactory(requestFactory)
             .build()
@@ -78,7 +83,7 @@ class GroqScheduleAiParser(
                 result = objectMapper.readValue(content, ScheduleAiParseResult::class.java),
             )
         }.getOrElse { error ->
-            log.warn("Groq schedule parsing failed: {}", error.message)
+            log.warn("Groq schedule parsing failed: {}", safeErrorLabel(error))
             ScheduleAiParseOutcome(
                 attempted = true,
                 warning = if (isRateLimitError(error)) {
@@ -115,7 +120,7 @@ class GroqScheduleAiParser(
                 result = objectMapper.readValue(content, ScheduleTranscriptCorrectionResult::class.java),
             )
         }.getOrElse { error ->
-            log.warn("Groq transcript candidate selection failed: {}", error.message)
+            log.warn("Groq transcript candidate selection failed: {}", safeErrorLabel(error))
             ScheduleTranscriptCorrectionOutcome(
                 attempted = true,
                 warning = if (isRateLimitError(error)) {
@@ -136,19 +141,33 @@ class GroqScheduleAiParser(
     private fun requestCompletion(requestBody: Map<String, Any>): String {
         val attempts = maxAttempts.coerceIn(1, 3)
         var lastError: Throwable? = null
+        var currentRequest = requestBody
         for (attempt in 1..attempts) {
             try {
-                return restClient.post()
+                val response = restClient.post()
                     .uri("/chat/completions")
                     .contentType(MediaType.APPLICATION_JSON)
                     .header("Authorization", "Bearer $apiKey")
-                    .body(requestBody)
+                    .body(currentRequest)
                     .retrieve()
                     .body(String::class.java)
                     ?: error("Groq response body is empty.")
+                if (objectMapper.readTree(response).path("choices").path(0).path("finish_reason").asText() == "length") {
+                    throw IncompleteCompletionException()
+                }
+                return response
             } catch (error: Throwable) {
                 lastError = error
-                if (!isRateLimitError(error) || attempt == attempts) throw error
+                if (attempt == attempts) throw error
+                if (isJsonGenerationError(error) || error is IncompleteCompletionException) {
+                    val budget = (currentRequest["max_completion_tokens"] as Number).toInt()
+                    if (budget >= 8_192) throw error
+                    // Keep the strict schema; a bounded retry gives the model room to finish JSON.
+                    currentRequest = currentRequest + ("max_completion_tokens" to minOf(budget * 2, 8_192))
+                    log.info("Retrying incomplete Groq structured output ({}/{}).", attempt + 1, attempts)
+                    continue
+                }
+                if (!isRateLimitError(error)) throw error
 
                 val delayMillis = retryDelayMillis(error, attempt)
                 log.info(
@@ -167,6 +186,24 @@ class GroqScheduleAiParser(
         }
         throw lastError ?: IllegalStateException("Groq request failed without an exception.")
     }
+
+    private class IncompleteCompletionException : RuntimeException("Incomplete structured completion")
+
+    private fun providerErrorCode(error: Throwable): String? = (error as? RestClientResponseException)?.let {
+        runCatching { objectMapper.readTree(it.responseBodyAsString).path("error").path("code").asText() }.getOrNull()
+    }
+
+    private fun isJsonGenerationError(error: Throwable): Boolean =
+        error is RestClientResponseException && error.statusCode.value() == 400 && providerErrorCode(error) == "json_validate_failed"
+
+    /** failed_generation may echo source text. Never put provider bodies or API keys into logs. */
+    private fun safeErrorLabel(error: Throwable): String = if (error is RestClientResponseException) {
+        "HTTP ${error.statusCode.value()} / ${providerErrorCode(error)?.takeIf { it.matches(Regex("[A-Za-z0-9_]{1,64}")) } ?: "request_failed"}"
+    } else error.javaClass.simpleName
+
+    private fun reasoningOptions(): Map<String, Any> = if (model.startsWith("openai/gpt-oss-")) {
+        mapOf("reasoning_effort" to "low", "include_reasoning" to false)
+    } else emptyMap()
 
     private fun isRateLimitError(error: Throwable): Boolean =
         error is RestClientResponseException && error.statusCode.value() == 429
@@ -200,8 +237,8 @@ class GroqScheduleAiParser(
         mapOf(
             "model" to model,
             "temperature" to 0,
-            // gpt-oss 모델의 reasoning token까지 completion 한도에 포함되므로 충분한 여유를 둔다.
-            "max_completion_tokens" to 1_400,
+            // Reasoning and JSON share the output budget; long reservation forms need room for both.
+            "max_completion_tokens" to 4_096,
             "messages" to listOf(
                 mapOf(
                     "role" to "system",
@@ -212,6 +249,9 @@ class GroqScheduleAiParser(
                         Return title as the event activity, separate from summary/notes. For every non-null extracted field, quote the exact source phrase in its Evidence field.
                         dateEvidence and timeEvidence must contain the actual temporal expression, including correction context when present. Never fabricate an evidence quote.
                         If a field is not mentioned, return null for both the value and its evidence. If the source is ambiguous, keep confidence below 0.65.
+                        In reservation forms, actual field values may be on the next line after a standalone colon. Parenthesized examples and unchecked options are not booked services.
+                        예식장 및 홀, 예식장명 and 결혼식장 이름 label the named venue. 행사지역 is only the region; do not return just the region when a full venue name is written.
+                        Keep title grounded in a written activity phrase; the application separately formats participant names and multiple booked services.
                         Classify the activity/title independently from the location and time; a missing time must not prevent activity/location extraction.
                         A multi-word phrase is not evidence of a place. Work descriptions such as 위클리 리포트 준비, 보고서 작성, and 자료 검토 belong in summary, never in destination.
                         Return a destination only when the source contains a place mention, address, explicit place label, or locative construction. Never infer an office, home, venue, address, or clock from an activity alone.
@@ -249,7 +289,7 @@ class GroqScheduleAiParser(
                     "schema" to responseSchema(),
                 ),
             ),
-        )
+        ) + reasoningOptions()
 
     /**
      * 음성 후보 선택 전용 요청이다. 출력 스키마에 문자열 필드를 두지 않아 후보 재작성이나
@@ -269,7 +309,7 @@ class GroqScheduleAiParser(
         return mapOf(
             "model" to model,
             "temperature" to 0,
-            "max_completion_tokens" to 600,
+            "max_completion_tokens" to 2_048,
             "messages" to listOf(
                 mapOf(
                     "role" to "system",
@@ -302,7 +342,7 @@ class GroqScheduleAiParser(
                     "schema" to transcriptCorrectionResponseSchema(candidates.lastIndex),
                 ),
             ),
-        )
+        ) + reasoningOptions()
     }
 
     /**

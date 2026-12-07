@@ -105,6 +105,7 @@ class AccountCleanupService(
     private val journeySessionRepository: com.noLate.journey.infrastructure.JourneyGuidanceSessionRepository? = null,
     private val automaticJourneyRepository: com.noLate.journey.infrastructure.AutomaticJourneyPreparationRepository? = null,
     private val journeyActivityRepository: com.noLate.journey.infrastructure.JourneyActivityLaneRepository? = null,
+    private val supportInquiries: com.noLate.admin.InquiryRepository? = null,
     private val walkingSnapshotRepository: com.noLate.journey.infrastructure.JourneyWalkingSnapshotRepository? = null,
 ) {
     /**
@@ -298,6 +299,7 @@ class AccountCleanupService(
         favoriteRepository.deleteAll(favoriteRepository.findAllByMemberId(memberId))
         favoriteCategoryRepository.deleteAll(favoriteCategoryRepository.findAllByMemberId(memberId))
         recentRoutePlaceRepository.deleteAll(recentRoutePlaceRepository.findAllByMemberId(memberId))
+        supportInquiries?.deleteByMemberId(memberId)
         memberProfileRepository.deleteByMemberId(memberId)
         memberSettingRepository.deleteAllByMemberId(memberId)
         memberConsentRepository.deleteAllByMemberId(memberId)

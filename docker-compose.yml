@@ -10,6 +10,9 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
       SPRING_CONFIG_IMPORT: optional:file:/config/env.properties
+      TMAP_ENABLED: "${TMAP_ENABLED:-true}"
+      TMAP_TRANSIT_ENABLED: "${TMAP_TRANSIT_ENABLED:-true}"
+      TMAP_ETA_ENABLED: "${TMAP_ETA_ENABLED:-true}"
       # 서비스 계정 파일은 아래 volume으로 항상 마운트하므로, 환경 파일의 기본값과 무관하게
       # 운영 푸시 클라이언트가 해당 파일을 사용하도록 명시한다.
       FIREBASE_ENABLED: "true"
@@ -20,6 +23,7 @@ services:
       # 지정한 뒤 app 컨테이너를 재생성한다(컨테이너 환경변수가 env.properties보다 우선).
       MONETIZATION_ADS_ENABLED: "${MONETIZATION_ADS_ENABLED:-true}"
       SCHEDULE_CALENDAR_CACHE_ENABLED: "true"
+      NOLATE_ADMIN_MEMBER_IDS: "${NOLATE_ADMIN_MEMBER_IDS:-}"
       SCHEDULE_SHARING_ENABLED: "${SCHEDULE_SHARING_ENABLED:-true}"
     volumes:
       - ${NOLATE_ENV_FILE:-./env.local.properties}:/config/env.properties:ro

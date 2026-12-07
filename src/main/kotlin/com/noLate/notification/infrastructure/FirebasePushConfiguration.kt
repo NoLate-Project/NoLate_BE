@@ -1,5 +1,8 @@
 package com.noLate.notification.infrastructure
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
+import com.noLate.admin.track
 import com.google.auth.oauth2.GoogleCredentials
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
@@ -119,19 +122,21 @@ class FirebasePushConfiguration {
         FirebaseMessaging.getInstance(firebaseApp)
 
     @Bean
-    fun firebasePushClient(firebaseMessaging: FirebaseMessaging, clock: Clock): PushClient =
-        FirebasePushClient(firebaseMessaging, clock)
+    fun firebasePushClient(firebaseMessaging: FirebaseMessaging, clock: Clock, apiUsage: ApiUsage? = null): PushClient =
+        FirebasePushClient(firebaseMessaging, clock, apiUsage)
 
     @Bean
     fun firebaseLiveActivityPushClient(
         firebaseMessaging: FirebaseMessaging,
         objectMapper: ObjectMapper,
-    ): LiveActivityPushClient = FirebaseLiveActivityPushClient(firebaseMessaging, objectMapper)
+        apiUsage: ApiUsage? = null,
+    ): LiveActivityPushClient = FirebaseLiveActivityPushClient(firebaseMessaging, objectMapper, apiUsage = apiUsage)
 }
 
 internal class FirebasePushClient(
     private val firebaseMessaging: FirebaseMessaging,
     private val clock: Clock = Clock.systemUTC(),
+    private val apiUsage: ApiUsage? = null,
 ) : PushClient {
     override fun sendToToken(
         token: String,
@@ -141,7 +146,7 @@ internal class FirebasePushClient(
     ): PushSendResult {
         val message = createFirebaseMessage(token, title, body, data)
         return try {
-            PushSendResult(messageId = firebaseMessaging.send(message))
+            PushSendResult(messageId = apiUsage.track(ProviderCall.FCM_PUSH) { firebaseMessaging.send(message) })
         } catch (exception: FirebaseMessagingException) {
             when (
                 classifyFirebaseFailure(
@@ -181,9 +186,12 @@ internal class FirebasePushClient(
                 .build()
         }
 
-        val scheduleReminderAction = data["type"] == SCHEDULE_DEPARTURE_REMINDER_PAYLOAD_TYPE
+        val departureReminder = data["type"] == SCHEDULE_DEPARTURE_REMINDER_PAYLOAD_TYPE
+        // Map checks retain the authenticated tap payload but offer no departure/snooze actions.
+        val scheduleReminderAction = departureReminder && data["departNow"] != "false" &&
+            data["departureReminderDecision"] != "ADVANCE_NOTICE"
         val deliveryControls = createStandardVisibleDeliveryControls(data)
-        val canonicalData = if (scheduleReminderAction) {
+        val canonicalData = if (departureReminder) {
             createScheduleReminderData(
                 title = title,
                 body = body,

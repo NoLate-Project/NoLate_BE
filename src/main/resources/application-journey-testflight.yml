@@ -3,10 +3,11 @@
 # Activity encryption key, and Seoul HTTP transport opt-in pass the production guard.
 eta:
   transit:
-    odsay:
-      enabled: true
     tmap:
-      enabled: false
+      enabled: true
+routing:
+  tmap:
+    transit-enabled: true
 
 journey:
   guidance:

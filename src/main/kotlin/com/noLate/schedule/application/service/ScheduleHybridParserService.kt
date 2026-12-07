@@ -444,14 +444,24 @@ class ScheduleHybridParserService(
     /** Missing information is a user-input problem; only an unparsed source mention needs AI. */
     private fun aiFallbackFields(result: ScheduleParseDto, text: String, type: ScheduleParseInputType): Set<AiFallbackField> {
         val fields = evidenceService.analyze(result, result, text, type)
-        val writtenPlaceToken = text.split(Regex("""\s+""")).any { ruleParser.hasNaturalPlaceEvidence(it.trim(':', '：', ',', '.')) }
+        // Field keys such as 행사지역 end in 역 but are not station names.
+        val placeSource = text.lineSequence().joinToString("\n") { line ->
+            val separator = line.indexOfAny(charArrayOf(':', '：'))
+            if (separator in 1..36 && Regex("""제목|날짜|년도|요일|일시|시간|지역|장소|주소|출발지|도착지|목적지|예식장|웨딩홀|전화|이메일|성함|촬영종류""")
+                    .containsMatchIn(line.take(separator))) line.drop(separator + 1) else line
+        }
+        val placeTokens = placeSource.split(Regex("""\s+""")).map { it.trim(':', '：', ',', '.') }.filter(ruleParser::hasNaturalPlaceEvidence)
+        val writtenPlaceToken = placeTokens.isNotEmpty()
+        val region = result.destination?.address.orEmpty().replace(" ", "")
+        val writtenNameBeyondRegion = placeTokens.any { it.isNotBlank() && !region.contains(it.replace(" ", "")) }
         val vaguePlace = Regex("""(?:^|\s)(?:그|저|이)\s+(?:카페|식당|곳)|거기|어딘가""").containsMatchIn(text)
         return buildSet {
             if ((result.title == null || result.titleDerivedFromTimeOrPlace) && ruleParser.hasUnparsedActivity(text, type, result)) add(AiFallbackField.TITLE)
             if (result.date == null && fields.date.evidence.isNotEmpty()) add(AiFallbackField.DATE)
             if (result.time == null && fields.time.evidence.isNotEmpty()) add(AiFallbackField.TIME)
             if (!vaguePlace && (result.destination == null && (fields.destination.status == ScheduleFieldStatus.NEEDS_REVIEW || writtenPlaceToken) ||
-                    result.destination != null && isSuspiciousRuleDestination(result.destination))) add(AiFallbackField.DESTINATION)
+                    result.destination != null && (isSuspiciousRuleDestination(result.destination) ||
+                        result.destination.name.isNullOrBlank() && writtenNameBeyondRegion))) add(AiFallbackField.DESTINATION)
             if (result.origin == null && hasExplicitRouteOrOrigin(text)) add(AiFallbackField.ORIGIN)
         }
     }
@@ -615,6 +625,9 @@ class ScheduleHybridParserService(
             }
         val destination = when {
             rule.destination == null -> aiDestination
+            rule.destination.name.isNullOrBlank() && aiDestination?.name != null &&
+                !rule.destination.address.orEmpty().replace(" ", "").contains(aiDestination.name.replace(" ", "")) ->
+                rule.destination.copy(name = aiDestination.name)
             shouldReplaceRuleDestination(rule.destination, aiDestination, ai, sourceText) -> aiDestination
             else -> rule.destination
         }

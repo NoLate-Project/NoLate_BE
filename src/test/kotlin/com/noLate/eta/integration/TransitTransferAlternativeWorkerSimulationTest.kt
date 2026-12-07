@@ -176,8 +176,6 @@ class TransitTransferAlternativeWorkerSimulationTest {
             batchSize = 1,
             retryDelayMinutes = 1,
             maxRetryCount = 3,
-            departureAlertLeadMinutes = 15,
-            departureReminderIntervalMinutes = 5,
             processingTimeoutMinutes = 10,
             clock = clock,
         )

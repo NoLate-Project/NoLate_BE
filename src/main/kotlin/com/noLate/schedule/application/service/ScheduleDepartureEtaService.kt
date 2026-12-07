@@ -410,7 +410,10 @@ class ScheduleDepartureEtaService(
 
     // A terminal notification delivery can have no retry deadline. Its ETA still ages from
     // the original observation, even when the OS already holds the revised local alarm.
-    private fun SchedulePushJob.evaluationFreshnessBoundary(): Instant? = lastEtaRefreshDueAt
+    private fun SchedulePushJob.evaluationFreshnessBoundary(): Instant? = lastEtaRefreshDueAt?.let { due ->
+        val checked = lastCheckedAt
+        if (nextDepartureRefreshMinutes != null && checked != null) minOf(due, checked.plusSeconds(intervalMinutes * 60L)) else due
+    }
         ?: lastCheckedAt?.takeIf { status == SchedulePushJobStatus.FAILED && departureCheckGeneration == notificationGeneration }
 
     private fun SchedulePushJob.matchesEvaluation(snapshot: EffectiveTransitRouteSnapshot): Boolean {
@@ -451,7 +454,9 @@ class ScheduleDepartureEtaService(
             evaluatedAt = requireNotNull(job.lastCheckedAt),
             etaRefreshDueAt = job.evaluationFreshnessBoundary(),
             source = fallback.source.takeUnless { hasActivePlan },
-            travelMinutes = fallback.travelMinutes.takeUnless { hasActivePlan },
+            travelMinutes = fallback.travelMinutes.takeUnless { hasActivePlan ||
+                (job.nextDepartureRefreshMinutes != null && job.lastRecommendedDepartureAt != route.savedDepartureAt) },
+            nextCheckAt = if (job.nextDepartureRefreshMinutes != null) job.activeNextCheckAt() else fallback.nextCheckAt,
             confidence = ScheduleEtaConfidence.LOW,
             failureReason = EtaStatusFailureReasons.ETA_SNAPSHOT_EXPIRED.takeUnless { hasActivePlan },
             predictedArrivalAt = null,
@@ -742,6 +747,7 @@ class ScheduleDepartureEtaService(
         }
         val protectedSavedDeparture = when {
             !route.current -> null
+            selectedRoute.alarmOnly -> route.savedDepartureAt?.takeIf { it <= schedule.startAt }
             route.travelMode == ScheduleTravelMode.TRANSIT -> route.savedDepartureAt?.takeIf { it < estimatedDeparture }
                 ?: selectedRoute.odsayTimetable?.departureIfCompatible(arrivalTarget, route.savedDepartureAt, travelMinutes)
             // Driving duration is rounded up for display. Keep the alarm's exact saved clock
@@ -841,11 +847,11 @@ class ScheduleDepartureEtaService(
         null -> null
     }
 
-    private fun SchedulePushJob?.activeNextCheckAt(): Instant? =
-        this?.nextCheckAt?.takeIf {
-            (status == SchedulePushJobStatus.ACTIVE || status == SchedulePushJobStatus.PROCESSING) &&
-                departureCheckGeneration != notificationGeneration
-        }
+    private fun SchedulePushJob?.activeNextCheckAt(): Instant? {
+        if (this == null || status !in setOf(SchedulePushJobStatus.ACTIVE, SchedulePushJobStatus.PROCESSING)) return null
+        if (nextDepartureRefreshMinutes != null) return pendingRefreshAt()
+        return nextCheckAt.takeIf { departureCheckGeneration != notificationGeneration }
+    }
 
     private companion object {
         const val DEFAULT_DEPARTURE_STATUS_SNAPSHOT_GRACE_MINUTES = 5L

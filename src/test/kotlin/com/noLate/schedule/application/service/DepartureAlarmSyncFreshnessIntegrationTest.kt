@@ -199,6 +199,22 @@ class DepartureAlarmSyncFreshnessIntegrationTest @Autowired constructor(
         assertThat(validator().isFresh(legacySource)).isFalse()
     }
 
+    @Test
+    fun `a queued departure confirmation is retired before delivery while departure and snooze remain valid`() {
+        val validator = validator()
+        fun fresh(decision: String) = validator.isFresh(FrozenPushSource(
+            memberId = 7L, logicalEventKey = "departure", deduplicationKey = "departure",
+            canonicalDataJson = mapper.writeValueAsString(mapOf("departureReminderDecision" to decision)),
+            payloadType = "SCHEDULE_DEPARTURE_REMINDER", scheduleId = 41L, categoryId = null, calendarId = null,
+        ))
+        for (decision in listOf("AFTER_DEPARTURE_3", "AFTER_DEPARTURE_7", "BEFORE_SCHEDULE_3", "BEFORE_SCHEDULE_1")) {
+            assertThat(fresh(decision)).isFalse()
+        }
+        for (decision in listOf("ADVANCE_NOTICE", "DEPART_NOW", "SNOOZE")) {
+            assertThat(fresh(decision)).isTrue()
+        }
+    }
+
     private fun validator(): SchedulePushSourceFreshnessValidator =
         SchedulePushSourceFreshnessValidator(
             reminderRepository = mock<ScheduleRouteSetupReminderRepository>(),

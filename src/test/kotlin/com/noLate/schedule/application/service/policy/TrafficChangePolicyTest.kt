@@ -26,11 +26,11 @@ class TrafficChangePolicyTest {
     }
 
     @Test
-    fun `출발 확인이 없으면 출발 여부를 묻는다`() {
+    fun `직접 미룬 알림은 다시 알림으로 표시한다`() {
         val message = policy.createCanonicalDepartureReminderMessage(
-            "회의", recommendedDepartureAt, DepartureReminderDecision.AFTER_DEPARTURE_7, 0,
+            "회의", recommendedDepartureAt, DepartureReminderDecision.SNOOZE, 0,
         )
-        assertEquals("출발하셨나요?", message.title)
+        assertEquals("다시 알려드려요", message.title)
     }
     /*
      * 테스트 시간 설정

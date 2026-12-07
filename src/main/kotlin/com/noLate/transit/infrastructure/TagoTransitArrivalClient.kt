@@ -1,5 +1,8 @@
 package com.noLate.transit.infrastructure
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
+import com.noLate.admin.observeCalls
 import com.fasterxml.jackson.databind.JsonNode
 import com.noLate.transit.domain.TransitArrivalDto
 import com.noLate.transit.domain.TransitArrivalFreshnessEvidence
@@ -34,6 +37,7 @@ class TagoTransitArrivalClient(
     ),
     private val wireMetrics: TransitProviderWireMetrics? = null,
     private val wireRateLimiter: TransitProviderWireRateLimiter = TransitProviderWireRateLimiter(),
+    apiUsage: ApiUsage? = null,
 ) {
     init {
         validateTransitProviderEndpoint(
@@ -45,6 +49,7 @@ class TagoTransitArrivalClient(
     }
 
     private val client = RestClient.builder()
+        .observeCalls(apiUsage, ProviderCall.TAGO_STOPS)
         .baseUrl(baseUrl)
         .requestFactory(
             EtaDeadlineAwareClientHttpRequestFactory(

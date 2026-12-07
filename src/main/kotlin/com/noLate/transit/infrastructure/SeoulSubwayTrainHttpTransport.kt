@@ -1,5 +1,8 @@
 package com.noLate.transit.infrastructure
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
+import com.noLate.admin.track
 import java.io.ByteArrayOutputStream
 import java.net.URI
 import java.net.http.*
@@ -14,6 +17,8 @@ import org.springframework.http.HttpStatusCode
 internal class SeoulSubwayTrainHttpTransport(
     private val timeout: Duration = Duration.ofSeconds(4),
     private val acceptUtf8EncodingLabel: Boolean = false,
+    private val apiUsage: ApiUsage? = null,
+    private val operation: ProviderCall = ProviderCall.SEOUL_POSITION,
 ) : AutoCloseable {
     init { require(!timeout.isNegative && !timeout.isZero && timeout <= Duration.ofSeconds(4)) }
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2))
@@ -29,21 +34,25 @@ internal class SeoulSubwayTrainHttpTransport(
         try {
             val request = HttpRequest.newBuilder(uri).timeout(requestTimeout).header("Accept", "application/json")
                 .header("Accept-Encoding", "identity").GET().build()
-            future = client.sendAsync(request) { info ->
-                if (info.statusCode() != 200) subscriber.fail(RestClientResponseException(
-                    "Subway observation HTTP failure", HttpStatusCode.valueOf(info.statusCode()), "", null, byteArrayOf(), null))
-                else {
-                    val length = info.headers().firstValue("Content-Length").orElse(null)
-                    val encoding = info.headers().firstValue("Content-Encoding").orElse("identity")
-                    // getTrainSch labels its plain JSON body with the character set here.
-                    val plainBody = encoding.equals("identity", ignoreCase = true) ||
-                        (acceptUtf8EncodingLabel && encoding.equals("UTF-8", ignoreCase = true))
-                    if (length != null && (length.toLongOrNull()?.let { it in 0..MAX_BODY.toLong() } != true) ||
-                        !plainBody) subscriber.fail(unavailable())
+            return apiUsage.track(operation) { call ->
+                val pending = client.sendAsync(request) { info ->
+                    call.status = info.statusCode()
+                    if (info.statusCode() != 200) subscriber.fail(RestClientResponseException(
+                        "Subway observation HTTP failure", HttpStatusCode.valueOf(info.statusCode()), "", null, byteArrayOf(), null))
+                    else {
+                        val length = info.headers().firstValue("Content-Length").orElse(null)
+                        val encoding = info.headers().firstValue("Content-Encoding").orElse("identity")
+                        // getTrainSch labels its plain JSON body with the character set here.
+                        val plainBody = encoding.equals("identity", ignoreCase = true) ||
+                            (acceptUtf8EncodingLabel && encoding.equals("UTF-8", ignoreCase = true))
+                        if (length != null && (length.toLongOrNull()?.let { it in 0..MAX_BODY.toLong() } != true) ||
+                            !plainBody) subscriber.fail(unavailable())
+                    }
+                    subscriber
                 }
-                subscriber
+                future = pending
+                pending.get(requestTimeout.toNanos(), TimeUnit.NANOSECONDS).body()
             }
-            return future.get(requestTimeout.toNanos(), TimeUnit.NANOSECONDS).body()
         } catch (failure: Exception) {
             if (failure is InterruptedException) Thread.currentThread().interrupt()
             val cause = (failure as? ExecutionException)?.cause

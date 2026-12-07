@@ -46,7 +46,7 @@ App Store와 Google Play 동시 출시 준비는 별도 릴리스 트랙으로 �
 | Quality / Ops | [`quality/quality-ops-developer-tools-roadmap.md`](quality/quality-ops-developer-tools-roadmap.md) | BE/FE 테스트 일부, TestFlight 업로드 경로 확인 | CI, 환경변수, 관측성, 운영 배포 절차 |
 | Member / Auth / Profile | [`member/member-auth-profile-roadmap.md`](member/member-auth-profile-roadmap.md) | 회원가입, 로그인, refresh, 프로필, 비밀번호, 탈퇴 완료 | 이메일 인증, 비밀번호 재설정, SNS 토큰 검증 |
 | Onboarding / Calendar Curation | [`onboarding/calendar-curation-onboarding-roadmap.md`](onboarding/calendar-curation-onboarding-roadmap.md) | device calendar import 1차 구현 | 온보딩 상태 영구 저장, 외부 event link |
-| Subscription / Policy | [`subscription/subscription-policy-roadmap.md`](subscription/subscription-policy-roadmap.md) | FREE/PREMIUM 정책 모델과 일정 정책 검증 완료 | 결제/구독 모델, plan 변경, paywall |
+| Subscription / Policy | [개인 구독 출시 정책과 월 손익](subscription/subscription-policy-roadmap.md) | Free와 월 2,900원 Plus. 자차 추가 조회는 Plus만 허용하고 대중교통은 공통으로 1회 확인 | [TMAP 등록 및 재조회 검증](schedule/tmap-data-boundary.md), 실제 비용 확인, 결제·복원과 광고 정책 반영 |
 | External Calendar | [`integrations/external-calendar-integration-roadmap.md`](integrations/external-calendar-integration-roadmap.md) | 로드맵 정의 | Google/Apple import MVP 설계 |
 
 ## Current Phase
@@ -79,8 +79,8 @@ App Store와 Google Play 동시 출시 준비는 별도 릴리스 트랙으로 �
     활용 승인 전파를 확인한 뒤 서울 버스 실시간 도착정보를 활성화한다. 운영 완료 조건은
     비밀 저장소를 통한 `SEOUL_BUS_API_KEY` 주입, 신뢰된 HTTPS egress 경계,
     `getStationByName -> getStationByUid` 실서버 성공, provider `mkTm` freshness 검증,
-    ODsay 선택 경로의 첫 승차 대기시간 반영 E2E 통과다. 그 전까지 서울 버스 실시간 보정은
-    비활성으로 두고 ODsay 시간표 ETA를 degraded 상태로 보존한다. 서울 도착정보 없이
+    첫 승차 대기시간을 별도로 표시할 경우 실제 승차 관측과 비교하는 E2E 검증이다.
+    새 출발 알림에는 TMAP의 이동시간을 사용한다. 서울 도착정보 없이
     `schedule.push.enabled=true` 운영 배포를 허용하도록 readiness guard를 우회하지 않는다.
 
 ## Verification Commands

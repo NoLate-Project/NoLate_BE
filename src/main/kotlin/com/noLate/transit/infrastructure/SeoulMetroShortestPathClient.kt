@@ -1,5 +1,7 @@
 package com.noLate.transit.infrastructure
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
 import com.fasterxml.jackson.core.JsonParser
 import com.fasterxml.jackson.core.StreamReadConstraints
 import com.fasterxml.jackson.databind.JsonNode
@@ -22,8 +24,10 @@ import java.time.format.DateTimeFormatter
 internal class SeoulMetroShortestPathClient(
     private val serviceKey: String,
     private val origin: URI = URI.create("https://apis.data.go.kr/B553766/path2"),
-    private val transport: SeoulSubwayTrainHttpTransport = SeoulSubwayTrainHttpTransport(),
+    transport: SeoulSubwayTrainHttpTransport? = null,
+    apiUsage: ApiUsage? = null,
 ) : AutoCloseable {
+    private val transport = transport ?: SeoulSubwayTrainHttpTransport(apiUsage = apiUsage, operation = ProviderCall.SEOUL_PATH)
     // data.go.kr exposes both encoded and decoded key variants. Decode percent escapes
     // once, preserving a literal '+', then encode once for this query string.
     private val normalizedServiceKey = if ('%' in serviceKey)

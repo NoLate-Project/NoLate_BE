@@ -41,7 +41,7 @@ object OfficialSubwayProductSimulatorServer {
         System.setProperty("nolate.journey.official-subway-product-output", output.toString())
         val settings = Properties()
         val selectedKeys = if (transfer) emptyList() else listOfNotNull("TMAP_APP_KEY", "SEOUL_SUBWAY_API_KEY",
-            "DATA_GO_KR_SUBWAY_PATH_API_KEY", "ODSAY_SERVER_API_KEY".takeIf { missingEgress })
+            "DATA_GO_KR_SUBWAY_PATH_API_KEY")
         if (!transfer) {
             val settingsFile = Path.of(requireNotNull(System.getProperty("nolate.journey.provider-settings"))).toRealPath()
             require(settingsFile.fileName.toString() == "env.local.properties")
@@ -54,10 +54,6 @@ object OfficialSubwayProductSimulatorServer {
             context.environment.propertySources.addFirst(PropertiesPropertySource("isolated-official-subway-providers",
                 Properties().apply {
                     selectedKeys.forEach { setProperty(it, settings.getProperty(it)) }
-                    if (missingEgress) {
-                        setProperty("eta.transit.odsay.api-key", settings.getProperty("ODSAY_SERVER_API_KEY"))
-                        setProperty("eta.transit.odsay.base-url", "https://api.odsay.com/v1/api")
-                    }
                     setProperty("routing.tmap.app-key", settings.getProperty("TMAP_APP_KEY", ""))
                     setProperty("transit.seoul.subway-api-key", settings.getProperty("SEOUL_SUBWAY_API_KEY", ""))
                 }))
@@ -76,7 +72,7 @@ object OfficialSubwayProductSimulatorServer {
             "--schedule.sharing.enabled=true", "--schedule.push.enabled=false",
             "--firebase.enabled=false", "--notification.push-outbox.enabled=false",
             "--notification.live-activity.dispatch-enabled=false", "--calendar.kasi.enabled=false",
-            "--eta.transit.odsay.enabled=$missingEgress", "--eta.transit.tmap.enabled=false",
+            "--eta.transit.tmap.enabled=false",
             "--journey.guidance.enabled=true", "--journey.automatic.enabled=true",
             "--journey.automatic.device-enabled=false", "--journey.automatic.simulator-enabled=true",
             "--journey.automatic.isolated-test-scope=true", "--journey.automatic.expiry-enabled=true",

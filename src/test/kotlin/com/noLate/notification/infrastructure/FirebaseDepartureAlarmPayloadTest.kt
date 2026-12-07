@@ -158,6 +158,26 @@ class FirebaseDepartureAlarmPayloadTest {
     }
 
     @Test
+    fun `advance map push keeps the tap identity without departure actions`() {
+        val key = "key:" + "a".repeat(64)
+        val message = client.createFirebaseMessage(
+            token = "token",
+            title = "출발 5분 전이에요",
+            body = "지도 앱에서 가는 길을 확인해 보세요.",
+            data = scheduleReminderData(key, now.plusSeconds(120)) +
+                mapOf("departNow" to "false", "departureReminderDecision" to "ADVANCE_NOTICE"),
+        )
+        val data = field<Map<String, String>>(message, "data")
+        assertThat(data).doesNotContainKeys("categoryId", "categoryIdentifier")
+        assertThat(data["logicalEventKey"]).isEqualTo(key)
+        assertThat(data["nolateNotificationTag"]).matches("[0-9a-f]{64}")
+        val apns = field<Any>(message, "apnsConfig")
+        val aps = field<Map<String, Any>>(apns, "payload")["aps"] as Map<*, *>
+        assertThat(aps.containsKey("category")).isFalse()
+        assertThat(aps.containsKey("alert")).isTrue()
+    }
+
+    @Test
     fun `departure reminder retries use the same opaque native and APNs replacement identifier`() {
         val rawEventKey = "key:${"a".repeat(64)}"
         val first = scheduleReminderMessage(rawEventKey)

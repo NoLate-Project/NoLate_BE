@@ -1,5 +1,8 @@
 package com.noLate.schedule.infrastructure
 
+import com.noLate.admin.observeCalls
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
 import com.noLate.global.observability.DepartureProviderBudget
 import com.fasterxml.jackson.databind.JsonNode
 import com.noLate.global.observability.EtaProviderMetricOutcome
@@ -39,13 +42,15 @@ class TmapTrafficClient(
     @Value("\${schedule.traffic.max-travel-minutes:1440}")
     private val maxTravelMinutes: Int = EtaTravelTimePolicy.DEFAULT_MAX_TRAVEL_MINUTES,
     private val operationalMetrics: NoLateOperationalMetrics? = null,
+    private val apiUsage: ApiUsage? = null,
 ) : TrafficProviderClient {
     init {
         EtaTravelTimePolicy.requireValidMaximum(maxTravelMinutes)
     }
 
     private val restClient = RestClient.builder()
-        .requestInterceptor(DepartureProviderBudget.interceptor(DepartureProviderBudget.Provider.TMAP))
+        .requestInterceptor(DepartureProviderBudget.interceptor())
+        .observeCalls(apiUsage, ProviderCall.TMAP_CAR)
         .baseUrl(baseUrl)
         .defaultHeader("appKey", appKey)
         .requestFactory(requestFactory)
@@ -133,6 +138,13 @@ class TmapTrafficClient(
                 return TrafficResult(travelMinutes = minutes, source = TrafficSource.LIVE_PROVIDER,
                     fetchedAt = Instant.now(clock), stale = false,
                     recommendedDepartureAt = departure, predictedArrivalAt = arrival)
+            }
+            // The arrival deadline is already out of reach. Use the one prediction to suggest
+            // leaving now, without buying another route or presenting the old deadline as an ETA.
+            if (request.singleRoadLookup) {
+                return TrafficResult(minutes, TrafficSource.LIVE_PROVIDER, Instant.now(clock), stale = false,
+                    recommendedDepartureAt = request.evaluatedAt,
+                    predictedArrivalAt = request.evaluatedAt.plusSeconds(kotlin.math.ceil(seconds).toLong()))
             }
         }
 

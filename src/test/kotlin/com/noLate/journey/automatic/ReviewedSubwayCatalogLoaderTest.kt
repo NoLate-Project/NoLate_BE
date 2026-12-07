@@ -14,7 +14,7 @@ class ReviewedSubwayCatalogLoaderTest {
     private val clock=Clock.fixed(now,ZoneOffset.UTC)
     private fun data():ObjectNode=mapper.valueToTree(mapOf("schemaVersion" to 1,"reviewedAt" to now.minusSeconds(2).toString(),
         "validFrom" to now.minusSeconds(1).toString(),"validUntil" to now.plusSeconds(3600).toString(),
-        "sources" to listOf("ODSAY_STATION_TOPOLOGY","SEOUL_STATION_MASTER","SERVICE_PATTERN").map{
+        "sources" to listOf("STATION_TOPOLOGY","SEOUL_STATION_MASTER","SERVICE_PATTERN").map{
             mapOf("kind" to it,"url" to "https://data.seoul.go.kr/synthetic-test-not-official-data","sha256" to "a".repeat(64))},
         "stations" to (0..2).map{mapOf("routingCity" to "1000","routingLine" to "2","routingStationId" to (222+it).toString(),
             "line" to "LINE_2","stationId" to (9990000001L+it).toString())},

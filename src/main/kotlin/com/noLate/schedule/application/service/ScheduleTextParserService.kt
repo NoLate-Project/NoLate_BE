@@ -372,8 +372,16 @@ class ScheduleTextParserService(
         }
         val reservationTitle = if (preservesSourceNotes(inputType) && customerName != null && eventType != null) {
             val spouse = cleanValue(extractLabeledValue(lines, listOf("배우자성함", "배우자명")))
-            val participants = listOfNotNull(customerName, spouse).distinct().joinToString("·")
-            val purpose = if (lines.any { "본식" in it || "결혼식장" in it }) "본식 촬영" else eventType
+            val bride = cleanValue(extractLabeledValue(lines, listOf("신부성함", "신부이름")))
+            val groom = cleanValue(extractLabeledValue(lines, listOf("신랑성함", "신랑이름")))
+            val participants = (if (bride != null || groom != null) listOfNotNull(bride, groom) else listOfNotNull(customerName, spouse))
+                .distinct().joinToString("·")
+            val bookedTypes = eventType.split(Regex("""[,·/\s]+""")).toSet()
+            val purpose = when {
+                "본식스냅" in bookedTypes && "본식DVD" in bookedTypes -> "본식스냅·DVD 촬영"
+                lines.any { "본식" in it || "결혼식장" in it } -> "본식 촬영"
+                else -> eventType
+            }
             "$participants $purpose"
         } else {
             null
@@ -1418,18 +1426,14 @@ class ScheduleTextParserService(
         cleanValue(
             extractLabeledValue(
                 lines,
-                listOf("예약자성함", "예약자명", "예약자", "고객명", "신부성함", "신랑성함"),
+                listOf("예약자성함", "예약자명", "예약자", "고객명", "신부성함", "신랑성함", "신부이름", "신랑이름"),
             ),
         )
 
     // 촬영 종류나 행사명도 제목을 오염시키지 않고 메모에 보존한다.
     private fun chooseEventType(lines: List<String>): String? =
-        cleanValue(
-            extractLabeledValue(
-                lines,
-                listOf("촬영종류", "서비스명"),
-            ),
-        )
+        extractLabeledValues(lines, listOf("촬영종류", "서비스명"))
+            .mapNotNull(::cleanValue).distinct().joinToString(" / ").takeIf { it.isNotBlank() }
 
     /** `제목`, `일정명`, `행사명`으로 명시된 값은 자동 생성 제목보다 우선한다. */
     private fun chooseExplicitTitle(lines: List<String>): String? =
@@ -2071,6 +2075,9 @@ class ScheduleTextParserService(
                 labels = listOf(
                     "결혼식장이름",
                     "예식장이름",
+                    "예식장및홀",
+                    "예식장/홀",
+                    "예식장명",
                     "웨딩홀이름",
                     "촬영장소",
                     "행사장소",
@@ -2169,22 +2176,39 @@ class ScheduleTextParserService(
         lines: List<String>,
         labels: List<String>,
         excludedKeyWords: List<String> = emptyList(),
-    ): String? {
-        lines.forEach { rawLine ->
+    ): String? = extractLabeledValues(lines, labels, excludedKeyWords).firstOrNull()
+
+    /** Normalize keys only: honorifics and parenthesized hints are not field values. */
+    private fun normalizeFieldKey(value: String): String = value
+        .replace(Regex("""\([^)]*\)|（[^）]*）"""), "")
+        .replace(Regex("""\s+"""), "").replace("님", "")
+
+    private fun extractLabeledValues(
+        lines: List<String>,
+        labels: List<String>,
+        excludedKeyWords: List<String> = emptyList(),
+    ): List<String> = buildList {
+        lines.forEachIndexed { index, rawLine ->
             val line = cleanLine(rawLine)
             val separatorIndex = line.indexOfAny(charArrayOf(':', '：'))
-            if (separatorIndex < 0) {
-                extractLooseLabeledValue(line, labels, excludedKeyWords)?.let { return it }
-                return@forEach
+            val rawKey = if (separatorIndex >= 0) line.substring(0, separatorIndex) else line
+            val key = normalizeFieldKey(rawKey)
+            if (excludedKeyWords.any { it in key }) return@forEachIndexed
+            val matches = labels.any { normalizeFieldKey(it) in key }
+            if (separatorIndex >= 0 && matches) {
+                line.substring(separatorIndex + 1).trim().takeIf { it.isNotBlank() }?.let { add(it); return@forEachIndexed }
             }
-
-            val key = line.substring(0, separatorIndex).replace(Regex("""\s+"""), "")
-            if (excludedKeyWords.any { it in key }) return@forEach
-            val value = line.substring(separatorIndex + 1).trim()
-            if (value.isBlank()) return@forEach
-            if (labels.any { it.replace(" ", "") in key }) return value
+            // Only a standalone colon-value immediately after a matching key can continue it.
+            // Never consume another field/heading when an optional value is blank.
+            if (matches && (separatorIndex >= 0 || labels.any { normalizeFieldKey(it) == key })) {
+                val next = lines.getOrNull(index + 1)?.trim().orEmpty()
+                if (next.startsWith(":") || next.startsWith("：")) {
+                    next.drop(1).trim().takeIf { it.isNotBlank() }?.let(::add)
+                }
+                return@forEachIndexed
+            }
+            if (separatorIndex < 0) extractLooseLabeledValue(line, labels, excludedKeyWords)?.let(::add)
         }
-        return null
     }
 
     /**

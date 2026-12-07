@@ -65,13 +65,10 @@ data class DepartureAlarmPlan(
             "출발 알람 occurrence는 최대 $MAX_DEPARTURE_ALARM_OCCURRENCES 건입니다."
         }
         occurrences.forEach(DepartureAlarmOccurrence::validate)
-        require(occurrences.map(DepartureAlarmOccurrence::occurrenceId).distinct().size == occurrences.size) {
-            "출발 알람 occurrenceId는 중복될 수 없습니다."
-        }
-        require(occurrences.map(DepartureAlarmOccurrence::occurrenceId).toSet() ==
-            SUPPORTED_DEPARTURE_ALARM_OCCURRENCES.keys
-        ) {
-            "출발 알람 plan에는 M15/M10/M5/M0 전체 occurrence가 필요합니다."
+        // Accept complete historical plans for replay, never a partial or mixed alarm plan.
+        val ids = occurrences.map(DepartureAlarmOccurrence::occurrenceId)
+        require(ids == listOf("M0") || ids == SUPPORTED_DEPARTURE_ALARM_OCCURRENCES.keys.toList()) {
+            "출발 알람은 M0 단독 또는 기존 전체 예약이어야 합니다."
         }
         require(occurrences.zipWithNext().all { (left, right) ->
             left.triggerInstant().isBefore(right.triggerInstant())

@@ -219,8 +219,6 @@ schedule:
     max-retry-count: ${SCHEDULE_PUSH_MAX_RETRY_COUNT:3}
     delivery-grace-minutes: ${SCHEDULE_PUSH_DELIVERY_GRACE_MINUTES:10}
     processing-timeout-minutes: ${SCHEDULE_PUSH_PROCESSING_TIMEOUT_MINUTES:10}
-    departure-alert-lead-minutes: ${SCHEDULE_PUSH_DEPARTURE_ALERT_LEAD_MINUTES:15}
-    departure-reminder-interval-minutes: ${SCHEDULE_PUSH_DEPARTURE_REMINDER_INTERVAL_MINUTES:5}
     departure-snooze-minutes: ${SCHEDULE_PUSH_DEPARTURE_SNOOZE_MINUTES:5}
     # 오래된 native 예약 성공은 권한 회수/OS 정리 여부를 증명하지 못하므로 visible push로 fail-open한다.
     departure-alarm-coverage-receipt-ttl-hours: ${SCHEDULE_DEPARTURE_ALARM_COVERAGE_RECEIPT_TTL_HOURS:24}
@@ -275,15 +273,14 @@ schedule:
 routing:
   tmap:
     enabled: ${TMAP_ENABLED:false}
-    # Legacy TMAP 대중교통 endpoint/ETA 전용. 지도·주소·도로 TMAP 설정과 분리한다.
-    transit-enabled: ${TMAP_TRANSIT_ENABLED:false}
+    # 출발 알림은 자동차와 대중교통 모두 TMAP을 사용한다.
+    transit-enabled: ${TMAP_TRANSIT_ENABLED:${TMAP_ENABLED:false}}
     app-key: ${TMAP_APP_KEY:}
     base-url: ${TMAP_BASE_URL:https://apis.openapi.sk.com}
 
 eta:
   resilience:
-    # 대중교통 전체 계산의 soft quality boundary다. ODsay connect+read hard timeout 합(6초)
-    # 보다 길고 worker lease보다 짧아야 하며, 늦게 끝난 결과는 저장 ETA fallback으로 폐기한다.
+    # 전체 계산 기한을 넘긴 응답은 버리고 직전 예상 시각을 유지한다.
     calculation-soft-deadline: ${ETA_CALCULATION_SOFT_DEADLINE:8s}
     provider-default:
       # 런타임 검증 상한: concurrent 64, queued 256, wait 5초, failures 100, open 10분.
@@ -293,13 +290,12 @@ eta:
       failure-threshold: ${ETA_PROVIDER_DEFAULT_FAILURE_THRESHOLD:5}
       open-duration: ${ETA_PROVIDER_DEFAULT_OPEN_DURATION:30s}
     providers:
-      odsay:
-        # 경로 재조회는 한 ETA 계산 안에서도 최대 3회 발생하므로 별도 quota/bulkhead를 둔다.
-        max-concurrent-calls: ${ODSAY_ETA_MAX_CONCURRENT_CALLS:4}
-        max-queued-calls: ${ODSAY_ETA_MAX_QUEUED_CALLS:8}
-        max-queue-wait: ${ODSAY_ETA_MAX_QUEUE_WAIT:100ms}
-        failure-threshold: ${ODSAY_ETA_FAILURE_THRESHOLD:5}
-        open-duration: ${ODSAY_ETA_OPEN_DURATION:30s}
+      tmap:
+        max-concurrent-calls: ${TMAP_ETA_MAX_CONCURRENT_CALLS:4}
+        max-queued-calls: ${TMAP_ETA_MAX_QUEUED_CALLS:8}
+        max-queue-wait: ${TMAP_ETA_MAX_QUEUE_WAIT:100ms}
+        failure-threshold: ${TMAP_ETA_FAILURE_THRESHOLD:5}
+        open-duration: ${TMAP_ETA_OPEN_DURATION:30s}
       seoul_subway:
         max-concurrent-calls: ${SEOUL_SUBWAY_ETA_MAX_CONCURRENT_CALLS:4}
         max-queued-calls: ${SEOUL_SUBWAY_ETA_MAX_QUEUED_CALLS:8}
@@ -329,7 +325,7 @@ eta:
     boarding-buffer-seconds: ${SCHEDULE_TRANSIT_BOARDING_BUFFER_SECONDS:60}
     # 물리적으로 놓친 환승을 판정하는 명시적 운영 버퍼다.
     transfer-buffer-seconds: ${SCHEDULE_TRANSIT_TRANSFER_BUFFER_SECONDS:0}
-    # ODsay 분 단위 시간표의 exact/sub-minute 경계를 정시 가능으로 과신하지 않는다. 이 여유가
+    # 분 단위 시간표의 exact/sub-minute 경계를 정시 가능으로 과신하지 않는다. 이 여유가
     # 부족하면 MISSED로 단정하지 않고 UNKNOWN으로 내려 더 이른 동일 경로를 제한 재탐색한다.
     transfer-confidence-margin-seconds: ${SCHEDULE_TRANSIT_TRANSFER_CONFIDENCE_MARGIN_SECONDS:60}
     # 첫 차량을 놓치는 경우 다음 도착 차량까지 선택할 수 있도록 provider 허용 상한까지 조회한다.
@@ -343,20 +339,8 @@ eta:
       # depart-at 공급자의 시간표 불연속을 다시 확인하되 worker 외부 호출 횟수를 제한한다.
       max-searches: ${SCHEDULE_TRANSIT_SAFE_DEPARTURE_MAX_SEARCHES:3}
       tolerance-seconds: ${SCHEDULE_TRANSIT_SAFE_DEPARTURE_TOLERANCE_SECONDS:60}
-    odsay:
-      # 모바일 공개 키와 분리된 서버용 키가 준비된 환경에서만 활성화한다.
-      enabled: ${ODSAY_ENABLED:false}
-      api-key: ${ODSAY_SERVER_API_KEY:}
-      base-url: ${ODSAY_BASE_URL:https://api.odsay.com/v1/api}
-      allow-insecure-http: ${ODSAY_ALLOW_INSECURE_HTTP:false}
-      # 공식 host/loopback 이외의 egress proxy는 보안 검토 뒤 두 opt-in을 각각 명시한다.
-      allow-custom-endpoint: ${ODSAY_ALLOW_CUSTOM_ENDPOINT:false}
-      # 같은 전체 환승 도보 경로만 초 단위로 정밀화한다. 실패 시 기존 분 값을 보존한다.
-      walking-refinement-enabled: ${ODSAY_WALKING_REFINEMENT_ENABLED:true}
     tmap:
-      # 기존 routing.tmap 검색 구현을 ETA 포트에 연결한다. ODsay 설정/구현은 유지한다.
-      # 재조회 연결과 추정 ETA 채택 정책은 별개이며 운영에서는 명시적으로 활성화한다.
-      enabled: ${TMAP_ETA_ENABLED:false}
+      enabled: ${TMAP_ETA_ENABLED:${routing.tmap.transit-enabled}}
 
 calendar:
   metadata-cache:

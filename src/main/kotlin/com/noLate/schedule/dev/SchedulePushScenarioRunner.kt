@@ -10,7 +10,7 @@ import com.noLate.schedule.domain.SchedulePushJob
 import com.noLate.schedule.domain.TrafficSource
 import com.noLate.schedule.infrastructure.SchedulePushJobRepository
 import com.noLate.schedule.infrastructure.ScheduleRepository
-import org.springframework.beans.factory.annotation.Value
+import com.noLate.schedule.application.service.policy.MAP_CHECK_MINUTES
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Component
@@ -32,8 +32,6 @@ class SchedulePushScenarioRunner(
     private val objectMapper: ObjectMapper,
     private val worker: SchedulePushJobWorker,
     transactionManager: PlatformTransactionManager,
-    @Value("\${schedule.push.departure-alert-lead-minutes:15}")
-    private val departureAlertLeadMinutes: Int,
 ) {
     private val transactionTemplate = TransactionTemplate(transactionManager)
 
@@ -82,7 +80,7 @@ class SchedulePushScenarioRunner(
                 currentTravelMinutes.toLong(),
                 ChronoUnit.MINUTES,
             )
-            val now = scenario.nowFor(recommendedDepartureAt, departureAlertLeadMinutes)
+            val now = scenario.nowFor(recommendedDepartureAt, MAP_CHECK_MINUTES)
 
             resetJobForScenario(
                 job = job,

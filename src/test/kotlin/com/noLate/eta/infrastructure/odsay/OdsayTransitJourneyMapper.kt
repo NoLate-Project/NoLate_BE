@@ -15,7 +15,6 @@ import com.noLate.eta.domain.TransitWalkingPathStatus
 import com.noLate.eta.domain.TransitWalkingQueryEndpoints
 import com.noLate.eta.domain.SeoulSubwayLine
 import com.noLate.transit.domain.TransitCityCodeNamespace
-import org.springframework.stereotype.Component
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
@@ -28,18 +27,11 @@ import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.hypot
 
-/** On Line 2 only the timetable's sequence of stops can establish the Seoul direction. */
-internal fun seoulTimetableDirection(line: SeoulSubwayLine?, odsayWayCode: Int?): String? =
-    if (line == SeoulSubwayLine.LINE_2) null else when (odsayWayCode) {
-        1 -> "UP"
-        2 -> "DOWN"
-        else -> null
-    }
+import com.noLate.journey.infrastructure.seoulTimetableDirection
 
 /**
  * ODsay maasRP 원본을 ETA 계산이 공급자 스키마를 몰라도 되는 canonical 여정으로 바꾼다.
  */
-@Component
 class OdsayTransitJourneyMapper {
     fun map(
         response: JsonNode,

@@ -1,5 +1,8 @@
 package com.noLate.journey.infrastructure
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
+import com.noLate.admin.track
 import com.noLate.journey.application.ServerPedestrianProvider
 import com.noLate.journey.application.ServerWalkingRequest
 import com.noLate.journey.application.WalkingContractRejected
@@ -19,8 +22,9 @@ import org.slf4j.LoggerFactory
  * No application retry, redirect, cookie handler, custom TLS trust or response-body logging. */
 class TmapServerPedestrianProvider internal constructor(
     private val appKey: String, private val endpoint: URI, private val timeout: Duration,
+    private val apiUsage: ApiUsage? = null,
 ) : ServerPedestrianProvider, AutoCloseable {
-    constructor(appKey: String) : this(appKey, URI.create(ENDPOINT), Duration.ofSeconds(8))
+    constructor(appKey: String, apiUsage: ApiUsage? = null) : this(appKey, URI.create(ENDPOINT), Duration.ofSeconds(8), apiUsage)
     init {
         // Custom destination exists solely for in-module loopback socket tests, never configuration.
         require(endpoint.toString() == ENDPOINT || endpoint.scheme == "http" && endpoint.host == "127.0.0.1" &&
@@ -50,19 +54,23 @@ class TmapServerPedestrianProvider internal constructor(
             val http = HttpRequest.newBuilder(endpoint).timeout(timeout).header("appKey", appKey)
                 .header("Content-Type", "application/x-www-form-urlencoded").header("Accept", "application/json")
                 .header("Accept-Encoding", "identity").POST(HttpRequest.BodyPublishers.ofString(body, UTF_8)).build()
-            future = client.sendAsync(http) { info ->
-                if (info.statusCode() != 200) {
-                    subscriber.reject(if (info.statusCode() in 300..399) "PROVIDER_REDIRECT" else "PROVIDER_STATUS")
-                } else {
-                    val length = info.headers().firstValue("Content-Length").orElse(null)?.toLongOrNull()
-                    val encoding = info.headers().firstValue("Content-Encoding").orElse("identity")
-                    if (length != null && (length < 0 || length > MAX_BODY) || !encoding.equals("identity", ignoreCase = true))
-                        subscriber.reject("PROVIDER_BODY_LIMIT")
+            val response = apiUsage.track(ProviderCall.TMAP_WALK) { call ->
+                val pending = client.sendAsync(http) { info ->
+                    call.status = info.statusCode()
+                    if (info.statusCode() != 200) {
+                        subscriber.reject(if (info.statusCode() in 300..399) "PROVIDER_REDIRECT" else "PROVIDER_STATUS")
+                    } else {
+                        val length = info.headers().firstValue("Content-Length").orElse(null)?.toLongOrNull()
+                        val encoding = info.headers().firstValue("Content-Encoding").orElse("identity")
+                        if (length != null && (length < 0 || length > MAX_BODY) || !encoding.equals("identity", ignoreCase = true))
+                            subscriber.reject("PROVIDER_BODY_LIMIT")
+                    }
+                    subscriber
                 }
-                subscriber
+                // Bounds headers AND streaming body, unlike a headers-only request timeout.
+                future = pending
+                pending.get(timeout.toMillis(), TimeUnit.MILLISECONDS)
             }
-            // Bounds headers AND streaming body, unlike a headers-only request timeout.
-            val response = future.get(timeout.toMillis(), TimeUnit.MILLISECONDS)
             if (response.body().isEmpty()) fail("PROVIDER_EMPTY")
             return UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
                 .decode(ByteBuffer.wrap(response.body())).toString()

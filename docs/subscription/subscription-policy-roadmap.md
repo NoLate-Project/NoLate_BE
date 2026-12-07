@@ -1,90 +1,64 @@
-# Subscription / Policy Roadmap
+# NoLate 개인 구독 출시 정책과 월 손익
 
-Last verified: 2026-08-29 KST
+2026년 12월 7일 · 국내 출시 정책 · iOS 구독 손익 추정 · [제품 로드맵](../roadmap.md) · [출발 알림 동작 및 검증 기록](../schedule/departure-eta-goal.md)
 
-구독 플랜, 사용량 제한, 알림 정책 제한, 추후 결제/paywall 기능의 상세 로드맵이다.
+**Free와 NoLate Plus 두 가지로 출시한다.** Plus는 부가세를 포함해 월 2,900원이다. Team은 제외하고 기존 일정 공유와 참여자 출발 알림을 유지한다. 첫 손익표에는 개인 월간 구독만 반영한다.
 
-상위 로드맵:
+월 5건과 20건은 과거 비용 비교용 가정이다. 현재 월 한도는 적용하지 않는다. 아래 광고 구성은 출시 계획이며 결제 및 광고 변경은 이번 출발시각 수정 범위에서 제외했다.
 
-- [`../roadmap.md`](../roadmap.md)
+## 이용 범위
 
-## Current Status
+| 기능 | Free | NoLate Plus |
+| --- | --- | --- |
+| 월 구독료 | 무료 | 2,900원 |
+| 대중교통 | 최초 조회와 출발 15분 전 1회 | 최초 조회와 출발 15분 전 1회 |
+| 자차 | 최초 조회만 | 최초 조회와 출발 60·30·10분 전 최대 3회 |
+| 일반 일정, 직접 정한 시각의 알림, 일정 공유와 출발 알리기 | 횟수 제한 없음 | 횟수 제한 없음 |
+| 외부 지도 앱 열기 | 횟수 제한 없음 | 횟수 제한 없음 |
+| 광고 | 배너와 전면 광고 | 배너 |
 
-### 완료
+두 요금제 모두 자차·대중교통 출발 알림을 저장할 때 [TMAP으로 한 번 조회](../schedule/tmap-data-boundary.md)한다. 등록과 재조회를 합치면 대중교통은 최대 2회, 무료 자차는 1회, Plus 자차는 최대 4회다. 출발지·도착지, 이동수단, 일정 시작 또는 도착 여유를 바꿔 다시 계산하는 경우는 별도다. 자동 재조회가 실패하면 기존 알림을 유지한다. 길안내는 외부 지도 앱에서 받는다.
 
-- `SubscriptionPlan`
-  - `FREE`
-  - `PREMIUM`
-- 요금제별 정책 값
-  - 월 스마트 일정 생성 한도
-  - 최대 알림 리드 타임
-  - 최소 알림 주기
-  - 최소 ETA 재조회 주기
-- `/api/subscriptions/me`
-  - 내 구독 정책과 이번 달 사용량 조회
-  - `monetization.ads.enabled` 전역 스위치와 플랜을 합친 `adsEnabled` 반환
-- 일정 알림 설정 검증
-  - 알림 리드 타임 제한
-  - ETA 조회 간격 제한
-  - 월 스마트 일정 한도 제한
+## 과거 손익 비교용 월 한도 가정
 
-### 주요 구현 파일
+아래 한도와 손익표는 이전 시나리오다. 새 요금제 손익을 추정할 때는 이동수단별 구성비, 무료 자차 1회와 Plus 자차 최대 4회, 대중교통 최대 2회, 배너와 전면 광고 수입을 각각 적용해야 한다.
 
-- `src/main/kotlin/com/noLate/subscription/controller/SubscriptionController.kt`
-- `src/main/kotlin/com/noLate/subscription/application/SubscriptionPolicyService.kt`
-- `src/main/kotlin/com/noLate/subscription/domain/SubscriptionPlan.kt`
-- `src/main/kotlin/com/noLate/subscription/domain/SubscriptionPolicyDto.kt`
-- `NoLate_FE/src/api/subscription.ts`
+- **한 사람의 한 일정당 1건**이다. 계정별로 한국시간 매월 1일 0시에 새 한도를 적용한다. 처음으로 자동 출발 알림을 설정해 저장에 성공한 달에 센다. 다음 달에 출발 전 확인을 해도 다시 차감하지 않는다.
+- 공유 일정을 받거나 참여자의 출발 소식을 듣는 데는 차감이 없다. 세 사람이 각자 자동 출발 알림을 설정하면 각자 1건씩 쓴다.
+- 같은 일정의 수정, 재시도, 중복 탭, 알림을 껐다 다시 켜는 동작에는 추가 차감이 없다. 처음 저장에 실패하면 차감하지 않는다. 성공 후 일정을 삭제해도 이미 쓴 건수는 돌려주지 않는다.
+- 한도를 다 쓴 뒤에도 기존 자동 알림과 재확인은 유지한다. 새 일정은 일반 알림으로 저장할 수 있다. 자동 알림을 사용자가 모르게 일반 알림으로 바꾸지 않는다.
+- Free에서 Plus로 바꾸면 그달 총한도가 20건이 된다. 이미 5건을 썼다면 15건이 남는다. 구독이 만료되면 새로 설정할 때 Free 한도를 적용하고 이미 예약한 알림은 지킨다.
 
-### 광고 전역 스위치
+### 이전 월 손익을 읽는 법
 
-- 코드 기본값은 fail-closed(`false`)로 유지한다.
-- 기본 Docker 운영 구성은 `MONETIZATION_ADS_ENABLED=true`를 명시하며, 장애·정책 대응 시
-  host 환경변수 또는 Compose `.env`에서 `false`로 바꾸고 app 컨테이너를 재생성한다.
-- Compose의 컨테이너 환경변수가 `/config/env.properties`보다 우선하므로 Docker 운영 중에는
-  `env.local.properties`만 바꿔서는 kill switch가 전환되지 않는다.
-- FREE 회원에게만 `adsEnabled=true`를 반환하고 PREMIUM 회원은 항상 false다.
-- 앱의 정책 조회가 실패하면 FE 기본 정책도 `adsEnabled=false`로 광고를 닫는다.
+작업공간의 `outputs/NoLate-unit-economics.xlsx`에서 파란 숫자를 바꾸면 네 경우를 함께 비교할 수 있다. 월 활성 회원은 1만 명, Plus는 5%인 500명, Free는 9,500명으로 가정했다. Plus 회원은 매월 20건을 모두 쓴다. 초기값은 전부 대중교통이고 월 운영비는 교통 조회비 외 10만 원이다.
 
-### 테스트
+| Free 1인당 월 사용량 | 광고 수입 0원 | 광고 허용 시 월 60회 노출 | 손익분기 월 노출 수 / Free 1명 |
+| --- | ---: | ---: | ---: |
+| 평균 2건 가정 | −772,273원 | +367,727원 | 41회 |
+| 한도 5건 전부 사용 | −2,339,773원 | −1,199,773원 | 124회 |
 
-- `src/test/kotlin/com/noLate/subscription/application/SubscriptionPolicyServiceUnitTest.kt`
+**광고 수입을 빼고 Free 평균 2건을 가정하면 손익분기점은 Plus 1,403명이다.** 전체 1만 명 중 14.03%다. 무료 회원이 5건을 모두 쓰면 2,793명이 필요하다. 광고 허용 시의 노출 수는 수익성 비교용 수치다. 사용자에게 광고 시청을 강제하지 않는다.
 
-## Next Work
+- **구독 정산액**은 국내 부가세 10%와 [Apple 일반 구독 첫해 수수료 30%](https://developer.apple.com/kr/help/app-store-connect/manage-subscriptions/offer-auto-renewable-subscriptions)를 가정해 1인당 약 1,845원이다. 500명이 결제한 145만 원 중 약 922,727원이 정산된다. 소규모 사업자 프로그램 등이 적용되면 손익표의 수수료율을 15%로 변경한다.
+- **교통 조회비**는 [ODsay Flex](https://lab.odsay.com/contact/contact?act=srvc)의 건당 25원에 부가세를 더한 27.5원, [TMAP Premium 자동차 경로안내](https://openapi.sk.com/products/calc?menuSeq=5&svcSeq=4)의 공개 단가 11원을 적용했다. 두 번 호출하면 일정당 각각 55원, 22원이다. Plus 회원이 대중교통 20건을 모두 쓰면 조회비 1,100원을 제외하고 약 745원이 남는다.
+- **광고 수입**은 허용 여부가 확인되기 전까지 0원으로 본다. 비교용 가정은 [유효 노출 1,000회당 수입](https://support.google.com/admob/answer/7356428?hl=ko) 2,000원이다. Free 한 명당 월 60회라면 120원, 전체 월 114만 원이다. 실제 단가와 노출 수는 아직 측정하지 않았다.
+- **월 손익**은 구독 정산액과 광고 수입에서 교통 조회비와 입력한 월 운영비를 뺀 추정치다. 운영비에 넣지 않은 인건비·마케팅비, 환불, 매입세액 공제와 소득세 등은 반영하지 않았다. 이전 ODsay 청구액 약 20만 원은 청구서 대조용으로만 두었다.
 
-- 실제 결제/구독 상태 저장 모델
-- plan 변경 API
-- plan 만료/갱신 처리
-- 월 사용량 이력 테이블
-- 사용량 reset 기준과 시간대 정책
-- 관리자 plan 변경 도구
-- FE 구독 정책 조회 후 UI 제한
-- FREE 한도 초과 시 paywall
-- PREMIUM 기능 차별화 문구/UX
-- 구독 정책 변경 시 기존 일정 처리 정책
+### 호출이 늘어날 때
 
-## Roadmap
+12월 5일 격리 시험에서 대중교통 1건과 자차 1건이 각각 저장 1회, 출발 전 확인 1회를 사용했다. 실제 운영 평균은 아직 모른다. Free 월 2건 가정에서는 총 29,000건의 자동 알림에 ODsay 58,000회, 월 159만 5천 원이 든다. 일정마다 한 번씩 더 조회하면 비용이 79만 7,500원 늘어 광고 수입을 포함해도 월 429,773원 적자다.
 
-<!-- mermaidId: subscription-policy-roadmap -->
+운영에서는 **사용자에게 차감한 건수와 공급자가 과금한 요청 수를 따로 기록한다.** 저장·출발 전 확인·이동 조건 수정·실패 재시도를 나눠 집계한다. 중복 요청은 합치고 달력·상세 열기, 메모 수정, 외부 지도 열기에서는 교통을 다시 조회하지 않는다. 자차에서 추가 교통 확인이 필요한 경우도 실제 호출 수에 포함한다.
 
-```mermaid
-flowchart TD
-  A["현재: Member.subscriptionPlan"] --> B["SubscriptionPolicyService"]
-  B --> C["/api/subscriptions/me"]
-  B --> D["Schedule 생성/수정 정책 검증"]
-  D --> E{"정책 위반?"}
-  E -->|YES| F["SUBSCRIPTION_POLICY_VIOLATION 또는 LIMIT_EXCEEDED"]
-  E -->|NO| G["일정 저장 진행"]
+## 출시 전 확인할 사항
 
-  A --> H["다음: 결제/구독 테이블"]
-  H --> I["다음: plan 변경/만료/갱신"]
-  I --> J["다음: FE paywall / upgrade UX"]
-```
+1. [ODsay 이용약관 제6조 6.2·6.6](https://lab.odsay.com/doc/totalPolicy)은 API 이용 대가 수취와 광고 연계·인접 배치를 제한한다. 일정 관리 앱의 유료 구독, 요금제별 자동 알림 한도, 광고 위치가 계약상 허용되는지 확인한다. API 호출권을 판매하거나 광고 시청 대가로 조회를 제공하지 않는다.
+2. [ODsay의 응답 저장 안내](https://lab.odsay.com/community/boardView?seq=736)에 따라 소요시간, 계산한 출발시각 등 보관할 항목과 기간을 확인하고 필요한 허가를 받는다. 허가 전에는 응답 재사용으로 비용을 줄인다고 가정하지 않는다.
+3. 실제 청구서와 요청 로그를 대조해 요금제·세금·평균 유료 호출 수를 확인한다. 광고 수입이 없어도 감당할 수 있는 월 비용과 가입 규모를 정한 뒤 출시 범위를 결정한다. 광고를 허용받으면 실제 노출 수와 정산액을 반영해 다시 계산한다.
+4. 구독 구매·복원과 서버 검증, 갱신·만료·환불 반영을 구현한다. 추가 자차 조회 직전 회원별 자격을 확인한다. 동시 저장, 공유 참여자, 기존 알림 유지와 두 이동수단을 검증한다.
 
-## Suggested First Slice
+## 현재 구현과 운영 설정
 
-1. 구독 상태 저장 모델 추가
-2. FREE/PREMIUM 플랜 변경 API 초안 추가
-3. FE에서 `/api/subscriptions/me` 조회 후 알림 설정 제한 표시
-4. FREE 한도 초과 시 일정 저장 전에 paywall 표시
-5. 정책 위반 응답을 FE에서 사용자 메시지로 변환
+- [구독 정책 서비스](../../src/main/kotlin/com/noLate/subscription/application/SubscriptionPolicyService.kt)와 [응답 모델](../../src/main/kotlin/com/noLate/subscription/domain/SubscriptionPolicyDto.kt)은 `GET /api/subscriptions/me`에 `plan`과 `adsEnabled`만 제공한다. 기존 `FREE`와 `PREMIUM`을 각각 Free와 Plus에 대응시킨다. [기존 구현 기록](ads-only-policy-implementation.md)과 [정책 테스트](../../src/test/kotlin/com/noLate/subscription/application/SubscriptionPolicyServiceUnitTest.kt)를 참고한다.
+- 서버는 전역 광고 스위치가 켜진 FREE 회원에게만 광고를 허용한다. 앱은 정책 조회 실패 시 광고를 끈다. [앱 서버 설정](../../src/main/resources/application.yml)의 기본값은 꺼짐이고 [Docker Compose](../../docker-compose.yml)의 기본값은 켜짐이다. 출시 전 실제 설정을 확인한다. 광고를 끄려면 호스트 또는 Compose의 `.env`에서 `MONETIZATION_ADS_ENABLED=false`를 지정하고 앱 컨테이너를 재생성한다. 컨테이너 환경변수가 내부 설정 파일보다 우선한다.

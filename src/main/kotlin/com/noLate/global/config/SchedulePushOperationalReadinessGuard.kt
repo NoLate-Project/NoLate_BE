@@ -40,17 +40,13 @@ class SchedulePushOperationalReadinessGuard(
         check(environment.hasTextProperty("schedule.traffic.tmap.app-key")) {
             "Production startup blocked: schedule.push.enabled=true requires a TMAP server key."
         }
-        val odsayTransitConfigured =
-            environment.booleanProperty("eta.transit.odsay.enabled", false) &&
-                environment.hasTextProperty("eta.transit.odsay.api-key")
         val tmapTransitConfigured =
             environment.booleanProperty("eta.transit.tmap.enabled", false) &&
                 environment.booleanProperty("routing.tmap.transit-enabled", false) &&
                 environment.hasTextProperty("routing.tmap.app-key")
-        check(odsayTransitConfigured || tmapTransitConfigured) {
+        check(tmapTransitConfigured) {
             "Production startup blocked: schedule.push.enabled=true requires " +
-                "a configured ODsay or TMAP transit ETA provider. " +
-                "Enable eta.transit.odsay with its api-key, or eta.transit.tmap and " +
+                "a configured TMAP transit ETA provider. Enable eta.transit.tmap and " +
                 "routing.tmap.transit-enabled with its app-key."
         }
         check(

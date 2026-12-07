@@ -1,5 +1,6 @@
 package com.noLate.transit.infrastructure
 
+import com.noLate.admin.ApiUsage
 import com.noLate.eta.application.port.DatedTransitTimetableProvider
 import com.noLate.eta.application.port.SEOUL_DATED_TIMETABLE_PROVIDER_ID
 import com.noLate.eta.application.port.TransitTimetableQuery
@@ -20,8 +21,9 @@ internal class SeoulDatedTransitTimetableProvider(
     @Value("\${DATA_GO_KR_SUBWAY_PATH_API_KEY:}") serviceKey: String,
     private val clock: Clock,
     private val deadline: EtaCalculationDeadline,
+    apiUsage: ApiUsage? = null,
 ) : DatedTransitTimetableProvider {
-    private val client = serviceKey.takeIf(String::isNotBlank)?.let { SeoulMetroShortestPathClient(it) }
+    private val client = serviceKey.takeIf(String::isNotBlank)?.let { SeoulMetroShortestPathClient(it, apiUsage = apiUsage) }
 
     override fun findRide(query: TransitTimetableQuery, orderedStopNames: List<String>): TransitLegTimetable? {
         val pathClient = client ?: return null

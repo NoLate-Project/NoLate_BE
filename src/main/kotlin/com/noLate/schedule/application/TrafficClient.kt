@@ -412,6 +412,7 @@ data class TrafficRequest(
     /** 일정 시작시각 또는 사용자의 도착 여유를 차감한 도착 마감시각. */
     val targetArrivalAt: Instant? = null,
     val maxTravelMinutes: Int = EtaTravelTimePolicy.DEFAULT_MAX_TRAVEL_MINUTES,
+    val singleRoadLookup: Boolean = false,
 ) {
     init {
         EtaTravelTimePolicy.requireValidMaximum(maxTravelMinutes)

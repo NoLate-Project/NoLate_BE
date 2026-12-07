@@ -1,5 +1,6 @@
 package com.noLate.journey.infrastructure
 
+import com.noLate.admin.ApiUsage
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.noLate.journey.application.JourneyRerouteSearchService
 import com.noLate.journey.application.JourneyRerouteWalkingProofService
@@ -13,10 +14,10 @@ import org.springframework.context.annotation.Configuration
 /** Separate opt-in from candidate lookup. Verification does not replace the active route. */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(prefix = "journey.automatic", name = ["reroute-walking-enabled"], havingValue = "true")
-class JourneyRerouteWalkingConfiguration {
+class JourneyRerouteWalkingConfiguration(private val apiUsage: ApiUsage?) {
     @Bean fun journeyRerouteWalkingProofService(search: JourneyRerouteSearchService,
         mapper: ObjectMapper, @Value("\${routing.tmap.app-key:}") appKey: String) =
-        JourneyRerouteWalkingProofService(search, TmapServerPedestrianProvider(appKey), mapper)
+        JourneyRerouteWalkingProofService(search, TmapServerPedestrianProvider(appKey, apiUsage), mapper)
 
     @Bean
     @ConditionalOnProperty(prefix = "journey.automatic", name = ["reroute-transit-enabled"], havingValue = "true")

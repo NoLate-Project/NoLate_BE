@@ -29,7 +29,7 @@ class QuickShareRouteService(
 
     fun getRouteOptions(request: QuickShareRouteRequest): List<QuickShareRouteOption> {
         val validated = request.validated()
-        if (validated.mode == ScheduleTravelMode.TRANSIT) return odsayOptions(validated)
+        if (validated.mode == ScheduleTravelMode.TRANSIT) return transitOptions(validated)
         val provider = providers.firstOrNull()
             ?: throw ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "경로 찾기를 지금 사용할 수 없어요.")
         val options = provider.getRouteOptions(validated)
@@ -39,9 +39,9 @@ class QuickShareRouteService(
         return options.take(3)
     }
 
-    private fun odsayOptions(request: QuickShareRouteRequest): List<QuickShareRouteOption> {
-        val provider = transitProviders.singleOrNull { it.providerId.equals("odsay", ignoreCase = true) }
-            ?: throw ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "ODsay 대중교통 경로를 지금 사용할 수 없어요.")
+    private fun transitOptions(request: QuickShareRouteRequest): List<QuickShareRouteOption> {
+        val provider = transitProviders.singleOrNull { it.providerId.equals("tmap", ignoreCase = true) }
+            ?: throw ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "대중교통 경로를 지금 사용할 수 없어요.")
         val requested = request.departureAt?.let { runCatching { OffsetDateTime.parse(it).toInstant() }.getOrNull() }
             ?: Instant.now(clock)
         val minute = requested.truncatedTo(ChronoUnit.MINUTES)
@@ -52,20 +52,20 @@ class QuickShareRouteService(
             departureAt = departure, maxTravelMinutes = 1_440,
         )
         val journeys = try { provider.search(search) } catch (_: Exception) {
-            throw ResponseStatusException(HttpStatus.BAD_GATEWAY, "ODsay 대중교통 경로를 확인하지 못했어요.")
+            throw ResponseStatusException(HttpStatus.BAD_GATEWAY, "대중교통 경로를 확인하지 못했어요.")
         }
-        val options = journeys.filter { it.provider.equals("odsay", ignoreCase = true) && it.totalMinutes > 0 }
+        val options = journeys.filter { it.provider.equals("tmap", ignoreCase = true) && it.totalMinutes > 0 }
             .sortedWith(compareBy({ it.arrivalAt }, { it.totalMinutes }))
             .take(3)
             .mapIndexed { index, journey ->
                 val transfers = (journey.rideLegs.size - 1).coerceAtLeast(0)
                 QuickShareRouteOption(
-                    id = "odsay-transit-$index-${journey.totalMinutes}-$transfers",
+                    id = "tmap-transit-$index-${journey.totalMinutes}-$transfers",
                     mode = ScheduleTravelMode.TRANSIT,
                     minutes = journey.totalMinutes,
                     transferCount = transfers,
                     summary = if (transfers == 0) "추천 대중교통 경로" else "대중교통 · 환승 ${transfers}회",
-                    provider = "odsay",
+                    provider = "tmap",
                 )
             }
         if (options.isEmpty()) throw ResponseStatusException(HttpStatus.BAD_GATEWAY, "이동 경로를 찾지 못했어요.")

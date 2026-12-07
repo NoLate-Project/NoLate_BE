@@ -16,7 +16,6 @@ import com.noLate.member.infrastructure.MemberRepository
 import com.noLate.schedule.domain.DepartureAlarmSyncState
 import com.noLate.schedule.domain.DEPARTURE_ALARM_PLAN_SCHEMA_VERSION
 import com.noLate.schedule.domain.DepartureAlarmPlanCodec
-import com.noLate.schedule.application.service.DepartureAlarmPlanFactory
 import com.noLate.schedule.infrastructure.DepartureAlarmSyncStateRepository
 import com.noLate.schedule.infrastructure.ScheduleRepository
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
@@ -645,7 +644,7 @@ class DepartureAlarmFireEventServiceTest {
     )
 
     private fun planState(): DepartureAlarmSyncState {
-        val plan = DepartureAlarmPlanFactory().create(
+        val plan = legacyDepartureAlarmPlan(
             memberId = MEMBER_ID,
             scheduleId = SCHEDULE_ID,
             recommendedDepartureAt = SOURCE_TRIGGER_AT,

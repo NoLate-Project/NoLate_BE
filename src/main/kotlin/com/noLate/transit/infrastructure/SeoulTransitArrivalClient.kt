@@ -1,5 +1,8 @@
 package com.noLate.transit.infrastructure
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
+import com.noLate.admin.observeCalls
 import com.fasterxml.jackson.databind.JsonNode
 import com.noLate.transit.domain.TransitArrivalDto
 import com.noLate.transit.domain.SeoulBusVehicleQuery
@@ -65,6 +68,7 @@ class SeoulTransitArrivalClient(
     private val subwayResponseCacheTtlSeconds: Long = 15,
     @Value("\${transit.seoul.subway-response-cache-max-entries:512}")
     private val subwayResponseCacheMaxEntries: Int = 512,
+    apiUsage: ApiUsage? = null,
 ) : AutoCloseable {
     private val normalizedBusApiKey = normalizeDataPortalServiceKey(
         busApiKey.ifBlank { commonApiKey },
@@ -93,11 +97,13 @@ class SeoulTransitArrivalClient(
         configuredReadTimeout = Duration.ofSeconds(4),
     )
     private val subwayClient = RestClient.builder()
+        .observeCalls(apiUsage, ProviderCall.SEOUL_ARRIVAL)
         .baseUrl(subwayBaseUrl)
         .requestFactory(requestFactory)
         .build()
 
     private val busClient = RestClient.builder()
+        .observeCalls(apiUsage, ProviderCall.SEOUL_BUS_STOP_ID)
         .baseUrl(busBaseUrl)
         .requestFactory(requestFactory)
         .build()
@@ -110,7 +116,9 @@ class SeoulTransitArrivalClient(
 
     // A provider redirect must not forward the service key to a different endpoint.
     // Kept separate from the existing arrival clients to avoid changing their transport policy.
-    private val vehicleClient = RestClient.builder().baseUrl(busBaseUrl).requestFactory(
+    private val vehicleClient = RestClient.builder()
+        .observeCalls(apiUsage, ProviderCall.SEOUL_BUS_POSITION)
+        .baseUrl(busBaseUrl).requestFactory(
         EtaDeadlineAwareClientHttpRequestFactory(
             calculationDeadline, Duration.ofSeconds(2), Duration.ofSeconds(4),
         ) { connect, read ->
@@ -126,7 +134,7 @@ class SeoulTransitArrivalClient(
     // A separate strict transport: legacy screen arrivals retain their existing behavior.
     // No call is scheduled here; the future owned-session consumer must opt in explicitly.
     private val trainObservationOrigin = subwayBaseUrl.trimEnd('/')
-    private val trainObservationTransport = lazy { SeoulSubwayTrainHttpTransport() }
+    private val trainObservationTransport = lazy { SeoulSubwayTrainHttpTransport(apiUsage = apiUsage) }
     @jakarta.annotation.PreDestroy
     override fun close() { if (trainObservationTransport.isInitialized()) trainObservationTransport.value.close() }
 

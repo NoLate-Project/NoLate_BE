@@ -137,7 +137,6 @@ enum class EtaProviderMetricOutcome {
  * 승격하지 않는다.
  */
 enum class TransitEtaProviderMetricId {
-    ODSAY_ROUTE,
     TMAP_ROUTE,
     SEOUL_BUS,
     SEOUL_SUBWAY,

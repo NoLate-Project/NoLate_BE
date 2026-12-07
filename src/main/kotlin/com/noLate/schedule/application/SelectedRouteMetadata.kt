@@ -82,9 +82,11 @@ data class SelectedRouteMetadata(
             }
         }
 
+        private const val MAX_ARRIVAL_LEAD_MINUTES = 12 * 60
+
         internal fun leadMinutes(route: JsonNode?): Int {
             val value = route?.get("arrivalLeadMinutes") ?: return 0
-            return value.takeIf { it.isIntegralNumber && it.canConvertToInt() }?.asInt()?.takeIf { it in 0..60 } ?: 0
+            return value.takeIf { it.isIntegralNumber && it.canConvertToInt() }?.asInt()?.takeIf { it in 0..MAX_ARRIVAL_LEAD_MINUTES } ?: 0
         }
 
         internal fun extractAnchoredDeparture(root: JsonNode): Instant? = runCatching {

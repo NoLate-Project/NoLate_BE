@@ -10,25 +10,39 @@ import java.io.IOException
 
 class DepartureProviderBudgetTest {
     @Test
-    fun `a failed HTTP attempt counts and a third request cannot reach either transport`() {
-        val attempts = mutableListOf<DepartureProviderBudget.Provider>()
-        fun send(provider: DepartureProviderBudget.Provider, fail: Boolean = false) {
-            DepartureProviderBudget.interceptor(provider).intercept(MockClientHttpRequest(), byteArrayOf()) { _, _ ->
-                attempts += provider
+    fun `a failed alarm only TMAP attempt also consumes the entire stage`() {
+        var attempts = 0
+        DepartureProviderBudget.run(1, 2, singleTmapLookup = true) {
+            repeat(2) {
+                assertThrows(IOException::class.java) {
+                    DepartureProviderBudget.interceptor()
+                        .intercept(MockClientHttpRequest(), byteArrayOf()) { _, _ ->
+                            attempts++
+                            throw IOException("upstream unavailable")
+                        }
+                }
+            }
+        }
+        assertEquals(1, attempts)
+    }
+
+    @Test
+    fun `legacy request budget counts failures and is cleared when the job ends`() {
+        var attempts = 0
+        fun send(fail: Boolean = false) {
+            DepartureProviderBudget.interceptor().intercept(MockClientHttpRequest(), byteArrayOf()) { _, _ ->
+                attempts++
                 if (fail) throw IOException("upstream unavailable")
                 MockClientHttpResponse(byteArrayOf(), HttpStatus.OK)
             }.close()
         }
         DepartureProviderBudget.run(1, 2) {
-            for (provider in DepartureProviderBudget.Provider.entries) {
-                assertThrows(IOException::class.java) { send(provider, fail = true) }
-                send(provider)
-                assertThrows(IOException::class.java) { send(provider) }
-            }
+            assertThrows(IOException::class.java) { send(fail = true) }
+            send()
+            assertThrows(IOException::class.java) { send() }
         }
-        for (provider in DepartureProviderBudget.Provider.entries) {
-            assertEquals(2, attempts.count { it == provider })
-            send(provider)
-        }
+        assertEquals(2, attempts)
+        send()
+        assertEquals(3, attempts)
     }
 }

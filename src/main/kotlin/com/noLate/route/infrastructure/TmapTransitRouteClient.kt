@@ -1,5 +1,8 @@
 package com.noLate.route.infrastructure
 
+import com.noLate.admin.observeCalls
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
 import com.noLate.global.observability.DepartureProviderBudget
 import com.fasterxml.jackson.databind.JsonNode
 import com.noLate.route.application.TransitRouteProvider
@@ -15,7 +18,7 @@ import org.springframework.http.client.ClientHttpRequestFactory
 import java.time.Duration
 
 @Component
-// Legacy adapter only. Map/road TMAP activation must never turn transit routing on.
+// Shared by the departure alarm estimator and existing route integrations.
 @ConditionalOnProperty(prefix = "routing.tmap", name = ["transit-enabled"], havingValue = "true")
 class TmapTransitRouteClient(
     @Value("\${routing.tmap.app-key}") appKey: String,
@@ -27,9 +30,11 @@ class TmapTransitRouteClient(
         configuredConnectTimeout = Duration.ofSeconds(3),
         configuredReadTimeout = Duration.ofSeconds(8),
     ),
+    private val apiUsage: ApiUsage? = null,
 ) : TransitRouteProvider {
     private val restClient = RestClient.builder()
-        .requestInterceptor(DepartureProviderBudget.interceptor(DepartureProviderBudget.Provider.TMAP))
+        .requestInterceptor(DepartureProviderBudget.interceptor())
+        .observeCalls(apiUsage, ProviderCall.TMAP_TRANSIT)
         .baseUrl(baseUrl)
         .defaultHeader("appKey", appKey)
         .requestFactory(requestFactory)
