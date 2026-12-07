@@ -12,6 +12,10 @@ Last verified: 2026-07-24 KST (Redis calendar query cache and metadata cache)
 
 MVP 1차 목표는 **일정 기반 출발 알림 엔진의 신뢰성 검증**이다.
 
+**2차 개발로 분리한 항목** · 2026년 12월 7일 결정에 따라 [승차권 보관함과 출발 알림 연결](schedule/ticket-wallet-phase-2.md)은 1차 출시 조건에서 제외한다. 기차와 시외·고속버스를 우선하고 항공권은 그다음에 검토한다. 기존 승차권 정보 가져오기는 유지한다.
+
+[외부 캘린더 자동 동기화와 출발 알림](schedule/calendar-sync-phase-2.md)도 2차 개발로 분리한다. Google Calendar를 먼저 연결해 앱 종료 중에도 서버가 일정 추가·변경·취소를 반영하도록 한다.
+
 사용자가 일정, 목적지, 도착 시간을 등록하면 NoLate가 경로와 ETA를 기준으로 추천 출발 시각을 계산하고, 교통 상황이나 일정 정보가 바뀌어도 올바른 사용자와 기기에만 출발 알림을 보내야 한다.
 
 MVP 1차 완료 조건:
@@ -38,6 +42,9 @@ App Store와 Google Play 동시 출시 준비는 별도 릴리스 트랙으로 �
 | Schedule / Push Implementation | [`schedule/schedule-push-implementation-guide.md`](schedule/schedule-push-implementation-guide.md) | 구현/검증 가이드 | 최신 남은 작업과 실행 절차 유지 |
 | Push Scenario Runner | [`schedule/push-scenario-runner.md`](schedule/push-scenario-runner.md) | 수동 E2E 도구 완료 | 실제 일정 기반 Runner 결과 기록 |
 | Quick Schedule | [`schedule/quick-schedule-creation-roadmap.md`](schedule/quick-schedule-creation-roadmap.md) | 자연어 일정 생성 기반 완료, 확장 설계 진행 | 입력 채널 확장, OCR/share |
+| 승차권 보관함 | [2차 개발 계획](schedule/ticket-wallet-phase-2.md) | 2차 개발 예정 · 구현 보류 | 기차와 시외·고속버스의 공식 승차권 연결과 원본 보관 검증 |
+| 데스크톱 회의·업무 일정 | [2차 개발 검토안](schedule/meeting-calendar-phase-2.md) | Outlook·Google 캘린더·Notion Calendar 기능 비교 | 회의 자동 등록·변경·취소, 화상회의 입장, 이동 시간을 고려한 업무 조정 |
+| 외부 캘린더 자동 동기화 | [2차 개발 계획](schedule/calendar-sync-phase-2.md) | 선택 가져오기 구현 · 자동 동기화 계획 | Google 서버 연동, 변경 감지와 누락 복구, 출발 알림 재설정 |
 | Calendar Query Cache | [`quality/quality-ops-developer-tools-roadmap.md`](quality/quality-ops-developer-tools-roadmap.md) | 일정/공유 변경 revision 캐시와 공용 메타데이터 월 캐시 구현·실 Redis 검증 완료 | 운영 hit ratio/p95, 다중 BE 인스턴스 single-flight |
 | Schedule Sharing | [`schedule/schedule-sharing-roadmap.md`](schedule/schedule-sharing-roadmap.md) | 앱 ID/이메일·링크 공유, 통합 공유함, 참가자별 이동/출발 상태, 첫 출발 자동 push, 오너 지정 push 구현 | 운영 migration, 권한 집행, 실기기 push, handle/친구 검색 |
 | Notification / FCM / App Push | [`notification/notification-fcm-app-push-roadmap.md`](notification/notification-fcm-app-push-roadmap.md) | 기존 일정 알림과 공유 참가자 출발/지정 알림 payload, 상세 이동, 발송 이력, push 기반 공유함·알림 배지 갱신 구현 | 실기기 수신·클릭·액션과 무 polling 배지 갱신 검증 |
