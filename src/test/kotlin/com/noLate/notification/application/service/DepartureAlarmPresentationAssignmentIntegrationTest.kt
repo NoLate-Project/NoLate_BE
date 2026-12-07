@@ -17,7 +17,6 @@ import com.noLate.notification.infrastructure.NotificationDeviceTokenRepository
 import com.noLate.notification.infrastructure.PushDeliveryRepository
 import com.noLate.notification.support.AllowAllPushRecipientAuthorizationTestConfig
 import com.noLate.notification.support.ensureActivePushMember
-import com.noLate.schedule.application.service.DepartureAlarmPlanFactory
 import com.noLate.schedule.domain.DEPARTURE_ALARM_PLAN_SCHEMA_VERSION
 import com.noLate.schedule.domain.DepartureAlarmPlan
 import com.noLate.schedule.domain.DepartureAlarmPlanCodec
@@ -239,7 +238,7 @@ class DepartureAlarmPresentationAssignmentIntegrationTest @Autowired constructor
         )
 
     private fun planFixture(): PlanFixture {
-        val plan = DepartureAlarmPlanFactory().create(
+        val plan = legacyDepartureAlarmPlan(
             memberId = MEMBER_ID,
             scheduleId = SCHEDULE_ID,
             recommendedDepartureAt = DEPARTURE_AT,

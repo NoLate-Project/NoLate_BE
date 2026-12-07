@@ -79,7 +79,7 @@ class ScheduleEtaAccuracyServiceTest {
         assertEquals(300, result.absoluteErrorSeconds)
         assertEquals(ScheduleTravelMode.TRANSIT, result.travelMode)
         assertEquals(EtaPredictionBasis.PROVIDER_ABSOLUTE, result.predictionBasis)
-        assertEquals(EtaProviderId.ODSAY_TRANSIT, result.providerId)
+        assertEquals(EtaProviderId.TMAP, result.providerId)
         assertEquals(EtaAlgorithmVersion.TRANSIT_REALTIME_V3, result.algorithmVersion)
         assertEquals(PREDICTION_EVALUATED_AT, result.providerFetchedAt)
         assertEquals(SCHEDULE_AT, result.targetArrivalAt)

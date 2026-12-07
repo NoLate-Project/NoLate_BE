@@ -35,10 +35,12 @@ internal class ScheduleParseEvidenceService(private val rules: ScheduleTextParse
         val vaguePlaceInSource = Regex("""(?:^|\s)(?:그|저|이)\s+(?:카페|식당|곳)|거기|어딘가""").containsMatchIn(text)
         val ambiguousPlace = vaguePlaceInSource || place?.let { Regex("""^(?:그|저|이)\s*(?:카페|식당|곳)|거기|어딘가""").containsMatchIn(it) } == true ||
             result.warnings.any { "정정 표현" !in it && ("장소" in it || "목적지" in it) }
+        val missingVenueName = result.destination?.name.isNullOrBlank() &&
+            Regex("""(?:예식장[^\n:：]*|웨딩홀[^\n:：]*|행사장소)\s*[:：]\s*\S+""").containsMatchIn(text)
         val destination = ScheduleFieldEvidenceDto(
             status = when {
-                place == null && !unresolvedPlace -> ScheduleFieldStatus.ABSENT
-                place == null || ambiguousPlace || placeEvidence.isEmpty() -> ScheduleFieldStatus.NEEDS_REVIEW
+                place == null && !unresolvedPlace && !missingVenueName -> ScheduleFieldStatus.ABSENT
+                place == null || ambiguousPlace || missingVenueName || placeEvidence.isEmpty() -> ScheduleFieldStatus.NEEDS_REVIEW
                 else -> ScheduleFieldStatus.CONFIRMED
             },
             source = when {
@@ -48,7 +50,8 @@ internal class ScheduleParseEvidenceService(private val rules: ScheduleTextParse
             },
             evidence = placeEvidence,
             reasonCodes = when {
-                place == null && !unresolvedPlace -> listOf("NOT_MENTIONED")
+                place == null && !unresolvedPlace && !missingVenueName -> listOf("NOT_MENTIONED")
+                missingVenueName -> listOf("MISSING_PLACE_NAME")
                 place == null || ambiguousPlace -> listOf("UNRESOLVED_PLACE")
                 placeEvidence.isEmpty() -> listOf("NO_SOURCE_EVIDENCE")
                 else -> emptyList()

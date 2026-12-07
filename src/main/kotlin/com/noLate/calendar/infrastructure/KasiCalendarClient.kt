@@ -1,5 +1,8 @@
 package com.noLate.calendar.infrastructure
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
+import com.noLate.admin.observeCalls
 import com.noLate.global.config.externalHttpRequestFactory
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -23,10 +26,12 @@ class KasiCalendarClient(
     @Value("\${calendar.kasi.enabled:true}") private val enabled: Boolean,
     @Value("\${calendar.kasi.service-key:}") serviceKey: String,
     @Value("\${calendar.kasi.base-url:https://apis.data.go.kr/B090041/openapi/service}") baseUrl: String,
+    apiUsage: ApiUsage? = null,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
     private val normalizedServiceKey = normalizeServiceKey(serviceKey)
     private val client = RestClient.builder()
+        .observeCalls(apiUsage, ProviderCall.KASI_LUNAR)
         .baseUrl(baseUrl.trimEnd('/'))
         .requestFactory(externalHttpRequestFactory())
         .build()

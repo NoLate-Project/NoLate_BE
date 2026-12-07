@@ -29,11 +29,17 @@ class TrafficChangePolicy {
         )
     }
 
-    /**
-     * Native alarms are scheduled before their boundary and therefore cannot embed a future traffic
-     * delta. Keeping the canonical boundary copy in this policy makes native and visible fallback
-     * wording identical for M15/M10/M5/M0.
-     */
+    fun mapCheckReminder(now: Instant, departureAt: Instant): SchedulePushMessage {
+        // A refresh may bring departure inside the five-minute window.
+        val remaining = java.time.Duration.between(now, departureAt).toSeconds()
+        val minutes = ((remaining + 59) / 60).coerceIn(1, MAP_CHECK_MINUTES.toLong())
+        return SchedulePushMessage(
+            title = if (remaining < 60) "곧 출발할 시간이에요" else "출발 ${minutes}분 전이에요",
+            body = "지도 앱에서 가는 길을 확인해 보세요.",
+            trafficChangeMinutes = null,
+        )
+    }
+
     fun createCanonicalDepartureReminderMessage(
         scheduleTitle: String,
         recommendedDepartureAt: Instant,
@@ -134,14 +140,6 @@ class TrafficChangePolicy {
             val titleBody = when (decision) {
                 DepartureReminderDecision.SNOOZE ->
                     "다시 알려드려요" to "'$titleText' 출발 시간이 지났어요. 아직 출발 전이면 지금 출발하세요.$trafficChange"
-                DepartureReminderDecision.AFTER_DEPARTURE_3 ->
-                    "출발 확인이 필요해요" to "'$titleText'에 늦지 않으려면 지금 출발해야 해요.$trafficChange"
-                DepartureReminderDecision.AFTER_DEPARTURE_7 ->
-                    "출발하셨나요?" to "'$titleText' 출발 확인이 없어요. 아직 출발 전이면 바로 출발하세요.$trafficChange"
-                DepartureReminderDecision.BEFORE_SCHEDULE_3 ->
-                    "곧 일정 시작이에요" to "'$titleText' 시작까지 3분 남았어요. 이동 중인지 확인해 주세요.$trafficChange"
-                DepartureReminderDecision.BEFORE_SCHEDULE_1 ->
-                    "곧 일정 시작이에요" to "'$titleText' 시작까지 1분 남았어요. 이동 중인지 확인해 주세요.$trafficChange"
                 else ->
                     "지금 출발하세요" to "'$titleText'에 늦지 않으려면 지금 출발하세요.$trafficChange"
             }

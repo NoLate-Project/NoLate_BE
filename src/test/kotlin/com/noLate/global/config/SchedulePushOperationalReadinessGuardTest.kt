@@ -124,19 +124,12 @@ class SchedulePushOperationalReadinessGuardTest {
     }
 
     @Test
-    fun `enabled ODsay transit requires its own nonblank key`() {
-        listOf(null, "", "   ").forEach { apiKey ->
-            val properties = completeProviderProperties()
-                .filterNot { it.first == "eta.transit.odsay.api-key" }
-                .toMutableList()
-            apiKey?.let { properties += "eta.transit.odsay.api-key" to it }
-
-            val failure = assertThrows(IllegalStateException::class.java) {
-                guard(*properties.toTypedArray()).afterSingletonsInstantiated()
-            }
-
-            assertEquals(missingTransitProviderMessage, failure.message)
+    fun `ODsay alone cannot serve new departure alarms`() {
+        val properties = completeProviderProperties().filterNot { it.first.startsWith("eta.transit.tmap.") }
+        val failure = assertThrows(IllegalStateException::class.java) {
+            guard(*properties.toTypedArray()).afterSingletonsInstantiated()
         }
+        assertEquals(missingTransitProviderMessage, failure.message)
     }
 
     @Test
@@ -219,6 +212,9 @@ class SchedulePushOperationalReadinessGuardTest {
         "schedule.traffic.tmap.app-key" to "tmap-key",
         "eta.transit.odsay.enabled" to "true",
         "eta.transit.odsay.api-key" to "odsay-key",
+        "eta.transit.tmap.enabled" to "true",
+        "routing.tmap.transit-enabled" to "true",
+        "routing.tmap.app-key" to "tmap-routing-key",
         "transit.seoul.api-key" to "seoul-key",
         "transit.tago.api-key" to "tago-key",
     )
@@ -226,19 +222,11 @@ class SchedulePushOperationalReadinessGuardTest {
     private fun completeTmapTransitProperties(): Array<Pair<String, String>> =
         completeProviderProperties()
             .filterNot { it.first.startsWith("eta.transit.odsay.") }
-            .plus(
-                listOf(
-                    "eta.transit.tmap.enabled" to "true",
-                    "routing.tmap.transit-enabled" to "true",
-                    "routing.tmap.app-key" to "tmap-routing-key",
-                )
-            )
             .toTypedArray()
 
     private val missingTransitProviderMessage =
         "Production startup blocked: schedule.push.enabled=true requires " +
-            "a configured ODsay or TMAP transit ETA provider. " +
-            "Enable eta.transit.odsay with its api-key, or eta.transit.tmap and " +
+            "a configured TMAP transit ETA provider. Enable eta.transit.tmap and " +
             "routing.tmap.transit-enabled with its app-key."
 
     private fun guard(

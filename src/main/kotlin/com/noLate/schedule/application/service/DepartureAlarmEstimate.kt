@@ -55,20 +55,25 @@ class DepartureAlarmEstimate(
         if (input.allDay == true || mode !in setOf(ScheduleTravelMode.TRANSIT, ScheduleTravelMode.CAR) ||
             origin?.lat == null || origin.lng == null || destination?.lat == null || destination.lng == null)
             throw BusinessException(ErrorCode.INVALID_INPUT, "출발 알림의 출발지, 도착지와 이동수단을 확인해 주세요.")
-        if (previous?.notificationEnabled == true && previous.travelMinutes != null && previous.departAt != null &&
+        if (previous?.notificationEnabled == true && previous.departAt != null && previous.travelMinutes != null &&
             sameTrip(input, previous)) {
+            // Only the persisted server estimate can supply provenance. Editing notes cannot renew it.
             previous.route?.get("providerCheckedAt")?.asText()?.let { route.put("providerCheckedAt", it) }
+            previous.route?.get("departureProvider")?.asText()?.let { route.put("departureProvider", it) }
             return input.copy(route = route, travelMinutes = previous.travelMinutes, departAt = previous.departAt)
         }
         if (appointment <= now) throw BusinessException(ErrorCode.INVALID_INPUT, "미래 일정에 출발 알림을 설정해 주세요.")
         val target = appointment.minusSeconds(lead * 60L)
         val request = TrafficRequest(origin.lat, origin.lng, destination.lat, destination.lng, requireNotNull(mode),
             fallbackTravelMinutes = 1, evaluatedAt = now, plannedDepartureAt = target, targetArrivalAt = target, maxTravelMinutes = maximumMinutes)
-        val result = DepartureProviderBudget.run(input.id, memberId, "save") { calculate(request) }
+        val result = DepartureProviderBudget.run(input.id, memberId, "save", singleTmapLookup = true) { calculate(request) }
         if (!result.accepted) throw BusinessException(ErrorCode.EXTERNAL_SERVICE_UNAVAILABLE,
             "이동 시간을 확인하지 못했어요. 다시 시도하거나 출발 알림을 끄고 저장해 주세요.")
+        val fetchedAt = result.fetchedAt ?: now
+        // Keep the exact clock from a road prediction, including seconds. Transit uses the selected duration.
         val departure = result.recommendedDepartureAt ?: target.minusSeconds(result.travelMinutes * 60L)
-        route.put("providerCheckedAt", (result.fetchedAt ?: now).toString())
+        route.put("providerCheckedAt", fetchedAt.toString())
+        route.put("departureProvider", "TMAP")
         return input.copy(route = route, travelMinutes = result.travelMinutes, departAt = maxOf(now, departure).toString())
     }
 
@@ -85,7 +90,7 @@ class DepartureAlarmEstimate(
     fun calculate(request: TrafficRequest): TrafficResult {
         request.liveRefreshBlockedReason?.let { return request.fallbackResult(it) }
         if (request.travelMode == ScheduleTravelMode.CAR)
-            return road.getTravelMinutes(request.copy(selectedRouteJson = null, selectedRouteOption = "0"))
+            return road.getTravelMinutes(request.copy(selectedRouteJson = null, selectedRouteOption = "0", singleRoadLookup = true))
         if (request.travelMode != ScheduleTravelMode.TRANSIT)
             return request.fallbackResult(TrafficFailureReasons.unsupportedMode(request.travelMode))
         val target = requireNotNull(request.targetArrivalAt)
@@ -95,17 +100,18 @@ class DepartureAlarmEstimate(
         val search = TransitJourneySearchRequest(originLat = request.originLat, originLng = request.originLng,
             destinationLat = request.destinationLat, destinationLng = request.destinationLng,
             departureAt = searchAt, maxTravelMinutes = request.maxTravelMinutes)
-        val provider = transitProviders.singleOrNull { it.providerId.equals("odsay", ignoreCase = true) }
+        val provider = transitProviders.singleOrNull { it.providerId.equals("tmap", ignoreCase = true) }
             ?: return request.fallbackResult(TrafficFailureReasons.PROVIDER_UNAVAILABLE)
-        val minutes = try {
-            provider.search(search).map { it.totalMinutes }.filter { it in 1..request.maxTravelMinutes }.minOrNull()
+        val journey = try {
+            provider.search(search).filter { it.totalMinutes in 1..request.maxTravelMinutes }.minByOrNull { it.totalMinutes }
         } catch (ex: java.util.concurrent.CancellationException) {
             throw ex
         } catch (_: RuntimeException) {
             null
         } ?: return request.fallbackResult(TrafficFailureReasons.PROVIDER_UNAVAILABLE)
+        val minutes = journey.totalMinutes
         val departure = maxOf(request.evaluatedAt, target.minusSeconds(minutes * 60L))
-        return TrafficResult(minutes, TrafficSource.LIVE_PROVIDER, clock.instant(), stale = false,
+        return TrafficResult(minutes, TrafficSource.LIVE_PROVIDER, journey.fetchedAt, stale = false,
             recommendedDepartureAt = departure, predictedArrivalAt = departure.plusSeconds(minutes * 60L),
             transitTimingBasis = TransitTimingBasis.ROUTE_ESTIMATE_ONLY)
     }

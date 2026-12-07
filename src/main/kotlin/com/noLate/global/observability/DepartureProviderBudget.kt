@@ -6,28 +6,27 @@ import java.io.IOException
 
 /** The pre-departure worker uses synchronous RestClient calls on its processing thread. */
 object DepartureProviderBudget {
-    enum class Provider { ODSAY, TMAP }
-    private val requests = ThreadLocal<MutableMap<Provider, Int>>()
+    private class Budget(val limit: Int, var attempts: Int = 0)
+    private val requests = ThreadLocal<Budget>()
     private val log = LoggerFactory.getLogger(DepartureProviderBudget::class.java)
 
-    fun interceptor(provider: Provider) = ClientHttpRequestInterceptor { request, body, execution ->
-        requests.get()?.let { counts ->
-            val used = counts.getOrDefault(provider, 0)
-            if (used >= 2) throw IOException("Departure check request limit reached for $provider")
-            counts[provider] = used + 1
+    fun interceptor() = ClientHttpRequestInterceptor { request, body, execution ->
+        requests.get()?.let { budget ->
+            if (budget.attempts >= budget.limit) throw IOException("Departure check request limit reached for TMAP")
+            budget.attempts++
         }
         execution.execute(request, body)
     }
 
-    fun <T> run(scheduleId: Long?, memberId: Long, phase: String = "recheck", check: () -> T): T {
-        val counts = mutableMapOf<Provider, Int>()
-        requests.set(counts)
+    fun <T> run(scheduleId: Long?, memberId: Long, phase: String = "recheck", singleTmapLookup: Boolean = false, check: () -> T): T {
+        val budget = Budget(if (singleTmapLookup) 1 else 2)
+        requests.set(budget)
         try {
             return check()
         } finally {
             requests.remove()
-            log.info("Departure check HTTP requests scheduleId={} memberId={} phase={} odsay={} tmap={}",
-                scheduleId, memberId, phase, counts.getOrDefault(Provider.ODSAY, 0), counts.getOrDefault(Provider.TMAP, 0))
+            log.info("Departure check HTTP requests scheduleId={} memberId={} phase={} tmap={}",
+                scheduleId, memberId, phase, budget.attempts)
         }
     }
 }

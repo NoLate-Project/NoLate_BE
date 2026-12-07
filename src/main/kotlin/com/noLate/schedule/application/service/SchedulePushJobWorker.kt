@@ -30,6 +30,8 @@ import com.noLate.schedule.application.fallbackResult
 import com.noLate.schedule.application.sanitizeTrafficFailureReason
 import com.noLate.schedule.application.toRouteDisplaySegments
 import com.noLate.schedule.application.service.policy.DepartureReminderPolicy
+import com.noLate.schedule.application.service.policy.MAP_CHECK_MINUTES
+import com.noLate.schedule.application.service.policy.mapCheckAt
 import com.noLate.schedule.application.service.policy.DepartureReminderDecision
 import com.noLate.schedule.application.service.policy.PeriodicPushPolicy
 import com.noLate.schedule.application.service.policy.TrafficChangePolicy
@@ -69,8 +71,6 @@ class SchedulePushJobWorker(
     @Value("\${schedule.push.retry-delay-minutes:1}") private val retryDelayMinutes: Long,
     @Value("\${schedule.push.max-retry-count:3}") private val maxRetryCount: Int,
     @Value("\${schedule.push.delivery-grace-minutes:10}") private val deliveryGraceMinutes: Long = 10,
-    @Value("\${schedule.push.departure-alert-lead-minutes:15}") private val departureAlertLeadMinutes: Int,
-    @Value("\${schedule.push.departure-reminder-interval-minutes:5}") private val departureReminderIntervalMinutes: Int,
     @Value("\${schedule.push.departure-snooze-minutes:5}") private val departureSnoozeMinutes: Int = 5,
     @Value("\${schedule.push.processing-timeout-minutes:10}") private val processingTimeoutMinutes: Long,
     @Value("\${schedule.traffic.max-travel-minutes:1440}")
@@ -205,7 +205,7 @@ class SchedulePushJobWorker(
         var scheduleEtaEvaluationHistory : ScheduleEtaEvaluationHistory? = null
         try {
             // 일정이 시작된 뒤에는 "출발" 알림의 의미가 사라지므로 남은 후속 푸시를 종료한다.
-            if (job.isPastDeliveryWindow(now, deliveryGraceMinutes)) {
+            if (job.isExpired(now)) {
                 job.complete()
                 persistMeasuredTransition(
                     job = job,
@@ -269,8 +269,11 @@ class SchedulePushJobWorker(
             val freshRegistration = selectedRoute.providerCheckedAt?.let {
                 !it.isAfter(now) && !it.isBefore(now.minusSeconds(120)) && job.departureAt <= now.plusSeconds(300)
             } == true && (selectedRoute.alarmOnly || selectedRoute.drivingEstimate != null || selectedRoute.odsayBusPreview != null || selectedRoute.odsayTimetable != null)
-            val reminderOnly = route.travelMode !in setOf(ScheduleTravelMode.CAR, ScheduleTravelMode.TRANSIT) ||
-                singleCheck && (!job.firstDepartureCheckInGeneration || freshRegistration)
+            val reminderOnly = when {
+                route.travelMode !in setOf(ScheduleTravelMode.CAR, ScheduleTravelMode.TRANSIT) -> true
+                job.nextDepartureRefreshMinutes != null -> !job.departureRefreshReserved
+                else -> singleCheck && (!job.firstDepartureCheckInGeneration || freshRegistration)
+            }
             val canonicalMinutes = route.travelMinutes?.let {
                 require(EtaTravelTimePolicy.isValid(it, maxTravelMinutes)) {
                     "저장된 이동 시간은 1~$maxTravelMinutes 사이여야 합니다."
@@ -333,7 +336,8 @@ class SchedulePushJobWorker(
             val providerResult = when {
                 reminderOnly -> request.fallbackResult(TrafficFailureReasons.ETA_FALLBACK)
                 trackSavedPlan -> request.fallbackResult(TrafficFailureReasons.TRANSIT_TRACKING_SAVED_ROUTE)
-                singleCheck -> DepartureProviderBudget.run(job.scheduleId, job.memberId) {
+                singleCheck -> DepartureProviderBudget.run(job.scheduleId, job.memberId,
+                    "recheck", singleTmapLookup = selectedRoute.alarmOnly) {
                     if (selectedRoute.alarmOnly && departureAlarmEstimate != null) departureAlarmEstimate.calculate(request)
                     else trafficClient.getTravelMinutes(request)
                 }
@@ -579,23 +583,11 @@ class SchedulePushJobWorker(
                     job.lastHandledReminderBoundaryAt ?: job.lastReminderBoundaryAt,
                 departureNoticeSentAt =
                     job.handledDepartureNoticeAt ?: job.departureNoticeSentAt,
-                lastDepartureReminderBoundaryAt =
-                    job.lastHandledDepartureReminderBoundaryAt
-                        ?: job.lastDepartureReminderBoundaryAt,
                 snoozedUntil = job.snoozedUntil,
-                alertLeadMinutes = departureAlertLeadMinutes,
-                reminderIntervalMinutes = departureReminderIntervalMinutes,
             )
             val reminderBoundaryAt = if (reminderDecision == DepartureReminderDecision.ADVANCE_NOTICE) {
-                departureReminderPolicy.reminderBoundaryAt(
-                    now = dispatchCheckedAt,
-                    recommendedDepartureAt = recommendedDepartureAt,
-                    alertLeadMinutes = departureAlertLeadMinutes,
-                    reminderIntervalMinutes = departureReminderIntervalMinutes,
-                )
-            } else {
-                null
-            }
+                mapCheckAt(recommendedDepartureAt)
+            } else null
             val trafficChangeMinutes = trafficChangeMinutes(
                 previousTravelMinutes = comparableLiveTravelMinutes,
                 currentTravelMinutes = travelMinutes,
@@ -620,7 +612,8 @@ class SchedulePushJobWorker(
                     (job.handledDepartureNoticeAt ?: job.departureNoticeSentAt) != null &&
                         !dispatchCheckedAt.isBefore(recommendedDepartureAt)
                     )
-            // 이동 시간이 늘어난 경우만 즉시 보낸다. 줄어든 경우는 다음 경계 시각만 재계산해 불필요한 알림을 줄인다.
+            // Alarm-only schedules update the estimate silently. If the new departure is due,
+            // decide() above already selects DEPART_NOW for this same evaluation.
             val deduplicationKey = schedulePushInboxDeduplicationKey(job)
             val persistedEvent = notificationUseCase.findPersistedEvent(job.memberId, deduplicationKey)
             val persistedEventExpiresAt = persistedEvent?.data
@@ -651,18 +644,24 @@ class SchedulePushJobWorker(
                     job.checkCount,
                 )
             }
+            // A delayed map-check push must never replace the actual departure notice.
+            val eventDeadline = if (reminderDecision == DepartureReminderDecision.ADVANCE_NOTICE) {
+                minOf(schedule.startAt, recommendedDepartureAt)
+            } else schedule.startAt
             val eventExpiresAt = persistedEventExpiresAt
-                ?: dispatchCheckedAt.plusSeconds(etaEventTtlSeconds)
+                ?: minOf(eventDeadline, dispatchCheckedAt.plusSeconds(etaEventTtlSeconds))
             val shouldPush =
-                !persistedEventExpired && !malformedPersistedEvent && (
+                dispatchCheckedAt.isBefore(schedule.startAt) && !persistedEventExpired && !malformedPersistedEvent && (
                     persistedEvent != null ||
                     (inProgressPlannedRoute == null && (
                         reminderDecision != DepartureReminderDecision.NONE ||
-                        trafficChangeMinutes > 0 ||
-                        departureAdvanceMinutes > 0 ||
-                        semanticCatchUpDue ||
-                        transferFailureTransition ||
-                        routeTransitioned
+                        (!selectedRoute.alarmOnly && (
+                            trafficChangeMinutes > 0 ||
+                            departureAdvanceMinutes > 0 ||
+                            semanticCatchUpDue ||
+                            transferFailureTransition ||
+                            routeTransitioned
+                        ))
                     ))
                     )
 
@@ -678,16 +677,16 @@ class SchedulePushJobWorker(
                 val alarmOccurrence = alarmReminderOccurrence(
                     alertMode = route.alertMode,
                     decision = reminderDecision,
-                    reminderBoundaryAt = reminderBoundaryAt,
                     recommendedDepartureAt = recommendedDepartureAt,
                 )
-                val semanticWarningVisible =
+                val semanticWarningVisible = !selectedRoute.alarmOnly && (
                     trafficChangeMinutes > 0 ||
                         departureAdvanceMinutes > 0 ||
                         semanticCatchUpDue ||
                         routeTransitioned ||
                         transferFailureReason != null ||
                         onTimeArrivalPossible == false
+                    )
                 val nativeAlarmCoverageEligible =
                     alarmOccurrence != null &&
                         !dispatchCheckedAt.isAfter(
@@ -702,7 +701,9 @@ class SchedulePushJobWorker(
                         predictedArrivalAt == null && recommendedDepartureAt == job.departureAt &&
                         it.matches(arrivalTarget, recommendedDepartureAt, fallbackMinutes) && it.arrivalAt > schedule.startAt
                 }
-                val liveMessage = if (lateRegistration != null) {
+                val liveMessage = if (reminderDecision == DepartureReminderDecision.ADVANCE_NOTICE) {
+                    trafficChangePolicy.mapCheckReminder(dispatchCheckedAt, recommendedDepartureAt)
+                } else if (lateRegistration != null) {
                     trafficChangePolicy.savedLateDepartureReminder(schedule.title, schedule.startAt, lateRegistration.arrivalAt)
                 } else if (useNativeAlarmReplacement) {
                     val occurrence = requireNotNull(alarmOccurrence)
@@ -719,7 +720,7 @@ class SchedulePushJobWorker(
                         currentTravelMinutes = travelMinutes,
                         recommendedDepartureAt = recommendedDepartureAt,
                         decision = reminderDecision,
-                        alertLeadMinutes = departureAlertLeadMinutes,
+                        alertLeadMinutes = MAP_CHECK_MINUTES,
                         reminderMinutesBeforeDeparture = reminderMinutesBeforeDeparture(
                             reminderBoundaryAt = reminderBoundaryAt,
                             recommendedDepartureAt = recommendedDepartureAt,
@@ -884,11 +885,10 @@ class SchedulePushJobWorker(
                     )
                 } else {
                     log.info(
-                        "Schedule push handled. jobId={}, scheduleId={}, decision={}, travelMinutes={}, requested={}, nativeAlarmCovered={}, attempted={}, sent={}, alreadyDelivered={}, ambiguous={}, deduplicated={}, failed={}, retryableFailed={}",
+                        "Schedule push handled. jobId={}, scheduleId={}, decision={}, requested={}, nativeAlarmCovered={}, attempted={}, sent={}, alreadyDelivered={}, ambiguous={}, deduplicated={}, failed={}, retryableFailed={}",
                         job.id,
                         job.scheduleId,
                         reminderDecision,
-                        travelMinutes,
                         sendResult.requestedCount,
                         sendResult.nativeAlarmCoveredCount,
                         sendResult.attemptedCount,
@@ -899,7 +899,13 @@ class SchedulePushJobWorker(
                         sendResult.failedCount,
                         sendResult.retryableFailedCount,
                     )
-                    if (sendResult.retryableFailedCount > 0) {
+                    // Do not exhaust the job's final retries on a map check. A device may
+                    // register a new token before departure, and M0 still has to run.
+                    val keepDeparture = selectedRoute.alarmOnly &&
+                        eventDecision == DepartureReminderDecision.ADVANCE_NOTICE &&
+                        (sendResult.requestedCount == 0 || job.retryCount + 1 >= maxRetryCount ||
+                            now.plus(retryDelayMinutes, ChronoUnit.MINUTES) >= eventRecommendedDepartureAt)
+                    if (sendResult.retryableFailedCount > 0 && !keepDeparture) {
                         // 일부 기기가 성공했더라도 같은 generation/check event를 유지해야 다음
                         // 실행에서 SUCCESS는 건너뛰고 FAILED 기기만 다시 claim할 수 있다.
                         if (sendResult.confirmedSuccessCount > 0) {
@@ -944,7 +950,7 @@ class SchedulePushJobWorker(
                         )
                         return
                     }
-                    if (sendResult.durablyHandledCount == 0) {
+                    if (sendResult.durablyHandledCount == 0 && !keepDeparture) {
                         // FCM/APNs가 한 기기에도 전달하지 못했다면 성공 이력을 기록하지 않는다.
                         // 특히 DEPART_NOW를 완료 처리하면 다시 보낼 방법이 없어 반드시 재시도해야 한다.
                         val transition = scheduleRetryAfterPushFailure(
@@ -983,7 +989,7 @@ class SchedulePushJobWorker(
                         return
                     }
                     SchedulePushOutcome(
-                        notificationHandled = true,
+                        notificationHandled = sendResult.durablyHandledCount > 0,
                         nativeAlarmCovered = sendResult.nativeAlarmCoveredCount > 0,
                         confirmedSuccess = sendResult.confirmedSuccessCount > 0,
                         uncertain = sendResult.ambiguousCount > 0,
@@ -999,13 +1005,7 @@ class SchedulePushJobWorker(
                     )
                 }
             } else {
-                log.info(
-                    "Schedule ETA refreshed without push. jobId={}, scheduleId={}, travelMinutes={}, recommendedDepartureAt={}",
-                job.id,
-                job.scheduleId,
-                travelMinutes,
-                recommendedDepartureAt,
-            )
+                log.info("Schedule ETA refreshed without push. jobId={}, scheduleId={}", job.id, job.scheduleId)
                 SchedulePushOutcome()
             }
 
@@ -1056,13 +1056,7 @@ class SchedulePushJobWorker(
             val departureReminderStage = pushOutcome.decision.stage.takeIf {
                 pushOutcome.notificationHandled
             }
-            val handledDepartureReminderBoundaryAt = departureReminderBoundaryAt(
-                decision = pushOutcome.decision,
-                job = job,
-                recommendedDepartureAt = pushOutcome.notifiedDepartureAt,
-            ).takeIf {
-                pushOutcome.notificationHandled && pushOutcome.decision.stage != null
-            }
+            val handledDepartureReminderBoundaryAt = notifiedDepartureAt.takeIf { departureReminderStage != null }
             val clearSnooze =
                 pushOutcome.notificationHandled &&
                     pushOutcome.decision == DepartureReminderDecision.SNOOZE
@@ -1277,6 +1271,22 @@ class SchedulePushJobWorker(
     ): Instant? {
         if (!now.isBefore(scheduleAt)) return null
 
+        val reminderCheckAt = departureReminderPolicy.nextReminderBoundary(
+            now = now,
+            recommendedDepartureAt = recommendedDepartureAt,
+            scheduleAt = scheduleAt,
+            lastNotifiedDepartureAt = job.lastHandledDepartureAt ?: job.lastNotifiedDepartureAt,
+            departureNoticeSentAt = effectiveDepartureNoticeSentAt,
+            snoozedUntil = job.snoozedUntil,
+            lastReminderBoundaryAt = job.lastHandledReminderBoundaryAt ?: job.lastReminderBoundaryAt,
+        )
+        if (job.nextDepartureRefreshMinutes != null) {
+            job.skipElapsedRefreshes(recommendedDepartureAt, now)
+            return listOfNotNull(job.pendingRefreshAt(recommendedDepartureAt), reminderCheckAt, scheduleAt)
+                .filter { it > now }.minOrNull()
+        }
+        if (reminderOnly) return reminderCheckAt ?: scheduleAt
+
         // 출발까지 남은 시간에 따라 다음 ETA 조회시각을 계산한다.
         val etaRefreshAt = EtaRefreshCadencePolicy.nextRefreshAt(
             now = now,
@@ -1289,48 +1299,13 @@ class SchedulePushJobWorker(
             now = now,
             recommendedDepartureAt = recommendedDepartureAt,
             intervalMinutes = EtaRefreshCadencePolicy.INTERVAL_MINUTES,
-            alertLeadMinutes = departureAlertLeadMinutes,
-            reminderIntervalMinutes = departureReminderIntervalMinutes,
+            alertLeadMinutes = MAP_CHECK_MINUTES,
+            reminderIntervalMinutes = MAP_CHECK_MINUTES,
         )
-        val reminderCheckAt = departureReminderPolicy.nextReminderBoundary(
-            now = now,
-            recommendedDepartureAt = recommendedDepartureAt,
-            scheduleAt = scheduleAt,
-            lastNotifiedDepartureAt =
-                job.lastHandledDepartureAt ?: job.lastNotifiedDepartureAt,
-            departureNoticeSentAt = effectiveDepartureNoticeSentAt,
-            lastDepartureReminderBoundaryAt =
-                job.lastHandledDepartureReminderBoundaryAt
-                    ?: job.lastDepartureReminderBoundaryAt,
-            snoozedUntil = job.snoozedUntil,
-            alertLeadMinutes = departureAlertLeadMinutes,
-        )
-
-        if (reminderOnly) return reminderCheckAt ?: scheduleAt
         return listOfNotNull(etaRefreshAt, plannedRouteRefreshAt, trafficCheckAt, reminderCheckAt, scheduleAt)
             .filter { it.isAfter(now) }
             .minOrNull()
     }
-
-    private fun departureReminderBoundaryAt(
-        decision: DepartureReminderDecision,
-        job: SchedulePushJob,
-        recommendedDepartureAt: Instant,
-    ): Instant? =
-        when (decision) {
-            DepartureReminderDecision.DEPART_NOW -> recommendedDepartureAt
-            DepartureReminderDecision.AFTER_DEPARTURE_3 ->
-                requireNotNull(job.handledDepartureNoticeAt ?: job.departureNoticeSentAt)
-                    .plus(3, ChronoUnit.MINUTES)
-            DepartureReminderDecision.AFTER_DEPARTURE_7 ->
-                requireNotNull(job.handledDepartureNoticeAt ?: job.departureNoticeSentAt)
-                    .plus(7, ChronoUnit.MINUTES)
-            DepartureReminderDecision.BEFORE_SCHEDULE_3 -> job.scheduleAt.minus(3, ChronoUnit.MINUTES)
-            DepartureReminderDecision.BEFORE_SCHEDULE_1 -> job.scheduleAt.minus(1, ChronoUnit.MINUTES)
-            DepartureReminderDecision.NONE,
-            DepartureReminderDecision.ADVANCE_NOTICE,
-            DepartureReminderDecision.SNOOZE -> null
-        }
 
     private fun schedulePushInboxDeduplicationKey(job: SchedulePushJob): String {
         // 운영 worker가 조회한 엔티티에는 항상 id가 있다. 단위 테스트에서 사용하는 저장 전
@@ -1383,18 +1358,10 @@ class SchedulePushJobWorker(
     }
 
     private fun pushPayloadType(decision: DepartureReminderDecision, showDepartureActions: Boolean): String =
-        when {
-            showDepartureActions -> "SCHEDULE_DEPARTURE_REMINDER"
-            else -> when (decision) {
-                DepartureReminderDecision.ADVANCE_NOTICE,
-                DepartureReminderDecision.DEPART_NOW -> "SCHEDULE_DEPARTURE_REMINDER"
-                DepartureReminderDecision.SNOOZE,
-                DepartureReminderDecision.AFTER_DEPARTURE_3,
-                DepartureReminderDecision.AFTER_DEPARTURE_7,
-                DepartureReminderDecision.BEFORE_SCHEDULE_3,
-                DepartureReminderDecision.BEFORE_SCHEDULE_1 -> "SCHEDULE_DEPARTURE_REMINDER"
-                DepartureReminderDecision.NONE -> "SCHEDULE_TRAFFIC"
-            }
+        if (showDepartureActions || decision != DepartureReminderDecision.NONE) {
+            "SCHEDULE_DEPARTURE_REMINDER"
+        } else {
+            "SCHEDULE_TRAFFIC"
         }
 
     private fun trafficChangeMinutes(previousTravelMinutes: Int?, currentTravelMinutes: Int): Int =
@@ -1517,39 +1484,18 @@ class SchedulePushJobWorker(
         reminderBoundaryAt
             ?.let { Duration.between(it, recommendedDepartureAt).toMinutes().toInt() }
             ?.coerceAtLeast(0)
-            ?: departureAlertLeadMinutes
+            ?: MAP_CHECK_MINUTES
 
     private fun alarmReminderOccurrence(
         alertMode: ScheduleAlertMode,
         decision: DepartureReminderDecision,
-        reminderBoundaryAt: Instant?,
         recommendedDepartureAt: Instant,
     ): AlarmReminderOccurrence? {
-        if (alertMode != ScheduleAlertMode.ALARM) return null
-        val canonicalDepartureAt = recommendedDepartureAt.truncatedTo(ChronoUnit.MILLIS)
-        if (decision == DepartureReminderDecision.DEPART_NOW) {
-            return AlarmReminderOccurrence(
-                occurrenceId = "M0",
-                triggerAt = canonicalDepartureAt,
-                minutesBeforeDeparture = 0,
-            )
-        }
-        if (decision != DepartureReminderDecision.ADVANCE_NOTICE) return null
-        val canonicalBoundary = reminderBoundaryAt?.truncatedTo(ChronoUnit.MILLIS) ?: return null
-        val minutesBeforeDeparture = Duration.between(
-            canonicalBoundary,
-            canonicalDepartureAt,
-        ).toMinutes().toInt()
-        val occurrenceId = when (minutesBeforeDeparture) {
-            15 -> "M15"
-            10 -> "M10"
-            5 -> "M5"
-            else -> return null
-        }
+        if (alertMode != ScheduleAlertMode.ALARM || decision != DepartureReminderDecision.DEPART_NOW) return null
         return AlarmReminderOccurrence(
-            occurrenceId = occurrenceId,
-            triggerAt = canonicalBoundary,
-            minutesBeforeDeparture = minutesBeforeDeparture,
+            occurrenceId = "M0",
+            triggerAt = recommendedDepartureAt.truncatedTo(ChronoUnit.MILLIS),
+            minutesBeforeDeparture = 0,
         )
     }
 

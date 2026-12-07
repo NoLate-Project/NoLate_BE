@@ -1,5 +1,8 @@
 package com.noLate.auth.apple
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
+import com.noLate.admin.observeCalls
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.noLate.global.config.externalHttpRequestFactory
@@ -47,10 +50,12 @@ interface AppleOAuthClient {
 class AppleRestOAuthClient(
     private val properties: AppleTokenLifecycleProperties,
     private val clientSecretSigner: AppleClientSecretSigner,
+    apiUsage: ApiUsage? = null,
 ) : AppleOAuthClient {
     private val objectMapper = ObjectMapper()
     private val client: RestClient by lazy {
         RestClient.builder()
+            .observeCalls(apiUsage, ProviderCall.APPLE_TOKEN)
             .baseUrl(properties.baseUrl.trim().removeSuffix("/"))
             .requestFactory(
                 externalHttpRequestFactory(

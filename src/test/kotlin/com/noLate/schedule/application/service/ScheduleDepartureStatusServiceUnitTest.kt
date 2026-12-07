@@ -254,7 +254,7 @@ class ScheduleDepartureStatusServiceUnitTest {
         assertEquals(predictedArrivalAt, result.etaSnapshotPredictedArrivalAt)
         assertEquals(EtaPredictionBasis.PROVIDER_ABSOLUTE, result.etaSnapshotPredictionBasis)
         assertEquals(ScheduleTravelMode.TRANSIT, result.etaSnapshotTravelMode)
-        assertEquals(EtaProviderId.ODSAY_TRANSIT, result.etaSnapshotProviderId)
+        assertEquals(EtaProviderId.TMAP, result.etaSnapshotProviderId)
         assertEquals(schedule.startAt, result.etaSnapshotTargetArrivalAt)
         assertEquals(true, result.etaSnapshotOnTimeArrivalPossible)
         assertEquals(

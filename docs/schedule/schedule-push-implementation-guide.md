@@ -1,6 +1,8 @@
 # Schedule / Push Implementation Guide
 
-Last verified: 2026-06-26 KST
+2026년 12월 7일 · [현행 지도 확인 푸시와 기기 알람](PUSH_NOTIFICATION_STATUS.md)
+
+기기에는 출발 시각만 예약한다. 출발 5분 전 지도 확인은 서버에서 두 알림 방식 모두에 푸시로 보낸다. 교통 조회는 [이동수단과 구독별 정책](tmap-data-boundary.md)을 따른다. 아래는 6월 26일 당시의 구현과 검증 기록이다.
 
 이 문서는 일정 기반 출발 알림 기능을 개발, 검증, 운영 보강할 때 보는 구현 가이드다. 제품 규칙과 검증 상태는 [`PUSH_NOTIFICATION_STATUS.md`](PUSH_NOTIFICATION_STATUS.md), 수동 Runner 사용법은 [`push-scenario-runner.md`](push-scenario-runner.md), MVP 남은 체크리스트는 [`../quality/mvp-acceptance-checklist.md`](../quality/mvp-acceptance-checklist.md)를 기준으로 한다.
 
@@ -11,7 +13,7 @@ Last verified: 2026-06-26 KST
 - BE docs: `NoLate_BE/docs`
 - BE HTTP client files: `NoLate_BE/http`
 
-## Current Status
+## 2026년 6월 26일 이전 구현
 
 완료된 핵심 범위:
 

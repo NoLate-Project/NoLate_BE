@@ -8,7 +8,6 @@ import com.noLate.notification.domain.DepartureAlarmScheduleSource
 import com.noLate.notification.domain.NotificationDeviceToken
 import com.noLate.notification.domain.PushPlatform
 import com.noLate.notification.infrastructure.DepartureAlarmScheduleReceiptRepository
-import com.noLate.schedule.application.service.DepartureAlarmPlanFactory
 import com.noLate.schedule.domain.DEPARTURE_ALARM_PLAN_SCHEMA_VERSION
 import com.noLate.schedule.domain.DepartureAlarmPlanCodec
 import com.noLate.schedule.domain.DepartureAlarmSyncOperation
@@ -238,7 +237,7 @@ class DepartureAlarmReminderCoverageServiceTest {
     }
 
     private fun fixture(receiptTtlHours: Long = 24): Fixture {
-        val plan = DepartureAlarmPlanFactory().create(
+        val plan = legacyDepartureAlarmPlan(
             MEMBER_ID,
             SCHEDULE_ID,
             DEPARTURE_AT,

@@ -314,12 +314,51 @@ class SchedulePushJob protected constructor() : BaseEntity() {
         if (departureCheckGeneration == null) departureCheckGeneration = -1L
     }
 
+    // NULL is the original scheduler. Zero means only reminders remain in this generation.
+    @Column(name = "next_departure_refresh_minutes")
+    var nextDepartureRefreshMinutes: Int? = null
+        protected set
+
+    fun configureDepartureRefresh(minutes: Int) {
+        require(minutes == 0 || minutes == 15 || DepartureRefreshPlan.isCar(minutes))
+        enableSingleDepartureCheck()
+        nextDepartureRefreshMinutes = minutes
+    }
+
+    @field:jakarta.persistence.Transient
+    var departureRefreshReserved: Boolean = false
+        protected set
+
+    fun pendingRefreshAt(departure: Instant = lastRecommendedDepartureAt ?: departureAt): Instant? =
+        nextDepartureRefreshMinutes?.takeIf { it > 0 }?.let { departure.minusSeconds(it * 60L) }
+
+    /** A change in the estimate can move a later stage into the past. Do not call twice in a row. */
+    fun skipElapsedRefreshes(departure: Instant, now: Instant) {
+        val minutes = nextDepartureRefreshMinutes ?: return
+        if (minutes > 0 && departure.minusSeconds(minutes * 60L) <= now) {
+            nextDepartureRefreshMinutes = DepartureRefreshPlan.remaining(minutes, departure, now)
+        }
+    }
+
     @field:jakarta.persistence.Transient
     var firstDepartureCheckInGeneration = false
         protected set
 
     /** Scheduler 또는 Worker가 작업을 처리하기 시작할 때 호출한다. */
-    fun startProcessing(workerId: String, now: Instant = Instant.now()) {
+    fun startProcessing(workerId: String, now: Instant = Instant.now(), premium: Boolean = false) {
+        departureRefreshReserved = false
+        val stage = nextDepartureRefreshMinutes
+        if (stage != null && stage > 0) {
+            val departure = lastRecommendedDepartureAt ?: departureAt
+            if ((DepartureRefreshPlan.isCar(stage) && !premium) || now >= departure ||
+                handledDepartureNoticeAt != null || departureNoticeSentAt != null || snoozedUntil != null) {
+                nextDepartureRefreshMinutes = 0
+            } else if (requireNotNull(pendingRefreshAt(departure)) <= now) {
+                // Persist the reservation under the member/job locks, before provider I/O.
+                departureRefreshReserved = true
+                nextDepartureRefreshMinutes = DepartureRefreshPlan.remaining(stage, departure, now)
+            }
+        }
         firstDepartureCheckInGeneration = departureCheckGeneration != null && departureCheckGeneration != notificationGeneration
         if (firstDepartureCheckInGeneration) departureCheckGeneration = notificationGeneration
         status = SchedulePushJobStatus.PROCESSING
@@ -812,6 +851,7 @@ class SchedulePushJob protected constructor() : BaseEntity() {
         this.monitorStartAt = monitorStartAt
         this.intervalMinutes = intervalMinutes
         this.notificationGeneration += 1
+        this.nextDepartureRefreshMinutes = null
         this.notificationInputFingerprint = notificationInputFingerprint
         this.nextCheckAt = monitorStartAt
         this.status = SchedulePushJobStatus.ACTIVE
@@ -867,6 +907,7 @@ class SchedulePushJob protected constructor() : BaseEntity() {
 
         status = SchedulePushJobStatus.ACTIVE
         val alreadyChecked = departureCheckGeneration == notificationGeneration
+        if (nextDepartureRefreshMinutes != null) nextDepartureRefreshMinutes = 0
         notificationGeneration = Math.addExact(notificationGeneration, 1)
         if (alreadyChecked) departureCheckGeneration = notificationGeneration
         checkCount = 0

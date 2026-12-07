@@ -1,5 +1,6 @@
 package com.noLate.journey.infrastructure
 
+import com.noLate.admin.ApiUsage
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.noLate.journey.application.*
 import com.noLate.transit.infrastructure.SeoulTransitArrivalClient
@@ -23,22 +24,22 @@ import org.springframework.transaction.PlatformTransactionManager
  * provider calls. No application property/operating default is changed by adding this bean. */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(prefix="journey.subway-observation",name=["enabled"],havingValue="true")
-internal class SubwayObservationConfiguration {
+internal class SubwayObservationConfiguration(private val apiUsage: ApiUsage?) {
     @Bean
     @ConditionalOnProperty(prefix="journey.subway-observation",name=["official-live-enabled"],havingValue="true")
     fun officialSubwayPathClient(@Value("\${DATA_GO_KR_SUBWAY_PATH_API_KEY:}") key: String) =
-        SeoulMetroShortestPathClient(key)
+        SeoulMetroShortestPathClient(key, apiUsage = apiUsage)
 
     @Bean
     @ConditionalOnProperty(prefix="journey.subway-observation",name=["official-live-enabled"],havingValue="true")
-    fun officialSubwayStationCoordinateClient() = SeoulMetroStationCoordinateClient()
+    fun officialSubwayStationCoordinateClient() = SeoulMetroStationCoordinateClient(apiUsage = apiUsage)
 
     @Bean
     @ConditionalOnProperty(prefix="eta.transit.seoul-timetable",name=["enabled"],havingValue="true")
     fun officialTrainRunClient(@Value("\${eta.transit.seoul-timetable.api-key:}") key: String,
         @Value("\${eta.transit.seoul-timetable.base-url:http://openapi.seoul.go.kr:8088}") baseUrl: String,
         @Value("\${eta.transit.seoul-timetable.allow-insecure-http:false}") allowInsecure: Boolean,
-        mapper: ObjectMapper) = SeoulMetroTrainRunClient(key, baseUrl, allowInsecure, mapper)
+        mapper: ObjectMapper) = SeoulMetroTrainRunClient(key, baseUrl, allowInsecure, mapper, apiUsage)
 
     @Bean
     @ConditionalOnProperty(prefix="journey.subway-observation",name=["official-live-enabled"],havingValue="true")

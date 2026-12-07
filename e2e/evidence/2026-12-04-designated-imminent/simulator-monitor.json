@@ -82,31 +82,45 @@
       "title": "12월 5일 08:30 자차 · 지정 기기",
       "appointment": "2026-12-05T08:30:00+09:00",
       "registeredDeparture": "2026-12-05T07:58:43+09:00",
-      "firstCheckDueAt": "2026-12-05T06:58:43+09:00",
+      "firstAutomaticCheck": {
+        "at": "2026-12-05T06:59:36+09:00",
+        "source": "LIVE_PROVIDER"
+      },
       "serverAlarm": {
-        "time": "2026-12-05T07:58:43+09:00",
-        "generation": 0,
+        "time": "2026-12-05T07:58:41+09:00",
+        "generation": 8,
         "operation": "UPSERT"
       },
       "lastObservedSystemReservation": {
         "time": "2026-12-05T07:58:43+09:00",
         "generation": "0"
-      }
+      },
+      "departureNotification": {
+        "seenAt": "2026-12-05T07:58:43+09:00",
+        "scheduledFor": "2026-12-05T07:58:43+09:00",
+        "generation": "0"
+      },
+      "singleTapAt": "2026-12-05T07:58:46+09:00",
+      "guidanceStartedAt": "2026-12-05T07:59:04+09:00",
+      "unverifiedStep": "carFollowingUnverified"
     },
     {
       "id": 120702,
       "title": "12월 5일 10:30 대중교통 · 지정 기기",
       "appointment": "2026-12-05T10:30:00+09:00",
       "registeredDeparture": "2026-12-05T09:58:30+09:00",
-      "firstCheckDueAt": "2026-12-05T08:58:30+09:00",
+      "firstAutomaticCheck": {
+        "at": "2026-12-05T08:59:02+09:00",
+        "source": "TIMETABLE_PROVIDER"
+      },
       "serverAlarm": {
-        "time": "2026-12-05T09:58:30+09:00",
-        "generation": 0,
-        "operation": "UPSERT"
+        "time": null,
+        "generation": 3,
+        "operation": "CANCEL"
       },
       "lastObservedSystemReservation": {
-        "time": "2026-12-05T09:58:30+09:00",
-        "generation": "0"
+        "time": "2026-12-05T09:49:00+09:00",
+        "generation": "2"
       }
     }
   ]

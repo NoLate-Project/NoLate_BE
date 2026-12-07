@@ -1,5 +1,8 @@
 package com.noLate.eta.infrastructure.seoul
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
+import com.noLate.admin.observeCalls
 import com.fasterxml.jackson.databind.JsonNode
 import com.noLate.eta.application.port.TransitTrainPositionProvider
 import com.noLate.eta.domain.*
@@ -25,10 +28,13 @@ class SeoulTrainPositionClient(
     private val wireRateLimiter: TransitProviderWireRateLimiter = TransitProviderWireRateLimiter(),
     @Value("\${eta.transit.train-positions.max-daily-calls:120}") private val maxDailyCalls: Int = 120,
     @Value("\${eta.transit.train-positions.cache-seconds:60}") private val cacheSeconds: Long = 60,
+    apiUsage: ApiUsage? = null,
 ) : TransitTrainPositionProvider {
     private val apiKey = subwayApiKey.ifBlank { commonApiKey }
     private val zone = ZoneId.of("Asia/Seoul")
-    private val http = RestClient.builder().baseUrl(baseUrl)
+    private val http = RestClient.builder()
+        .observeCalls(apiUsage, ProviderCall.SEOUL_POSITION)
+        .baseUrl(baseUrl)
         .requestFactory(EtaDeadlineAwareClientHttpRequestFactory(calculationDeadline, Duration.ofSeconds(2), Duration.ofSeconds(4)))
         .build()
     private val cache = mutableMapOf<SeoulSubwayLine, TransitTrainPositionSnapshot>()

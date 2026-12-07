@@ -10,6 +10,8 @@ import com.noLate.notification.liveactivity.application.LiveActivityLifecyclePub
 import com.fasterxml.jackson.databind.JsonNode
 import com.noLate.schedule.application.SelectedRouteMetadata
 import com.noLate.schedule.domain.ScheduleDto
+import com.noLate.schedule.domain.DepartureRefreshPlan
+import com.noLate.schedule.application.service.policy.MAP_CHECK_MINUTES
 import com.noLate.schedule.domain.ScheduleAlertMode
 import com.noLate.schedule.domain.SchedulePushJob
 import com.noLate.schedule.domain.SchedulePushJobDto
@@ -311,17 +313,24 @@ class SchedulePushJobService private constructor(
         alertMode: ScheduleAlertMode,
         scheduleTitle: String?,
     ): SchedulePushJobDto? {
-        if (memberRepository != null &&
-            memberRepository.findByIdForUpdate(memberId)?.deleted != false
-        ) {
-            return null
-        }
+        val member = memberRepository?.findByIdForUpdate(memberId)
+        if (memberRepository != null && member?.deleted != false) return null
         val existing = schedulePushJobRepository.findByScheduleIdAndMemberIdForUpdate(scheduleId, memberId)
+        val alarmOnly = selectedRoute?.path("departureAlarmOnly")?.asBoolean() == true &&
+            travelMode in setOf(ScheduleTravelMode.CAR, ScheduleTravelMode.TRANSIT)
+        val now = clock.instant()
+        val stage = if (alarmOnly) DepartureRefreshPlan.first(travelMode, member?.subscriptionPlan, departureAt, now) else null
         val singleCheck = travelMode in setOf(ScheduleTravelMode.CAR, ScheduleTravelMode.TRANSIT) &&
             (existing == null || existing.departureCheckGeneration != null || selectedRoute?.path("departureCheckMode")?.asText() == "once")
-        val firstCheckAt = if (singleCheck) maxOf(monitorStartAt, departureAt.minusSeconds(15 * 60L)) else monitorStartAt
+        val firstCheckAt = when {
+            stage != null -> departureAt.minusSeconds(maxOf(stage, MAP_CHECK_MINUTES) * 60L)
+                .takeIf { it >= now } ?: departureAt
+            singleCheck -> maxOf(monitorStartAt, departureAt.minusSeconds(15 * 60L))
+            else -> monitorStartAt
+        }
+        var reset = existing == null
         val pushJob = existing?.apply {
-                changeSchedule(
+                reset = changeSchedule(
                     scheduleAt = scheduleAt,
                     departureAt = departureAt,
                     monitorStartAt = firstCheckAt,
@@ -339,7 +348,8 @@ class SchedulePushJobService private constructor(
                 notificationInputFingerprint = notificationInputFingerprint,
             )
 
-        if (singleCheck) pushJob.enableSingleDepartureCheck()
+        if (stage != null && reset) pushJob.configureDepartureRefresh(stage)
+        else if (singleCheck) pushJob.enableSingleDepartureCheck()
         val saved = schedulePushJobRepository.save(pushJob)
         departureAlarmSyncService?.synchronizeConfigured(
             memberId = memberId,

@@ -1,5 +1,8 @@
 package com.noLate.transit.infrastructure
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
+import com.noLate.admin.track
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -83,6 +86,7 @@ internal class SeoulMetroStationCoordinateCatalog private constructor(
 internal class SeoulMetroStationCoordinateClient(
     private val origin: URI = URI.create("https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=FILE_000000003558329&fileDetailSn=1&insertDataPrcus=N"),
     private val clock: Clock = Clock.systemUTC(),
+    private val apiUsage: ApiUsage? = null,
 ) : AutoCloseable {
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2))
         .followRedirects(HttpClient.Redirect.NEVER).build()
@@ -103,7 +107,9 @@ internal class SeoulMetroStationCoordinateClient(
         val catalog = try {
             val request = HttpRequest.newBuilder(origin).timeout(Duration.ofSeconds(5))
                 .header("Accept-Encoding", "identity").GET().build()
-            val response = client.send(request, HttpResponse.BodyHandlers.ofInputStream())
+            val response = apiUsage.track(ProviderCall.SEOUL_COORDINATES) { call ->
+                client.send(request, HttpResponse.BodyHandlers.ofInputStream()).also { call.status = it.statusCode() }
+            }
             check(response.statusCode() == 200)
             val bytes = response.body().use { it.readNBytes(MAX_RESPONSE + 1) }
             SeoulMetroStationCoordinateCatalog.parse(bytes)

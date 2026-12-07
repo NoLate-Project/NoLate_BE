@@ -1,5 +1,8 @@
 package com.noLate.eta.infrastructure.seoul
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
+import com.noLate.admin.observeCalls
 import com.fasterxml.jackson.databind.JsonNode
 import com.noLate.eta.application.port.TransitTimetableProvider
 import com.noLate.eta.application.port.TransitTimetableQuery
@@ -31,10 +34,13 @@ class SeoulTransitTimetableProvider(
     private val guard: EtaProviderGuard = EtaProviderGuard(StaticEtaProviderResiliencePolicyResolver(), calculationDeadline),
     private val wireMetrics: TransitProviderWireMetrics? = null,
     private val wireRateLimiter: TransitProviderWireRateLimiter = TransitProviderWireRateLimiter(),
+    apiUsage: ApiUsage? = null,
 ) : TransitTimetableProvider {
     private val zone = ZoneId.of("Asia/Seoul")
     private val cache = LinkedHashMap<String, CachedPayload>(16, 0.75f, true)
-    private val http = RestClient.builder().baseUrl(baseUrl)
+    private val http = RestClient.builder()
+        .observeCalls(apiUsage, ProviderCall.SEOUL_TIMETABLE)
+        .baseUrl(baseUrl)
         .requestFactory(EtaDeadlineAwareClientHttpRequestFactory(calculationDeadline, Duration.ofSeconds(2), Duration.ofSeconds(4)))
         .build()
 

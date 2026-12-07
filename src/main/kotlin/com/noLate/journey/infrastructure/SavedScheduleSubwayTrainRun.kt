@@ -8,7 +8,6 @@ import com.noLate.eta.domain.TransitServiceClass
 import com.noLate.eta.application.port.TransitTimetableProvider
 import com.noLate.eta.application.port.TransitTimetableQuery
 import com.noLate.eta.infrastructure.seoul.SeoulTimetableServiceDay
-import com.noLate.eta.infrastructure.odsay.seoulTimetableDirection
 import com.noLate.journey.application.JourneyRouteSnapshot
 import com.noLate.journey.application.JourneySubwaySavedLegEvidence
 import com.noLate.journey.application.SavedSubwayOfficialPathComparison
@@ -84,3 +83,11 @@ internal class SavedScheduleSubwayTrainRun(
         return client.lookup(ride, week)
     }
 }
+
+/** On Line 2 only the timetable's sequence of stops can establish the Seoul direction. */
+internal fun seoulTimetableDirection(line: SeoulSubwayLine?, savedWayCode: Int?): String? =
+    if (line == SeoulSubwayLine.LINE_2) null else when (savedWayCode) {
+        1 -> "UP"
+        2 -> "DOWN"
+        else -> null
+    }

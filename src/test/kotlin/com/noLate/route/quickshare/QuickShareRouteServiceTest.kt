@@ -26,19 +26,19 @@ class QuickShareRouteServiceTest {
         }
     }
     private val fixedNow = Instant.parse("2026-10-21T08:00:30Z")
-    private val odsay = object : TransitJourneyProvider {
-        override val providerId = "odsay"
+    private val tmap = object : TransitJourneyProvider {
+        override val providerId = "tmap"
         var lastRequest: TransitJourneySearchRequest? = null
         override fun search(request: TransitJourneySearchRequest): List<TransitJourney> {
             lastRequest = request
             return (1..4).map { index ->
-                TransitJourney("odsay", request.departureAt, request.departureAt,
+                TransitJourney("tmap", request.departureAt, request.departureAt,
                     request.departureAt.plusSeconds((20 + index) * 60L), 20 + index,
                     listOf(TransitJourneyLeg(0, TransitLegMode.BUS, 20 + index)), fixedNow)
             }
         }
     }
-    private val service = QuickShareRouteService(listOf(provider), listOf(odsay), Clock.fixed(fixedNow, ZoneOffset.UTC))
+    private val service = QuickShareRouteService(listOf(provider), listOf(tmap), Clock.fixed(fixedNow, ZoneOffset.UTC))
 
     @Test
     fun `place search trims query and returns provider results`() {
@@ -55,13 +55,13 @@ class QuickShareRouteServiceTest {
 
         val options = service.getRouteOptions(request)
         assertEquals(3, options.size)
-        assertEquals(true, options.all { it.provider == "odsay" && it.mode == ScheduleTravelMode.TRANSIT })
-        assertEquals(Instant.parse("2026-10-21T08:01:00Z"), odsay.lastRequest?.departureAt)
+        assertEquals(true, options.all { it.provider == "tmap" && it.mode == ScheduleTravelMode.TRANSIT })
+        assertEquals(Instant.parse("2026-10-21T08:01:00Z"), tmap.lastRequest?.departureAt)
         assertEquals(0, roadRouteCalls)
     }
 
     @Test
-    fun `transit never falls back to TMAP when ODsay is disabled`() {
+    fun `transit never calls the road API when the TMAP transit adapter is missing`() {
         val request = QuickShareRouteRequest(
             origin = SchedulePlaceDto("서울역", lat = 37.5547, lng = 126.9707),
             destination = SchedulePlaceDto("강남역", lat = 37.4979, lng = 127.0276),

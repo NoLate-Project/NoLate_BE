@@ -19,6 +19,57 @@ class GroqScheduleAiParserTest {
     private var lastRequestBody: String? = null
 
     @Test
+    fun `retries JSON generation failure with a larger budget while retaining strict schema`() {
+        val requests = mutableListOf<com.fasterxml.jackson.databind.JsonNode>()
+        withServer { exchange ->
+            requests.add(objectMapper.readTree(lastRequestBody))
+            if (requests.size == 1) respond(exchange, 400, """{"error":{"code":"json_validate_failed","failed_generation":""}}""")
+            else respond(exchange, 200, successfulGroqResponse())
+        }.use { server ->
+            val parser = GroqScheduleAiParser(objectMapper, true, "test-key", "openai/gpt-oss-20b", server.baseUrl)
+            val outcome = parser.parse("금요일 7시 술약속 신촌역", "2026-07-16")
+            assertNotNull(outcome.result)
+            assertEquals(listOf(4096, 8192), requests.map { it.path("max_completion_tokens").asInt() })
+            requests.forEach {
+                assertTrue(it.path("response_format").path("json_schema").path("strict").asBoolean())
+                assertEquals("low", it.path("reasoning_effort").asText())
+                assertEquals(false, it.path("include_reasoning").asBoolean())
+            }
+        }
+    }
+
+    @Test
+    fun `does not accept a length-truncated completion and retries once`() {
+        val calls = AtomicInteger()
+        withServer { exchange ->
+            val response = objectMapper.readTree(successfulGroqResponse())
+            (response.path("choices").path(0) as com.fasterxml.jackson.databind.node.ObjectNode)
+                .put("finish_reason", if (calls.incrementAndGet() == 1) "length" else "stop")
+            respond(exchange, 200, objectMapper.writeValueAsString(response))
+        }.use { server ->
+            val outcome = parserFor(server, 2, 250).parse("금요일 7시 술약속 신촌역", "2026-07-16")
+            assertEquals(2, calls.get())
+            assertNotNull(outcome.result)
+        }
+    }
+
+    @Test
+    fun `bounded JSON failure falls back and configuration errors are not retried`() {
+        for ((code, expectedCalls) in listOf("json_validate_failed" to 2, "invalid_json_schema" to 1)) {
+            val calls = AtomicInteger()
+            withServer { exchange ->
+                calls.incrementAndGet()
+                respond(exchange, 400, """{"error":{"code":"$code","failed_generation":"private source"}}""")
+            }.use { server ->
+                val outcome = parserFor(server, 2, 250).parse("금요일 7시 술약속 신촌역", "2026-07-16")
+                assertEquals(expectedCalls, calls.get())
+                assertEquals(null, outcome.result)
+                assertTrue(outcome.attempted)
+            }
+        }
+    }
+
+    @Test
     fun `retries once after rate limit and returns parsed result`() {
         val calls = AtomicInteger()
         withServer { exchange ->

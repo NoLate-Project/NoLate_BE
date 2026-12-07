@@ -18,7 +18,6 @@ import com.noLate.schedule.domain.DepartureAlarmSyncOperation
 import com.noLate.schedule.domain.DepartureAlarmSyncState
 import com.noLate.schedule.domain.DEPARTURE_ALARM_PLAN_SCHEMA_VERSION
 import com.noLate.schedule.domain.DepartureAlarmPlanCodec
-import com.noLate.schedule.application.service.DepartureAlarmPlanFactory
 import com.noLate.schedule.infrastructure.DepartureAlarmSyncStateRepository
 import com.noLate.schedule.infrastructure.ScheduleRepository
 import org.junit.jupiter.api.Test
@@ -123,7 +122,7 @@ class DepartureAlarmScheduleReceiptServiceTest {
     @Test
     fun `v2 occurrence receipt freezes exact ownership sequence and millisecond trigger`() {
         activeScope()
-        val plan = DepartureAlarmPlanFactory().create(
+        val plan = legacyDepartureAlarmPlan(
             memberId = MEMBER_ID,
             scheduleId = SCHEDULE_ID,
             recommendedDepartureAt = TRIGGER_AT.plusNanos(999_999),

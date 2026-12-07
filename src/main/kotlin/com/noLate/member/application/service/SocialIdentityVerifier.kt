@@ -1,5 +1,8 @@
 package com.noLate.member.application.service
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
+import com.noLate.admin.observeCalls
 import com.fasterxml.jackson.databind.JsonNode
 import com.nimbusds.jose.JWSAlgorithm
 import com.nimbusds.jose.jwk.source.JWKSource
@@ -28,6 +31,7 @@ import java.time.Instant
 class SocialIdentityVerifier(
     @Value("\${auth.social.apple.audiences:}") appleAudiences: String,
     @Value("\${auth.social.kakao.app-id:}") private val kakaoAppId: String,
+    apiUsage: ApiUsage? = null,
 ) {
     private val allowedAppleAudiences = appleAudiences.split(',')
         .map(String::trim)
@@ -39,10 +43,12 @@ class SocialIdentityVerifier(
     ).apply { setReadTimeout(READ_TIMEOUT) }
 
     private val kakaoClient = RestClient.builder()
+        .observeCalls(apiUsage, ProviderCall.KAKAO_TOKEN)
         .baseUrl("https://kapi.kakao.com")
         .requestFactory(requestFactory)
         .build()
     private val naverClient = RestClient.builder()
+        .observeCalls(apiUsage, ProviderCall.NAVER_PROFILE)
         .baseUrl("https://openapi.naver.com")
         .requestFactory(requestFactory)
         .build()

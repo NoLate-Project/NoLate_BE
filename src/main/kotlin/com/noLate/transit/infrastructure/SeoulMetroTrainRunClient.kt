@@ -1,5 +1,7 @@
 package com.noLate.transit.infrastructure
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.noLate.eta.domain.SeoulSubwayLine
@@ -26,9 +28,10 @@ internal class SeoulMetroTrainRunClient(
     baseUrl: String,
     allowInsecureHttp: Boolean,
     private val mapper: ObjectMapper,
+    apiUsage: ApiUsage? = null,
 ) : AutoCloseable {
     private val origin = baseUrl.trimEnd('/')
-    private val transport = SeoulSubwayTrainHttpTransport(acceptUtf8EncodingLabel = true)
+    private val transport = SeoulSubwayTrainHttpTransport(acceptUtf8EncodingLabel = true, apiUsage = apiUsage, operation = ProviderCall.SEOUL_TRAIN)
     private data class Cached(val receivedAt: Instant, val run: SeoulMetroTrainRun)
     private val verifiedRuns = LinkedHashMap<Pair<TransitLegTimetable, String>, Cached>(16, 0.75f, true)
 

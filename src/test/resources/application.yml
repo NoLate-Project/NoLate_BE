@@ -47,8 +47,6 @@ schedule:
     fixed-delay-ms: 86400000
     retry-delay-minutes: 1
     max-retry-count: 1
-    departure-alert-lead-minutes: 15
-    departure-reminder-interval-minutes: 5
     departure-snooze-minutes: 5
   traffic:
     tmap:

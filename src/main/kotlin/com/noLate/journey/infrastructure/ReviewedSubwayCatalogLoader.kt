@@ -31,12 +31,12 @@ internal object ReviewedSubwayCatalogLoader {
         require(sources.isArray && sources.size() in 3..16)
         val kinds=sources.map { row ->
             val uri=java.net.URI(row.text("url"))
-            require(uri.scheme=="https" && uri.host in setOf("lab.odsay.com","api.odsay.com","data.seoul.go.kr","www.data.go.kr","www.seoulmetro.co.kr")
+            require(uri.scheme=="https" && uri.host in setOf("data.seoul.go.kr","www.data.go.kr","www.seoulmetro.co.kr")
                 && uri.userInfo==null && uri.query==null && uri.fragment==null && uri.port == -1)
             require(row.text("sha256").matches(Regex("[a-f0-9]{64}")))
             row.text("kind")
         }.toSet()
-        require(kinds.containsAll(setOf("ODSAY_STATION_TOPOLOGY","SEOUL_STATION_MASTER","SERVICE_PATTERN")))
+        require(kinds.containsAll(setOf("STATION_TOPOLOGY","SEOUL_STATION_MASTER","SERVICE_PATTERN")))
         val stations=root.path("stations");val services=root.path("services")
         require(stations.isArray && stations.size() in 2..10_000 && services.isArray && services.size() in 1..256)
         return IndependentSavedSubwayServiceCatalog(stations.map { row ->

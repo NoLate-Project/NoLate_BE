@@ -1,6 +1,7 @@
 package com.noLate.schedule.application.service
 
 import com.noLate.member.infrastructure.MemberRepository
+import com.noLate.subscription.domain.SubscriptionPlan
 import com.noLate.schedule.application.service.policy.EtaRefreshCadencePolicy
 import com.noLate.notification.liveactivity.application.LiveActivityLifecyclePublisher
 import com.noLate.schedule.domain.ScheduleEtaEvaluationHistory
@@ -92,9 +93,7 @@ class SchedulePushJobCoordinator private constructor(
             )
             .singleOrNull()
             ?: return null
-        if (memberRepository.findByIdForUpdate(candidate.memberId)?.deleted != false) {
-            return null
-        }
+        val member = memberRepository.findByIdForUpdate(candidate.memberId)?.takeUnless { it.deleted } ?: return null
         val dueJob = repository.findByIdForUpdate(candidate.id)
             ?.takeIf {
                 it.memberId == candidate.memberId &&
@@ -102,7 +101,7 @@ class SchedulePushJobCoordinator private constructor(
                     !it.nextCheckAt.isAfter(now)
             }
             ?: return null
-        dueJob.startProcessing(workerId, now)
+        dueJob.startProcessing(workerId, now, premium = member.subscriptionPlan == SubscriptionPlan.PREMIUM)
         repository.flush()
         return detachClaimedJob(dueJob)
     }
@@ -120,14 +119,14 @@ class SchedulePushJobCoordinator private constructor(
     ): SchedulePushJob? {
         require(memberId > 0 && scheduleId > 0) { "Scoped ETA job IDs must be positive." }
         // 회원 확인을 생략하는 legacy 단위 테스트 경계에서도 이 진입점은 fail-closed한다.
-        if (memberRepository?.findByIdForUpdate(memberId)?.deleted != false) return null
+        val member = memberRepository?.findByIdForUpdate(memberId)?.takeUnless { it.deleted } ?: return null
         val job = repository.findByScheduleIdAndMemberIdForUpdate(scheduleId, memberId)
             ?.takeIf {
                 it.memberId == memberId && it.scheduleId == scheduleId &&
                     it.status == SchedulePushJobStatus.ACTIVE && !it.nextCheckAt.isAfter(now)
             }
             ?: return null
-        job.startProcessing(workerId, now)
+        job.startProcessing(workerId, now, premium = member.subscriptionPlan == SubscriptionPlan.PREMIUM)
         repository.flush()
         return detachClaimedJob(job)
     }

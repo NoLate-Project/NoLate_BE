@@ -7,6 +7,7 @@ import com.noLate.notification.application.service.PushSourceFreshnessValidator
 import com.noLate.schedule.domain.ScheduleRouteSetupReminderStatus
 import com.noLate.schedule.domain.ScheduleTravelPlanFingerprint
 import com.noLate.schedule.domain.DEPARTURE_ALARM_SYNC_PAYLOAD_TYPE
+import com.noLate.schedule.domain.ScheduleDepartureReminderStage
 import com.noLate.schedule.domain.DEPARTURE_ALARM_SYNC_SCHEMA_VERSION
 import com.noLate.schedule.domain.DEPARTURE_ALARM_PLAN_SCHEMA_VERSION
 import com.noLate.schedule.domain.DEFAULT_DEPARTURE_ALARM_TITLE
@@ -47,6 +48,9 @@ class SchedulePushSourceFreshnessValidator(
         when (source.payloadType) {
             ROUTE_SETUP_REMINDER -> routeSetupStillRequired(source)
             SCHEDULE_DEPARTURE_NUDGE -> targetHasNotDeparted(source)
+            // 기존 버전에서 생성한 재시도 대기 푸시도 발송 직전에 걸러낸다.
+            "SCHEDULE_DEPARTURE_REMINDER" ->
+                canonicalData(source)?.get("departureReminderDecision") !in retiredFollowUps
             DEPARTURE_ALARM_SYNC_PAYLOAD_TYPE -> departureAlarmCommandIsLatest(source)
             else -> true
         }
@@ -238,6 +242,12 @@ class SchedulePushSourceFreshnessValidator(
         }.getOrNull()
 
     private companion object {
+        val retiredFollowUps = setOf(
+            ScheduleDepartureReminderStage.AFTER_DEPARTURE_3.name,
+            ScheduleDepartureReminderStage.AFTER_DEPARTURE_7.name,
+            ScheduleDepartureReminderStage.BEFORE_SCHEDULE_3.name,
+            ScheduleDepartureReminderStage.BEFORE_SCHEDULE_1.name,
+        )
         const val ROUTE_SETUP_REMINDER = "ROUTE_SETUP_REMINDER"
         const val SCHEDULE_DEPARTURE_NUDGE = "SCHEDULE_DEPARTURE_NUDGE"
         val DEPARTURE_NUDGE_KEY =

@@ -1,5 +1,8 @@
 package com.noLate.notification.liveactivity.infrastructure
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
+import com.noLate.admin.track
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.google.firebase.messaging.ApnsConfig
 import com.google.firebase.messaging.Aps
@@ -23,6 +26,7 @@ internal class FirebaseLiveActivityPushClient(
     private val firebaseMessaging: FirebaseMessaging,
     private val objectMapper: ObjectMapper,
     private val apnsTopic: String? = null,
+    private val apiUsage: ApiUsage? = null,
 ) : LiveActivityPushClient {
     init {
         require(apnsTopic == null || apnsTopic.matches(Regex("[A-Za-z0-9.-]+\\.push-type\\.liveactivity"))) {
@@ -32,7 +36,7 @@ internal class FirebaseLiveActivityPushClient(
     override fun send(request: LiveActivityPushRequest): LiveActivityPushResult {
         val message = createFirebaseMessage(request)
         return try {
-            LiveActivityPushResult(firebaseMessaging.send(message))
+            LiveActivityPushResult(apiUsage.track(ProviderCall.FCM_ACTIVITY) { firebaseMessaging.send(message) })
         } catch (exception: FirebaseMessagingException) {
             when {
                 exception.containsBadDeviceToken() ->

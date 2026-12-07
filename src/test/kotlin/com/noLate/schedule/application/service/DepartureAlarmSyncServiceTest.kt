@@ -370,7 +370,7 @@ class DepartureAlarmSyncServiceTest {
         assertThat(
             jacksonObjectMapper().writeValueAsBytes(mapOf("data" to providerData)).size
         ).isLessThanOrEqualTo(3_200)
-        assertThat(plan.occurrences).hasSize(4)
+        assertThat(plan.occurrences.map { it.occurrenceId }).containsExactly("M0")
     }
 
     @Test

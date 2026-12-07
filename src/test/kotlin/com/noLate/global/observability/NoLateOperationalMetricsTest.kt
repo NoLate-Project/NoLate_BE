@@ -107,7 +107,7 @@ class NoLateOperationalMetricsTest {
         metrics.recordEtaResolution(TrafficSource.SAVED_FALLBACK, degraded = true)
         metrics.recordEtaProviderCall(EtaProviderMetricOutcome.TIMEOUT, 84)
         metrics.recordTransitEtaProviderCall(
-            provider = TransitEtaProviderMetricId.ODSAY_ROUTE,
+            provider = TransitEtaProviderMetricId.TMAP_ROUTE,
             outcome = TransitEtaProviderMetricOutcome.SUCCESS,
             durationNanos = 125,
         )
@@ -227,7 +227,7 @@ class NoLateOperationalMetricsTest {
         assertEquals(
             1L,
             registry.get("nolate.eta.transit.provider.duration")
-                .tag("provider", "odsay_route")
+                .tag("provider", "tmap_route")
                 .tag("outcome", "success")
                 .timer()
                 .count(),

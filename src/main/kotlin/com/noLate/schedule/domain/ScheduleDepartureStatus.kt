@@ -275,7 +275,7 @@ class ScheduleDepartureStatus(
         etaSnapshotTravelMinutes = travelMinutes
         etaSnapshotPredictionBasis = basis
         etaSnapshotTravelMode = travelMode
-        etaSnapshotProviderId = EtaProviderId.infer(source, travelMode)
+        etaSnapshotProviderId = EtaProviderId.infer(source)
         etaSnapshotTargetArrivalAt = job.scheduleAt
         etaSnapshotOnTimeArrivalPossible = !predictedArrivalAt.isAfter(job.scheduleAt)
         etaSnapshotAlgorithmVersion = algorithmVersion

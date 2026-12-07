@@ -118,18 +118,14 @@ enum class EtaOnTimeOutcome {
 
 /** 낮은 cardinality로 고정한 ETA provider 식별자. 운영 metric tag로 안전하게 사용할 수 있다. */
 enum class EtaProviderId {
-    ODSAY_TRANSIT,
+    ODSAY_TRANSIT, // Read historical snapshots without rewriting their provider.
     TMAP,
     SELECTED_ROUTE,
     SAVED_FALLBACK,
     UNKNOWN;
 
     companion object {
-        fun infer(source: TrafficSource, travelMode: ScheduleTravelMode?): EtaProviderId = when {
-            travelMode == ScheduleTravelMode.TRANSIT &&
-                source in setOf(TrafficSource.LIVE_PROVIDER, TrafficSource.TIMETABLE_PROVIDER) ->
-                ODSAY_TRANSIT
-
+        fun infer(source: TrafficSource): EtaProviderId = when {
             source == TrafficSource.LIVE_PROVIDER -> TMAP
             source == TrafficSource.SELECTED_ROUTE -> SELECTED_ROUTE
             source == TrafficSource.SAVED_FALLBACK -> SAVED_FALLBACK

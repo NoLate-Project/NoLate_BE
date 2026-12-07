@@ -1,5 +1,8 @@
 package com.noLate.intercity
 
+import com.noLate.admin.ApiUsage
+import com.noLate.admin.ProviderCall
+import com.noLate.admin.observeCalls
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.noLate.global.config.externalHttpRequestFactory
 import org.springframework.beans.factory.annotation.Value
@@ -17,10 +20,15 @@ class RestIntercityTagoTransport(
     @Value("\${transit.tago.express-bus-api-key:}") expressKey: String,
     @Value("\${transit.tago.intercity-bus-api-key:}") intercityKey: String,
     private val mapper: ObjectMapper,
+    apiUsage: ApiUsage? = null,
 ) : IntercityTagoTransport {
     private val keys = mapOf(IntercityKind.TRAIN to trainKey, IntercityKind.EXPRESS_BUS to expressKey, IntercityKind.INTERCITY_BUS to intercityKey)
         .mapValues { (_, key) -> (key.takeIf { it.isNotBlank() } ?: commonKey).trim().let { if ('%' in it) URLDecoder.decode(it, Charsets.UTF_8) else it } }
-    private val client = RestClient.builder().baseUrl("https://apis.data.go.kr/1613000").requestFactory(externalHttpRequestFactory()).build()
+    private val client = RestClient.builder()
+        .observeCalls(apiUsage, ProviderCall.TAGO_CITIES)
+        .baseUrl("https://apis.data.go.kr/1613000")
+        .requestFactory(externalHttpRequestFactory())
+        .build()
     private data class Cached(val until: Instant, val payload: TagoPayload)
     private val cache = object : LinkedHashMap<String, Cached>(32, .75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Cached>?) = size > 256

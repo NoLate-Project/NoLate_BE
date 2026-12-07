@@ -108,7 +108,7 @@ class SchedulePushJobWorkerTest {
      */
     private val testNow = Instant.parse("2026-06-12T01:00:00Z")
     private val notificationIntervalMinutes = 20
-    private val departureAlertLeadMinutes = 15
+    private val departureAlertLeadMinutes = 5
     private val departureReminderIntervalMinutes = 5
     private val defaultScheduleStartAt = testNow.plus(120, ChronoUnit.MINUTES)
     private val shortScheduleStartAt = testNow.plus(60, ChronoUnit.MINUTES)
@@ -431,7 +431,7 @@ class SchedulePushJobWorkerTest {
             TrafficSource.TIMETABLE_PROVIDER, checked, stale = true, failureReason = TrafficFailureReasons.TRANSIT_ARRIVAL_RATE_LIMITED,
             effectiveTransitRoute = route, transitTimingBasis = TransitTimingBasis.TIMETABLE_ONLY,
             transitRouteProvenance = TransitRouteProvenance.SELECTED_ROUTE_PRESERVED))
-        whenever(notificationUseCase.sendToMemberFencedWithNativeAlarmCoverage(any(), any(), any(), any(), any(), any(), any()))
+        whenever(notificationUseCase.sendToMemberFenced(any(), any(), any(), any(), any(), any(), dispatchFence = any()))
             .thenReturn(NotificationSendResult(requestedCount = 1, sentCount = 1))
 
         worker(clock = Clock.fixed(checked, ZoneOffset.UTC), alarmSyncService = departureAlarmSyncService).runDueJobs(checked)
@@ -476,8 +476,6 @@ class SchedulePushJobWorkerTest {
                 transitTimingBasis = TransitTimingBasis.TIMETABLE_ONLY,
                 transitRouteProvenance = TransitRouteProvenance.SELECTED_ROUTE_PRESERVED, effectiveTransitRoute = route)
         }
-        if (earlier) whenever(notificationUseCase.sendToMemberFencedWithNativeAlarmCoverage(any(), any(), any(), any(), any(), any(), any()))
-            .thenReturn(NotificationSendResult(requestedCount = 1, sentCount = 1))
 
         worker(alarmSyncService = departureAlarmSyncService, clock = advancingClock).runDueJobs(testNow)
 
@@ -583,7 +581,7 @@ class SchedulePushJobWorkerTest {
     }
 
     @ParameterizedTest
-    @CsvSource("0, 240, 60", "121, 240, 180", "0, 3, 180")
+    @CsvSource("0, 240, 60", "121, 240, 600", "0, 3, 600")
     fun `조회 중 출발 경계를 지나도 아직 탈 수 있는 신선한 첫 차량이면 1분 뒤 다시 확인한다`(
         sourceAgeSeconds: Long,
         boardingDelaySeconds: Long,
@@ -630,7 +628,7 @@ class SchedulePushJobWorkerTest {
             }, inboxDeduplicationKey = any(), persistInInbox = any(), dispatchFence = any(),
         )
 
-        // 신선한 차량은 1분, 그 외에는 기존 출발 후 3분 리마인드가 먼저다.
+        // 신선한 차량은 1분, 그 외에는 교통 갱신 주기를 따른다.
         // 일정 시작까지 건너뛰지 않고 API freshness와 같은 실제 갱신 경계를 저장한다.
         assertEquals(transition.plusSeconds(expectedDelaySeconds), job.nextCheckAt)
         assertEquals(job.nextCheckAt, job.lastEtaRefreshDueAt)
@@ -1136,7 +1134,7 @@ class SchedulePushJobWorkerTest {
             startAt = testNow.plus(60, ChronoUnit.MINUTES),
             alertMode = ScheduleAlertMode.ALARM,
         )
-        val recommendedDepartureAt = testNow.plus(15, ChronoUnit.MINUTES)
+        val recommendedDepartureAt = testNow
         val job = persistedJob(
             memberId = schedule.memberId,
             scheduleId = requireNotNull(schedule.id),
@@ -1145,7 +1143,7 @@ class SchedulePushJobWorkerTest {
             monitorStartAt = testNow.minus(1, ChronoUnit.MINUTES),
             intervalMinutes = notificationIntervalMinutes,
         )
-        stubDueJob(job, schedule, travelMinutes = 45)
+        stubDueJob(job, schedule, travelMinutes = 60)
         whenever(
             notificationUseCase.sendToMemberFencedWithNativeAlarmCoverage(
                 any(), any(), any(), any(), any(), any(), any(),
@@ -1161,24 +1159,24 @@ class SchedulePushJobWorkerTest {
 
         verify(notificationUseCase).sendToMemberFencedWithNativeAlarmCoverage(
             memberId = eq(schedule.memberId),
-            title = eq("출발 준비하세요"),
+            title = eq("지금 출발하세요"),
             body = any(),
             data = check {
-                assertEquals("ADVANCE_NOTICE", it["departureReminderDecision"])
-                assertEquals(testNow.toString(), it["reminderBoundaryAt"])
+                assertEquals("DEPART_NOW", it["departureReminderDecision"])
+                assertEquals("", it["reminderBoundaryAt"])
                 assertEquals("0", it["trafficChangeMinutes"])
             },
             inboxDeduplicationKey = any(),
             dispatchFence = any(),
             nativeAlarmCoverageSelector = check {
-                assertEquals("M15", it.occurrenceId)
+                assertEquals("M0", it.occurrenceId)
                 assertEquals(testNow, it.occurrenceTriggerAt)
                 assertEquals(recommendedDepartureAt, it.recommendedDepartureAt)
             },
         )
         verify(notificationUseCase, never()).sendToMemberFenced(any(), any(), any(), any(), any(), any(), dispatchFence = any())
         verify(notificationUseCase, never()).sendToMember(any(), any(), any(), any(), any(), any())
-        assertEquals(testNow, job.lastHandledReminderBoundaryAt)
+        assertEquals(testNow, job.handledDepartureNoticeAt)
         assertNull(job.lastReminderBoundaryAt)
         assertNull(job.lastPushedAt)
         assertNull(job.lastNotifiedDepartureAt)
@@ -1190,7 +1188,7 @@ class SchedulePushJobWorkerTest {
         val previousTravelMinutes = 30
         val currentTravelMinutes = 45
         val schedule = schedule(
-            startAt = testNow.plus(60, ChronoUnit.MINUTES),
+            startAt = testNow.plus(45, ChronoUnit.MINUTES),
             alertMode = ScheduleAlertMode.ALARM,
         )
         val previousRecommendedDepartureAt =
@@ -1238,12 +1236,12 @@ class SchedulePushJobWorkerTest {
 
         verify(notificationUseCase).sendToMemberFencedWithNativeAlarmCoverage(
             memberId = eq(schedule.memberId),
-            title = eq("이동 시간이 늘었어요"),
+            title = eq("지금 출발하세요"),
             body = check {
-                assertTrue(it.contains("15분 더 걸려요"))
+                assertTrue(it.contains("15분 늘었어요"))
             },
             data = check {
-                assertEquals("ADVANCE_NOTICE", it["departureReminderDecision"])
+                assertEquals("DEPART_NOW", it["departureReminderDecision"])
                 assertEquals("15", it["trafficChangeMinutes"])
                 assertEquals("0", it["departureAdvanceMinutes"])
                 assertEquals(currentRecommendedDepartureAt.toString(), it["recommendedDepartureAt"])
@@ -1251,7 +1249,7 @@ class SchedulePushJobWorkerTest {
             inboxDeduplicationKey = any(),
             dispatchFence = any(),
             nativeAlarmCoverageSelector = check {
-                assertEquals("M15", it.occurrenceId)
+                assertEquals("M0", it.occurrenceId)
                 assertEquals(testNow, it.occurrenceTriggerAt)
                 assertEquals(currentRecommendedDepartureAt, it.recommendedDepartureAt)
                 assertTrue(it.semanticWarningVisible)
@@ -1955,7 +1953,7 @@ class SchedulePushJobWorkerTest {
         "60, 0, 300, 300",
         "60, 2, 300, 420",
         "60, 60, 300, 3900",
-        "-28, 5, 60, 120",
+        "-28, 5, 120, 120",
     )
     fun `Live Activity 유효시간은 저장한 갱신 경계와 설정된 유예시간을 따른다`(
         minutesUntilDeparture: Long,
@@ -1964,8 +1962,7 @@ class SchedulePushJobWorkerTest {
         expectedStaleSeconds: Long,
     ) {
         // 이동시간은 30분으로 고정하고 출발까지 남은 시간만 바꾼다.
-        // 마지막 행은 일정 2분 전이다. 1분 전 리마인드에 다시 조회하더라도
-        // 유효시간은 조회시각+5분이 아니라 일정 시작 시각에서 끝나야 한다.
+        // 마지막 행은 일정 2분 전이다. 다음 갱신과 유효시간 모두 일정 시작 시각에서 끝난다.
         val schedule = schedule(testNow.plus(minutesUntilDeparture + 30, ChronoUnit.MINUTES))
         val job = dueDepartureJob(schedule)
         stubDueJob(job, schedule, travelMinutes = 30)
@@ -2742,8 +2739,8 @@ class SchedulePushJobWorkerTest {
     }
 
     @Test
-    fun `추천 출발 15분 전에 출발 준비 푸시를 보내고 ETA 조회를 계속한다`() {
-        val travelMinutes = 45
+    fun `추천 출발 5분 전에 지도 확인 푸시를 보내고 ETA 조회를 계속한다`() {
+        val travelMinutes = 55
         val schedule = schedule(shortScheduleStartAt)
         val recommendedDepartureAt =
             schedule.startAt.minus(travelMinutes.toLong(), ChronoUnit.MINUTES)
@@ -2772,11 +2769,8 @@ class SchedulePushJobWorkerTest {
 
         verify(notificationUseCase).sendToMemberFenced(
             memberId = eq(1L),
-            title = eq("출발 준비하세요"),
-            body = check {
-                assertTrue(it.contains(seoulTimeFormatter.format(recommendedDepartureAt)))
-                assertTrue(it.contains("15분 남았어요"))
-            },
+            title = eq("출발 5분 전이에요"),
+            body = eq("지도 앱에서 가는 길을 확인해 보세요."),
             data = check {
                 assertEquals("SCHEDULE_DEPARTURE_REMINDER", it["type"])
                 assertEquals("false", it["departNow"])
@@ -2789,17 +2783,17 @@ class SchedulePushJobWorkerTest {
         assertEquals(SchedulePushJobStatus.ACTIVE, job.status)
         assertEquals(recommendedDepartureAt, job.lastNotifiedDepartureAt)
         assertEquals(testNow, job.lastReminderBoundaryAt)
-        // 출발까지 30분 넘게 남았으므로 5분 뒤 다시 조회한다.
-        assertEquals(testNow.plus(1, ChronoUnit.MINUTES), job.nextCheckAt)    }
+        assertEquals(testNow.plus(1, ChronoUnit.MINUTES), job.nextCheckAt)
+    }
 
     @Test
-    fun `출발 준비 알림 후 5분 경계에 다시 리마인드 푸시를 보낸다`() {
+    fun `이전 버전의 10분 전 준비 알림이 있어도 5분 전 지도를 확인한다`() {
         val travelMinutes = 45
         val schedule = schedule(shortScheduleStartAt)
         val recommendedDepartureAt =
             schedule.startAt.minus(travelMinutes.toLong(), ChronoUnit.MINUTES)
         val firstReminderBoundaryAt =
-            recommendedDepartureAt.minus(departureAlertLeadMinutes.toLong(), ChronoUnit.MINUTES)
+            recommendedDepartureAt.minus(10, ChronoUnit.MINUTES)
         val secondReminderAt = firstReminderBoundaryAt.plus(
             departureReminderIntervalMinutes.toLong(),
             ChronoUnit.MINUTES,
@@ -2844,11 +2838,8 @@ class SchedulePushJobWorkerTest {
 
         verify(notificationUseCase).sendToMemberFenced(
             memberId = eq(1L),
-            title = eq("출발 시간 안내"),
-            body = check {
-                assertTrue(it.contains(seoulTimeFormatter.format(recommendedDepartureAt)))
-                assertTrue(it.contains("10분 남았어요"))
-            },
+            title = eq("출발 5분 전이에요"),
+            body = eq("지도 앱에서 가는 길을 확인해 보세요."),
             data = check {
                 assertEquals("SCHEDULE_DEPARTURE_REMINDER", it["type"])
                 assertEquals("false", it["departNow"])
@@ -2859,7 +2850,6 @@ class SchedulePushJobWorkerTest {
         )
         assertEquals(secondReminderAt, job.lastReminderBoundaryAt)
 
-        // 두 번째 알림 시점에는 출발까지 10분 남았으므로 1분 뒤 다시 조회한다.
         assertEquals(secondReminderAt.plus(1, ChronoUnit.MINUTES), job.nextCheckAt)
     }
 
@@ -2867,7 +2857,7 @@ class SchedulePushJobWorkerTest {
     fun `출발 준비 알림 후 ETA가 바뀌면 변경된 추천 출발 시각을 다시 안내한다`() {
         val previousTravelMinutes = 40
         val currentTravelMinutes = 45
-        val schedule = schedule(shortScheduleStartAt)
+        val schedule = schedule(testNow.plusSeconds(50 * 60))
         val previousRecommendedDepartureAt =
             schedule.startAt.minus(previousTravelMinutes.toLong(), ChronoUnit.MINUTES)
         val currentRecommendedDepartureAt =
@@ -2911,14 +2901,11 @@ class SchedulePushJobWorkerTest {
 
         verify(notificationUseCase).sendToMemberFenced(
             memberId = eq(1L),
-            title = eq("이동 시간이 늘었어요"),
-            body = check {
-                assertTrue(it.contains("5분 더 걸려요"))
-                assertTrue(it.contains(seoulTimeFormatter.format(currentRecommendedDepartureAt)))
-            },
+            title = eq("출발 5분 전이에요"),
+            body = eq("지도 앱에서 가는 길을 확인해 보세요."),
             data = check {
                 assertEquals("SCHEDULE_DEPARTURE_REMINDER", it["type"])
-                assertEquals("5", it["trafficChangeMinutes"])
+                assertEquals("0", it["trafficChangeMinutes"])
                 assertEquals(currentRecommendedDepartureAt.toString(), it["recommendedDepartureAt"])
             },
             inboxDeduplicationKey = any(),
@@ -2930,7 +2917,7 @@ class SchedulePushJobWorkerTest {
     }
 
     @Test
-    fun `실시간 추천 출발 시각에 도달하면 지금 출발 푸시를 보내고 후속 알림을 예약한다`() {
+    fun `실시간 추천 출발 시각에 도달하면 지금 출발 푸시를 보내고 교통 갱신만 예약한다`() {
         val travelMinutes = 60
         val schedule = schedule(shortScheduleStartAt)
         val job = persistedJob(
@@ -2978,78 +2965,26 @@ class SchedulePushJobWorkerTest {
         assertEquals(false, job.lastEtaStale)
         assertEquals(testNow, job.lastLiveFetchedAt)
         assertEquals(travelMinutes, job.lastLiveTravelMinutes)
-        assertEquals(testNow.plus(3, ChronoUnit.MINUTES), job.nextCheckAt)
+        assertEquals(testNow.plus(10, ChronoUnit.MINUTES), job.nextCheckAt)
     }
 
-    @Test
-    fun `지금 출발 알림 후 3분이 지나면 출발 확인 후속 푸시를 보낸다`() {
-        val schedule = schedule(startAt = testNow.plus(30, ChronoUnit.MINUTES))
-        val previousRecommendedDepartureAt = testNow.minus(3, ChronoUnit.MINUTES)
+    @ParameterizedTest
+    @CsvSource("3,30", "7,26", "30,3", "32,1")
+    fun `이전 버전이 예약한 출발 확인 회차도 추가 푸시 없이 처리한다`(elapsed: Long, remaining: Long) {
+        val schedule = schedule(startAt = testNow.plus(remaining, ChronoUnit.MINUTES))
+        val departure = testNow.minus(elapsed, ChronoUnit.MINUTES)
         val job = dueDepartureJob(schedule)
-        markDepartNowSent(
-            job = job,
-            travelMinutes = 33,
-            recommendedDepartureAt = previousRecommendedDepartureAt,
-            sentAt = previousRecommendedDepartureAt,
-        )
-
+        markDepartNowSent(job, travelMinutes = 33, recommendedDepartureAt = departure, sentAt = departure)
         stubDueJob(job, schedule, travelMinutes = 33)
-        whenever(notificationUseCase.sendToMemberFenced(any(), any(), any(), any(), any(), any(), dispatchFence = any()))
-            .thenReturn(NotificationSendResult(requestedCount = 1, sentCount = 1))
 
         worker().runDueJobs(testNow)
 
-        verify(notificationUseCase).sendToMemberFenced(
-            memberId = eq(1L),
-            title = eq("출발 확인이 필요해요"),
-            body = check { assertTrue(it.contains("지금 출발해야 해요")) },
-            data = check {
-                assertEquals("SCHEDULE_DEPARTURE_REMINDER", it["type"])
-                assertEquals("true", it["departNow"])
-                assertEquals("AFTER_DEPARTURE_3", it["departureReminderDecision"])
-            },
-            inboxDeduplicationKey = any(),
-            persistInInbox = eq(true),
-            dispatchFence = any(),
+        verify(notificationUseCase, never()).sendToMemberFenced(
+            any(), any(), any(), any(), any(), any(), dispatchFence = any(),
         )
-        assertEquals("AFTER_DEPARTURE_3", job.lastDepartureReminderStage)
-        assertEquals(testNow, job.lastDepartureReminderBoundaryAt)
-        assertEquals(testNow.plus(4, ChronoUnit.MINUTES), job.nextCheckAt)
-    }
-
-    @Test
-    fun `여러 후속 경계가 밀렸다면 가장 긴급한 일정 1분 전 알림만 보낸다`() {
-        val schedule = schedule(startAt = testNow.plus(1, ChronoUnit.MINUTES))
-        val previousRecommendedDepartureAt = testNow.minus(10, ChronoUnit.MINUTES)
-        val job = dueDepartureJob(schedule)
-        markDepartNowSent(
-            job = job,
-            travelMinutes = 11,
-            recommendedDepartureAt = previousRecommendedDepartureAt,
-            sentAt = previousRecommendedDepartureAt,
-        )
-
-        stubDueJob(job, schedule, travelMinutes = 11)
-        whenever(notificationUseCase.sendToMemberFenced(any(), any(), any(), any(), any(), any(), dispatchFence = any()))
-            .thenReturn(NotificationSendResult(requestedCount = 1, sentCount = 1))
-
-        worker().runDueJobs(testNow)
-
-        verify(notificationUseCase).sendToMemberFenced(
-            memberId = eq(1L),
-            title = eq("곧 일정 시작이에요"),
-            body = check { assertTrue(it.contains("1분 남았어요")) },
-            data = check {
-                assertEquals("BEFORE_SCHEDULE_1", it["departureReminderDecision"])
-                assertEquals("true", it["departNow"])
-            },
-            inboxDeduplicationKey = any(),
-            persistInInbox = eq(true),
-            dispatchFence = any(),
-        )
-        assertEquals("BEFORE_SCHEDULE_1", job.lastDepartureReminderStage)
-        assertEquals(testNow, job.lastDepartureReminderBoundaryAt)
-        assertEquals(schedule.startAt, job.nextCheckAt)
+        assertEquals("DEPART_NOW", job.lastDepartureReminderStage)
+        assertEquals(departure, job.lastDepartureReminderBoundaryAt)
+        assertEquals(minOf(schedule.startAt, testNow.plus(10, ChronoUnit.MINUTES)), job.nextCheckAt)
     }
 
     @Test
@@ -3156,7 +3091,7 @@ class SchedulePushJobWorkerTest {
         assertEquals(testNow, job.lastUncertainAt)
         assertNull(job.lastPushedAt)
         assertEquals(0, job.retryCount)
-        assertEquals(testNow.plus(3, ChronoUnit.MINUTES), job.nextCheckAt)
+        assertEquals(testNow.plus(10, ChronoUnit.MINUTES), job.nextCheckAt)
         assertEquals(
             1.0,
             registry.get("nolate.eta.jobs")
@@ -3513,45 +3448,10 @@ class SchedulePushJobWorkerTest {
         verifyNoInteractions(scheduleLiveActivityService)
     }
 
-    @Test
-    fun `일정 시작 이후에는 지연된 출발 푸시 없이 job을 완료한다`() {
-        val scheduleStartAt = testNow.minus(2, ChronoUnit.MINUTES)
-        val schedule = schedule(scheduleStartAt)
-        val job = persistedJob(
-            memberId = 1L,
-            scheduleId = 10L,
-            scheduleAt = schedule.startAt,
-            departureAt = schedule.startAt.minus(30, ChronoUnit.MINUTES),
-            monitorStartAt = schedule.startAt.minus(90, ChronoUnit.MINUTES),
-            intervalMinutes = notificationIntervalMinutes,
-        )
-
-        stubDueJob(job, schedule, travelMinutes = 60)
-        whenever(notificationUseCase.sendToMemberFenced(any(), any(), any(), any(), any(), any(), dispatchFence = any()))
-            .thenReturn(NotificationSendResult(requestedCount = 1, sentCount = 1))
-
-        worker(liveActivityService = scheduleLiveActivityService).runDueJobs(testNow)
-
-        verify(notificationUseCase).sendToMemberFenced(
-            memberId = eq(1L),
-            title = eq("지금 출발하세요"),
-            body = any(),
-            data = check {
-                assertEquals("SCHEDULE_DEPARTURE_REMINDER", it["type"])
-                assertEquals("true", it["departNow"])
-            },
-            inboxDeduplicationKey = any(),
-            persistInInbox = eq(true),
-            dispatchFence = any(),
-        )
-        assertEquals(SchedulePushJobStatus.COMPLETED, job.status)
-        assertNull(job.lastEtaRefreshDueAt)
-        verifyNoInteractions(scheduleLiveActivityService)
-    }
-
-    @Test
-    fun `일정 시작 후 유예 시간이 지나면 푸시 없이 job을 완료한다`() {
-        val scheduleStartAt = testNow.minus(11, ChronoUnit.MINUTES)
+    @ParameterizedTest
+    @ValueSource(longs = [0, 2, 11])
+    fun `일정이 시작되면 지연된 출발 푸시나 교통 조회 없이 job을 완료한다`(minutesElapsed: Long) {
+        val scheduleStartAt = testNow.minus(minutesElapsed, ChronoUnit.MINUTES)
         val schedule = schedule(scheduleStartAt)
         val job = persistedJob(
             memberId = 1L,
@@ -3579,13 +3479,13 @@ class SchedulePushJobWorkerTest {
     @Test
     fun `여러 회원의 job이 동시에 검출되어도 각 회원 일정으로 푸시한다`() {
         val firstSchedule = schedule(
-            startAt = shortScheduleStartAt,
+            startAt = testNow.plusSeconds(50 * 60),
             scheduleId = 10L,
             memberId = 1L,
             title = "회원 1 일정",
         )
         val secondSchedule = schedule(
-            startAt = shortScheduleStartAt,
+            startAt = testNow.plusSeconds(55 * 60),
             scheduleId = 20L,
             memberId = 2L,
             title = "회원 2 일정",
@@ -3631,8 +3531,8 @@ class SchedulePushJobWorkerTest {
         verify(scheduleRepository, never()).findScheduleDetail(20L, 1L)
         verify(notificationUseCase).sendToMemberFenced(
             memberId = eq(1L),
-            title = eq("출발 준비하세요"),
-            body = check { assertTrue(it.contains("회원 1 일정")) },
+            title = eq("출발 5분 전이에요"),
+            body = eq("지도 앱에서 가는 길을 확인해 보세요."),
             data = check {
                 assertEquals("SCHEDULE_DEPARTURE_REMINDER", it["type"])
                 assertEquals("10", it["scheduleId"])
@@ -3644,8 +3544,8 @@ class SchedulePushJobWorkerTest {
         )
         verify(notificationUseCase).sendToMemberFenced(
             memberId = eq(2L),
-            title = eq("출발 준비하세요"),
-            body = check { assertTrue(it.contains("회원 2 일정")) },
+            title = eq("출발 5분 전이에요"),
+            body = eq("지도 앱에서 가는 길을 확인해 보세요."),
             data = check {
                 assertEquals("SCHEDULE_DEPARTURE_REMINDER", it["type"])
                 assertEquals("20", it["scheduleId"])
@@ -3836,8 +3736,6 @@ class SchedulePushJobWorkerTest {
         batchSize = 50,
         retryDelayMinutes = 1,
         maxRetryCount = 3,
-        departureAlertLeadMinutes = departureAlertLeadMinutes,
-        departureReminderIntervalMinutes = departureReminderIntervalMinutes,
         processingTimeoutMinutes = 10,
         liveComparatorMaxAgeMinutes = liveComparatorMaxAgeMinutes,
         travelPlanRepository = travelPlanRepository,

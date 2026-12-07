@@ -53,6 +53,11 @@ class TmapTrafficClientTest {
             assertEquals(reference, options.path("predictionTime").asText())
             assertEquals("departure", options.path("predictionType").asText())
             assertEquals("02", options.path("searchOption").asText())
+            val late = target.minusSeconds(2450)
+            val urgent = client.getTravelMinutes(trip.copy(evaluatedAt = late, singleRoadLookup = true))
+            assertEquals(late, urgent.recommendedDepartureAt)
+            assertEquals(late.plusSeconds(2519), urgent.predictedArrivalAt)
+            assertEquals("/tmap/routes/prediction", path)
             returned = "2026-12-02T09:00:00+0900"
             assertEquals(TrafficFailureReasons.PROVIDER_INVALID_RESPONSE, client.getTravelMinutes(trip).failureReason)
             val now = requireNotNull(trip.plannedDepartureAt)

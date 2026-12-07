@@ -78,7 +78,7 @@ object EtaRealProviderSimulatorServer {
         val automaticDelivery = System.getProperty("nolate.eta.real-automatic-delivery") == "true"
         val driving = java.lang.Boolean.getBoolean("nolate.eta.real-driving")
         val overnightPair = java.lang.Boolean.getBoolean("nolate.eta.overnight-pair")
-        require(!overnightPair || driving && automaticDelivery && args.getOrNull(2) == "odsay")
+        require(!overnightPair || driving && automaticDelivery)
         require(!driving || automaticDelivery && args.getOrNull(1) == "--public-nowon-sillim")
         val port = System.getProperty("nolate.eta.real-isolated.port", "5523").toInt()
         val guidance = java.lang.Boolean.getBoolean("nolate.eta.real-isolated.guidance")
@@ -104,15 +104,11 @@ object EtaRealProviderSimulatorServer {
         val journeyProviderId = args.getOrNull(2) ?: "tmap"
         val mixedOrder = System.getProperty("nolate.eta.real-isolated.mixed-order")
         val railOnly = System.getenv("NOLATE_ETA_ISOLATED_RAIL_ONLY") == "1"
-        require(!railOnly || (mixedOrder == null && journeyProviderId == "odsay" && port == 5523))
         val observeJourneyPositions = System.getProperty("nolate.eta.real-isolated.observe-positions") == "true"
-        require(!observeJourneyPositions || (journeyProviderId == "odsay" && !automaticDelivery && port == 5523 &&
-            !shortFirstRide && datedTimetableTarget == null))
-        require(journeyProviderId in setOf("tmap", "odsay"))
-        require(!shortFirstRide || port == 5523 && journeyProviderId == "odsay" && !automaticDelivery && datedTimetableTarget == null)
-        require(mixedOrder == null || (mixedOrder in setOf("bus-rail", "rail-bus") && port == 5523 &&
-            journeyProviderId == "odsay" && !automaticDelivery && !shortFirstRide && !observeJourneyPositions &&
-            datedTimetableTarget == null))
+        require(journeyProviderId == "tmap") { "Only the TMAP test adapter is available" }
+        require(!railOnly && !observeJourneyPositions && !shortFirstRide && mixedOrder == null && datedTimetableTarget == null) {
+            "This historical test needs a retired route seed. Use a saved TMAP input or an alarm registration test."
+        }
         // Test target selection only: a nearer future appointment lets the actual
         // observed first train enter scope without relaxing any acceptance rule.
         val targetLeadMinutes = args.getOrNull(3)?.toLong() ?: 75L
@@ -131,21 +127,6 @@ object EtaRealProviderSimulatorServer {
         comparisonTargetAt?.let {
             require(comparisonDepartureAt != null && it.isAfter(comparisonDepartureAt))
             require(it.isAfter(Instant.now()) && !it.isAfter(Instant.now().plusSeconds(3 * 3600)))
-            require(it == it.truncatedTo(ChronoUnit.MINUTES))
-        }
-        datedTimetableTarget?.let {
-            val seoul = ZoneId.of("Asia/Seoul")
-            val target = it.atZone(seoul)
-            val now = Instant.now()
-            val daysAhead = when {
-                adjacentRingTimetable || seolleungAccess -> 0L
-                overnightTimetable -> 2L
-                else -> 1L
-            }
-            val expectedDate = now.atZone(seoul).toLocalDate().plusDays(daysAhead)
-            require(!automaticDelivery && journeyProviderId == "odsay" && comparisonDepartureAt == null &&
-                comparisonTargetAt == null && target.toLocalDate() == expectedDate)
-            require(it > now && (!overnightTimetable || target.hour == 0))
             require(it == it.truncatedTo(ChronoUnit.MINUTES))
         }
         val output = Path.of(args[0]).toRealPath()
@@ -175,12 +156,8 @@ object EtaRealProviderSimulatorServer {
             return lat to lng
         }
         val copied = if (publicInput) {
-            require(journeyProviderId == "odsay" && (port == 5523 || parallelGuidance) && !shortFirstRide && datedTimetableTarget == null)
-            if (!automaticDelivery && !publicDirectSeoulBus) {
-                val departure = requireNotNull(comparisonDepartureAt).atZone(ZoneId.of("Asia/Seoul"))
-                // The legacy fixture has no map snapshot. Public map point fixtures prove
-                // the exact visible minute, including the minute retained by the hour arrows.
-                require((publicMapPoints || departure.minute % 10 == 0) && comparisonTargetAt != null)
+            require(automaticDelivery && publicNowonSillim && (port == 5523 || parallelGuidance)) {
+                "Public fixtures are supported only for direct TMAP alarm registration."
             }
             null
         } else {
@@ -246,9 +223,9 @@ object EtaRealProviderSimulatorServer {
         app.addInitializers({ context ->
             // These raw secret keys resolve normal application placeholders, never appear in argv/logs.
             val providerSettings = Properties().apply {
-                settings.stringPropertyNames().filter { it.startsWith("TMAP_") || it.startsWith("SEOUL_") || it.startsWith("ODSAY_") }
+                settings.stringPropertyNames().filter { it.startsWith("TMAP_") || it.startsWith("SEOUL_") }
                     .forEach { setProperty(it, settings.getProperty(it)) }
-                if (datedTimetableTarget != null || guidance) {
+                if (guidance) {
                     val key = settings.getProperty("DATA_GO_KR_SUBWAY_PATH_API_KEY", "")
                     require(key.isNotBlank()) { "Dated timetable key required for this fixture." }
                     setProperty("DATA_GO_KR_SUBWAY_PATH_API_KEY", key)
@@ -268,10 +245,8 @@ object EtaRealProviderSimulatorServer {
                     "schedule.traffic.tmap.base-url" to "https://apis.openapi.sk.com",
                     "routing.tmap.app-key" to settings.getProperty("TMAP_APP_KEY", ""),
                     "routing.tmap.base-url" to settings.getProperty("TMAP_BASE_URL", "https://apis.openapi.sk.com"),
-                    "eta.transit.odsay.api-key" to settings.getProperty("ODSAY_SERVER_API_KEY", ""),
                     // Test resources use a deliberately invalid placeholder host. Real isolation
                     // must explicitly use the official endpoint, never enable a custom host bypass.
-                    "eta.transit.odsay.base-url" to "https://api.odsay.com/v1/api",
                     "eta.transit.seoul-timetable.api-key" to settings.getProperty("SEOUL_TIMETABLE_API_KEY", settings.getProperty("SEOUL_OPENAPI_KEY", "")),
                     "eta.transit.seoul-timetable.base-url" to settings.getProperty("SEOUL_TIMETABLE_BASE_URL", "http://openapi.seoul.go.kr:8088"),
                     "eta.transit.seoul-timetable.allow-insecure-http" to settings.getProperty("SEOUL_TIMETABLE_ALLOW_INSECURE_HTTP", "false"),
@@ -311,7 +286,6 @@ object EtaRealProviderSimulatorServer {
             "--schedule.sharing.enabled=true", "--schedule.push.enabled=true",
             "--routing.tmap.enabled=${driving || journeyProviderId == "tmap"}", "--eta.transit.tmap.enabled=${journeyProviderId == "tmap"}",
             "--routing.tmap.transit-enabled=${journeyProviderId == "tmap"}",
-            "--eta.transit.odsay.enabled=${journeyProviderId == "odsay"}",
             "--eta.transit.seoul-timetable.enabled=${!omitStationTimetable}",
             // Actual acceptance needs the normal bounded search, not the old one-shot diagnostic.
             // This remains test-only and does not change production search/cadence settings.
@@ -334,7 +308,7 @@ object EtaRealProviderSimulatorServer {
             // Assert real adapters; no synthetic routing, timetable, arrival or clock bean is imported.
             val journeyProvider = context.getBeansOfType(TransitJourneyProvider::class.java).values.single()
             check(journeyProvider.providerId == journeyProviderId)
-            check(journeyProvider.javaClass.name.contains(if (journeyProviderId == "tmap") "TmapTransitJourneyProvider" else "OdsayTransitJourneyClient"))
+            check(journeyProvider.javaClass.name.contains("TmapTransitJourneyProvider"))
             val timetableProviders = context.getBeansOfType(TransitTimetableProvider::class.java).values
             if (omitStationTimetable) check(timetableProviders.isEmpty())
             else check(timetableProviders.single().javaClass.name.contains("SeoulTransitTimetableProvider"))
@@ -358,34 +332,9 @@ object EtaRealProviderSimulatorServer {
                     mapper.readTree(output.resolve("prior-calendar-days.json").toFile()))
             } else calendarBootstrap.prepare(date)
             mapper.writeValue(output.resolve("calendar-evidence.json").toFile(), calendarEvidence)
-            // Do not relabel copied Tmap station/route IDs as ODsay. Select a NEW ODsay
-            // journey at the same approved public coordinates, then freeze its real IDs.
-            val seed = if (journeyProviderId == "odsay" && !automaticDelivery) {
-                val now = Instant.now()
-                val departure = comparisonDepartureAt ?: now.truncatedTo(ChronoUnit.MINUTES).plusSeconds(60)
-                // 지도와 맞춘 출발 입력을 최초 ODsay SearchTime에도 사용한다.
-                require(departure > now) { "Comparison departure expired before ODsay route selection" }
-                val candidates = journeyProvider.search(TransitJourneySearchRequest(
-                    originLat, originLng, destinationLat, destinationLng, departure, 180))
-                try {
-                    val selected = if (publicDirectSeoulBus) RealOdsaySelectedRouteFixture.selectDirectSeoulBus(candidates)
-                    else RealOdsaySelectedRouteFixture.select(candidates, direct = directEgress, overnight = overnightTimetable,
-                        adjacentRing = adjacentRingTimetable, seolleungAccess = seolleungAccess,
-                        shortFirstRide = shortFirstRide || publicOrigin == "동작",
-                        mixedBusFirst = mixedOrder?.let { it == "bus-rail" }, publicMixedRoute = publicMixedRoute)
-                    if (publicMapPoints && mixedOrder == null) require(selected.rideLegs.map { it.line?.seoulSubwayLine } ==
-                        listOf(SeoulSubwayLine.LINE_4, SeoulSubwayLine.LINE_2))
-                    selected
-                } catch (failure: RealOdsaySelectedRouteFixture.PublicMixedRouteSelectionFailure) {
-                    mapper.writeValue(output.resolve("public-mixed-route-seed-result.json").toFile(),
-                        mapOf("result" to "NO_UNAMBIGUOUS_ODSAY_ROUTE", "candidateCounts" to failure.candidateCounts))
-                    throw failure
-                }
-            } else null
-            val selectedJson = seed?.let { RealOdsaySelectedRouteFixture.encode(mapper, it) } ?: copiedSelectedJson
-            val selectedMinutes = seed?.totalMinutes ?: personal?.path("travel_minutes")?.asInt()
+            val selectedJson = copiedSelectedJson
+            val selectedMinutes = personal?.path("travel_minutes")?.asInt()
             selectedJson?.let { mapper.writeValue(output.resolve("selected-route.json").toFile(), mapper.readTree(it)) }
-            seed?.let { mapper.writeValue(output.resolve("odsay-seed-journey.json").toFile(), it) }
             context.getBean(RealProviderEvidenceState::class.java).output = output
             val jdbc = JdbcTemplate(context.getBean(DataSource::class.java))
             val password = "Isolated1!" + java.util.UUID.randomUUID().toString().take(8)
@@ -398,7 +347,7 @@ object EtaRealProviderSimulatorServer {
             Files.createFile(credentialFile, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))
             mapper.writeValue(credentialFile.toFile(), mapOf("memberId" to 296,
                 "email" to "eta-real-isolated@example.test", "password" to password))
-            val target = comparisonTargetAt ?: datedTimetableTarget
+            val target = comparisonTargetAt
                 ?: Instant.now().truncatedTo(ChronoUnit.MINUTES).plusSeconds(targetLeadMinutes * 60)
             val evidenceState = context.getBean(RealProviderEvidenceState::class.java)
             if (automaticDelivery) {
@@ -412,9 +361,9 @@ object EtaRealProviderSimulatorServer {
                 context.getBean(com.noLate.routehistory.infrastructure.RecentRoutePlaceRepository::class.java)
                     .saveAllAndFlush(listOf(
                         com.noLate.routehistory.domain.RecentRoutePlace(memberId = 296, label = "노원역", placeName = "노원역",
-                            lat = originLat, lng = originLng, provider = "odsay"),
+                            lat = originLat, lng = originLng, provider = "tmap"),
                         com.noLate.routehistory.domain.RecentRoutePlace(memberId = 296, label = "신림역", placeName = "신림역",
-                            lat = destinationLat, lng = destinationLng, provider = "odsay"),
+                            lat = destinationLat, lng = destinationLng, provider = "tmap"),
                     ))
             } else jdbc.update("""INSERT INTO schedules (id,member_id,title,start_at,end_at,has_end_time,all_day,
                 route_setup_required,schedule_type,deleted) VALUES (363,296,?,?,?,false,false,false,'NORMAL',false)""",
@@ -468,13 +417,13 @@ object EtaRealProviderSimulatorServer {
                 "memberId" to 296, "scheduleId" to 363, "copiedFromScheduleId" to if (publicInput) null else 367,
                 "publicStationFixture" to publicNowonSillim,
                 "publicDirectSeoulBus" to publicDirectSeoulBus,
-                "publicMapPointSeedMatched" to (publicMapPoints && seed != null),
+                "publicMapPointSeedMatched" to false,
                 // Stage 5 isolates provider quality. Stage 6 separately exercises real OS alarms.
                 "alertMode" to if (automaticDelivery) "ALARM" else "STANDARD", "nativeAlarmDeliveryTest" to automaticDelivery,
                 "automaticScheduling" to automaticDelivery,
                 "scheduleCountBeforeUi" to schedules.count(), "jobCountBeforeUi" to jobs.count(),
                 "journeyProvider" to journeyProviderId, "seedTravelMinutes" to selectedMinutes, "mixedRouteOrder" to mixedOrder,
-                "publicMixedRouteSeedMatched" to (publicMixedRoute != null && seed != null),
+                "publicMixedRouteSeedMatched" to false,
                 "comparisonRequestedDepartureAt" to comparisonDepartureAt,
                 "comparisonTargetArrivalAt" to comparisonTargetAt,
                 "requestedCoordinates" to requestedCoordinates,
@@ -528,7 +477,7 @@ object EtaRealProviderSimulatorServer {
             val selectionTrace = RealFirstBoardingSelectionTrace(
                 context.getBean(com.noLate.eta.application.TransitEtaCalculationService::class.java),
                 context.getBean(com.noLate.eta.application.transit.FirstBoardingRealtimeOverlay::class.java),
-                stationName = if (seed?.rideLegs?.firstOrNull()?.from?.name == "동작") "동작" else "노원",
+                stationName = if (publicOrigin == "동작") "동작" else "노원",
             )
             val drivingRequests = mutableListOf<Map<String, Any?>>()
             if (driving) {
@@ -555,7 +504,7 @@ object EtaRealProviderSimulatorServer {
                 context.getBean(com.noLate.schedule.application.service.DepartureAlarmSyncExpiryScheduler::class.java), jdbc,
                 context.environment.getProperty("schedule.push.departure-alarm-expiry-grace-minutes", Long::class.java, 10L),
             ) else null
-            val plannedRefreshTrace = if (!automaticDelivery && journeyProviderId == "odsay")
+            val plannedRefreshTrace = if (!automaticDelivery && !driving)
                 RealPlannedRouteRefreshTrace(context.getBean(SchedulePushJobWorker::class.java)) else null
             val plannedRideTrace = RealPlannedRideObservationTrace(
                 context.getBean(com.noLate.eta.application.transit.TransitTransferRealtimeGuard::class.java), plannedRefreshTrace)
@@ -570,8 +519,8 @@ object EtaRealProviderSimulatorServer {
             fun writeRequestTrace() {
                 requestTrace?.let { mapper.writeValue(output.resolve("arrival-request-trace.json").toFile(), it.snapshot()) }
             }
-            fun odsayRouteCallOutcomes() = context.getBean(MeterRegistry::class.java)
-                .find("nolate.eta.transit.provider.duration").tag("provider", "odsay_route").timers()
+            fun tmapRouteCallOutcomes() = context.getBean(MeterRegistry::class.java)
+                .find("nolate.eta.transit.provider.duration").tag("provider", "tmap_route").timers()
                 .filter { it.count() > 0 }.associate { requireNotNull(it.id.getTag("outcome")) to it.count() }
             val transitWireMetrics = context.getBean(TransitProviderWireMetrics::class.java)
             var busPairingsBeforeWorker = transitWireMetrics.seoulBusPairingCounts()
@@ -590,11 +539,11 @@ object EtaRealProviderSimulatorServer {
                     "originLat" to saved.route?.originLat, "originLng" to saved.route?.originLng,
                     "destinationLat" to saved.route?.destinationLat, "destinationLng" to saved.route?.destinationLng,
                     "travelMode" to saved.route?.travelMode, "routeJson" to saved.route?.routeJson)
-                val odsayOutcomes = odsayRouteCallOutcomes()
+                val tmapOutcomes = tmapRouteCallOutcomes()
                 val evidence = mapOf("classification" to "REAL_PROVIDER_ISOLATED_WORKER",
                     "journeyProvider" to journeyProviderId, "requestedCoordinates" to requestedCoordinates,
                     "railOnlyPublicFeeds" to railOnly,
-                    "odsayRouteCallOutcomes" to odsayOutcomes,
+                    "tmapRouteCallOutcomes" to tmapOutcomes,
                     "comparisonRequestedDepartureAt" to comparisonDepartureAt,
                     "firstBoardingSelectionTrace" to selectionTrace.snapshot(), "futureTimetablePlanTrace" to futurePlanTrace.snapshot(),
                     "plannedRideObservationTrace" to plannedRideTrace.snapshot(),
@@ -622,8 +571,7 @@ object EtaRealProviderSimulatorServer {
                     "automaticAlarmBoundary" to automaticAlarmTrace?.tickBoundary(executionThread),
                     "alarmLifecycleTrace" to automaticAlarmTrace?.snapshot(),
                     "seoulBusPairingDuringWorker" to busPairingsDuringWorker(),
-                    "walkingRefinement" to context.getBeansOfType(com.noLate.eta.infrastructure.odsay.OdsayWalkingTimeClient::class.java)
-                        .values.singleOrNull()?.diagnostics(),
+
                     "providerFailures" to context.getBean(TransitProviderWireMetrics::class.java).failureDiagnostics(),
                     "providerWire" to context.getBean(MeterRegistry::class.java).find("nolate.eta.transit.provider.wire.duration").timers()
                         .filter { it.count() > 0 }.map { timer -> mapOf("provider" to timer.id.getTag("provider"),
@@ -632,7 +580,7 @@ object EtaRealProviderSimulatorServer {
                 val walking = evidence["walkingRefinement"] as? Map<*, *>
                 val failures = walking?.get("failureCounts") as? Map<*, *>
                 val providerFailed = context.getBean(TransitProviderWireMetrics::class.java).failureDiagnostics().isNotEmpty()
-                if (count >= 3 || providerFailed || odsayOutcomes.keys.any { it in setOf("http_error", "timeout", "invalid") } ||
+                if (count >= 3 || providerFailed || tmapOutcomes.keys.any { it in setOf("http_error", "timeout", "invalid") } ||
                     failures?.keys?.any { it in setOf("HTTP_AUTH", "HTTP_QUOTA", "PROVIDER_APPLICATION_ERROR") } == true)
                     evidenceState.armed = false
                 println("REAL_AUTOMATIC_EVALUATED $count")
@@ -903,8 +851,7 @@ object EtaRealProviderSimulatorServer {
                     "providerFailures" to context.getBean(TransitProviderWireMetrics::class.java).failureDiagnostics(),
                     // Fixed metric tags explain wire failure vs local evidence rejection without
                     // credentials, full provider bodies, or another diagnostic HTTP request.
-                    "walkingRefinement" to context.getBeansOfType(com.noLate.eta.infrastructure.odsay.OdsayWalkingTimeClient::class.java)
-                        .values.singleOrNull()?.diagnostics(),
+
                     "providerWire" to context.getBean(MeterRegistry::class.java)
                         .find("nolate.eta.transit.provider.wire.duration").timers()
                         .filter { it.count() > 0 }.map { timer -> mapOf(
@@ -1029,7 +976,6 @@ class RealProviderIsolationConfiguration {
     @Bean fun realProviderEvidenceFilter(
         state: RealProviderEvidenceState,
         mapper: ObjectMapper,
-        walkingClients: org.springframework.beans.factory.ObjectProvider<com.noLate.eta.infrastructure.odsay.OdsayWalkingTimeClient>,
     ): FilterRegistrationBean<Filter> =
         FilterRegistrationBean<Filter>().apply { automaticState = state; setFilter(Filter { request, response, chain ->
             val http = request as HttpServletRequest
@@ -1075,7 +1021,6 @@ class RealProviderIsolationConfiguration {
                             "observedAt" to Instant.now(), "httpStatus" to wrapped.status,
                             "preview" to data?.get("preview")?.takeUnless { it.isNull },
                             "missingEntranceWalk" to data?.get("missingEntranceWalk")?.takeUnless { it.isNull },
-                            "walkingRefinement" to walkingClients.ifAvailable?.diagnostics(),
                         )
                         val previewFile = it.resolve("ui-timetable-preview.json").toFile()
                         if (!previewFile.exists()) mapper.writeValue(it.resolve("ui-timetable-preview-first.json").toFile(), evidence)

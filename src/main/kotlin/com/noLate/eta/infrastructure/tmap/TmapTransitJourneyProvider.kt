@@ -20,7 +20,7 @@ import java.time.format.DateTimeFormatter
 
 /**
  * 일반 길찾기 포트를 ETA 여정 포트에 연결하는 어댑터다.
- * 저장 경로의 providerId로 선택되므로 ODsay와 공존하며 HTTP 구현/키를 중복하지 않는다.
+ * 일정의 출발시각 계산과 경로 조회에서 같은 서버용 HTTP 클라이언트를 사용한다.
  */
 @Component
 @ConditionalOnProperty(prefix = "eta.transit.tmap", name = ["enabled"], havingValue = "true")
@@ -52,7 +52,7 @@ class TmapTransitJourneyProvider(
 
     override val providerId = PROVIDER_ID
 
-    // 시간표가 없는 다른 후보를 사용자 선택 경로 대신 채택하거나 ODsay 대체 경로로 기록하지 않는다.
+    // 시간표가 없는 다른 후보를 사용자 선택 경로 대신 채택하거나 다른 공급자의 대체 경로로 기록하지 않는다.
     override val supportsAlternativeRouteRecovery = false
 
     // Tmap의 구간 초는 mapper가 요청 출발에 투영한다. 검색 HTTP는 기존 분 해상도를

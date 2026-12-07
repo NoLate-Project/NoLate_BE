@@ -57,14 +57,14 @@ try {
   await waitFor(() => listeners(8085).length === 0, 30);
   const metroPid = start('npx', ['expo','start','--dev-client','--localhost','--port','8085'], fe,
     {...process.env, JAVA_HOME:javaRoot, EXPO_PUBLIC_LOCAL_API_BASE_URL:'http://127.0.0.1:5522',
-      EXPO_PUBLIC_TRANSIT_PROVIDER:'odsay', REACT_NATIVE_PACKAGER_HOSTNAME:'127.0.0.1', CI:'1'}, 'metro');
+      REACT_NATIVE_PACKAGER_HOSTNAME:'127.0.0.1', CI:'1'}, 'metro');
   await waitFor(async () => {
     try { const response=await fetch('http://127.0.0.1:8085/status', {signal:AbortSignal.timeout(2000)});
       return response.ok && await response.text() === 'packager-status:running'; } catch { return false; }
   }, 120);
   const report={state:'restarted',root,backendPid,metroLauncherPid:metroPid,metroListenerPid:listeners(8085)[0],
     backend:JSON.parse(fs.readFileSync(path.join(root,'backend-ready.json'),'utf8')),
-    metroTransitProvider:'odsay',apiBase:'http://127.0.0.1:5522'};
+    metroTransitProvider:'tmap',apiBase:'http://127.0.0.1:5522'};
   fs.writeFileSync(path.join(root,'restart-report.json'), JSON.stringify(report,null,2), {flag:'wx',mode:0o600});
   emit(report);
 } catch (error) { emit({state:'failed',root,failure:error.message}); process.exitCode=1; }
