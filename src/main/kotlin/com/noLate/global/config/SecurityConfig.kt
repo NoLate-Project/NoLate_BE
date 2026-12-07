@@ -164,6 +164,11 @@ class SecurityConfig(
                         "/api/schedules/*/journey", "/api/schedules/*/journey/**", "/api/schedules/*/walking-snapshot/**").denyAll()
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
+                    // AdMob crawlers must read the publisher declaration without a JWT.
+                    // Expose only this static file, not arbitrary text files or application APIs.
+                    .requestMatchers(HttpMethod.GET, "/app-ads.txt").permitAll()
+                    .requestMatchers(HttpMethod.HEAD, "/app-ads.txt").permitAll()
+
                     // Only the static login shell is public. Data requires a JWT and AdminAccess.
                     .requestMatchers(HttpMethod.GET, "/admin", "/admin/index.html", "/admin/admin.css",
                         "/admin/admin.js", "/admin/mark.png").permitAll()
