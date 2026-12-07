@@ -61,4 +61,4 @@
 ## 현재 구현과 운영 설정
 
 - [구독 정책 서비스](../../src/main/kotlin/com/noLate/subscription/application/SubscriptionPolicyService.kt)와 [응답 모델](../../src/main/kotlin/com/noLate/subscription/domain/SubscriptionPolicyDto.kt)은 `GET /api/subscriptions/me`에 `plan`과 `adsEnabled`만 제공한다. 기존 `FREE`와 `PREMIUM`을 각각 Free와 Plus에 대응시킨다. [기존 구현 기록](ads-only-policy-implementation.md)과 [정책 테스트](../../src/test/kotlin/com/noLate/subscription/application/SubscriptionPolicyServiceUnitTest.kt)를 참고한다.
-- 서버는 전역 광고 스위치가 켜진 FREE 회원에게만 광고를 허용한다. 앱은 정책 조회 실패 시 광고를 끈다. [앱 서버 설정](../../src/main/resources/application.yml)의 기본값은 꺼짐이고 [Docker Compose](../../docker-compose.yml)의 기본값은 켜짐이다. 출시 전 실제 설정을 확인한다. 광고를 끄려면 호스트 또는 Compose의 `.env`에서 `MONETIZATION_ADS_ENABLED=false`를 지정하고 앱 컨테이너를 재생성한다. 컨테이너 환경변수가 내부 설정 파일보다 우선한다.
+- 서버는 전역 광고 스위치가 켜진 FREE 회원에게만 광고를 허용한다. 앱은 정책 조회 실패 시 광고를 끈다. [앱 서버 설정](../../src/main/resources/application.yml)의 기본값은 켜짐이고 [Docker Compose](../../docker-compose.yml)의 기본값은 켜짐이다. 출시 전 실제 설정을 확인한다. 광고를 끄려면 호스트 또는 Compose의 `.env`에서 `MONETIZATION_ADS_ENABLED=false`를 지정하고 앱 컨테이너를 재생성한다. 컨테이너 환경변수가 내부 설정 파일보다 우선한다.
