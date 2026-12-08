@@ -82,6 +82,7 @@ data class ScheduleDto(
     val notificationIntervalMinutes: Int? = null,
     val alertMode: ScheduleAlertMode? = null,
     val updatedAt: String? = null,
+    val startReminder: ScheduleStartReminderDto? = null,
 ) {
 
     /** All-day schedules can carry an exclusive end date without a clock time. */

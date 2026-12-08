@@ -318,10 +318,16 @@ class ScheduleTextParserService(
             )
         }
 
-        val lines = normalized.lineSequence()
+        val sourceLines = normalized.lineSequence()
             .map { it.replace(Regex("""[ \t]+"""), " ").trim() }
             .filter { it.isNotBlank() }
             .toList()
+        // 화면의 제목은 한글 수사(예: OCR 회사명 `오일` → `5일`) 정규화 전에 분리한다.
+        val rawLines = text.orEmpty().lineSequence()
+            .map { it.replace('\u00a0', ' ').replace(Regex("""[ \t]+"""), " ").trim() }
+            .filter(String::isNotBlank).toList()
+        val calendarScreen = chooseCalendarScreenFields(rawLines, inputType)
+        val lines = calendarScreen?.lines?.flatMap { normalizeInputText(it, inputType).lines() } ?: sourceLines
         val warnings = mutableListOf<String>()
         if (hasCorrectionExpression) {
             warnings += "정정 표현을 감지해 '아니/말고' 뒤의 날짜와 시간으로 해석했습니다. 확인이 필요합니다."
@@ -352,7 +358,7 @@ class ScheduleTextParserService(
             ?: compactFields?.customerName
             ?: dotAssignmentFields?.customerName
         val eventType = chooseEventType(lines)
-        val explicitTitle = chooseExplicitTitle(lines)
+        val explicitTitle = calendarScreen?.title ?: chooseExplicitTitle(lines)
         val origin = chooseOrigin(lines)
             ?: routeExpressionFields?.originName?.let { SchedulePlaceDto(name = it) }
         val structuredDestination = chooseDestination(lines)
@@ -370,7 +376,7 @@ class ScheduleTextParserService(
         } else {
             null
         }
-        val reservationTitle = if (preservesSourceNotes(inputType) && customerName != null && eventType != null) {
+        val reservationTitle = if (inputType in setOf(ScheduleParseInputType.SHARE_TEXT, ScheduleParseInputType.CONVERSATION) && customerName != null && eventType != null) {
             val spouse = cleanValue(extractLabeledValue(lines, listOf("배우자성함", "배우자명")))
             val bride = cleanValue(extractLabeledValue(lines, listOf("신부성함", "신부이름")))
             val groom = cleanValue(extractLabeledValue(lines, listOf("신랑성함", "신랑이름")))
@@ -398,8 +404,8 @@ class ScheduleTextParserService(
         }
         val purpose = if (sourceTitle == null) chooseSharedTextPurpose(lines, inputType) else null
         val title = sourceTitle ?: buildTitle(destination, selectedTime, purpose)
-        // 공유·붙여넣기 메모는 추출한 몇 필드로 재구성하지 않는다. 연락처, 안내문,
-        // 빈 양식 항목을 포함한 원문을 보존하고 자연어 정규화도 메모에는 적용하지 않는다.
+        // 사진·공유·붙여넣기 메모는 추출한 몇 필드로 재구성하지 않는다.
+        // 해석용 본문에서 제외한 등록자/참여자 정보도 메모 원문에는 보존한다.
         val notes = if (preservesSourceNotes(inputType)) text?.trim() else buildNotes(
             customerName = customerName,
             eventType = eventType,
@@ -455,7 +461,7 @@ class ScheduleTextParserService(
     }
 
     internal fun preservesSourceNotes(inputType: ScheduleParseInputType): Boolean =
-        inputType == ScheduleParseInputType.SHARE_TEXT || inputType == ScheduleParseInputType.CONVERSATION
+        inputType in setOf(ScheduleParseInputType.IMAGE_OCR, ScheduleParseInputType.SHARE_TEXT, ScheduleParseInputType.CONVERSATION)
 
     internal fun hasWrittenClock(text: String): Boolean {
         val normalized = normalizeInputText(text, ScheduleParseInputType.VOICE_TRANSCRIPT)
@@ -787,8 +793,10 @@ class ScheduleTextParserService(
     }
 
     /** Source excerpts are kept separate from the normalized interpretation and shared memo. */
-    internal fun sourceEvidence(text: String, inputType: ScheduleParseInputType, field: String): List<String> =
-        text.lineSequence().map(String::trim).filter(String::isNotBlank).filter { line ->
+    internal fun sourceEvidence(text: String, inputType: ScheduleParseInputType, field: String): List<String> {
+        val sourceLines = text.lineSequence().map(String::trim).filter(String::isNotBlank).toList()
+        val lines = chooseCalendarScreenFields(sourceLines, inputType)?.lines ?: sourceLines
+        return lines.filter { line ->
             val normalized = normalizeInputText(line, inputType)
             when (field) {
                 "date" -> collectDateCandidates(listOf(normalized)).isNotEmpty() ||
@@ -797,7 +805,8 @@ class ScheduleTextParserService(
                 "time" -> hasWrittenClock(line) || chooseDotAssignmentFields(listOf(normalized))?.time != null
                 else -> false
             }
-        }.toList()
+        }
+    }
 
     /**
      * 음성 인식이 숫자로 서식화하지 않은 한국어 날짜와 분 표현을 숫자로 정규화한다.
@@ -1443,6 +1452,61 @@ class ScheduleTextParserService(
                 listOf("일정 제목", "제목", "일정명", "행사명"),
             ),
         )
+
+    /**
+     * 일정 상세 화면의 메뉴·등록일은 일정 본문과 구분한다. 원문 자체는 메모에 남긴다.
+     * `일정` 헤더와 등록/참여 메타데이터가 함께 있는 사진에만 적용하므로
+     * 일반 메모나 예약 양식의 첫 줄을 임의로 버리지 않는다.
+     */
+    private fun chooseCalendarScreenFields(
+        lines: List<String>,
+        inputType: ScheduleParseInputType,
+    ): CalendarScreenFields? {
+        if (inputType != ScheduleParseInputType.IMAGE_OCR) return null
+        val metadataLabel = Regex("""(?:^|[\s\[\]()])(?:[등음][록독복][자지]|등[록독복]일|작성[자일]|[참삼][여어][자지]|참석자)(?:[\s\]\),:：]|$)""")
+        val metadataIndex = lines.indexOfFirst { metadataLabel.containsMatchIn(it) }
+        if (metadataIndex < 0) return null
+        val beforeMetadata = lines.take(metadataIndex)
+        val headingIndex = beforeMetadata.indexOfLast { it.trim() in setOf("일정", "일정 상세", "일정정보", "일정 정보") }
+        if (headingIndex < 0) return null
+
+        val content = beforeMetadata.drop(headingIndex + 1)
+            .filterNot { it in setOf("전자결재", "게시판", "업무문", "업무문의", "상세정보", "닫기", "X", "×") }
+        val categoryPrefix = Regex("""^\s*[\[({1Il•●·\s]*(?:할\s*일|일정|업무)\s*/\s*계획\s*[\])}1Il|」]\s*""")
+        val titlePrefix = Regex("""^\s*(?:제목|일정명|행사명)\s*[:：]\s*""")
+        val fieldLabel = Regex("""^\s*(?:날짜|기간|시간|일시|시작|종료|장소|주소|위치|메모|설명|내용)\s*[:：]""")
+        val shortWeekday = Regex("""[\[(]\s*[일월화수목금토]\s*[\])]""")
+        fun hasTitlePrefix(line: String) = categoryPrefix.containsMatchIn(line) || titlePrefix.containsMatchIn(line)
+        fun isTemporalRow(line: String): Boolean {
+            // 수사 정규화 전 원문으로 판별해 `오일` 같은 회사명을 다시 날짜로 만들지 않는다.
+            val hasDateOrClock = collectDateCandidates(listOf(line)).isNotEmpty() ||
+                koreanTimePattern.containsMatchIn(line) || colonTimePattern.containsMatchIn(line) ||
+                weekdayTokenPattern.containsMatchIn(line)
+            return hasDateOrClock && shortWeekday.replace(removeMediaScheduleContext(line), "")
+                .none(Char::isLetter)
+        }
+        // 명시적 제목 경계를 먼저 찾는다. 날짜 행의 `(목)`·`기간 : ~` 잔여물을 제목으로 고르지 않는다.
+        val explicitIndex = content.indexOfFirst(::hasTitlePrefix)
+        val titleStart = explicitIndex.takeIf { it >= 0 } ?: content.indexOfFirst { line ->
+            !fieldLabel.containsMatchIn(line) && !isTemporalRow(line) &&
+                removeMediaScheduleContext(line).any(Char::isLetter)
+        }
+        val titleRows = if (titleStart < 0) emptyList() else (titleStart until content.size).takeWhile { index ->
+            index == titleStart || (!hasTitlePrefix(content[index]) &&
+                !fieldLabel.containsMatchIn(content[index]) && !isTemporalRow(content[index]) &&
+                content[index].any(Char::isLetter))
+        }
+        val title = titleRows.joinToString(" ") { index ->
+            val line = content[index]
+            if (explicitIndex >= 0) line.replace(categoryPrefix, "").replace(titlePrefix, "").trim()
+            else removeMediaScheduleContext(line)
+        }.replace(Regex("""\s+"""), " ").let(::cleanNaturalTitle)
+        // 줄바꿈으로 나뉜 회사명·업무명도 같은 제목으로 묶고 날짜·시간 근거에서는 제외한다.
+        return CalendarScreenFields(
+            content.filterIndexed { index, _ -> index !in titleRows },
+            title,
+        )
+    }
 
     private fun chooseTwoLineOcrTitle(lines: List<String>): String? {
         if (lines.size != 2) return null
@@ -2325,6 +2389,8 @@ class ScheduleTextParserService(
         val role: String,
         val name: String,
     )
+
+    private data class CalendarScreenFields(val lines: List<String>, val title: String?)
 
     private enum class Meridiem {
         AM,

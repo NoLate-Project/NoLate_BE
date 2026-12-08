@@ -44,6 +44,7 @@ class ScheduleUseCase(
     private val scheduleTravelPlanService: ScheduleTravelPlanService? = null,
     private val scheduleTravelAccessCleanupService: ScheduleTravelAccessCleanupService? = null,
     private val scheduleTrustTelemetryCleanupService: ScheduleTrustTelemetryCleanupService? = null,
+    private val startReminders: com.noLate.schedule.application.service.ScheduleStartReminderService? = null,
     private val quickScheduleReliabilityTelemetryService: QuickScheduleReliabilityTelemetryService? = null,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -186,7 +187,8 @@ class ScheduleUseCase(
             schedulePushJobService.registerFromScheduleDto(memberId, addSchedule)
         }
 
-        return addSchedule;
+        startReminders?.save(memberId, addSchedule.id!!, scheduleDto.startReminder)
+        return startReminders?.attach(memberId, addSchedule) ?: addSchedule
     }
 
     /**
@@ -306,7 +308,9 @@ class ScheduleUseCase(
         // Owner plan 동기화 전의 개인화 DTO를 반환하면 방금 바꾼 route 설정이 이전 plan 값으로
         // 되돌아 보일 수 있다. 동기화 후 다시 읽어 owner/editor 모두 기존 응답 메타데이터와
         // 자신의 travel plan을 일관되게 돌려준다.
-        return scheduleService.getScheduleDetail(memberId, scheduleId)
+        startReminders?.save(memberId, scheduleId, scheduleDto.startReminder)
+        val result = scheduleService.getScheduleDetail(memberId, scheduleId)
+        return startReminders?.attach(memberId, result) ?: result
     }
 
     private fun registerOrCancelPushJob(memberId: Long, scheduleDto: ScheduleDto) {
@@ -434,7 +438,8 @@ class ScheduleUseCase(
      * 동기화나 단순 리스트 화면처럼 범위 제한 없이 사용자의 활성 일정을 가져올 때 쓴다.
      */
     fun getScheduleList(memberId: Long): List<ScheduleDto> {
-        return scheduleService.getScheduleList(memberId)
+        val values = scheduleService.getScheduleList(memberId)
+        return startReminders?.attachAll(memberId, values) ?: values
     }
 
     /**
@@ -446,7 +451,8 @@ class ScheduleUseCase(
             currentMemberId = memberId,
             scheduleDto = scheduleService.getScheduleDetail(memberId, scheduleId),
         )
-        return scheduleTravelPlanService?.attachOverview(memberId, withDeparture) ?: withDeparture
+        val result = scheduleTravelPlanService?.attachOverview(memberId, withDeparture) ?: withDeparture
+        return startReminders?.attach(memberId, result) ?: result
     }
 
     /**
@@ -454,7 +460,8 @@ class ScheduleUseCase(
      * 월간/주간 캘린더가 화면에 표시하는 날짜 범위와 겹치는 일정을 가져온다.
      */
     fun getCalendarScheduleList(memberId: Long, startAt: String, endAt: String): List<ScheduleDto> {
-        return scheduleService.getCalendarScheduleList(memberId, startAt, endAt)
+        val values = scheduleService.getCalendarScheduleList(memberId, startAt, endAt)
+        return startReminders?.attachAll(memberId, values) ?: values
     }
 
     fun getCalendarCacheRevision(memberId: Long): Long =
@@ -465,7 +472,8 @@ class ScheduleUseCase(
      * 사용자가 캘린더에서 선택한 날짜의 타임라인/하단 리스트를 구성한다.
      */
     fun getDailyScheduleList(memberId: Long, date: String): List<ScheduleDto> {
-        return scheduleService.getDailyScheduleList(memberId, date)
+        val values = scheduleService.getDailyScheduleList(memberId, date)
+        return startReminders?.attachAll(memberId, values) ?: values
     }
 
     /**
@@ -473,7 +481,8 @@ class ScheduleUseCase(
      * 홈 화면, 알림 준비, 다음 일정 카드에서 현재 이후 일정을 제한 개수만 가져온다.
      */
     fun getUpcomingScheduleList(memberId: Long, fromAt: String?, limit: Int?): List<ScheduleDto> {
-        return scheduleService.getUpcomingScheduleList(memberId, fromAt, limit)
+        val values = scheduleService.getUpcomingScheduleList(memberId, fromAt, limit)
+        return startReminders?.attachAll(memberId, values) ?: values
     }
 
     /**
@@ -489,7 +498,8 @@ class ScheduleUseCase(
         limit: Int? = null,
         calendarScope: String? = null,
     ): List<ScheduleDto> {
-        return scheduleService.searchScheduleList(memberId, keyword, categoryId, startAt, endAt, limit, calendarScope)
+        val values = scheduleService.searchScheduleList(memberId, keyword, categoryId, startAt, endAt, limit, calendarScope)
+        return startReminders?.attachAll(memberId, values) ?: values
     }
 
     /**

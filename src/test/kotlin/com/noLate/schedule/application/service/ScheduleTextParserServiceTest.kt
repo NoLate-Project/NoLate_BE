@@ -1091,7 +1091,7 @@ class ScheduleTextParserServiceTest {
             assertEquals("18:00", result.time, "time failed for: $text")
             assertEquals("석촌호수", result.destination?.name, "destination failed for: $text")
             assertEquals("석촌호수 데이트", result.title, "title failed for: $text")
-            assertEquals("동행: 진욱이 오빠", result.notes, "notes failed for: $text")
+            assertEquals(text, result.notes, "photo notes must preserve the complete OCR source: $text")
         }
     }
 

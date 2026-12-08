@@ -105,6 +105,7 @@ class AccountCleanupService(
     private val journeySessionRepository: com.noLate.journey.infrastructure.JourneyGuidanceSessionRepository? = null,
     private val automaticJourneyRepository: com.noLate.journey.infrastructure.AutomaticJourneyPreparationRepository? = null,
     private val journeyActivityRepository: com.noLate.journey.infrastructure.JourneyActivityLaneRepository? = null,
+    private val startReminderSettings: com.noLate.schedule.infrastructure.ScheduleStartReminderRepository? = null,
     private val supportInquiries: com.noLate.admin.InquiryRepository? = null,
     private val walkingSnapshotRepository: com.noLate.journey.infrastructure.JourneyWalkingSnapshotRepository? = null,
 ) {
@@ -218,6 +219,7 @@ class AccountCleanupService(
             departureAlarmScheduleReceiptRepository.deleteAllByScheduleIdIn(fence.ownedScheduleIds)
             departureAlarmPresentationAssignmentRepository
                 ?.deleteAllByScheduleIdIn(fence.ownedScheduleIds)
+            startReminderSettings?.deleteAllByScheduleIdIn(fence.ownedScheduleIds)
             departureStatusRepository.deleteAllByScheduleIdIn(fence.ownedScheduleIds)
             routeSetupReminderRepository.deleteAllByScheduleIdIn(fence.ownedScheduleIds)
             travelPlanRepository.deleteAllByScheduleIdIn(fence.ownedScheduleIds)
@@ -271,6 +273,7 @@ class AccountCleanupService(
         departureAlarmScheduleReceiptRepository.deleteAllByMemberId(memberId)
         departureAlarmPresentationAssignmentRepository?.deleteAllByMemberId(memberId)
         departureStatusRepository.deleteAllByMemberId(memberId)
+        startReminderSettings?.deleteAllByMemberId(memberId)
         travelPlanRepository.deleteAllByMemberId(memberId)
         journeySessionRepository?.deleteAllByMemberId(memberId)
         automaticJourneyRepository?.deleteAllByMemberId(memberId)
