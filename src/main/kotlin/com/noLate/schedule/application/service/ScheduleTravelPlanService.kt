@@ -82,7 +82,7 @@ class ScheduleTravelPlanService(
             if (!access.canView) {
                 throw BusinessException(ErrorCode.SCHEDULE_NOT_FOUND)
             }
-            if (!access.travelEnabled) {
+            if (!access.personalTravelEnabled) {
                 throw BusinessException(ErrorCode.FORBIDDEN, "이 일정은 이동 기능을 공유하지 않습니다.")
             }
         }
@@ -132,9 +132,8 @@ class ScheduleTravelPlanService(
         val access = scheduleAccessPolicy?.resolve(memberId, schedule)
         if (access != null) {
             if (!access.canView) throw BusinessException(ErrorCode.SCHEDULE_NOT_FOUND)
-            if (!access.travelEnabled) {
-                // SCHEDULE_ONLY temporarily hides private travel state. A common-content PUT must
-                // not destroy the actor's saved plan; the use case only cancels the active job.
+            if (!access.personalTravelEnabled) {
+                // A schedule without a destination cannot hold an active private plan.
                 return null
             }
         } else if (schedule.memberId != memberId) {
@@ -213,7 +212,7 @@ class ScheduleTravelPlanService(
             if (legacyJob != null) {
                 val accessStillAllowsTravel = scheduleAccessPolicy
                     ?.resolve(legacyAuthorMemberId, schedule)
-                    ?.travelEnabled
+                    ?.personalTravelEnabled
                     ?: true
                 val canonicalDto = schedule.toDto(objectMapper)
                 val expectedFingerprint = if (
@@ -283,7 +282,7 @@ class ScheduleTravelPlanService(
     ): ScheduleTravelPlanDto {
         val schedule = findVisibleSchedule(requesterMemberId, scheduleId)
         scheduleAccessPolicy?.resolve(requesterMemberId, schedule)?.let { access ->
-            if (!access.travelEnabled) {
+            if (!access.personalTravelEnabled || (requesterMemberId != targetMemberId && !access.travelEnabled)) {
                 throw BusinessException(ErrorCode.FORBIDDEN, "이 일정은 이동 기능을 공유하지 않습니다.")
             }
         }
@@ -292,7 +291,7 @@ class ScheduleTravelPlanService(
             throw BusinessException(ErrorCode.FORBIDDEN, "다른 참가자의 이동 계획을 볼 권한이 없습니다.")
         }
 
-        if (targetMemberId !in participantIds(schedule)) {
+        if (requesterMemberId != targetMemberId && targetMemberId !in participantIds(schedule)) {
             throw BusinessException(ErrorCode.SCHEDULE_TRAVEL_PLAN_NOT_FOUND)
         }
 
@@ -345,7 +344,10 @@ class ScheduleTravelPlanService(
             if (!access.travelEnabled) {
                 return ScheduleTravelPlanOverviewDto(
                     canViewAllTravelPlans = false,
-                    myTravelPlan = null,
+                    myTravelPlan = if (access.personalTravelEnabled) {
+                        travelPlanRepository.findByScheduleIdAndMemberIdAndDeletedFalse(scheduleId, requesterMemberId)
+                            ?.toDto(schedule, false)
+                    } else null,
                     participants = emptyList(),
                 )
             }
@@ -446,10 +448,16 @@ class ScheduleTravelPlanService(
         plan: ScheduleTravelPlan?,
         access: ScheduleAccessDecision? = null,
     ): ScheduleDto {
+        // Legacy clients put “origin → destination” in locationName. Expose only the common
+        // destination to anyone except the author, even if their role allows editing.
+        val visible = if (memberId == schedule.memberId) base else base.copy(
+            locationName = base.destination?.name ?: base.destination?.address
+                ?: base.locationName?.takeIf { base.origin == null && !it.contains("→") },
+        )
         val resolvedAccess = access ?: scheduleAccessPolicy?.resolve(memberId, schedule)
         val canManage = resolvedAccess?.canViewAllTravelPlans ?: canViewAllTravelPlans(memberId, schedule)
-        if (memberId != schedule.memberId && resolvedAccess?.travelEnabled == false) {
-            return base.copy(
+        if (memberId != schedule.memberId && resolvedAccess?.personalTravelEnabled == false) {
+            return visible.copy(
                 travelMinutes = null,
                 departAt = null,
                 departedAt = null,
@@ -468,7 +476,7 @@ class ScheduleTravelPlanService(
         }
         if (plan != null) {
             val dto = plan.toDto(schedule, canManage)
-            return base.copy(
+            return visible.copy(
                 travelMinutes = dto.travelMinutes,
                 departAt = dto.departAt,
                 departedAt = base.departedAt.takeIf { memberId == schedule.memberId },
@@ -479,7 +487,7 @@ class ScheduleTravelPlanService(
                     travelEnabled = resolvedAccess?.travelEnabled ?: true,
                     plan = plan,
                     now = Instant.now(clock),
-                ) ?: (dto.status != ScheduleTravelPlanStatus.READY),
+                ) ?: (resolvedAccess?.travelEnabled != false && dto.status != ScheduleTravelPlanStatus.READY),
                 route = dto.route,
                 notificationEnabled = dto.notificationEnabled,
                 notificationLeadMinutes = dto.notificationLeadMinutes,
@@ -492,7 +500,7 @@ class ScheduleTravelPlanService(
 
         if (memberId == schedule.memberId) {
             val legacy = schedule.route?.let { legacyOwnerPlanDto(schedule, canManage) }
-            return base.copy(
+            return visible.copy(
                 departAt = if (legacy != null) legacy.departAt else base.departAt,
                 route = if (legacy != null) legacy.route else base.route,
                 routeSetupRequired = routeSetupReminderPolicy?.requiresOwnerSetup(
@@ -506,7 +514,7 @@ class ScheduleTravelPlanService(
             )
         }
 
-        return base.copy(
+        return visible.copy(
             travelMinutes = null,
             departAt = null,
             departedAt = null,
@@ -517,7 +525,7 @@ class ScheduleTravelPlanService(
                 travelEnabled = resolvedAccess?.travelEnabled ?: true,
                 plan = null,
                 now = Instant.now(clock),
-            ) ?: true,
+            ) ?: (resolvedAccess?.travelEnabled != false),
             route = null,
             notificationEnabled = false,
             notificationLeadMinutes = null,

@@ -350,7 +350,7 @@ class ScheduleEtaAccuracyService(
             scheduleRepository.findScheduleDetail(scheduleId, memberId)
         } ?: throw BusinessException(ErrorCode.SCHEDULE_NOT_FOUND)
         scheduleAccessPolicy?.resolve(memberId, schedule)?.let { access ->
-            if (!access.travelEnabled) {
+            if (!access.personalTravelEnabled) {
                 throw BusinessException(ErrorCode.FORBIDDEN, "이 일정은 이동 기능을 공유하지 않습니다.")
             }
         }

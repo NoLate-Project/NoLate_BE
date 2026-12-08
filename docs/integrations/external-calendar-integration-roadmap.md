@@ -1,5 +1,7 @@
 # External Calendar Integration Roadmap
 
+> **문서 상태 · 2026-12-08 정리:** 초기 외부 캘린더 검토 기록이다. 선택 가져오기와 앱 종료 중 서버 동기화를 구분하며, 신규 자동 동기화 범위는 [2차 검토안](../schedule/calendar-sync-phase-2.md)을 따른다.
+
 Last verified: 2026-06-17 KST
 
 Google Calendar, Apple Calendar처럼 사용자가 이미 쓰고 있는 외부 캘린더의 일정을 NoLate로 가져오는 기능의 상세 로드맵이다.

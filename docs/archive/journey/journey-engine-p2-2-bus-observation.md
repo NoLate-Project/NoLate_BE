@@ -1,5 +1,7 @@
 # P2-2 버스 도착 관측과 저장 경로 매핑
 
+> **과거 기록 · 2026-12-08 보관.** 아래 상태·실행 지침은 작성 당시 기준이다. 현재 개발 범위와 문서 우선순위는 [문서 안내](../../README.md)에서 확인한다.
+
 ## 2026-10-21 공식 노선 대조 진전과 남은 연결
 
 실제 ODsay `maasRP` 버스 구간이 `way`/`stationCount`를 생략해도, 원본 local BIS 노선·정류장 ID,
@@ -64,7 +66,7 @@ fixture harness는 test 소스의 MockMvc/메모리 repo/합성 인증/합성 ar
 실제 DB·SpringApplication·공급자·push API를 호출하거나 application 환경/.env를 로드하지 않는다.
 loopback 15543/일정9001 전용이며 Authorization 헤더/다른 리소스를 거부한다.
 FRESH, WRONG_ROUTE, WRONG_DIRECTION, STALE, EMPTY fixture를 독립 시뮬레이터 GPS 관측과 조합해 확인했다.
-최종 상태는 FE [P2-2 검증 기록](../../../NoLate_FE/docs/journey-engine-p2-2-validation.md)을 참조한다.
+최종 상태는 FE [P2-2 검증 기록](../../../../NoLate_FE/docs/archive/journey/journey-engine-p2-2-validation.md)을 참조한다.
 
 ## P2-2b 저장 경로 crosswalk
 

@@ -1,5 +1,7 @@
 # P2-1 교통 도착 관측 정규화 계약
 
+> **과거 기록 · 2026-12-08 보관.** 아래 상태·실행 지침은 작성 당시 기준이다. 현재 개발 범위와 문서 우선순위는 [문서 안내](../../README.md)에서 확인한다.
+
 작성일: 2026-10-04. 범위: 순수 정규화 어댑터와 합성 단위 테스트.
 
 `JourneyTransitObservationAdapter.normalize(TransitArrivalDto, evaluatedAt)`는 기존 도착정보 한 건을

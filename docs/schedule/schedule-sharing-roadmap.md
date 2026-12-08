@@ -2,7 +2,7 @@
 
 Last verified: 2026-09-09 KST
 
-Normative product rules: [`schedule-sharing-policy-v1.md`](./schedule-sharing-policy-v1.md). When a
+Normative product rules: [`schedule-sharing-policy-v1.md`](schedule-sharing-policy-v1.md). When a
 historical implementation note below conflicts with that policy, the v1 policy wins.
 
 이 문서는 NoLate 일정 공유 기능의 현재 구현 상태와 고도화 계획을 정리한다.

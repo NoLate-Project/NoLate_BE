@@ -214,6 +214,11 @@ class ScheduleTravelAccessCleanupService(
             .keys
             .toCollection(linkedSetOf())
         if (revokedPairs.isEmpty()) return emptySet()
+        // 일정만 공유로 바뀌면 참여자 알림만 회수한다. 본인의 계획과 기기 알람은 유지한다.
+        val personalRevokedPairs = revokedPairs.filterTo(linkedSetOf()) {
+            val access = accessByPair.getValue(it)
+            !access.canView || !access.personalTravelEnabled
+        }
         // A block-related caller identifies candidates, but preservation is allowed only when
         // removing that one block would restore travel access. This prevents a member who also
         // lost their source membership or SCHEDULE_AND_TRAVEL grant during an owner/container
@@ -224,7 +229,7 @@ class ScheduleTravelAccessCleanupService(
             .flatMap { memberId ->
                 accessPolicy.resolveAllIgnoringOwnerBlock(memberId, schedules)
                     .asSequence()
-                    .filter { (_, decision) -> decision.canView && decision.travelEnabled }
+                    .filter { (_, decision) -> decision.canView && decision.personalTravelEnabled }
                     .map { (scheduleId, _) -> scheduleId to memberId }
             }
             .filter { it in revokedPairs }
@@ -232,9 +237,9 @@ class ScheduleTravelAccessCleanupService(
 
         pushJobRepository.findAllByScheduleIdInAndMemberIdIn(scheduleIds, normalizedMemberIds)
             .filter { it.status == SchedulePushJobStatus.ACTIVE || it.status == SchedulePushJobStatus.PROCESSING }
-            .filter { it.scheduleId to it.memberId in revokedPairs }
+            .filter { it.scheduleId to it.memberId in personalRevokedPairs }
             .forEach { it.cancel() }
-        revokedPairs.sortedWith(compareBy<Pair<Long, Long>> { it.second }.thenBy { it.first })
+        personalRevokedPairs.sortedWith(compareBy<Pair<Long, Long>> { it.second }.thenBy { it.first })
             .forEach { (scheduleId, memberId) ->
                 departureAlarmSyncService?.cancel(memberId, scheduleId)
                 // This publisher persists its lifecycle intent in this access-revocation
@@ -252,7 +257,7 @@ class ScheduleTravelAccessCleanupService(
         // the participant job after the share row was revoked.
         travelPlanRepository
             .findAllByScheduleIdInAndMemberIdInAndDeletedFalse(scheduleIds, normalizedMemberIds)
-            .filter { it.scheduleId to it.memberId in revokedPairs }
+            .filter { it.scheduleId to it.memberId in personalRevokedPairs }
             .filter { it.scheduleId to it.memberId !in preservedPlanPairs }
             .forEach { it.softDelete() }
 

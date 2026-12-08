@@ -324,7 +324,7 @@ class ScheduleUseCase(
 
     private fun canCreatePushJob(scheduleDto: ScheduleDto): Boolean {
         return scheduleDto.notificationEnabled == true &&
-            scheduleDto.travelCollaborationEnabled != false &&
+            (scheduleDto.personalTravelEnabled ?: scheduleDto.travelCollaborationEnabled) != false &&
             parseInstant(scheduleDto.startAt).isAfter(Instant.now(clock))
     }
 

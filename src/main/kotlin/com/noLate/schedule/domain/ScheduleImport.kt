@@ -10,6 +10,8 @@ enum class ScheduleImportProvider {
     APPLE_DEVICE,
     ANDROID_DEVICE,
     GOOGLE,
+    /** 코레일톡 일정공유 한 편. 발권 정보나 승차권 번호를 받지 않는다. */
+    KORAIL_SHARE,
 }
 
 /**

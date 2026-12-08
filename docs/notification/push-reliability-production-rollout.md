@@ -318,9 +318,9 @@ token/device id 대신 row count와 승인 change ID만 기록한다. drain 뒤 
 
 old writer가 모두 중지된 상태에서 정확히 다음 순서로 실행한다.
 
-1. [`2026-07-24-push-deliveries.sql`](./2026-07-24-push-deliveries.sql)
-2. [`2026-07-24-push-delivery-followup.sql`](./2026-07-24-push-delivery-followup.sql)
-3. [`2026-07-24-push-delivery-linearization.sql`](./2026-07-24-push-delivery-linearization.sql)
+1. [`2026-07-24-push-deliveries.sql`](2026-07-24-push-deliveries.sql)
+2. [`2026-07-24-push-delivery-followup.sql`](2026-07-24-push-delivery-followup.sql)
+3. [`2026-07-24-push-delivery-linearization.sql`](2026-07-24-push-delivery-linearization.sql)
 
 v4 이후의 독립 migration은 각 migration의 predecessor marker 순서대로 같은 maintenance
 window에서 계속 적용한다. 특히 아래 ACK capability migration은

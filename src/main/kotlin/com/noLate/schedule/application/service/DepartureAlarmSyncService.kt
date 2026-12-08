@@ -327,7 +327,7 @@ class DepartureAlarmSyncService(
                 .orElse(null)
                 ?.takeUnless { it.deleted }
             val stillAuthorized = schedule != null &&
-                scheduleAccessPolicy.resolve(memberId, schedule).travelEnabled
+                scheduleAccessPolicy.resolve(memberId, schedule).personalTravelEnabled
             if (stillAuthorized) {
                 return@mapNotNull toCommand(preview)
             }

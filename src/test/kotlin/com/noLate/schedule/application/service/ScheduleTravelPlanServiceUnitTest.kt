@@ -5,6 +5,13 @@ import com.noLate.global.error.BusinessException
 import com.noLate.global.error.ErrorCode
 import com.noLate.member.infrastructure.MemberRepository
 import com.noLate.schedule.domain.Schedule
+import com.noLate.schedule.domain.ScheduleCalendar
+import com.noLate.schedule.domain.ScheduleCalendarMember
+import com.noLate.schedule.domain.ScheduleCalendarRole
+import com.noLate.schedule.domain.ScheduleShareContentMode
+import com.noLate.schedule.infrastructure.ScheduleCalendarRepository
+import com.noLate.schedule.infrastructure.ScheduleCalendarMemberRepository
+import org.springframework.mock.env.MockEnvironment
 import com.noLate.schedule.domain.ScheduleAlertMode
 import com.noLate.schedule.domain.ScheduleNotificationInputFingerprint
 import com.noLate.schedule.domain.SchedulePushJob
@@ -945,6 +952,65 @@ class ScheduleTravelPlanServiceUnitTest {
 
         assertTrue(result.canManageSchedule)
         assertEquals("회사", result.origin?.name)
+    }
+
+    @Test
+    fun `schedule-only members keep their own alarms but cannot inspect or publish each other routes`() {
+        val calendar = ScheduleCalendar(id = 30L, ownerMemberId = 1L, title = "팀",
+            defaultContentMode = ScheduleShareContentMode.SCHEDULE_ONLY)
+        val calendars = mock<ScheduleCalendarRepository>()
+        val members = mock<ScheduleCalendarMemberRepository>()
+        whenever(calendars.findByIdAndStatusAndDeletedFalse(30L)).thenReturn(calendar)
+        val member = ScheduleCalendarMember(calendarId = 30L, memberId = 2L, role = ScheduleCalendarRole.EDITOR)
+        whenever(members.findByCalendarIdAndMemberId(30L, 2L)).thenReturn(member)
+        val policy = ScheduleAccessPolicy(scheduleShareRepository, categoryShareRepository, calendars, members,
+            sharingAvailabilityPolicy = ScheduleSharingAvailabilityPolicy(
+                MockEnvironment().withProperty("schedule.sharing.enabled", "true")))
+        val schedule = scheduleEntity().apply {
+            calendarId = 30L
+            route?.locationName = "오너 집 → 강남역"
+        }
+        whenever(scheduleRepository.findScheduleDetail(10L, 2L)).thenReturn(schedule)
+        whenever(scheduleRepository.findScheduleDetail(10L, 1L)).thenReturn(schedule)
+        whenever(scheduleRepository.findActiveForTravelPlanUpdate(10L)).thenReturn(schedule)
+        val mapper = jacksonObjectMapper()
+        val api = ScheduleTravelPlanService(scheduleRepository, travelPlanRepository, scheduleShareRepository,
+            categoryShareRepository, memberRepository, mapper, entityManager, scheduleAccessPolicy = policy)
+        var stored: ScheduleTravelPlan? = null
+        whenever(travelPlanRepository.saveAndFlush(any<ScheduleTravelPlan>())).thenAnswer {
+            stored = it.getArgument(0)
+            stored
+        }
+        whenever(travelPlanRepository.findByScheduleIdAndMemberIdAndDeletedFalse(10L, 2L)).thenAnswer { stored }
+        whenever(travelPlanRepository.findByScheduleIdAndMemberIdForUpdate(10L, 2L)).thenAnswer { stored }
+        for (role in listOf(ScheduleCalendarRole.VIEWER, ScheduleCalendarRole.EDITOR, ScheduleCalendarRole.CO_OWNER)) {
+            member.changeRole(role)
+            val access = policy.resolve(2L, schedule)
+            assertTrue(access.personalTravelEnabled)
+            assertFalse(access.travelEnabled)
+            assertFalse(access.canViewAllTravelPlans)
+            assertEquals(role == ScheduleCalendarRole.CO_OWNER, access.canMoveSchedule)
+            assertTrue(SchedulePushPayloadAccessPolicy.canDispatch(access, "SCHEDULE_DEPARTURE_REMINDER"))
+            assertFalse(SchedulePushPayloadAccessPolicy.canDispatch(access, "SCHEDULE_DEPARTURE_NUDGE"))
+            assertFalse(SchedulePushPayloadAccessPolicy.canDispatch(access, "SCHEDULE_PARTICIPANT_DEPARTED"))
+            for (mode in listOf(ScheduleAlertMode.STANDARD, ScheduleAlertMode.ALARM)) {
+                api.upsertMyTravelPlan(2L, 10L, routeCommand("내 집", 28).copy(notificationEnabled = true, alertMode = mode))
+                val own = api.getTravelPlan(2L, 10L, 2L)
+                assertEquals(mode, own.alertMode)
+                assertTrue(own.notificationEnabled)
+                val overview = api.getOverview(2L, 10L)
+                assertEquals("내 집", overview.myTravelPlan?.origin?.name)
+                assertTrue(overview.participants.isEmpty())
+                val detail = api.personalizeScheduleDto(2L, schedule, schedule.toDto(mapper), stored, access)
+                assertEquals("강남역", detail.locationName)
+                assertEquals("내 집", detail.origin?.name)
+            }
+            assertThrows(BusinessException::class.java) { api.getTravelPlan(2L, 10L, 1L) }
+            assertThrows(BusinessException::class.java) { api.getTravelPlan(1L, 10L, 2L) }
+            assertFalse(2L in policy.travelMemberIds(schedule))
+        }
+        member.remove()
+        assertThrows(BusinessException::class.java) { api.getTravelPlan(2L, 10L, 2L) }
     }
 
     private fun scheduleEntity(): Schedule = Schedule(

@@ -163,7 +163,7 @@ class SchedulePushRecipientAccessValidator(
             .orElse(null)
             ?.takeUnless { it.deleted }
             ?: return false
-        return accessPolicy.resolve(memberId, schedule).travelEnabled
+        return accessPolicy.resolve(memberId, schedule).personalTravelEnabled
     }
 
     /**

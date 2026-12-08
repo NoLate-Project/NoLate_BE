@@ -197,7 +197,7 @@ class ScheduleDepartureStatusService(
         val visibleSchedule = findVisibleSchedule(memberId, scheduleId)
             ?: throw BusinessException(ErrorCode.SCHEDULE_NOT_FOUND)
         scheduleAccessPolicy?.resolve(memberId, visibleSchedule)?.let { access ->
-            if (!access.travelEnabled) {
+            if (!access.personalTravelEnabled) {
                 throw BusinessException(ErrorCode.FORBIDDEN, "이 일정은 이동 기능을 공유하지 않습니다.")
             }
         }
@@ -245,6 +245,7 @@ class ScheduleDepartureStatusService(
         schedule: com.noLate.schedule.domain.Schedule,
         departedMemberId: Long,
     ): List<Long> {
+        if (scheduleAccessPolicy?.resolve(departedMemberId, schedule)?.travelEnabled == false) return emptyList()
         val recipients = scheduleAccessPolicy
             ?.travelMemberIds(schedule)
             ?.toCollection(linkedSetOf())
@@ -262,7 +263,11 @@ class ScheduleDepartureStatusService(
         val schedule = findVisibleSchedule(currentMemberId, scheduleId)
         val access = schedule?.let { scheduleAccessPolicy?.resolve(currentMemberId, it) }
         if (scheduleAccessPolicy != null && (schedule == null || access?.travelEnabled != true)) {
-            return scheduleDto.copy(myDepartedAt = null, departureParticipants = emptyList())
+            val ownDeparture = if (access?.personalTravelEnabled == true) {
+                departureStatusRepository.findByScheduleIdAndMemberIdAndDeletedFalse(scheduleId, currentMemberId)
+                    ?.departedAt?.toString()
+            } else null
+            return scheduleDto.copy(myDepartedAt = ownDeparture, departureParticipants = emptyList())
         }
 
         val participantRoles = linkedMapOf<Long, ScheduleDepartureParticipantRole>()

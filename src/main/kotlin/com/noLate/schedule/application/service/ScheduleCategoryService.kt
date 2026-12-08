@@ -149,7 +149,7 @@ class ScheduleCategoryService(
                     canManageMetadata = if (category.calendarId == null) {
                         category.memberId == memberId
                     } else {
-                        calendarRole in setOf(ScheduleCalendarRole.OWNER, ScheduleCalendarRole.EDITOR)
+                        calendarRole in setOf(ScheduleCalendarRole.OWNER, ScheduleCalendarRole.CO_OWNER, ScheduleCalendarRole.EDITOR)
                     },
                     canManageAudience = if (category.calendarId == null) {
                         category.memberId == memberId
@@ -744,7 +744,7 @@ class ScheduleCategoryService(
                 ScheduleCalendarMemberStatus.ACTIVE,
             )
             ?: throw BusinessException(ErrorCode.FORBIDDEN, "공유 캘린더 멤버가 아닙니다.")
-        if (membership.role !in setOf(ScheduleCalendarRole.OWNER, ScheduleCalendarRole.EDITOR)) {
+        if (membership.role !in setOf(ScheduleCalendarRole.OWNER, ScheduleCalendarRole.CO_OWNER, ScheduleCalendarRole.EDITOR)) {
             throw BusinessException(ErrorCode.FORBIDDEN, "공유 캘린더 카테고리를 편집할 권한이 없습니다.")
         }
         return WritableCalendarAccess(calendar, membership.role)
@@ -779,13 +779,15 @@ class ScheduleCategoryService(
                     ScheduleCalendarMemberStatus.ACTIVE,
                 )
                 ?: throw BusinessException(ErrorCode.FORBIDDEN, "공유 캘린더 멤버가 아닙니다.")
+            sharingBlockPolicy?.requireInteractionAllowed(memberId, calendar.ownerMemberId)
             if (calendarId == sourceCalendarId &&
+                membership.role != ScheduleCalendarRole.CO_OWNER &&
                 (calendar.ownerMemberId != memberId || membership.role != ScheduleCalendarRole.OWNER)
             ) {
-                throw BusinessException(ErrorCode.FORBIDDEN, "카테고리 이동은 캘린더 소유자만 할 수 있습니다.")
+                throw BusinessException(ErrorCode.FORBIDDEN, "소유자와 공동 소유자만 카테고리를 옮길 수 있어요.")
             }
             if (calendarId == destinationCalendarId &&
-                membership.role !in setOf(ScheduleCalendarRole.OWNER, ScheduleCalendarRole.EDITOR)
+                membership.role !in setOf(ScheduleCalendarRole.OWNER, ScheduleCalendarRole.CO_OWNER, ScheduleCalendarRole.EDITOR)
             ) {
                 throw BusinessException(ErrorCode.FORBIDDEN, "대상 캘린더에 카테고리를 추가할 권한이 없습니다.")
             }
@@ -896,7 +898,7 @@ class ScheduleCategoryService(
 
 private fun ScheduleCalendarRole.toCategoryPermission(): ScheduleSharePermission = when (this) {
     ScheduleCalendarRole.OWNER -> ScheduleSharePermission.OWNER
-    ScheduleCalendarRole.EDITOR -> ScheduleSharePermission.EDITOR
+    ScheduleCalendarRole.CO_OWNER, ScheduleCalendarRole.EDITOR -> ScheduleSharePermission.EDITOR
     ScheduleCalendarRole.VIEWER -> ScheduleSharePermission.VIEWER
 }
 

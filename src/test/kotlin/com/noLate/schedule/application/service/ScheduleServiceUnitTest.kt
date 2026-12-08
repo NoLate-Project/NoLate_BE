@@ -203,6 +203,38 @@ class ScheduleServiceUnitTest {
     }
 
     @Test
+    fun `Korail schedule shares preserve both clocks and replay without a train number`() {
+        val stored = mutableMapOf<String, Schedule>()
+        whenever(scheduleRepository.findFirstByMemberIdAndExternalSourceKeyAndDeletedFalse(eq(1L), any()))
+            .thenAnswer { stored[it.getArgument<String>(1)] }
+        whenever(scheduleRepository.save(any<Schedule>())).thenAnswer { invocation ->
+            invocation.getArgument<Schedule>(0).apply {
+                id = 10L
+                stored[requireNotNull(externalSourceKey)] = this
+            }
+        }
+        val input = ScheduleDto(
+            title = "기차 부산 → 대전", startAt = "2026-10-13T02:20:00Z", endAt = "2026-10-13T04:04:00Z",
+            hasEndTime = true, allDay = false, locationName = "부산역",
+            destination = SchedulePlaceDto(name = "부산역"), category = scheduleDto().category,
+            routeSetupRequired = true, notificationEnabled = false,
+        )
+        val source = ScheduleImportSource(
+            ScheduleImportProvider.KORAIL_SHARE, "rail", "부산|대전|2026-10-13T04:04:00Z", requireNotNull(input.startAt),
+        )
+        val first = scheduleService.importSchedule(1L, input, source)
+        val second = scheduleService.importSchedule(1L, input, source.copy(occurrenceStartAt = "2026-10-13T11:20:00+09:00"))
+        assertTrue(first.created)
+        assertEquals(false, second.created)
+        assertEquals(first.schedule.id, second.schedule.id)
+        assertEquals(input.startAt, first.schedule.startAt)
+        assertEquals(input.endAt, first.schedule.endAt)
+        assertEquals("부산역", first.schedule.locationName)
+        assertEquals(false, first.schedule.notificationEnabled)
+        verify(scheduleRepository, times(1)).save(any<Schedule>())
+    }
+
+    @Test
     fun `same external occurrence can be imported once per personal or shared calendar`() {
         val memberId = 1L
         val storedBySourceKey = mutableMapOf<String, Schedule>()
@@ -702,7 +734,8 @@ class ScheduleServiceUnitTest {
             canView = true,
             canEdit = true,
             travelEnabled = false,
-            canViewAllTravelPlans = true,
+            personalTravelEnabled = true,
+            canViewAllTravelPlans = false,
             effectivePermission = ScheduleSharePermission.EDITOR,
         )
         whenever(accessPolicy.resolve(editorId, existing)).thenReturn(editorAccess)
@@ -720,7 +753,7 @@ class ScheduleServiceUnitTest {
 
         assertEquals("Editor update", result.title)
         assertEquals("Work", result.category.title)
-        assertEquals(null, result.origin)
+        assertEquals("Editor's home", result.origin?.name)
         assertEquals(ScheduleAlertMode.STANDARD, result.alertMode)
         assertEquals("Home", existing.route?.originName)
         assertEquals(ScheduleAlertMode.ALARM, existing.route?.alertMode)

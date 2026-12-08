@@ -558,6 +558,26 @@ class ScheduleCategoryMoveIntegrationTest @Autowired constructor(
         assertEquals(ErrorCode.FORBIDDEN, failure.errorCode)
     }
 
+    @Test
+    fun `co-owner moves category and its schedules but has no owner-only sharing powers`() {
+        val owner = member("source-owner")
+        val manager = member("manager")
+        val from = writableCalendar(owner)
+        val to = writableCalendar(manager)
+        val m = manager.id!!
+        calendarMemberRepository.saveAndFlush(ScheduleCalendarMember(calendarId = from.id!!, memberId = m,
+            role = ScheduleCalendarRole.CO_OWNER))
+        val source = category(owner, "팀", from.id)
+        val event = schedule(owner, source, "약속").apply { calendarId = from.id }
+        scheduleRepository.saveAndFlush(event)
+        val access = accessPolicy.resolve(m, event)
+        assertTrue(access.canMoveSchedule)
+        assertFalse(access.canManageAudience)
+        assertEquals(1, service.previewMove(m, source.id!!, to.id!!, manager.sessionGeneration).activeScheduleCount)
+        service.moveCategory(m, source.id!!, to.id!!, null, manager.sessionGeneration)
+        assertEquals(to.id, scheduleRepository.findById(event.id!!).orElseThrow().calendarId)
+    }
+
     private fun member(label: String): Member = memberRepository.saveAndFlush(
         Member(
             name = label,

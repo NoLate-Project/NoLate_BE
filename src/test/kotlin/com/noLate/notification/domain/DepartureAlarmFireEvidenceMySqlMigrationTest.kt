@@ -238,6 +238,9 @@ class DepartureAlarmFireEvidenceMySqlMigrationTest {
         "--interactive",
         containerName,
         "mysql",
+        // The temporary server used by the image during initialization accepts socket connections.
+        "--protocol=TCP",
+        "--host=127.0.0.1",
         "--batch",
         "--skip-column-names",
         "-unolate",

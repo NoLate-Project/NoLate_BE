@@ -231,7 +231,7 @@ class SchedulePushJobWorker(
                 }
             // 공유 범위 축소와 이미 선점된 worker가 경합해도 발송 직전 유효 이동 권한을 다시
             // 확인한다. 일정 조회 권한만 남은 사용자는 기존 개인 계획이 있어도 알림을 받지 않는다.
-            if (scheduleAccessPolicy?.resolve(job.memberId, schedule)?.travelEnabled == false) {
+            if (scheduleAccessPolicy?.resolve(job.memberId, schedule)?.personalTravelEnabled == false) {
                 job.cancel()
                 persistMeasuredTransition(
                     job = job,

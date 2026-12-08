@@ -1,5 +1,7 @@
 # Schedule / Push Implementation Guide
 
+> **문서 상태 · 2026-12-08 정리:** 초기 구현 상세를 포함한 참고 문서다. 현재 알림 시점과 외부 지도 연결은 [제품 목표](departure-eta-goal.md) 및 [전달 정책](PUSH_NOTIFICATION_STATUS.md)을 우선한다.
+
 2026년 12월 7일 · [현행 지도 확인 푸시와 기기 알람](PUSH_NOTIFICATION_STATUS.md)
 
 기기에는 출발 시각만 예약한다. 출발 5분 전 지도 확인은 서버에서 두 알림 방식 모두에 푸시로 보낸다. 교통 조회는 [이동수단과 구독별 정책](tmap-data-boundary.md)을 따른다. 아래는 6월 26일 당시의 구현과 검증 기록이다.

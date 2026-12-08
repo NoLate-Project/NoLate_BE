@@ -653,12 +653,10 @@ class ScheduleShareService(
         lockMutationMembers(ownerMemberId, presentedSessionGeneration)
         val calendar = requireCalendarRepository().findActiveForUpdate(calendarId)
             ?: throw BusinessException(ErrorCode.SCHEDULE_CALENDAR_NOT_FOUND)
-        if (calendar.ownerMemberId != ownerMemberId) {
-            throw BusinessException(ErrorCode.FORBIDDEN)
-        }
+        requireCalendarInvitationManager(calendar, ownerMemberId)
 
         return createInvitation(
-            ownerMemberId = ownerMemberId,
+            ownerMemberId = calendar.ownerMemberId,
             resourceType = ScheduleShareResourceType.CALENDAR,
             resourceId = calendarId,
             permission = normalizedPermission,
@@ -703,13 +701,11 @@ class ScheduleShareService(
         sharingAvailabilityPolicy.requireEnabled()
         val calendar = requireCalendarRepository().findByIdAndStatusAndDeletedFalse(calendarId)
             ?: throw BusinessException(ErrorCode.SCHEDULE_CALENDAR_NOT_FOUND)
-        if (calendar.ownerMemberId != ownerMemberId) {
-            throw BusinessException(ErrorCode.FORBIDDEN)
-        }
+        requireCalendarInvitationManager(calendar, ownerMemberId)
         val effectiveAt = Instant.now(clock)
         return invitationRepository
             .findAllByOwnerMemberIdAndResourceTypeAndResourceIdAndDeletedFalseOrderByIdDesc(
-                ownerMemberId = ownerMemberId,
+                ownerMemberId = calendar.ownerMemberId,
                 resourceType = ScheduleShareResourceType.CALENDAR,
                 resourceId = calendarId,
             )
@@ -726,6 +722,7 @@ class ScheduleShareService(
     ) {
         sharingAvailabilityPolicy.requireEnabled()
         lockMutationMembers(ownerMemberId, presentedSessionGeneration)
+        var resourceOwnerId = ownerMemberId
         when (resourceType) {
             ScheduleShareResourceType.SCHEDULE ->
                 lockScheduleParentsForInvitation(resourceId, ownerMemberId)
@@ -734,9 +731,8 @@ class ScheduleShareService(
             ScheduleShareResourceType.CALENDAR -> {
                 val calendar = requireCalendarRepository().findActiveForUpdate(resourceId)
                     ?: throw BusinessException(ErrorCode.SCHEDULE_CALENDAR_NOT_FOUND)
-                if (calendar.ownerMemberId != ownerMemberId) {
-                    throw BusinessException(ErrorCode.FORBIDDEN)
-                }
+                requireCalendarInvitationManager(calendar, ownerMemberId)
+                resourceOwnerId = calendar.ownerMemberId
             }
         }
         val invitation = invitationRepository.findByIdForUpdate(invitationId)
@@ -749,7 +745,7 @@ class ScheduleShareService(
         // owner_member_id is re-parented on resource moves/transfers, but authority always comes
         // from the currently locked resource. This also prevents a stale former owner from
         // revoking a token during a concurrent scope change.
-        invitation.ownerMemberId = ownerMemberId
+        invitation.ownerMemberId = resourceOwnerId
         invitation.revoke()
         invitationRepository.saveAndFlush(invitation)
     }
@@ -1301,6 +1297,17 @@ class ScheduleShareService(
             }
     }
 
+    // Links belong to the calendar's actual owner so transfers and acceptance still use
+    // the same parent lock. Delegated managers can only issue VIEWER/EDITOR invitations.
+    private fun requireCalendarInvitationManager(calendar: com.noLate.schedule.domain.ScheduleCalendar, actorId: Long) {
+        if (calendar.ownerMemberId == actorId) return
+        sharingBlockPolicy?.requireInteractionAllowed(actorId, calendar.ownerMemberId)
+        val membership = requireCalendarMemberRepository().findByCalendarIdAndMemberIdAndStatusAndDeletedFalse(
+            requireNotNull(calendar.id), actorId, ScheduleCalendarMemberStatus.ACTIVE,
+        )
+        if (membership?.role != ScheduleCalendarRole.CO_OWNER) throw BusinessException(ErrorCode.FORBIDDEN)
+    }
+
     private fun requireCalendarRepository(): ScheduleCalendarRepository =
         calendarRepository
             ?: throw BusinessException(ErrorCode.INVALID_STATE, "공유 캘린더 저장소가 준비되지 않았습니다.")
@@ -1523,7 +1530,7 @@ class ScheduleShareService(
 
     private fun ScheduleCalendarRole.toSharePermission(): ScheduleSharePermission = when (this) {
         ScheduleCalendarRole.VIEWER -> ScheduleSharePermission.VIEWER
-        ScheduleCalendarRole.EDITOR -> ScheduleSharePermission.EDITOR
+        ScheduleCalendarRole.CO_OWNER, ScheduleCalendarRole.EDITOR -> ScheduleSharePermission.EDITOR
         ScheduleCalendarRole.OWNER -> ScheduleSharePermission.OWNER
     }
 

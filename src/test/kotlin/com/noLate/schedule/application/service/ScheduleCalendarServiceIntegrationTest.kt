@@ -419,7 +419,7 @@ class ScheduleCalendarServiceIntegrationTest @Autowired constructor(
     }
 
     @Test
-    fun `reducing calendar content to schedule only cancels member departure jobs`() {
+    fun `schedule only keeps private jobs until actual membership removal`() {
         val owner = member("content-owner")
         val target = member("content-target")
         val calendar = calendarServiceWithTravel(owner)
@@ -441,7 +441,7 @@ class ScheduleCalendarServiceIntegrationTest @Autowired constructor(
                 startAt = Instant.parse("2026-07-25T01:00:00Z"),
                 endAt = Instant.parse("2026-07-25T02:00:00Z"),
             ).apply {
-                updateCategorySnapshot("1", "가족", "#2F80FF")
+                updateCategorySnapshot(categoryRepository.findAll().single { it.calendarId == calendar.id }.id.toString(), "가족", "#2F80FF")
             }
         )
         val job = pushJobRepository.saveAndFlush(
@@ -464,6 +464,8 @@ class ScheduleCalendarServiceIntegrationTest @Autowired constructor(
             presentedSessionGeneration = owner.sessionGeneration,
         )
 
+        assertEquals(SchedulePushJobStatus.ACTIVE, pushJobRepository.findById(job.id!!).orElseThrow().status)
+        service.removeMember(owner.id!!, calendar.id, target.id!!, owner.sessionGeneration)
         assertEquals(
             SchedulePushJobStatus.CANCELED,
             pushJobRepository.findById(requireNotNull(job.id)).orElseThrow().status,
@@ -638,6 +640,50 @@ class ScheduleCalendarServiceIntegrationTest @Autowired constructor(
         }
         assertEquals(1, rows.size)
         assertEquals(ScheduleCalendarMemberStatus.ACTIVE, rows.single().status)
+    }
+
+    @Test
+    fun `co-owner can invite change and remove regular members without taking ownership`() {
+        val owner = member("primary")
+        val manager = member("manager")
+        val friend = member("friend")
+        val calendar = createCalendar(owner)
+        service.addMember(owner.id!!, calendar.id, manager.email, null, ScheduleCalendarRole.EDITOR, owner.id!!, owner.sessionGeneration)
+        service.updateMember(owner.id!!, calendar.id, manager.id!!, ScheduleCalendarRole.CO_OWNER, owner.sessionGeneration)
+        assertEquals(ScheduleCalendarRole.CO_OWNER, service.getCalendar(manager.id!!, calendar.id).myRole)
+        service.addMember(manager.id!!, calendar.id, friend.email, null, ScheduleCalendarRole.VIEWER, manager.id!!, manager.sessionGeneration)
+        service.updateMember(manager.id!!, calendar.id, friend.id!!, ScheduleCalendarRole.EDITOR, manager.sessionGeneration)
+        assertEquals(ScheduleCalendarRole.EDITOR, service.getCalendar(friend.id!!, calendar.id).myRole)
+        service.removeMember(manager.id!!, calendar.id, friend.id!!, manager.sessionGeneration)
+        assertEquals(owner.id, service.getCalendar(manager.id!!, calendar.id).ownerMemberId)
+        assertEquals(2, service.getMembers(owner.id!!, calendar.id).size)
+    }
+
+    @Test
+    fun `co-owner cannot modify privileged members delegate ownership archive or transfer`() {
+        val owner = member("owner")
+        val manager = member("manager")
+        val other = member("other")
+        val friend = member("friend")
+        val id = createCalendar(owner).id
+        for (m in listOf(manager, other, friend)) {
+            service.addMember(owner.id!!, id, m.email, null,
+                if (m == friend) ScheduleCalendarRole.EDITOR else ScheduleCalendarRole.CO_OWNER, owner.id!!, owner.sessionGeneration)
+        }
+        val actor = manager.id!!
+        val generation = manager.sessionGeneration
+        fun denied(call: () -> Unit) {
+            assertEquals(ErrorCode.FORBIDDEN, assertThrows(BusinessException::class.java) { call() }.errorCode)
+        }
+        denied { service.updateMember(actor, id, friend.id!!, ScheduleCalendarRole.CO_OWNER, generation) }
+        denied { service.addMember(actor, id, other.email, null, ScheduleCalendarRole.VIEWER, actor, generation) }
+        denied { service.updateMember(actor, id, other.id!!, ScheduleCalendarRole.EDITOR, generation) }
+        denied { service.removeMember(actor, id, owner.id!!, generation) }
+        denied { service.removeMember(actor, id, other.id!!, generation) }
+        denied { service.transferOwnership(actor, id, friend.id!!, generation) }
+        denied { service.archiveCalendar(actor, id, generation) }
+        service.updateMember(owner.id!!, id, actor, ScheduleCalendarRole.EDITOR, owner.sessionGeneration)
+        denied { service.removeMember(actor, id, friend.id!!, generation) }
     }
 
     private fun createCalendar(owner: Member) = service.createCalendar(

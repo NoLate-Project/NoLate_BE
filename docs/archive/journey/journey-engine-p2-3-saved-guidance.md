@@ -1,5 +1,7 @@
 # P2-3a 저장 경로와 native 안내 입력 검증
 
+> **과거 기록 · 2026-12-08 보관.** 아래 상태·실행 지침은 작성 당시 기준이다. 현재 개발 범위와 문서 우선순위는 [문서 안내](../../README.md)에서 확인한다.
+
 2026-10-04. 자동 안내 default-off. simulator/SANDBOX의 첫 연결이며 운영 배포 계약이 아니다.
 
 ## 새 준비 API
@@ -39,7 +41,7 @@ DEBUG/simulator/SANDBOX opt-in을 별도 검사한다. proof flag는 개발용 �
   기존 상세 컴포넌트·로컬 잠금 Activity는 동일 native projection을 소비한다.
 - 종료/위치 입력 clear 후 fixture reset: 모든 계수 0/state NONE, FRESH/MAPPED.
 
-사진·UI·위치 만료·빌드·제약은 [FE 검증 기록](../../../NoLate_FE/docs/journey-engine-p2-3a-validation.md)에 있다.
+사진·UI·위치 만료·빌드·제약은 [FE 검증 기록](../../../../NoLate_FE/docs/archive/journey/journey-engine-p2-3a-validation.md)에 있다.
 실제 운영 일정 인증 진입/지도 오버레이/도착 관측 공통 통합, 버스 완주/지하철/음성/실제 APNs는 미검증이다.
 원래 ODsay WALK 형상 차단을 완화하거나 누락된 provider ID를 만들지 않았다.
 
@@ -58,7 +60,7 @@ journey 회귀는 11 classes / 102 tests PASS. 독립 시뮬레이터에서 도�
 만료 뒤 종료 시 서버 STOPPED, reset 뒤 계수 0/state NONE다. 실제 provider/auth/DB/APNs는 사용하지 않았다.
 
 운영 인증 일정 진입·경로 invalidation과 지도 연결은 P2-3b2로 남는다.
-검사·증거·정확한 제한은 [FE P2-3b1 기록](../../../NoLate_FE/docs/journey-engine-p2-3b1-validation.md)에 있다.
+검사·증거·정확한 제한은 [FE P2-3b1 기록](../../../../NoLate_FE/docs/archive/journey/journey-engine-p2-3b1-validation.md)에 있다.
 
 ## P2-3b2b1 수명 검증 추가 (2026-10-05)
 
@@ -98,7 +100,7 @@ test-source authenticated harness에 조회 503 토글/안전 계수를 추가�
 독립 시뮬레이터에서 실제 단일 설치 APNs END 후 재시작·503 보존·foreground 회복 자동 정리·새 준비/종료를 확인했다.
 최종 STOPPED, prepare=2/departure=1/activation=1, provider 수락=6/실패=0/END=1, trap=0.
 
-범위·화면·실기기 후속 절차는 [FE 자동 정리 검증](../../../NoLate_FE/docs/journey-checkpoint-reconciliation-validation-20261006.md)에 기록했다.
+범위·화면·실기기 후속 절차는 [FE 자동 정리 검증](../../../../NoLate_FE/docs/archive/journey/journey-checkpoint-reconciliation-validation-20261006.md)에 기록했다.
 운영 플래그는 default-off다. durable sender/새 로그인 세대/서버 재시작·실제 인증 일정 진입은 이 slice 완료에 포함하지 않는다.
 
 ## P2-3d3b 서버 ARMED/ACTIVE TTL 첫 slice (2026-10-06)
@@ -118,7 +120,7 @@ automatic/Firebase 회귀 12 suites/77 tests PASS. 실제 H2 쿼리·stale write
 최종 준비 3·출발/활성화/알림 취소 1·만료 2·STOPPED/큐 0, 외부 provider 호출 0·trap 0이다.
 이번 GUI의 repository는 메모리 mock이며 SQL 검사는 별도 H2다. MySQL/process restart·운영 부하·장시간 실제 안내 수명·TTL→remote END 성공으로 승격하지 않는다.
 
-[FE 서버 TTL 검증](../../../NoLate_FE/docs/journey-server-expiry-validation-20261006.md)에 시험 ON/운영 OFF와 증거·후속 게이트를 기록했다.
+[FE 서버 TTL 검증](../../../../NoLate_FE/docs/archive/journey/journey-server-expiry-validation-20261006.md)에 시험 ON/운영 OFF와 증거·후속 게이트를 기록했다.
 
 ## P2-3d3c test-source 만료 자동 APNs END (2026-10-06)
 
@@ -130,7 +132,7 @@ automatic/Firebase 회귀 12 suites/77 tests PASS. 실제 H2 쿼리·stale write
 
 최종 prepare=3/departure=2/expiry=2, provider 시도/수락 11·실패 0·자동 END 2, STOPPED/큐 0·trap 0이다. 실제 일정/운영 인증/DB는 사용하지 않았고 운영 설정/콘솔/키를 변경하지 않았다. 메모리 sender 재구성 시 destination이 없어 전송하지 않는 검사는 process restart 복원 성공이 아니다.
 
-[FE 자동 END 기록](../../../NoLate_FE/docs/journey-expiry-auto-end-validation-20261006.md)에 화면 증거·관측 제한·시험 절차를 기록했다. 다음은 운영 durable token ownership/terminal outbox·재시작/회전/경쟁·오프라인 fallback이다.
+[FE 자동 END 기록](../../../../NoLate_FE/docs/archive/journey/journey-expiry-auto-end-validation-20261006.md)에 화면 증거·관측 제한·시험 절차를 기록했다. 다음은 운영 durable token ownership/terminal outbox·재시작/회전/경쟁·오프라인 fallback이다.
 
 ## P2-3d3d main-source 영속 Activity 소유권·END (2026-10-07)
 
@@ -144,4 +146,4 @@ terminal dispatcher는 저장 EXPIRED/STOPPED·원래 endedAt을 reconcile한 �
 
 별도 독립 simulator E2E는 test-source H2 file DB/합성 actor·등록 proof와 main-source dispatcher를 연결했다. GPS ACTIVE→앱 terminate/service 부재→서버 PID 57997 종료→같은 DB/key로 PID 60175 재시작→EXPIRED 복원/실제 APNs END 1 수락·잠금 카드 제거를 확인했다. 새 process의 auth/reconcile 요청 0, 사용자 앱 재진입 없음. 다시 서버 restart 후 DB ACCEPTED 1/provider 시도 0·카드 미재생성, cold terminal 자동 정리/새 ARMED·정상 종료 큐 0도 통과했다. APNs 뒤 OS가 새 앱 PID를 생성할 수 있음을 관측했다.
 
-[FE 영속 END 기록](../../../NoLate_FE/docs/journey-durable-end-validation-20261007.md)에 정확한 범위·실패/중간 캡처·화면 증거와 재현 절차를 기록했다. 운영 MySQL→실제 등록 DB→실제 APNs 전체 통합/배포, token 회전·새 로그인 회수·오프라인 stale·장시간 안내 수명·실기기·실제 버스 완주/P3/P4는 미완료다.
+[FE 영속 END 기록](../../../../NoLate_FE/docs/archive/journey/journey-durable-end-validation-20261007.md)에 정확한 범위·실패/중간 캡처·화면 증거와 재현 절차를 기록했다. 운영 MySQL→실제 등록 DB→실제 APNs 전체 통합/배포, token 회전·새 로그인 회수·오프라인 stale·장시간 안내 수명·실기기·실제 버스 완주/P3/P4는 미완료다.

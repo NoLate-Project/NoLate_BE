@@ -9,7 +9,7 @@ Last updated: 2026-09-09 KST
 The product exposes schedule, category, and calendar as three first-class sharing scopes. Each scope
 supports `VIEWER` and `EDITOR`; `OWNER` is derived and is never granted through a normal share
 request. The normative product and movement rules are in
-[`schedule-sharing-policy-v1.md`](./schedule-sharing-policy-v1.md).
+[`schedule-sharing-policy-v1.md`](schedule-sharing-policy-v1.md).
 
 The shared-calendar design keeps the scopes composable:
 
@@ -32,8 +32,9 @@ Sharing scope and schedule type are independent axes.
 | Schedule type | Normal / Route |
 | Shared content | Schedule only / Schedule and travel |
 
-`SCHEDULE_AND_TRAVEL` never copies the owner's route. It grants each recipient the ability to save
-their own `ScheduleTravelPlan` and exposes member travel status according to role policy.
+Both modes let each member configure a personal route and departure alerts for a route schedule.
+`SCHEDULE_ONLY` grants no access to other members’ plans or departure status.
+`SCHEDULE_AND_TRAVEL` enables collaboration according to role and effective grants.
 
 ## 3. Domain Model
 
@@ -47,7 +48,9 @@ their own `ScheduleTravelPlan` and exposes member travel status according to rol
 ### ScheduleCalendarMember
 
 - Unique by `(calendar_id, member_id)`.
-- Has `OWNER`, `EDITOR`, or `VIEWER` role.
+- Has `OWNER`, `CO_OWNER`, `EDITOR`, or `VIEWER` role.
+- The sole owner appoints and removes co-owners, transfers ownership, archives the calendar, and changes its defaults.
+- Co-owners may move schedules and categories to writable destinations, invite and manage viewers and editors, and revoke calendar links. Calendar links remain attached to the sole owner.
 - Has `ACTIVE`, `LEFT`, or `REMOVED` status.
 - A revoked member row is reactivated instead of duplicated.
 
@@ -63,7 +66,7 @@ their own `ScheduleTravelPlan` and exposes member travel status according to rol
 
 - `calendar_id = null` means a personal-calendar category.
 - A non-null `calendar_id` makes the category visible to active calendar members.
-- `OWNER` and `EDITOR` may create, edit, reorder, and delete calendar categories; `VIEWER` is read-only.
+- `OWNER`, `CO_OWNER`, and `EDITOR` may create, edit, reorder, and delete calendar categories; `VIEWER` is read-only.
 - `member_id` remains the creator/audit field and is not the access boundary for a calendar category.
 
 ### ScheduleCategoryShare
@@ -88,8 +91,9 @@ their own `ScheduleTravelPlan` and exposes member travel status according to rol
 
 - Remains unique by `(schedule_id, member_id)`.
 - Is created only when the member saves a route; calendar join never pre-creates plans.
-- Is readable in full by its owner and by schedule/calendar owners or editors.
-- Is hidden when no effective travel grant exists, without being destructively deleted.
+- Is readable by its author while schedule access remains active. Viewing another member’s plan
+  requires a collaborative audience that includes both users and a privileged requester.
+- Remains private and active after a downgrade to schedule-only sharing.
 
 ## 4. Effective Access
 
@@ -107,10 +111,15 @@ canView =
     OR hasActiveCategoryShare
     OR isActiveCalendarMember
 
+personalTravelEnabled = canView AND isRouteSchedule(schedule)
+canMoveSchedule = canEdit AND (member == resourceOwner OR calendarRole == CO_OWNER)
+
 travelEnabled =
-    schedule.type == ROUTE
+    personalTravelEnabled
     AND (
-        activeDirectShare.contentMode == SCHEDULE_AND_TRAVEL
+        member == resourceOwner
+        OR hasActiveLegacyCategoryShare
+        OR activeDirectShare.contentMode == SCHEDULE_AND_TRAVEL
         OR effectiveCalendarContentMode == SCHEDULE_AND_TRAVEL
     )
 
@@ -119,10 +128,8 @@ canEdit =
     OR strongestActiveRole == EDITOR
     OR strongestActiveRole == OWNER
 
-canViewAllTravelPlans =
-    member == resourceOwner
-    OR strongestActiveRole == EDITOR
-    OR strongestActiveRole == OWNER
+canViewAllTravelPlans = travelEnabled AND canEdit
+    // Only participants with active collaboration grants are included.
 ```
 
 Direct, category, and calendar grants are combined by strongest permission and widest content mode.
@@ -166,8 +173,8 @@ cannot modify another member's preference; each member changes it only through t
 
 - `SCHEDULE_ONLY -> SCHEDULE_AND_TRAVEL`: only schedules already inside the 72-hour window become
   reminder candidates.
-- `SCHEDULE_AND_TRAVEL -> SCHEDULE_ONLY`: cancel member push jobs and immediately hide shared travel
-  status. Keep member-owned plans so re-enabling travel is non-destructive.
+- `SCHEDULE_AND_TRAVEL -> SCHEDULE_ONLY` hides participant routes and departure status, cancels
+  collaboration reminders, and keeps personal plans, push jobs and device alarms active.
 - A push worker re-checks effective travel access immediately before provider delivery, covering a
   worker that was claimed just before the content-mode transaction committed.
 - A direct travel grant can keep travel enabled after the calendar default is reduced.
@@ -175,7 +182,7 @@ cannot modify another member's preference; each member changes it only through t
 ### Member removal
 
 - Revoke calendar access immediately.
-- Cancel that member's jobs for schedules whose remaining grants do not include travel.
+- Cancel personal jobs when the remaining grants no longer allow personal travel.
 - Keep member-owned travel plans private.
 - Existing schedules remain in the calendar.
 
@@ -249,7 +256,7 @@ treated as canonical or rerun without inspection. In particular, copied calendar
 keep access alive after a category share is revoked and can widen access when another category is
 added to the generated calendar.
 
-Use [`category-sharing-reconciliation-runbook.md`](./category-sharing-reconciliation-runbook.md) to
+Use [`category-sharing-reconciliation-runbook.md`](category-sharing-reconciliation-runbook.md) to
 inventory generated calendars, duplicate grant paths, pending category links, and author/owner rows.
 Do not automatically delete either grant for a generated calendar that a user may already have
 adopted.

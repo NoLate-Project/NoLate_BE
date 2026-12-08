@@ -121,7 +121,7 @@ class SchedulePushJobBackfillPairWriter(
             val access = scheduleAccessPolicy.resolve(candidate.memberId, schedule)
             if (
                 schedule.memberId != candidate.memberId ||
-                !access.travelEnabled
+                !access.personalTravelEnabled
             ) {
                 return false
             }
@@ -137,7 +137,7 @@ class SchedulePushJobBackfillPairWriter(
         // A retained legacy plan is not itself an authorization grant. The recipient member lock
         // above serializes this final policy read with direct/category/calendar revoke. If revoke
         // wins, startup must not recreate a participant job from the stale plan.
-        if (!scheduleAccessPolicy.resolve(candidate.memberId, schedule).travelEnabled) {
+        if (!scheduleAccessPolicy.resolve(candidate.memberId, schedule).personalTravelEnabled) {
             return false
         }
 
@@ -187,7 +187,7 @@ class SchedulePushJobBackfillPairWriter(
         // an authorization grant: when sharing is disabled or a category/calendar grant has been
         // revoked, the former editor/participant must not recreate an OS alarm at startup.
         val access = scheduleAccessPolicy.resolve(job.memberId, schedule)
-        if (!access.travelEnabled) return false
+        if (!access.personalTravelEnabled) return false
 
         val personal = travelPlanRepository
             .findByScheduleIdAndMemberIdAndDeletedFalse(job.scheduleId, job.memberId)
@@ -209,7 +209,7 @@ class SchedulePushJobBackfillPairWriter(
             schedule.route
                 ?.takeIf {
                     schedule.memberId == job.memberId &&
-                        access.travelEnabled &&
+                        access.personalTravelEnabled &&
                         it.notificationEnabled &&
                         it.travelMinutes != null
                 }

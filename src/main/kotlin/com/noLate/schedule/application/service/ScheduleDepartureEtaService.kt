@@ -115,7 +115,7 @@ class ScheduleDepartureEtaService(
         if (!access.canView) {
             throw BusinessException(ErrorCode.SCHEDULE_NOT_FOUND)
         }
-        if (!access.travelEnabled) {
+        if (!access.personalTravelEnabled) {
             throw BusinessException(ErrorCode.FORBIDDEN, "이 일정은 이동 기능을 공유하지 않습니다.")
         }
 
@@ -156,7 +156,7 @@ class ScheduleDepartureEtaService(
             .filter { !it.deleted && it.route != null && it.startAt > now }
         val access = scheduleAccessPolicy.resolveAll(memberId, schedules)
         val visibleSchedules = schedules.filter { schedule ->
-            access[schedule.id]?.let { it.canView && it.travelEnabled } == true
+            access[schedule.id]?.let { it.canView && it.personalTravelEnabled } == true
         }
         if (visibleSchedules.isEmpty()) return emptyList()
         val plans = travelPlanRepository.findAllByMemberIdAndScheduleIdInAndDeletedFalse(

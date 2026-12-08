@@ -233,14 +233,23 @@ class ScheduleCalendarService(
         )
         val activeTarget = lockedMembers[targetMemberId]
             ?: throw BusinessException(ErrorCode.MEMBER_NOT_FOUND)
-        lockOwnedCalendar(calendarId, ownerMemberId)
-        if (targetMemberId == ownerMemberId) {
+        val calendar = lockMemberManager(calendarId, ownerMemberId)
+        if (targetMemberId == calendar.ownerMemberId) {
             throw BusinessException(ErrorCode.INVALID_INPUT, "캘린더 소유자는 다시 초대할 수 없습니다.")
         }
         validateGrantableRole(role)
         sharingBlockPolicy?.requireInteractionAllowed(ownerMemberId, targetMemberId)
 
+        if (calendar.ownerMemberId != ownerMemberId) {
+            sharingBlockPolicy?.requireInteractionAllowed(calendar.ownerMemberId, targetMemberId)
+        }
         val existing = calendarMemberRepository.findForUpdate(calendarId, targetMemberId)
+        // A recipient accepting an old link cannot demote a co-owner or grant an elevated role.
+        if (authenticatedActorMemberId != ownerMemberId &&
+            (ownerMemberId != calendar.ownerMemberId || role == ScheduleCalendarRole.CO_OWNER ||
+                existing?.let { !it.deleted && it.role == ScheduleCalendarRole.CO_OWNER } == true)
+        ) throw BusinessException(ErrorCode.FORBIDDEN)
+        requireManageableRole(calendar, ownerMemberId, existing, role)
         val newlyActivated = existing?.status != ScheduleCalendarMemberStatus.ACTIVE || existing.deleted
         val membership = existing
             ?.apply { activate(role) }
@@ -251,8 +260,6 @@ class ScheduleCalendarService(
             )
         val saved = calendarMemberRepository.saveAndFlush(membership)
         if (newlyActivated) {
-            val calendar = calendarRepository.findByIdAndStatusAndDeletedFalse(calendarId)
-                ?: throw BusinessException(ErrorCode.SCHEDULE_CALENDAR_NOT_FOUND)
             eventPublisher.publishEvent(
                 ScheduleShareGrantedEvent(
                     targetMemberId = targetMemberId,
@@ -283,11 +290,15 @@ class ScheduleCalendarService(
         )
         val activeTarget = lockedMembers[targetMemberId]
             ?: throw BusinessException(ErrorCode.MEMBER_NOT_FOUND)
-        lockOwnedCalendar(calendarId, ownerMemberId)
+        val calendar = lockMemberManager(calendarId, ownerMemberId)
         sharingBlockPolicy?.requireInteractionAllowed(ownerMemberId, targetMemberId)
         val membership = calendarMemberRepository.findForUpdate(calendarId, targetMemberId)
             ?.takeIf { !it.deleted && it.status == ScheduleCalendarMemberStatus.ACTIVE }
             ?: throw BusinessException(ErrorCode.SCHEDULE_CALENDAR_MEMBER_NOT_FOUND)
+        if (calendar.ownerMemberId != ownerMemberId) {
+            sharingBlockPolicy?.requireInteractionAllowed(calendar.ownerMemberId, targetMemberId)
+        }
+        requireManageableRole(calendar, ownerMemberId, membership, role)
         if (membership.role == ScheduleCalendarRole.OWNER && role != null && role != ScheduleCalendarRole.OWNER) {
             throw BusinessException(ErrorCode.INVALID_STATE, "먼저 캘린더의 새 소유자를 지정해 주세요.")
         }
@@ -341,10 +352,11 @@ class ScheduleCalendarService(
             presentedSessionGeneration = presentedSessionGeneration,
         ).takeIf { targetMemberId in it }
             ?: throw BusinessException(ErrorCode.MEMBER_NOT_FOUND)
-        lockOwnedCalendar(calendarId, ownerMemberId)
+        val calendar = lockMemberManager(calendarId, ownerMemberId)
         val membership = calendarMemberRepository.findForUpdate(calendarId, targetMemberId)
             ?.takeIf { !it.deleted && it.status == ScheduleCalendarMemberStatus.ACTIVE }
             ?: throw BusinessException(ErrorCode.SCHEDULE_CALENDAR_MEMBER_NOT_FOUND)
+        requireManageableRole(calendar, ownerMemberId, membership, null)
         if (membership.role == ScheduleCalendarRole.OWNER) {
             throw BusinessException(ErrorCode.INVALID_STATE, "캘린더 소유자는 제거할 수 없습니다.")
         }
@@ -557,6 +569,30 @@ class ScheduleCalendarService(
         calendarRepository.saveAndFlush(calendar)
         publishCalendarCacheInvalidation(affectedMemberIds, "calendar-archived")
         travelAccessCleanupService?.cancelRevokedForCalendar(calendarId, affectedMemberIds)
+    }
+
+    private fun lockMemberManager(calendarId: Long, actorId: Long): ScheduleCalendar {
+        val calendar = calendarRepository.findActiveForUpdate(calendarId)
+            ?: throw BusinessException(ErrorCode.SCHEDULE_CALENDAR_NOT_FOUND)
+        if (calendar.ownerMemberId != actorId) {
+            val actor = calendarMemberRepository.findForUpdate(calendarId, actorId)
+            if (actor == null || actor.deleted || actor.status != ScheduleCalendarMemberStatus.ACTIVE ||
+                actor.role != ScheduleCalendarRole.CO_OWNER
+            ) throw BusinessException(ErrorCode.FORBIDDEN)
+            sharingBlockPolicy?.requireInteractionAllowed(actorId, calendar.ownerMemberId)
+        }
+        return calendar
+    }
+
+    private fun requireManageableRole(
+        calendar: ScheduleCalendar, actorId: Long, target: ScheduleCalendarMember?, next: ScheduleCalendarRole?,
+    ) {
+        if (calendar.ownerMemberId == actorId) return
+        val protected = target != null && !target.deleted && target.status == ScheduleCalendarMemberStatus.ACTIVE &&
+            target.role in setOf(ScheduleCalendarRole.OWNER, ScheduleCalendarRole.CO_OWNER)
+        if (protected || next == ScheduleCalendarRole.CO_OWNER || target?.memberId == calendar.ownerMemberId) {
+            throw BusinessException(ErrorCode.FORBIDDEN)
+        }
     }
 
     private fun lockOwnedCalendar(calendarId: Long, ownerMemberId: Long): ScheduleCalendar {

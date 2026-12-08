@@ -1,5 +1,7 @@
 # Quick Schedule Creation Roadmap
 
+> **문서 상태 · 2026-12-08 정리:** 초기 계획·구현 기록이다. 현재 파싱 계약은 [필드 근거](parsing-field-evidence.md), 최신 예약 양식 검증은 [실제 AI 기록](qa/2026-12-07-reservation-ai.md)을 따른다.
+
 Last verified: 2026-06-26 KST
 
 ## Goal

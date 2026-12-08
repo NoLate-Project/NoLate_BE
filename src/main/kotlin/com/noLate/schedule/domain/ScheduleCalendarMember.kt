@@ -17,6 +17,7 @@ import org.hibernate.annotations.Comment
 enum class ScheduleCalendarRole {
     VIEWER,
     EDITOR,
+    CO_OWNER,
     OWNER,
 }
 

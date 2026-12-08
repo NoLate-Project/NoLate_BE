@@ -360,7 +360,7 @@ ambiguous event는 중복 방지를 위해 논리 reminder 단계만 `last_handl
 ## 배포와 rollback
 
 이 변경의 상세 운영 절차는
-[`push-reliability-production-rollout.md`](./push-reliability-production-rollout.md)를
+[`push-reliability-production-rollout.md`](push-reliability-production-rollout.md)를
 따른다. 핵심은 rolling schema 변경이 아니라 모든 old API/worker writer를 먼저 quiesce한
 maintenance 배포라는 점이다. 3개 SQL의 pre/post verification을 통과해야
 `2026-07-24-push-reliability-v4` marker가 생기며, 운영 애플리케이션은

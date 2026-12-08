@@ -24,6 +24,7 @@ import org.springframework.stereotype.Component
 data class ScheduleAccessDecision(
     val canView: Boolean,
     val canEdit: Boolean,
+    /** 다른 참가자와 이동 정보 및 출발 상태를 공유할 수 있는지 여부. */
     val travelEnabled: Boolean,
     val canViewAllTravelPlans: Boolean,
     val effectivePermission: ScheduleSharePermission? = null,
@@ -33,7 +34,12 @@ data class ScheduleAccessDecision(
     /** 현재 container 기준 소유자. schedules.memberId(작성자)와 다를 수 있다. */
     val resourceOwnerMemberId: Long? = null,
     val canManageAudience: Boolean = false,
-)
+    /** 내 경로, ETA, 출발 알림 전용. 참여자 목록이나 타인 조회에는 쓰지 않는다. */
+    val personalTravelEnabled: Boolean = travelEnabled,
+) {
+    val canMoveSchedule: Boolean
+        get() = canEdit && (canManageAudience || calendarRole == ScheduleCalendarRole.CO_OWNER)
+}
 
 /**
  * 일정 접근, 편집, 이동 기능 권한을 한 번에 계산하는 단일 정책 경계다.
@@ -467,7 +473,9 @@ class ScheduleAccessPolicy(
             canEdit = privileged,
             travelEnabled = isRouteSchedule(schedule) &&
                 contentMode == ScheduleShareContentMode.SCHEDULE_AND_TRAVEL,
-            canViewAllTravelPlans = privileged,
+            personalTravelEnabled = isRouteSchedule(schedule),
+            canViewAllTravelPlans = privileged && isRouteSchedule(schedule) &&
+                contentMode == ScheduleShareContentMode.SCHEDULE_AND_TRAVEL,
             effectivePermission = permission,
             effectiveContentMode = contentMode,
             categoryPermission = categoryPermission,
@@ -565,7 +573,7 @@ class ScheduleAccessPolicy(
 
     private fun ScheduleCalendarRole.toSharePermission(): ScheduleSharePermission = when (this) {
         ScheduleCalendarRole.VIEWER -> ScheduleSharePermission.VIEWER
-        ScheduleCalendarRole.EDITOR -> ScheduleSharePermission.EDITOR
+        ScheduleCalendarRole.CO_OWNER, ScheduleCalendarRole.EDITOR -> ScheduleSharePermission.EDITOR
         ScheduleCalendarRole.OWNER -> ScheduleSharePermission.OWNER
     }
 

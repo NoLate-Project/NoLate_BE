@@ -49,7 +49,7 @@ data class ScheduleDto(
     val sharePermission: ScheduleSharePermission? = null,
     /** 직접 공유와 캘린더 공유를 합산한 유효 콘텐츠 모드다. */
     val shareContentMode: ScheduleShareContentMode? = null,
-    /** 현재 사용자가 이 일정에서 개인 경로와 이동 현황을 사용할 수 있는지 나타낸다. */
+    /** 참여자 간 경로와 출발 상태 공유 권한. 개인 경로 사용 권한과 별개다. */
     val travelCollaborationEnabled: Boolean? = null,
     val title: String,
     val startAt: String,
@@ -83,6 +83,9 @@ data class ScheduleDto(
     val alertMode: ScheduleAlertMode? = null,
     val updatedAt: String? = null,
     val startReminder: ScheduleStartReminderDto? = null,
+    /** 서버가 계산한 본인의 경로 및 출발 알림 사용 권한. */
+    val personalTravelEnabled: Boolean? = null,
+    val canMoveSchedule: Boolean? = null,
 ) {
 
     /** All-day schedules can carry an exclusive end date without a clock time. */

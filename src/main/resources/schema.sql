@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS schedule_calendar_members (
     id BIGINT NOT NULL AUTO_INCREMENT COMMENT 'Shared calendar membership primary key',
     calendar_id BIGINT NOT NULL COMMENT 'Shared calendar id',
     member_id BIGINT NOT NULL COMMENT 'Member id',
-    role VARCHAR(20) NOT NULL COMMENT 'OWNER, EDITOR, or VIEWER',
+    role VARCHAR(20) NOT NULL COMMENT 'OWNER, CO_OWNER, EDITOR, or VIEWER',
     status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE' COMMENT 'Membership lifecycle status',
     route_reminder_enabled BOOLEAN NOT NULL DEFAULT TRUE COMMENT 'Missing route reminder preference',
     version BIGINT NOT NULL DEFAULT 0 COMMENT 'Optimistic lock version',

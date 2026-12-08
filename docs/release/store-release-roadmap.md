@@ -1,5 +1,7 @@
 # App Store & Google Play Release Roadmap
 
+> **문서 상태 · 2026-12-08 정리:** 출시 준비 참고 계획이다. 오래된 완료/미착수·앱 ID·빌드 상태는 현재 운영 판정으로 사용하지 않는다. [현재 기능 현황](../product/feature-inventory.md)과 각 배포·실기기 기록을 함께 확인한다.
+
 Last reviewed: 2026-07-24 KST
 
 ## Goal

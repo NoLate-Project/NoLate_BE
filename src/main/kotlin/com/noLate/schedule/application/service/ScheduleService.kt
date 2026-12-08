@@ -209,7 +209,7 @@ class ScheduleService(
             existingCalendarId = null,
         )
         val authorizedDto = withAuthorizedCategory(memberId, calendarAuthorizedDto)
-        val newScheduleSafeDto = sanitizeNewSchedulePrivateRoute(memberId, authorizedDto)
+        val newScheduleSafeDto = enforceCalendarModeOwnership(memberId, authorizedDto)
         val routeNormalizedDto = normalizeRouteSetupDto(newScheduleSafeDto, existingSchedule = null)
         validateScheduleRange(routeNormalizedDto)
         validateScheduleCoordinates(routeNormalizedDto)
@@ -231,31 +231,12 @@ class ScheduleService(
         return resourceAwareDto(memberId, savedEntity)
     }
 
-    /**
-     * Calendar EDITOR may create common content, but a SCHEDULE_ONLY calendar does not authorize
-     * private origin/path/alarm state. Client-supplied content-mode overrides are OWNER-only.
-     * A direct category EDITOR remains an independent SCHEDULE_AND_TRAVEL grant.
-     */
-    private fun sanitizeNewSchedulePrivateRoute(memberId: Long, scheduleDto: ScheduleDto): ScheduleDto {
+    /** 작성자는 자기 경로를 저장할 수 있다. 캘린더의 공유 범위 재정의는 소유자만 가능하다. */
+    private fun enforceCalendarModeOwnership(memberId: Long, scheduleDto: ScheduleDto): ScheduleDto {
         val calendarId = scheduleDto.calendarId ?: return scheduleDto
         val calendar = calendarRepository?.findByIdAndStatusAndDeletedFalse(calendarId)
-            ?: return scheduleDto
-        if (calendar.ownerMemberId == memberId) return scheduleDto
-
-        val withoutOwnerOverride = scheduleDto.copy(calendarContentModeOverride = null)
-        val categoryId = scheduleDto.category.id?.toLongOrNull()
-        val directCategoryEditor = categoryId?.let { id ->
-            categoryShareRepository?.findByCategoryIdAndTargetMemberId(id, memberId)
-                ?.let {
-                    !it.deleted &&
-                        it.status == ScheduleShareStatus.ACTIVE &&
-                        it.permission in setOf(ScheduleSharePermission.EDITOR, ScheduleSharePermission.OWNER)
-                }
-        } == true
-        if (directCategoryEditor || calendar.defaultContentMode == ScheduleShareContentMode.SCHEDULE_AND_TRAVEL) {
-            return withoutOwnerOverride
-        }
-        return clearPersonalRoute(withoutOwnerOverride)
+        return if (calendar?.ownerMemberId == memberId) scheduleDto
+        else scheduleDto.copy(calendarContentModeOverride = null)
     }
 
     @Transactional
@@ -274,10 +255,12 @@ class ScheduleService(
         val actorAccess = scheduleAccessPolicy?.resolve(memberId, existingSchedule)
         val canManageAudienceScope = actorAccess?.canManageAudience == true ||
             (scheduleAccessPolicy == null && existingSchedule.memberId == memberId)
-        if (changesAudienceScope && !canManageAudienceScope) {
+        val changesSharingMode = existingSchedule.calendarContentModeOverride != scheduleDto.calendarContentModeOverride
+        val canMove = actorAccess?.canMoveSchedule == true || canManageAudienceScope
+        if ((changesAudienceScope && !canMove) || (changesSharingMode && !canManageAudienceScope)) {
             throw BusinessException(
                 ErrorCode.FORBIDDEN,
-                "일정 공유 범위는 리소스 소유자만 변경할 수 있습니다.",
+                "이 일정의 공유 범위를 변경할 권한이 없어요.",
             )
         }
         val previousAudience = cacheAudience(existingSchedule)
@@ -291,14 +274,6 @@ class ScheduleService(
             scheduleDto = authorizedDto,
             existingSchedule = existingSchedule,
         )
-        val actorRouteSafeDto = if (
-            actorAccess != null && !actorAccess.canManageAudience && !actorAccess.travelEnabled
-        ) {
-            clearPersonalRoute(destinationSafeDto)
-        } else {
-            destinationSafeDto
-        }
-
         val actorPersonalBaseline = personalRouteBaseline(
             memberId = memberId,
             existingSchedule = existingSchedule,
@@ -306,7 +281,7 @@ class ScheduleService(
         )
 
         val routeNormalizedDto = normalizeRouteSetupDto(
-            actorRouteSafeDto.copy(id = scheduleId),
+            destinationSafeDto.copy(id = scheduleId),
             existingSchedule = existingSchedule,
             personalBaseline = actorPersonalBaseline,
         )
@@ -329,8 +304,7 @@ class ScheduleService(
             emptyList()
         }
 
-        val canWriteCanonicalPersonalRoute = existingSchedule.memberId == memberId &&
-            (actorAccess == null || actorAccess.canManageAudience || actorAccess.travelEnabled)
+        val canWriteCanonicalPersonalRoute = existingSchedule.memberId == memberId
         val canonicalDto = if (canWriteCanonicalPersonalRoute) {
             normalizedDto
         } else {
@@ -484,7 +458,7 @@ class ScheduleService(
                 ?: throw BusinessException(ErrorCode.SCHEDULE_NOT_FOUND)
         }
         val access = scheduleAccessPolicy?.resolve(memberId, entity)
-        if (access != null && (!access.canView || !access.travelEnabled)) {
+        if (access != null && (!access.canView || !access.personalTravelEnabled)) {
             throw BusinessException(ErrorCode.FORBIDDEN, "이 일정의 이동 기능을 사용할 권한이 없습니다.")
         }
         if (access == null && entity.memberId != memberId) {
@@ -493,7 +467,7 @@ class ScheduleService(
         // The canonical route is the original author's legacy personal plan. A resource owner can
         // own editor-authored shared content without owning that private route; their departure is
         // already persisted in ScheduleDepartureStatus and their own travel plan above the service.
-        if (entity.memberId != memberId) return resourceAwareDto(memberId, entity)
+        if (entity.memberId != memberId) return getScheduleDetail(memberId, scheduleId)
         val affectedMemberIds = cacheAudience(entity) + memberId
         // 출발 완료는 알림 액션에서 중복 호출될 수 있으므로 최초 완료 시각을 보존한다.
         // 경로 정보는 남겨 두고 해당 일정의 남은 실시간 알림만 비활성화한다.
@@ -770,6 +744,8 @@ class ScheduleService(
                 sharePermission = access?.effectivePermission.takeIf { received },
                 shareContentMode = access?.effectiveContentMode.takeIf { received },
                 travelCollaborationEnabled = access?.travelEnabled,
+                personalTravelEnabled = access?.personalTravelEnabled,
+                canMoveSchedule = access?.canMoveSchedule,
                 canViewAllTravelPlans = access?.canViewAllTravelPlans,
                 category = if (received) {
                     personalized.category.copy(
@@ -859,6 +835,8 @@ class ScheduleService(
             sharePermission = access.effectivePermission.takeIf { received },
             shareContentMode = access.effectiveContentMode.takeIf { received },
             travelCollaborationEnabled = access.travelEnabled,
+            personalTravelEnabled = access.personalTravelEnabled,
+            canMoveSchedule = access.canMoveSchedule,
             canViewAllTravelPlans = access.canViewAllTravelPlans,
             category = base.category.copy(
                 shared = access.categoryPermission != null || access.calendarRole != null,
@@ -970,7 +948,7 @@ class ScheduleService(
             memberId,
             ScheduleCalendarMemberStatus.ACTIVE,
         )
-        val calendarWritable = membership?.role in setOf(ScheduleCalendarRole.OWNER, ScheduleCalendarRole.EDITOR)
+        val calendarWritable = membership?.role in setOf(ScheduleCalendarRole.OWNER, ScheduleCalendarRole.CO_OWNER, ScheduleCalendarRole.EDITOR)
         if (!calendarWritable) {
             val categoryId = scheduleDto.category.id?.toLongOrNull()
                 ?: throw BusinessException(ErrorCode.INVALID_INPUT, "일정을 저장할 카테고리를 선택해 주세요.")
@@ -1045,7 +1023,7 @@ class ScheduleService(
                     memberId,
                     ScheduleCalendarMemberStatus.ACTIVE,
                 )
-                ?.role in setOf(ScheduleCalendarRole.OWNER, ScheduleCalendarRole.EDITOR)
+                ?.role in setOf(ScheduleCalendarRole.OWNER, ScheduleCalendarRole.CO_OWNER, ScheduleCalendarRole.EDITOR)
         } == true
         val writable = calendarWritable || category.memberId == memberId || shares
             .findByCategoryIdAndTargetMemberId(categoryId, memberId)
@@ -1160,6 +1138,9 @@ class ScheduleService(
     ): ScheduleDto {
         val canonical = existingSchedule.toDto(objectMapper)
         return requested.copy(
+            // 편집자가 보낸 “내 출발지 → 도착지”를 공용 장소에 남기지 않는다.
+            locationName = requested.destination?.name ?: requested.destination?.address
+                ?: requested.locationName?.takeIf { requested.origin == null },
             travelMinutes = canonical.travelMinutes,
             departAt = canonical.departAt,
             departedAt = canonical.departedAt,
@@ -1189,20 +1170,6 @@ class ScheduleService(
             notificationIntervalMinutes = actor.notificationIntervalMinutes,
             alertMode = actor.alertMode,
         )
-
-    private fun clearPersonalRoute(scheduleDto: ScheduleDto): ScheduleDto = scheduleDto.copy(
-        travelMinutes = null,
-        departAt = null,
-        departedAt = null,
-        travelMode = null,
-        origin = null,
-        routeSetupRequired = true,
-        route = null,
-        notificationEnabled = false,
-        notificationLeadMinutes = null,
-        notificationIntervalMinutes = null,
-        alertMode = ScheduleAlertMode.STANDARD,
-    )
 
     private fun personalRouteBaseline(
         memberId: Long,
@@ -1513,6 +1480,7 @@ class ScheduleService(
             ScheduleImportProvider.APPLE_DEVICE -> "Apple 캘린더에서 가져온 일정"
             ScheduleImportProvider.ANDROID_DEVICE -> "Android 캘린더에서 가져온 일정"
             ScheduleImportProvider.GOOGLE -> "Google Calendar에서 가져온 일정"
+            ScheduleImportProvider.KORAIL_SHARE -> return null // 기존 캘린더 메모로 중복을 판별하지 않는다.
         }
         val marker = "$sourceLine\n\n원본 캘린더: "
         val markerIndex = normalizedNotes.lastIndexOf(marker)

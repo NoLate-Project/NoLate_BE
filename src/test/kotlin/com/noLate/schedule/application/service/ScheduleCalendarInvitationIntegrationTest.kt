@@ -202,6 +202,23 @@ class ScheduleCalendarInvitationIntegrationTest @Autowired constructor(
         assertEquals(ErrorCode.SCHEDULE_SHARE_INVITATION_NOT_FOUND, error.errorCode)
     }
 
+    @Test
+    fun `co-owner invites a regular member using the calendar owner as the link authority`() {
+        val owner = member("owner")
+        val manager = member("manager")
+        val target = member("target")
+        val calendar = calendarService.createCalendar(owner.id!!, "팀", "#246BFE",
+            ScheduleShareContentMode.SCHEDULE_ONLY, owner.sessionGeneration)
+        calendarService.addMember(owner.id!!, calendar.id, manager.email, null, ScheduleCalendarRole.CO_OWNER,
+            owner.id!!, owner.sessionGeneration)
+        val invite = shareService.createCalendarInvitation(manager.id!!, calendar.id, ScheduleSharePermission.EDITOR,
+            24, 1, manager.sessionGeneration)
+        assertEquals(1, shareService.getCalendarInvitations(manager.id!!, calendar.id).size)
+        val accepted = shareService.acceptInvitation(target.id!!, invite.token, target.sessionGeneration)
+        assertEquals(ScheduleCalendarRole.EDITOR, accepted.calendarMembership?.role)
+        assertEquals(owner.id, calendarService.getCalendar(target.id!!, calendar.id).ownerMemberId)
+    }
+
     private fun member(label: String): Member = memberRepository.saveAndFlush(
         Member(
             name = label,

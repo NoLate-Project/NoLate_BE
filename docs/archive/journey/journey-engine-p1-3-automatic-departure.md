@@ -1,5 +1,7 @@
 # P1-3 자동 출발 서버 계약 및 격리 검증
 
+> **과거 기록 · 2026-12-08 보관.** 아래 상태·실행 지침은 작성 당시 기준이다. 현재 개발 범위와 문서 우선순위는 [문서 안내](../../README.md)에서 확인한다.
+
 작성일: 2026-10-04. 상태: 서버 계약·로컬 테스트 구현, 운영 비활성.
 
 ## 범위와 안전 경계
@@ -109,7 +111,7 @@ STOPPED 상태를 되살리거나 출발 효과를 반복하지 않는다. 현�
 경로 JSON, 위치 좌표, 위치 이력, 푸시 토큰은 저장하지 않는다. 보존 만료는 준비 유효시간 종료 후 7일이며
 시간당 정리한다. 계정 탈퇴 때 해당 회원 및 소유 일정의 준비/receipt를 함께 제거한다.
 
-마이그레이션: [2026-10-04-automatic-journey-preparations.sql](migrations/2026-10-04-automatic-journey-preparations.sql).
+마이그레이션: [2026-10-04-automatic-journey-preparations.sql](../../schedule/migrations/2026-10-04-automatic-journey-preparations.sql).
 신규 schema marker는 `2026-10-04-automatic-journey-preparations-v1`이다. runtime flag가 꺼져 있어도 entity를
 배포하려면 스키마가 먼저 필요하다. 기존 migration이나 기존 데이터는 변경/백필하지 않는다.
 이번 작업에서는 운영 DB나 기존 사용자 DB에 migration을 실행하지 않았다.
@@ -179,7 +181,7 @@ node scripts/qa/automatic-journey-harness-smoke.mjs --reset-isolated-fixture
 프로세스 재실행·명시 복구, 2분 넘은 사건 수신, commit 후 503/자동 재시도 ACK를 확인했다.
 departure/activation/cancel counter는 각각 1을 유지했고 stop 뒤 새 위치 입력으로 부활하지 않았다.
 최초 E2E에서 발견한 120초 cutoff 불일치는 600초 세션 범위로 수정 후 재시험했다.
-UI 증거와 테스트 대역의 한계는 [FE P1-3 검증 기록](../../../NoLate_FE/docs/journey-engine-p1-3-validation.md)을 따른다.
+UI 증거와 테스트 대역의 한계는 [FE P1-3 검증 기록](../../../../NoLate_FE/docs/archive/journey/journey-engine-p1-3-validation.md)을 따른다.
 
 ## P2-3b2b2a 인증 transport 회귀 (2026-10-05)
 
