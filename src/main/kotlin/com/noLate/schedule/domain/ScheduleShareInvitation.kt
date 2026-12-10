@@ -45,6 +45,15 @@ data class ScheduleShareInvitationDto(
     val acceptedAt: String? = null,
 )
 
+/** Link holders see the owner and the grant, never the resource contents or other recipients. */
+data class ScheduleShareInvitationPreviewDto(
+    val ownerName: String?,
+    val resourceType: ScheduleShareResourceType,
+    val permission: ScheduleSharePermission,
+    val contentMode: ScheduleShareContentMode,
+    val recipientHint: String,
+)
+
 data class ScheduleShareInvitationAcceptDto(
     val invitation: ScheduleShareInvitationDto,
     val share: ScheduleShareDto,

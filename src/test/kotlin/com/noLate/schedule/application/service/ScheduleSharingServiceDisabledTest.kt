@@ -145,6 +145,7 @@ class ScheduleSharingServiceDisabledTest {
                     presentedSessionGeneration = 0L,
                 )
             },
+            { shareService.previewInvitation(2L, "retained-token", 0L) },
             { shareService.acceptInvitation(2L, "retained-token", 0L) },
             { shareService.getCalendarInvitations(1L, 30L) },
             {

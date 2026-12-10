@@ -119,6 +119,32 @@ class ScheduleShareInvitationServiceUnitTest {
     }
 
     @Test
+    fun `preview masks recipient and withholds owner email without consuming an invitation`() {
+        val invitation = ScheduleShareInvitation(
+            id = 70L, resourceType = ScheduleShareResourceType.SCHEDULE, resourceId = 10L,
+            ownerMemberId = 1L, permission = ScheduleSharePermission.EDITOR,
+            tokenHash = ShareInvitationTokenHasher.hash("plain-token"),
+            expiresAt = Instant.parse("2026-07-12T00:00:00Z"), maxAcceptCount = 1,
+        )
+        whenever(memberRepository.findByIdAndDeletedFalse(2L))
+            .thenReturn(Member(id = 2L, name = "Target", password = "Password1!", email = "target@example.com"))
+        whenever(memberRepository.findByIdAndDeletedFalse(1L))
+            .thenReturn(Member(id = 1L, name = "private@example.com", password = "Password1!", email = "private@example.com"))
+        whenever(invitationRepository.findByTokenHashAndDeletedFalse(invitation.tokenHash)).thenReturn(invitation)
+        whenever(scheduleRepository.findById(10L)).thenReturn(Optional.of(schedule(10L, 1L)))
+        val preview = service.previewInvitation(2L, "plain-token", 0L)
+        assertEquals("t***@example.com", preview.recipientHint)
+        assertEquals(null, preview.ownerName)
+        assertEquals(ScheduleSharePermission.EDITOR, preview.permission)
+        assertEquals(0, invitation.acceptedCount)
+        verify(invitationRepository, never()).saveAndFlush(any<ScheduleShareInvitation>())
+        verify(scheduleShareRepository, never()).saveAndFlush(any<ScheduleShare>())
+        invitation.revoke()
+        assertThrows<BusinessException> { service.previewInvitation(2L, "plain-token", 0L) }
+        assertThrows<BusinessException> { service.previewInvitation(2L, "plain-token", 1L) }
+    }
+
+    @Test
     fun `acceptInvitation creates schedule share for current member and marks invitation accepted`() {
         val invitation = ScheduleShareInvitation(
             id = 70L,

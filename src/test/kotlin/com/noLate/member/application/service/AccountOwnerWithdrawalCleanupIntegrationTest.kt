@@ -527,7 +527,7 @@ class AccountOwnerWithdrawalCleanupIntegrationTest @Autowired constructor(
             cleanupService.withdraw(owner)
         }
 
-        assertEquals(ErrorCode.INVALID_STATE, failure.errorCode)
+        assertEquals(ErrorCode.WITHDRAWAL_ACTIVE_CALENDAR_OWNER, failure.errorCode)
         assertFalse(memberRepository.findById(ownerId).orElseThrow().deleted)
         assertEquals(
             ScheduleCalendarStatus.ACTIVE,
@@ -903,7 +903,7 @@ class AccountOwnerWithdrawalCleanupIntegrationTest @Autowired constructor(
             creation.get(10, TimeUnit.SECONDS)
             val failure = withdrawal.get(10, TimeUnit.SECONDS)
             assertTrue(failure is BusinessException, failure?.stackTraceToString())
-            assertEquals(ErrorCode.INVALID_STATE, (failure as BusinessException).errorCode)
+            assertEquals(ErrorCode.WITHDRAWAL_ACTIVE_CALENDAR_OWNER, (failure as BusinessException).errorCode)
             assertFalse(memberRepository.findById(ownerId).orElseThrow().deleted)
             assertEquals(
                 ScheduleCalendarStatus.ACTIVE,

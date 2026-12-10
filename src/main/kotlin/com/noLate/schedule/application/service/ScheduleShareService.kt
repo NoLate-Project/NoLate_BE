@@ -18,6 +18,7 @@ import com.noLate.schedule.domain.ScheduleShareInboxDto
 import com.noLate.schedule.domain.ScheduleShareInboxItemDto
 import com.noLate.schedule.domain.ScheduleShareInvitation
 import com.noLate.schedule.domain.ScheduleShareInvitationAcceptance
+import com.noLate.schedule.domain.ScheduleShareInvitationPreviewDto
 import com.noLate.schedule.domain.ScheduleShareInvitationAcceptDto
 import com.noLate.schedule.domain.ScheduleShareInvitationDto
 import com.noLate.schedule.domain.ScheduleShareInvitationStatus
@@ -110,9 +111,20 @@ class ScheduleShareService(
             emptyMap()
         }
 
+        val ownerIds = buildSet {
+            scheduleShares.mapTo(this) { it.ownerMemberId }
+            categoryShares.mapTo(this) { it.ownerMemberId }
+            calendarMemberships.mapNotNullTo(this) { calendarOwnersById[it.calendarId] }
+        }
+        val owners = ownerIds.associateWith { id ->
+            memberRepository.findByIdAndDeletedFalse(id)?.let { owner ->
+                InboxOwner(displayValue(owner.name), displayValue(owner.email))
+            }
+        }
         val receivedShares = buildList {
             scheduleShares.forEach { share ->
                 val resource = scheduleResources[share.scheduleId]
+                val owner = owners[share.ownerMemberId]
                 add(
                     ScheduleShareInboxItemDto(
                         shareId = requireNotNull(share.id).toString(),
@@ -121,7 +133,8 @@ class ScheduleShareService(
                         title = resource?.title ?: "삭제된 일정",
                         color = resource?.color,
                         ownerMemberId = share.ownerMemberId,
-                        ownerEmail = memberRepository.findByIdAndDeletedFalse(share.ownerMemberId)?.email,
+                        ownerName = owner?.name,
+                        ownerEmail = owner?.email,
                         permission = share.permission,
                         contentMode = share.contentMode,
                         sharedAt = (share.createDt ?: share.createdAt)?.toString(),
@@ -130,6 +143,7 @@ class ScheduleShareService(
             }
             categoryShares.forEach { share ->
                 val resource = categoryResources[share.categoryId]
+                val owner = owners[share.ownerMemberId]
                 add(
                     ScheduleShareInboxItemDto(
                         shareId = requireNotNull(share.id).toString(),
@@ -138,7 +152,8 @@ class ScheduleShareService(
                         title = resource?.title ?: "삭제된 카테고리",
                         color = resource?.color,
                         ownerMemberId = share.ownerMemberId,
-                        ownerEmail = memberRepository.findByIdAndDeletedFalse(share.ownerMemberId)?.email,
+                        ownerName = owner?.name,
+                        ownerEmail = owner?.email,
                         permission = share.permission,
                         contentMode = ScheduleShareContentMode.SCHEDULE_AND_TRAVEL,
                         sharedAt = (share.createDt ?: share.createdAt)?.toString(),
@@ -149,6 +164,7 @@ class ScheduleShareService(
                 val resource = calendarResources[membership.calendarId] ?: return@forEach
                 val calendar = calendarRepository?.findById(membership.calendarId)?.orElse(null)
                     ?: return@forEach
+                val owner = owners[calendar.ownerMemberId]
                 add(
                     ScheduleShareInboxItemDto(
                         shareId = requireNotNull(membership.id).toString(),
@@ -157,8 +173,10 @@ class ScheduleShareService(
                         title = resource.title,
                         color = resource.color,
                         ownerMemberId = calendar.ownerMemberId,
-                        ownerEmail = memberRepository.findByIdAndDeletedFalse(calendar.ownerMemberId)?.email,
+                        ownerName = owner?.name,
+                        ownerEmail = owner?.email,
                         permission = membership.role.toSharePermission(),
+                        calendarRole = membership.role,
                         contentMode = calendar.defaultContentMode,
                         sharedAt = (membership.createDt ?: membership.createdAt)?.toString(),
                     )
@@ -748,6 +766,52 @@ class ScheduleShareService(
         invitation.ownerMemberId = resourceOwnerId
         invitation.revoke()
         invitationRepository.saveAndFlush(invitation)
+    }
+
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    fun previewInvitation(
+        currentMemberId: Long,
+        token: String?,
+        presentedSessionGeneration: Long,
+    ): ScheduleShareInvitationPreviewDto {
+        sharingAvailabilityPolicy.requireEnabled()
+        val recipient = memberRepository.findByIdAndDeletedFalse(currentMemberId)
+            ?.takeIf { it.sessionGeneration == presentedSessionGeneration }
+            ?: throw BusinessException(ErrorCode.INVALID_TOKEN)
+        val invitation = invitationRepository.findByTokenHashAndDeletedFalse(hashInvitationToken(normalizeToken(token)))
+            ?: throw BusinessException(ErrorCode.SCHEDULE_SHARE_INVITATION_NOT_FOUND)
+        val ownerId = invitation.ownerMemberId
+        rejectSelfShare(ownerId, currentMemberId)
+        sharingBlockPolicy?.requireInteractionAllowed(ownerId, currentMemberId)
+        // A previous recipient can reopen their link even when the last slot has been used.
+        val previous = invitationAcceptanceRepository.findByInvitationIdAndMemberId(requireNotNull(invitation.id), currentMemberId)
+        if (previous == null) validateInvitationAcceptable(invitation)
+        val scope = when (invitation.resourceType) {
+            ScheduleShareResourceType.CALENDAR -> requireCalendarRepository()
+                .findByIdAndStatusAndDeletedFalse(invitation.resourceId)
+                ?.takeIf { it.ownerMemberId == ownerId }?.defaultContentMode
+                ?: throw BusinessException(ErrorCode.SCHEDULE_SHARE_INVITATION_NOT_FOUND)
+            ScheduleShareResourceType.SCHEDULE -> {
+                requireScheduleShareManager(invitation.resourceId, ownerId)
+                invitation.contentMode
+            }
+            ScheduleShareResourceType.CATEGORY -> {
+                requireCategoryShareManager(invitation.resourceId, ownerId)
+                invitation.contentMode
+            }
+        }
+        val owner = memberRepository.findByIdAndDeletedFalse(ownerId)
+            ?: throw BusinessException(ErrorCode.SCHEDULE_SHARE_INVITATION_NOT_FOUND)
+        val email = displayValue(recipient.email)?.takeIf { '@' in it }
+        val hint = email?.let { it.take(1) + "***@" + it.substringAfterLast('@') }
+            ?: "NoLate ID ••" + currentMemberId.toString().takeLast(3)
+        return ScheduleShareInvitationPreviewDto(
+            ownerName = displayValue(owner.name)?.takeUnless { '@' in it },
+            resourceType = invitation.resourceType,
+            permission = normalizeInvitationPermissionForAcceptance(invitation.permission),
+            contentMode = scope,
+            recipientHint = hint,
+        )
     }
 
     /**
@@ -1526,6 +1590,12 @@ class ScheduleShareService(
             ErrorCode.INVALID_INPUT,
             "OWNER 권한은 소유권 이전으로만 부여할 수 있습니다.",
         )
+    }
+
+    private data class InboxOwner(val name: String?, val email: String?)
+
+    private fun displayValue(value: String?): String? = value?.trim()?.takeUnless {
+        it.isEmpty() || it.endsWith("@social.local", ignoreCase = true)
     }
 
     private fun ScheduleCalendarRole.toSharePermission(): ScheduleSharePermission = when (this) {

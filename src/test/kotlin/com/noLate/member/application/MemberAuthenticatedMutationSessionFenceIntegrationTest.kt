@@ -224,7 +224,7 @@ class MemberAuthenticatedMutationSessionFenceIntegrationTest @Autowired construc
             )
         }.exceptionOrNull()
 
-        assertBusinessError(rejected, ErrorCode.INVALID_STATE)
+        assertBusinessError(rejected, ErrorCode.WITHDRAWAL_ACTIVE_CALENDAR_OWNER)
         assertFalse(memberRepository.findById(owner.memberId).orElseThrow().deleted)
         assertEquals(
             ScheduleCalendarStatus.ACTIVE,
@@ -401,7 +401,7 @@ class MemberAuthenticatedMutationSessionFenceIntegrationTest @Autowired construc
 
         assertNull(archiveFailure, archiveFailure?.stackTraceToString())
         if (withdrawalFailure != null) {
-            assertBusinessError(withdrawalFailure, ErrorCode.INVALID_STATE)
+            assertBusinessError(withdrawalFailure, ErrorCode.WITHDRAWAL_ACTIVE_CALENDAR_OWNER)
         }
         assertEquals(
             ScheduleCalendarStatus.ARCHIVED,
@@ -455,7 +455,7 @@ class MemberAuthenticatedMutationSessionFenceIntegrationTest @Autowired construc
 
         assertNull(transferFailure, transferFailure?.stackTraceToString())
         if (withdrawalFailure != null) {
-            assertBusinessError(withdrawalFailure, ErrorCode.INVALID_STATE)
+            assertBusinessError(withdrawalFailure, ErrorCode.WITHDRAWAL_ACTIVE_CALENDAR_OWNER)
         }
         val persistedCalendar = calendarRepository.findById(calendar.id).orElseThrow()
         assertEquals(successor.memberId, persistedCalendar.ownerMemberId)

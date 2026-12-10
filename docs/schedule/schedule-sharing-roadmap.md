@@ -216,6 +216,13 @@ POST /api/schedule-calendars/{calendarId}/invitations
 - BE 전체 413개 테스트 실패 0개, FE 메타데이터 계약 6개 테스트와 TypeScript 검사 통과
 - 실제 Redis에서 첫 메타데이터 요청 `MISS/STORE`, 같은 범위와 다음 월 재조회 `HIT`, warm 회원·메타데이터 SQL 0건 확인
 
+2026-12-09 공유 일정 수정과 출발 알림 검증 기록
+
+- 운영 DB에는 일정 단독 고유 키와 일정·회원 복합 고유 키가 모두 남아 있었다. 이 상태에서는 같은 일정에 두 번째 회원의 출발 알림을 저장할 때 MySQL 1062가 발생한다. 기존 7월 SQL의 마지막 검증은 복합 키에서 열마다 한 행씩 반환하는 `information_schema.statistics`를 단순 집계하므로 1건 기준으로 판단할 수 없다.
+- [보정 SQL](migrations/2026-12-09-member-push-job-uniqueness.sql)은 열 순서와 고유성까지 확인해 대체 키가 있을 때만 예전 키를 제거한다. 테이블 백업 후 한 세션에서 실행하고 마지막 결과 `member_push_key_ready = 1`을 확인한다. 0이면 인덱스 정의를 먼저 조사한다.
+- 운영에서 백업을 검증하고 예전 키만 제거했다. 적용 전후 57건의 작업 ID와 일정·회원 연결이 일치했다. 앱 컨테이너는 유지했고 상태 검사 세 곳은 모두 HTTP 200이었다. 운영 사용자 일정에 시험 데이터를 쓰지 않았다.
+- 로컬 MySQL의 `SchedulePushJobMemberKeyMySqlTest`에서 대체 키가 없을 때의 보호 동작, 두 키가 공존할 때의 실패, 보정 반복 실행, 다른 회원 저장과 동일 회원 중복 차단을 확인했다.
+
 ## Product Principles
 
 - 링크는 접근 권한 자체가 아니라 권한을 받을 계정으로 이어지는 초대장이다.

@@ -86,6 +86,9 @@ data class ScheduleShareInboxItemDto(
     val permission: ScheduleSharePermission,
     val contentMode: ScheduleShareContentMode = ScheduleShareContentMode.SCHEDULE_AND_TRAVEL,
     val sharedAt: String? = null,
+    val ownerName: String? = null,
+    // 구버전의 permission은 그대로 유지하고 캘린더의 실제 역할은 별도로 전달한다.
+    val calendarRole: ScheduleCalendarRole? = null,
 )
 
 data class ScheduleShareOutboxItemDto(

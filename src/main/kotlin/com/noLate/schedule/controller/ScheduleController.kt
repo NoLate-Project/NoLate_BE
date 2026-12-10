@@ -25,6 +25,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
@@ -141,6 +142,20 @@ class ScheduleController(
             presentedSessionGeneration = requireSessionGeneration(authenticated),
         )
         return ApiResponse.success(result)
+    }
+
+    @Operation(summary = "일정의 캘린더와 카테고리 변경")
+    @PatchMapping("/{scheduleId}/assignment")
+    fun updateAssignment(
+        @AuthenticationPrincipal principal: MemberPrincipal?,
+        @PathVariable scheduleId: Long,
+        @RequestBody request: ScheduleAssignmentRequest,
+    ): ApiResponse<ScheduleDto> {
+        val actor = requirePrincipal(principal)
+        return ApiResponse.success(scheduleUseCase.updateAssignment(
+            actor.id, scheduleId, request.calendarId, request.categoryId,
+            request.previousCalendarId, request.previousCategoryId, requireSessionGeneration(actor),
+        ))
     }
 
     /**
@@ -542,3 +557,11 @@ data class UpdateScheduleRequest(
             alertMode = alertMode,
         )
 }
+
+/** null calendarId means the personal calendar. Compare the source before moving a shared event. */
+data class ScheduleAssignmentRequest(
+    val calendarId: Long?,
+    val categoryId: String,
+    val previousCalendarId: Long?,
+    val previousCategoryId: String?,
+)

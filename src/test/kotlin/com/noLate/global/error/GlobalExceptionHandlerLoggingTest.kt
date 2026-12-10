@@ -10,8 +10,12 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.mock.web.MockHttpServletRequest
+import org.springframework.web.servlet.HandlerMapping
 
 class GlobalExceptionHandlerLoggingTest {
     private val handler = GlobalExceptionHandler()
@@ -33,6 +37,20 @@ class GlobalExceptionHandlerLoggingTest {
         appender.stop()
     }
 
+    @ParameterizedTest
+    @CsvSource("PUT, /api/schedules/{scheduleId}", "PATCH, /api/schedules/{scheduleId}/assignment")
+    fun `schedule updates do not report a duplicate account or expose SQL details`(method: String, template: String) {
+        val request = MockHttpServletRequest(method, template.replace("{scheduleId}", "42")).apply {
+            setAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE, template)
+        }
+        val response = handler.handleDataIntegrityViolation(DataIntegrityViolationException("sensitive SQL"), request)
+
+        assertEquals(409, response.statusCode.value())
+        assertEquals(ErrorCode.SCHEDULE_SAVE_CONFLICT.code, response.body?.errorCode)
+        assertEquals(ErrorCode.SCHEDULE_SAVE_CONFLICT.message, response.body?.errorMessage)
+        assertFalse(appender.list.single().formattedMessage.contains("sensitive SQL"))
+    }
+
     @Test
     fun `constraint handler does not log raw driver detail or throwable`() {
         val secret = "raw-push-token-from-driver"
@@ -41,7 +59,8 @@ class GlobalExceptionHandlerLoggingTest {
             IllegalStateException("deviceId=private-installation"),
         )
 
-        handler.handleDataIntegrityViolation(exception)
+        val response = handler.handleDataIntegrityViolation(exception, MockHttpServletRequest("POST", "/api/auth/signup"))
+        assertEquals(ErrorCode.DUPLICATE_MEMBER.code, response.body?.errorCode)
 
         val event = appender.list.single()
         assertFalse(event.formattedMessage.contains(secret))

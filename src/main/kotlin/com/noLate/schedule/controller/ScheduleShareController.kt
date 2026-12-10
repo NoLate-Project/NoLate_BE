@@ -8,6 +8,7 @@ import com.noLate.schedule.application.service.ScheduleShareService
 import com.noLate.schedule.domain.ScheduleShareDto
 import com.noLate.schedule.domain.ScheduleShareContentMode
 import com.noLate.schedule.domain.ScheduleShareInboxDto
+import com.noLate.schedule.domain.ScheduleShareInvitationPreviewDto
 import com.noLate.schedule.domain.ScheduleShareInvitationAcceptDto
 import com.noLate.schedule.domain.ScheduleShareInvitationDto
 import com.noLate.schedule.domain.ScheduleShareOutboxDto
@@ -325,6 +326,18 @@ class ScheduleCategoryShareController(
 class ShareInvitationController(
     private val scheduleShareService: ScheduleShareService,
 ) {
+    @Operation(summary = "공유 초대 권한 미리보기")
+    @GetMapping("/{token}/preview")
+    fun previewInvitation(
+        @AuthenticationPrincipal principal: MemberPrincipal?,
+        @PathVariable token: String,
+    ): ApiResponse<ScheduleShareInvitationPreviewDto> {
+        val authenticated = requireSharePrincipal(principal)
+        return ApiResponse.success(
+            scheduleShareService.previewInvitation(authenticated.id, token, requireShareSessionGeneration(authenticated))
+        )
+    }
+
     @Operation(summary = "공유 초대 링크 수락")
     @PostMapping("/{token}/accept")
     fun acceptInvitation(

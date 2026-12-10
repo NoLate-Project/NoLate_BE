@@ -473,6 +473,16 @@ class ScheduleShareServiceUnitTest {
             result.receivedShares.map { it.resourceType }.toSet(),
         )
         assertEquals("owner@example.com", result.receivedShares.first().ownerEmail)
+        result.receivedShares.forEach { assertEquals("User 101", it.ownerName) }
+        val internalAddress = "kakao_123@social.local"
+        whenever(memberRepository.findByIdAndDeletedFalse(ownerId))
+            .thenReturn(member(id = ownerId, email = internalAddress).apply { name = internalAddress })
+        val social = service.getShareInbox(memberId = targetId)
+        assertEquals(2, social.receivedShares.size)
+        social.receivedShares.forEach {
+            assertEquals(null, it.ownerName)
+            assertEquals(null, it.ownerEmail)
+        }
     }
 
     @Test

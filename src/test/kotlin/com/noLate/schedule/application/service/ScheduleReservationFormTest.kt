@@ -14,6 +14,42 @@ class ScheduleReservationFormTest {
     private val fixture = mapper.readTree(javaClass.getResourceAsStream("/schedule/maeve-reservation.json"))
 
     @Test
+    fun `a negative option answer does not block shared or pasted reservation previews`() {
+        val service = ScheduleHybridParserService(ScheduleTextParserService(), object : ScheduleAiParser {
+            override fun parse(text: String, referenceDate: String): ScheduleAiParseOutcome = error("Unexpected AI fallback")
+        })
+        val form = """
+            ★메인촬영★
+            예약자 성함 : 테스트
+            배우자 성함 : 가상인
+            행사날짜 : 2027년 03월 27일
+            행사시간 : 오후 5시
+            행사지역 : 송도
+            장소명 : 오라카이
+            촬영 종류 : 본식스냅
+            메이크업샵 추가여부 : 아니요
+            폐백or피로연 추가여부 : NO/
+        """.trimIndent()
+        for (type in listOf(ScheduleParseInputType.SHARE_TEXT, ScheduleParseInputType.CONVERSATION)) {
+            for (text in listOf(form, form.replace(": 아니요", "：아니오.").replace("\n", "\r\n"))) {
+                val result = service.parse(text, type, "2026-12-09", 60)
+                assertFalse(result.needsReview, result.warnings.toString())
+                assertEquals("2027-03-27T08:00:00Z", result.startAt)
+                assertEquals("오라카이", result.destination?.name)
+                assertEquals("송도", result.destination?.address)
+                assertEquals(text, result.notes)
+            }
+        }
+
+        val corrected = service.parse(
+            form.replace("오후 5시", "오후 5시 아니 6시"), ScheduleParseInputType.SHARE_TEXT, "2026-12-09", 60,
+        )
+        assertEquals("18:00", corrected.time)
+        assertTrue(corrected.needsReview)
+        assertTrue(corrected.warnings.any { "정정 표현" in it })
+    }
+
+    @Test
     fun `honorific labels split values and both booked services parse without AI`() {
         for (type in listOf(ScheduleParseInputType.SHARE_TEXT, ScheduleParseInputType.CONVERSATION)) {
             var calls = 0

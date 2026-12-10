@@ -3,6 +3,7 @@ package com.noLate.schedule.application.useCase
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.noLate.eta.application.port.TransitJourneyProvider
 import com.noLate.global.error.BusinessException
+import com.noLate.global.error.ErrorCode
 import com.noLate.member.domain.member.LoginType
 import com.noLate.member.domain.member.Member
 import com.noLate.member.infrastructure.MemberRepository
@@ -15,6 +16,7 @@ import com.noLate.schedule.infrastructure.DepartureAlarmSyncStateRepository
 import com.noLate.schedule.infrastructure.ScheduleCategoryRepository
 import com.noLate.schedule.infrastructure.SchedulePushJobRepository
 import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import org.mockito.kotlin.*
@@ -42,6 +44,35 @@ class PrivateCalendarTravelIntegrationTest @Autowired constructor(
 ) {
     @MockBean private lateinit var road: TrafficProviderClient
     @MockBean private lateinit var transit: TransitJourneyProvider
+
+    @Test
+    fun `owner can assign a personal event to a shared calendar and move it back without changing its content`() {
+        val owner = members.saveAndFlush(Member(
+            name = "owner", password = "test", loginType = LoginType.COMMON, email = "assignment-owner@example.com",
+        ))
+        val memberId = requireNotNull(owner.id)
+        val generation = owner.sessionGeneration
+        val calendarId = calendars.createCalendar(
+            memberId, "팀", "#2463DB", ScheduleShareContentMode.SCHEDULE_ONLY, generation,
+        ).id
+        fun category(id: Long?) = categories.saveAndFlush(
+            ScheduleCategory(memberId = memberId, calendarId = id, title = "일정", color = "#2463DB"),
+        ).id.toString()
+        val personal = category(null)
+        val team = category(calendarId)
+        val input = ScheduleDto(title = "약속", notes = "리허설", startAt = Instant.now().plus(7, ChronoUnit.DAYS)
+            .truncatedTo(ChronoUnit.SECONDS).toString(), category = ScheduleCategoryDto(id = personal))
+        val id = requireNotNull(schedules.addSchedule(memberId, input, generation).id)
+        val moved = schedules.updateAssignment(memberId, id, calendarId, team, null, personal, generation)
+        assertEquals(calendarId, moved.calendarId)
+        assertEquals(team, moved.category.id)
+        assertEquals(input.notes, moved.notes)
+        val restored = schedules.updateAssignment(memberId, id, null, personal, calendarId, team, generation)
+        assertNull(restored.calendarId)
+        assertEquals(personal, restored.category.id)
+        assertEquals(input.title, restored.title)
+        assertEquals(input.startAt, restored.startAt)
+    }
 
     @ParameterizedTest
     @EnumSource(ScheduleAlertMode::class, names = ["STANDARD", "ALARM"])
@@ -100,11 +131,37 @@ class PrivateCalendarTravelIntegrationTest @Autowired constructor(
         assertFalse(mapper.writeValueAsString(visible).contains("개인 출발지"))
         assertFalse(mapper.writeValueAsString(schedules.getScheduleDetail(editorId, id)).contains("소유자 출발지"))
         val moved = saved.copy(calendarId = target.id, category = category(target.id))
+        val nextCategory = requireNotNull(moved.category.id)
+        val original = input.category.id
+        fun assign(calendarId: Long?, categoryId: String, previous: String? = original) =
+            schedules.updateAssignment(editorId, id, calendarId, categoryId, source.id, previous, editor.sessionGeneration)
+        assertEquals(ErrorCode.FORBIDDEN, assertThrows(BusinessException::class.java) {
+            assign(target.id, nextCategory)
+        }.errorCode)
         assertThrows(BusinessException::class.java) {
             schedules.updateSchedule(editorId, id, moved, editor.sessionGeneration)
         }
         calendars.updateMember(ownerId, source.id, editorId, ScheduleCalendarRole.CO_OWNER, owner.sessionGeneration)
         assertEquals(true, schedules.getScheduleDetail(editorId, id).canMoveSchedule)
+        assertThrows(BusinessException::class.java) { assign(source.id, nextCategory) }
+        val alternate = categories.saveAndFlush(ScheduleCategory(memberId = ownerId,
+            calendarId = source.id, title = "모임", color = "#16A085")).id.toString()
+        val reassigned = assign(source.id, alternate)
+        assertEquals("모임", reassigned.category.title)
+        assertEquals(ErrorCode.SCHEDULE_SAVE_CONFLICT, assertThrows(BusinessException::class.java) {
+            assign(target.id, nextCategory)
+        }.errorCode)
+        val jobTime = jobs.findByScheduleIdAndMemberId(id, editorId)?.departureAt
+        val movedFromDetail = assign(target.id, nextCategory, alternate)
+        assertEquals(target.id, movedFromDetail.calendarId)
+        assertEquals(nextCategory, movedFromDetail.category.id)
+        assertEquals(saved.startAt, movedFromDetail.startAt)
+        assertEquals(saved.myTravelPlan?.origin, movedFromDetail.myTravelPlan?.origin)
+        assertEquals(saved.myTravelPlan?.alertMode, movedFromDetail.myTravelPlan?.alertMode)
+        assertEquals(true, movedFromDetail.myTravelPlan?.notificationEnabled)
+        assertEquals(jobTime, jobs.findByScheduleIdAndMemberId(id, editorId)?.departureAt)
+        assertEquals(visible.origin, schedules.getScheduleDetail(ownerId, id).origin)
+        schedules.updateAssignment(ownerId, id, source.id, requireNotNull(original), target.id, nextCategory, owner.sessionGeneration)
         assertEquals(target.id, schedules.updateSchedule(editorId, id, moved, editor.sessionGeneration).calendarId)
     }
 }

@@ -26,6 +26,7 @@ enum class ErrorCode(
     SNS_SIGNUP_REQUIRED("M004", "SNS 신규 가입 동의가 필요합니다."),
     CONSENT_REQUIRED("M005", "회원가입 필수 동의가 필요합니다."),
     CONSENT_VERSION_MISMATCH("M006", "최신 약관 확인이 필요합니다."),
+    WITHDRAWAL_ACTIVE_CALENDAR_OWNER("M010", "소유한 공유 캘린더의 소유권을 이전하거나 캘린더를 보관한 뒤 탈퇴할 수 있습니다."),
     ACCOUNT_LINK_REQUIRED("M007", "같은 이메일의 기존 계정이 있습니다. 기존 로그인 방식으로 로그인해 주세요."),
 
     // Token 영역
@@ -50,6 +51,7 @@ enum class ErrorCode(
     SHARING_REPORT_RATE_LIMITED("S013", "신고 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."),
     SHARING_REPORT_NOT_FOUND("S014", "신고 내역이 존재하지 않습니다."),
     SHARING_MUTATION_RATE_LIMITED("S015", "공유 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."),
+    SCHEDULE_SAVE_CONFLICT("S016", "저장된 일정 정보와 충돌했어요. 일정을 다시 열어 확인해 주세요."),
 
     // Favorite Place 영역
     FAVORITE_PLACE_CATEGORY_NOT_FOUND("F001", "즐겨찾기 장소 카테고리가 존재하지 않습니다."),

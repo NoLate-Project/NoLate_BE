@@ -13,6 +13,14 @@ class ScheduleControllerRequestTest {
     private val objectMapper = jacksonObjectMapper()
 
     @Test
+    fun `quick assignment keeps personal calendar null and category IDs as strings`() {
+        val request = objectMapper.readValue<ScheduleAssignmentRequest>(
+            """{"calendarId":null,"categoryId":"7","previousCalendarId":51,"previousCategoryId":"72"}""",
+        )
+        assertEquals(ScheduleAssignmentRequest(null, "7", 51L, "72"), request)
+    }
+
+    @Test
     fun `deserializes voice transcript parse request`() {
         // 컨트롤러 메서드가 호출되기 전에 Spring의 HTTP message converter가 요청 JSON을 DTO로 바꾼다.
         // 따라서 실제 앱이 보내는 inputType 문자열을 그대로 사용해, enum 계약 불일치로 400 응답이

@@ -33,6 +33,9 @@ import com.noLate.schedule.domain.ScheduleShareResourceType
 import com.noLate.schedule.domain.ScheduleType
 import com.noLate.schedule.domain.ScheduleTravelMode
 import com.noLate.schedule.application.service.policy.ScheduleNotificationPolicy
+import jakarta.persistence.EntityManager
+import jakarta.persistence.LockModeType
+import jakarta.persistence.PersistenceContext
 import jakarta.transaction.Transactional
 import org.springframework.data.domain.PageRequest
 import org.springframework.context.ApplicationEventPublisher
@@ -68,6 +71,7 @@ class ScheduleService(
     transactionManager: PlatformTransactionManager? = null,
     private val departureAlarmEstimate: DepartureAlarmEstimate? = null,
 ) {
+    @PersistenceContext private lateinit var entityManager: EntityManager
     private val seoulZone: ZoneId = ZoneId.of("Asia/Seoul")
     private val calendarReadTransaction = transactionManager?.let { manager ->
         TransactionTemplate(manager).apply {
@@ -294,6 +298,64 @@ class ScheduleService(
         ).let { departureAlarmEstimate?.prepare(memberId, it, actorPersonalBaseline ?: existingSchedule.toDto(objectMapper)) ?: it }
             .withGuardedDeparture()
 
+        val canWriteCanonicalPersonalRoute = existingSchedule.memberId == memberId
+        val canonicalDto = if (canWriteCanonicalPersonalRoute) {
+            normalizedDto
+        } else {
+            preserveCanonicalPersonalRoute(normalizedDto, existingSchedule)
+        }
+        val savedEntity = saveEdit(existingSchedule, changesAudienceScope, previousAudience) {
+            applyDto(existingSchedule, canonicalDto)
+        }
+
+        // Mutation 후 owner mirror와 push job은 반드시 영속 route 원본으로 동기화한다.
+        // 요청자별 travel plan 개인화는 UseCase가 owner 동기화 뒤 조회 응답에서 적용한다.
+        val resourceAware = resourceAwareDto(memberId, savedEntity)
+        return if (canWriteCanonicalPersonalRoute) {
+            resourceAware
+        } else {
+            overlayActorPersonalRoute(resourceAware, normalizedDto)
+        }
+    }
+
+    /** Only the two assignment fields are writable here. Never copy a personalized read model into the route. */
+    @Transactional
+    fun updateAssignment(
+        memberId: Long,
+        scheduleId: Long,
+        target: ScheduleDto,
+        previousCalendarId: Long?,
+        previousCategoryId: String?,
+    ) {
+        val schedule = findEditableActive(memberId, scheduleId)
+        // The preflight can have loaded the entity before the member and schedule locks were acquired.
+        entityManager.refresh(schedule, LockModeType.PESSIMISTIC_WRITE)
+        if (schedule.deleted) throw BusinessException(ErrorCode.SCHEDULE_NOT_FOUND)
+        val access = scheduleAccessPolicy?.resolve(memberId, schedule)
+        if (access?.canMoveSchedule != true && access?.canManageAudience != true) {
+            throw BusinessException(ErrorCode.FORBIDDEN, "이 일정을 옮길 권한이 없어요.")
+        }
+        val categoryId = schedule.categoryId?.toString() ?: schedule.categorySnapshot?.categoryId
+        if (schedule.calendarId != previousCalendarId || categoryId != previousCategoryId) {
+            throw BusinessException(ErrorCode.SCHEDULE_SAVE_CONFLICT)
+        }
+        if (target.calendarId == schedule.calendarId && target.category.id == categoryId) return
+        val previousAudience = cacheAudience(schedule)
+        val authorized = withAuthorizedCalendar(memberId, target, schedule.calendarId)
+        val category = withAuthorizedCategory(memberId, authorized, schedule).category
+        saveEdit(schedule, true, previousAudience) {
+            schedule.calendarId = authorized.calendarId
+            schedule.updateCategorySnapshot(requireNotNull(category.id), requireNotNull(category.title), requireNotNull(category.color))
+        }
+    }
+
+    private fun saveEdit(
+        existingSchedule: Schedule,
+        changesAudienceScope: Boolean,
+        previousAudience: Set<Long>,
+        change: () -> Unit,
+    ): Schedule {
+        val scheduleId = requireNotNull(existingSchedule.id)
         // The schedule row is the serialization parent for direct share mutations and invitation
         // acceptance. Freeze every token before changing its category/calendar ownership scope.
         val scheduleInvitations = if (changesAudienceScope) {
@@ -304,13 +366,7 @@ class ScheduleService(
             emptyList()
         }
 
-        val canWriteCanonicalPersonalRoute = existingSchedule.memberId == memberId
-        val canonicalDto = if (canWriteCanonicalPersonalRoute) {
-            normalizedDto
-        } else {
-            preserveCanonicalPersonalRoute(normalizedDto, existingSchedule)
-        }
-        applyDto(existingSchedule, canonicalDto)
+        change()
         if (changesAudienceScope) {
             val destinationOwnerMemberId = scheduleAccessPolicy
                 ?.currentResourceOwnerMemberId(existingSchedule)
@@ -330,14 +386,7 @@ class ScheduleService(
             reason = "schedule-updated",
         )
 
-        // Mutation 후 owner mirror와 push job은 반드시 영속 route 원본으로 동기화한다.
-        // 요청자별 travel plan 개인화는 UseCase가 owner 동기화 뒤 조회 응답에서 적용한다.
-        val resourceAware = resourceAwareDto(memberId, savedEntity)
-        return if (canWriteCanonicalPersonalRoute) {
-            resourceAware
-        } else {
-            overlayActorPersonalRoute(resourceAware, normalizedDto)
-        }
+        return savedEntity
     }
 
     /** Scalar preflight used only to include the destination resource owner in the member fence. */

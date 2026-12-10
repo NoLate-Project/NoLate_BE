@@ -80,6 +80,7 @@ class ScheduleTextParserService(
     private val relativeOffsetPattern =
         Regex("""(?<![\p{L}\p{N}])(\d{1,4}|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(시간|분)\s*(?:뒤|후)(?:에)?""")
     private val correctionMarkerPattern = Regex("""(?:아니(?:고)?|말고)""")
+    private val negativeFormAnswerPattern = Regex("""(?m)[:：]\h*아니[요오]\h*[.!。/]*\h*$""")
     private val routePurposeTokens = setOf(
         "회의",
         "미팅",
@@ -300,7 +301,10 @@ class ScheduleTextParserService(
         referenceDate: String?,
         defaultDurationMinutes: Int?,
     ): ScheduleParseDto {
-        val hasCorrectionExpression = correctionMarkerPattern.containsMatchIn(text.orEmpty())
+        // '추가여부: 아니요'처럼 답변으로 끝난 값만 정정 검사에서 제외하고 원문과 다른 정정은 보존한다.
+        val hasCorrectionExpression = correctionMarkerPattern.containsMatchIn(
+            negativeFormAnswerPattern.replace(text.orEmpty(), ""),
+        )
         val prefersVoiceCompanionTitle = inputType == ScheduleParseInputType.VOICE_TRANSCRIPT &&
             Regex("""(?:추가|등록|저장|잡아)""").containsMatchIn(text.orEmpty()) &&
             Regex("""(?:이랑|랑|와|과)(?:\s|$)""").containsMatchIn(text.orEmpty())

@@ -1,6 +1,8 @@
 package com.noLate.global.error
 
 import com.noLate.global.common.ApiResponse
+import jakarta.servlet.http.HttpServletRequest
+import org.springframework.web.servlet.HandlerMapping
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.slf4j.LoggerFactory
@@ -48,7 +50,9 @@ class GlobalExceptionHandler {
             ErrorCode.DUPLICATE_EMAIL,
             ErrorCode.DUPLICATE_MEMBER -> HttpStatus.CONFLICT
             ErrorCode.ACCOUNT_LINK_REQUIRED -> HttpStatus.CONFLICT
+            ErrorCode.WITHDRAWAL_ACTIVE_CALENDAR_OWNER,
             ErrorCode.INVALID_STATE,
+            ErrorCode.SCHEDULE_SAVE_CONFLICT,
             ErrorCode.IDEMPOTENCY_KEY_CONFLICT,
             ErrorCode.SNS_SIGNUP_REQUIRED -> HttpStatus.CONFLICT
             else -> HttpStatus.BAD_REQUEST
@@ -101,7 +105,10 @@ class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(DataIntegrityViolationException::class)
-    fun handleDataIntegrityViolation(ex: DataIntegrityViolationException): ResponseEntity<ApiResponse<Nothing>> {
+    fun handleDataIntegrityViolation(
+        ex: DataIntegrityViolationException,
+        request: HttpServletRequest,
+    ): ResponseEntity<ApiResponse<Nothing>> {
         // Driver/Hibernate messages may contain SQL literals. P6Spy emits only value-free
         // operation/table/SQLState/vendor-code metadata; the HTTP boundary records class metadata only.
         log.warn(
@@ -109,6 +116,14 @@ class GlobalExceptionHandler {
             ex.javaClass.simpleName,
             ex.rootCauseType(),
         )
+        // Use the matched template, never a database message or a user-provided identifier.
+        val template = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE)
+        if ((request.method == "PUT" && template == "/api/schedules/{scheduleId}") ||
+            (request.method == "PATCH" && template == "/api/schedules/{scheduleId}/assignment")
+        ) {
+            val conflict = ErrorCode.SCHEDULE_SAVE_CONFLICT
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiResponse.failure(conflict.message, conflict.code))
+        }
         return ResponseEntity.status(HttpStatus.CONFLICT).body(
             ApiResponse.failure(
                 "이미 사용 중인 계정 또는 데이터입니다.",

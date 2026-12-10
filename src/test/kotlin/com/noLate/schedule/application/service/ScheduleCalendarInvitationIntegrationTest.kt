@@ -211,6 +211,10 @@ class ScheduleCalendarInvitationIntegrationTest @Autowired constructor(
             ScheduleShareContentMode.SCHEDULE_ONLY, owner.sessionGeneration)
         calendarService.addMember(owner.id!!, calendar.id, manager.email, null, ScheduleCalendarRole.CO_OWNER,
             owner.id!!, owner.sessionGeneration)
+        val received = shareService.getShareInbox(manager.id!!).receivedShares.single()
+        assertEquals(ScheduleCalendarRole.CO_OWNER, received.calendarRole)
+        assertEquals(ScheduleSharePermission.EDITOR, received.permission)
+        assertEquals(owner.name, received.ownerName)
         val invite = shareService.createCalendarInvitation(manager.id!!, calendar.id, ScheduleSharePermission.EDITOR,
             24, 1, manager.sessionGeneration)
         assertEquals(1, shareService.getCalendarInvitations(manager.id!!, calendar.id).size)

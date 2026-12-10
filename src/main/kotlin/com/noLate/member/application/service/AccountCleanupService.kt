@@ -145,10 +145,7 @@ class AccountCleanupService(
                 )
                 .isNotEmpty()
         ) {
-            throw BusinessException(
-                ErrorCode.INVALID_STATE,
-                "활성 공유 캘린더의 소유권을 이전하거나 캘린더를 보관한 뒤 탈퇴할 수 있습니다.",
-            )
+            throw BusinessException(ErrorCode.WITHDRAWAL_ACTIVE_CALENDAR_OWNER)
         }
 
         val current = snapshotOwnedNotificationScope(memberId)
@@ -364,10 +361,7 @@ class AccountCleanupService(
                     )
         }
         if (stillOwnedActiveCalendar != null) {
-            throw BusinessException(
-                ErrorCode.INVALID_STATE,
-                "활성 공유 캘린더의 소유권을 이전하거나 캘린더를 보관한 뒤 탈퇴할 수 있습니다.",
-            )
+            throw BusinessException(ErrorCode.WITHDRAWAL_ACTIVE_CALENDAR_OWNER)
         }
 
         memberships.forEach { it.leave() }

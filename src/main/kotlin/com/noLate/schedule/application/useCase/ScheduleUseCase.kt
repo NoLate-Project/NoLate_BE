@@ -3,6 +3,7 @@ package com.noLate.schedule.application.useCase
 import com.noLate.favorite.application.service.FavoritePlaceService
 import com.noLate.member.application.service.MemberService
 import com.noLate.schedule.application.service.ScheduleService
+import com.noLate.schedule.application.service.ScheduleEditMemberFence
 import com.noLate.schedule.application.service.ScheduleDepartureStatusService
 import com.noLate.schedule.application.service.ScheduleHybridParserService
 import com.noLate.schedule.application.service.SchedulePushJobService
@@ -11,6 +12,7 @@ import com.noLate.schedule.application.service.ScheduleTravelPlanService
 import com.noLate.schedule.application.service.ScheduleTravelAccessCleanupService
 import com.noLate.schedule.application.service.ScheduleTrustTelemetryCleanupService
 import com.noLate.schedule.application.service.QuickScheduleReliabilityTelemetryService
+import com.noLate.schedule.domain.ScheduleCategoryDto
 import com.noLate.schedule.domain.ScheduleDto
 import com.noLate.schedule.domain.ScheduleImportResultDto
 import com.noLate.schedule.domain.ScheduleImportSource
@@ -244,6 +246,55 @@ class ScheduleUseCase(
         // 잠금 없는 상세는 actor의 접근 권한과 owner identity만 미리 확인한다. 실제 수정 권한과
         // schedule 상태는 member -> job fence 뒤 updateSchedule에서 다시 검증한다.
         val current = scheduleService.getScheduleDetail(memberId, scheduleId)
+        val (updated, editFence) = withEditFence(memberId, scheduleId, current, scheduleDto, presentedSessionGeneration) {
+            scheduleService.updateSchedule(memberId, scheduleId, scheduleDto)
+        }
+        // 출발지/경로/알림은 공유 콘텐츠가 아니라 요청자 개인 계획이다. ScheduleService는
+        // non-author 편집자의 값을 canonical Schedule.route에 쓰지 않고 이 personalized DTO로
+        // 돌려주므로, 요청자의 plan/job만 동기화한다.
+        scheduleTravelPlanService?.syncOwnerTravelPlan(memberId, updated)
+        val staleNotificationMemberIds =
+            scheduleTravelPlanService?.findStaleNotificationMemberIds(scheduleId).orEmpty()
+        editFence.requireContains(staleNotificationMemberIds)
+        staleNotificationMemberIds.forEach { staleMemberId ->
+                schedulePushJobService.cancelByScheduleIdAndMemberId(scheduleId, staleMemberId)
+        }
+        registerOrCancelPushJob(memberId, updated)
+        // Owner plan 동기화 전의 개인화 DTO를 반환하면 방금 바꾼 route 설정이 이전 plan 값으로
+        // 되돌아 보일 수 있다. 동기화 후 다시 읽어 owner/editor 모두 기존 응답 메타데이터와
+        // 자신의 travel plan을 일관되게 돌려준다.
+        startReminders?.save(memberId, scheduleId, scheduleDto.startReminder)
+        val result = scheduleService.getScheduleDetail(memberId, scheduleId)
+        return startReminders?.attach(memberId, result) ?: result
+    }
+
+    /** Changing the assignment must not resubmit either member's route, reminders or departure job. */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    fun updateAssignment(
+        memberId: Long,
+        scheduleId: Long,
+        calendarId: Long?,
+        categoryId: String,
+        previousCalendarId: Long?,
+        previousCategoryId: String?,
+        presentedSessionGeneration: Long,
+    ): ScheduleDto {
+        val current = scheduleService.getScheduleDetail(memberId, scheduleId)
+        val target = current.copy(calendarId = calendarId, category = ScheduleCategoryDto(id = categoryId))
+        withEditFence(memberId, scheduleId, current, target, presentedSessionGeneration) {
+            scheduleService.updateAssignment(memberId, scheduleId, target, previousCalendarId, previousCategoryId)
+        }
+        return getScheduleDetail(memberId, scheduleId)
+    }
+
+    private fun <T> withEditFence(
+        memberId: Long,
+        scheduleId: Long,
+        current: ScheduleDto,
+        scheduleDto: ScheduleDto,
+        presentedSessionGeneration: Long,
+        change: () -> T,
+    ): Pair<T, ScheduleEditMemberFence> {
         val previousOwnerMemberId = current.ownerMemberId ?: memberId
         val previousCalendarId = current.calendarId
         val previewCalendarAudienceMemberIds = previousCalendarId
@@ -277,7 +328,7 @@ class ScheduleUseCase(
         val currentAssignmentOwnerMemberId = scheduleService.assignmentOwnerMemberId(scheduleDto)
         editFence.requireContains(listOfNotNull(currentAssignmentOwnerMemberId))
         editFence.requireActive(listOfNotNull(currentAssignmentOwnerMemberId))
-        val updated = scheduleService.updateSchedule(memberId, scheduleId, scheduleDto)
+        val updated = change()
         val currentPreviousCalendarAudienceMemberIds = previousCalendarId
             ?.let { scheduleTravelPlanService?.findActiveCalendarAudienceMemberIds(it) }
             .orEmpty()
@@ -294,23 +345,7 @@ class ScheduleUseCase(
                 accessCleanupCandidates,
             )
         }
-        // 출발지/경로/알림은 공유 콘텐츠가 아니라 요청자 개인 계획이다. ScheduleService는
-        // non-author 편집자의 값을 canonical Schedule.route에 쓰지 않고 이 personalized DTO로
-        // 돌려주므로, 요청자의 plan/job만 동기화한다.
-        scheduleTravelPlanService?.syncOwnerTravelPlan(memberId, updated)
-        val staleNotificationMemberIds =
-            scheduleTravelPlanService?.findStaleNotificationMemberIds(scheduleId).orEmpty()
-        editFence.requireContains(staleNotificationMemberIds)
-        staleNotificationMemberIds.forEach { staleMemberId ->
-                schedulePushJobService.cancelByScheduleIdAndMemberId(scheduleId, staleMemberId)
-        }
-        registerOrCancelPushJob(memberId, updated)
-        // Owner plan 동기화 전의 개인화 DTO를 반환하면 방금 바꾼 route 설정이 이전 plan 값으로
-        // 되돌아 보일 수 있다. 동기화 후 다시 읽어 owner/editor 모두 기존 응답 메타데이터와
-        // 자신의 travel plan을 일관되게 돌려준다.
-        startReminders?.save(memberId, scheduleId, scheduleDto.startReminder)
-        val result = scheduleService.getScheduleDetail(memberId, scheduleId)
-        return startReminders?.attach(memberId, result) ?: result
+        return updated to editFence
     }
 
     private fun registerOrCancelPushJob(memberId: Long, scheduleDto: ScheduleDto) {
